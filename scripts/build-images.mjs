@@ -26,7 +26,7 @@ await page.evaluate(async (sign) => {
   document.body.innerHTML = `
     <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f7b027;color:#3d0a1c">
       <div style="position:absolute;left:${x - 0.475 * unit}px;top:${y - 0.57 * unit}px;width:${0.785 * unit}px;color:#d6233d">${sign}</div>
-      <img src="/desk/desk.webp" alt="" style="position:absolute;left:${x - 0.72 * unit}px;top:${y - 0.6 * unit}px;width:${1.44 * unit}px;max-width:none">
+      <img src="/desk/room.webp" alt="" style="position:absolute;left:${x - 0.72 * unit}px;top:${y - 0.6 * unit}px;width:${1.44 * unit}px;max-width:none">
       <p style="position:absolute;left:60px;top:60px;margin:0;font:400 100px/0.93 var(--font-poster)">Zuhayr<br>Tariq</p>
       <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Full-stack<br>developer in<br>Islamabad</p>
     </div>`;

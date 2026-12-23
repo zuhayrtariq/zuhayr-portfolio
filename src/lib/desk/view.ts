@@ -33,13 +33,13 @@ export const opening = (stage: Stage): Pose => ({
   yaw: -24,
   pitch: 21,
   distance: 52,
-  ...(stage.unit ? STILL : isNarrow(stage) ? { x: 0.5, y: 0.76 } : { x: 0.715, y: 0.575 }),
+  ...(stage.unit ? STILL : isNarrow(stage) ? { x: 0.5, y: 0.78 } : { x: 0.715, y: 0.575 }),
 });
 
 /** Pixels to a lens-height at distance 1. The desk grows with the window, up to where it would run into the words. */
 export const unitOf = (stage: Stage) =>
   stage.unit ??
-  (isNarrow(stage) ? Math.min(stage.width, stage.height * 0.56) : Math.min(stage.height * 0.85, stage.width * 0.53));
+  (isNarrow(stage) ? Math.min(stage.width, stage.height * 0.52) : Math.min(stage.height * 0.85, stage.width * 0.53));
 
 const place = new Vector3();
 const turn = new Quaternion();

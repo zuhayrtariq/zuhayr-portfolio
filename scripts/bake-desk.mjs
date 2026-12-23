@@ -77,8 +77,8 @@ if (wants("still")) {
   const drawn = await page.locator("canvas").screenshot({ omitBackground: true });
   // What is left of the shadow on the floor goes out towards the sides, where the picture ends.
   const sides = `<svg width="${STILL.width}" height="${STILL.height}"><linearGradient id="g"><stop offset="0" stop-opacity="0"/><stop offset="0.06"/><stop offset="0.94"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
-  const still = await sharp(drawn).composite([{ input: Buffer.from(sides), blend: "dest-in" }]).webp({ quality: 88, alphaQuality: 90 }).toFile("public/desk/desk.webp");
-  console.log(`public/desk/desk.webp, ${still.width} by ${still.height}, ${Math.round(still.size / 1000)} kB`);
+  const still = await sharp(drawn).composite([{ input: Buffer.from(sides), blend: "dest-in" }]).webp({ quality: 88, alphaQuality: 90 }).toFile("public/desk/room.webp");
+  console.log(`public/desk/room.webp, ${still.width} by ${still.height}, ${Math.round(still.size / 1000)} kB`);
 }
 
 if (wants("pile")) {

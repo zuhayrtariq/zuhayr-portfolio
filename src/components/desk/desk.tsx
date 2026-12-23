@@ -262,7 +262,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
           </div>
         </div>
         <div aria-hidden="true" className={styles.still}>
-          <Image src="/desk/desk.webp" alt="" width={2203} height={1836} priority sizes="(min-width: 900px) 76vw, 144vw" />
+          <Image src="/desk/room.webp" alt="" width={2203} height={1836} priority sizes="(min-width: 900px) 76vw, 144vw" />
         </div>
         <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
         <div ref={tag} aria-hidden="true" className={styles.tag} />

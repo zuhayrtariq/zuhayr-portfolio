@@ -182,9 +182,9 @@
 
 @media (max-width: 899px), (max-aspect-ratio: 11 / 10) {
   .desk {
-    --unit: min(100vw, 56svh);
+    --unit: min(100vw, 52svh);
     --x: 50%;
-    --y: 76%;
+    --y: 78%;
   }
 
   .intro {
@@ -295,8 +295,13 @@
     & .item[data-shown] .card {
       opacity: 1;
       translate: 0 0;
-      pointer-events: auto;
       transition-duration: 420ms;
+    }
+
+    /* Not the heading: its box is wider than its words, and the medal on the lamp hangs behind the rest of it. */
+    & .intro[data-shown] > div > p,
+    & .item[data-shown] .card {
+      pointer-events: auto;
     }
 
     /* Somebody looking around the room gets all of it. */
