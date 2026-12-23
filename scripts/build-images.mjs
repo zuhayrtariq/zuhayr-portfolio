@@ -1,6 +1,6 @@
 // Draws the site's icons and the home page's link preview from the site itself.
 // Usage: npm run dev, then: npm run images [base]   (base defaults to http://localhost:3000)
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -10,18 +10,26 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
 
+/** The name in Urdu, as the site draws it. */
+const sign = (await readFile(path.join(root, "src/components/site/urdu-name.tsx"), "utf8"))
+  .match(/<svg[\s\S]*<\/svg>/)[0]
+  .replace("className={className}", 'width="100%"');
+
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
+// Only the page's fonts and styles are wanted. Its scripts would put the page back.
+await page.route("**/*.js*", (route) => route.abort());
 await page.goto(base, { waitUntil: "load" });
-await page.evaluate(async () => {
+await page.evaluate(async (sign) => {
   document.body.innerHTML = `
-    <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#a8cbff;color:#0b1440">
-      <img src="/desk/desk.webp" alt="" style="position:absolute;left:304px;top:-84px;width:1160px;max-width:none">
-      <p style="position:absolute;left:64px;top:60px;margin:0;font:400 66px/1 var(--font-wide);letter-spacing:-0.02em">Zuhayr Tariq<br>builds whole<br>products.</p>
-      <p style="position:absolute;left:64px;bottom:58px;margin:0;font-size:32px;line-height:1.3">Full-stack developer<br>in Islamabad</p>
+    <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f7b027;color:#3d0a1c">
+      <div style="position:absolute;left:500px;top:28px;width:650px;color:#d6233d">${sign}</div>
+      <img src="/desk/desk.webp" alt="" style="position:absolute;left:262px;top:-26px;width:1290px;max-width:none">
+      <p style="position:absolute;left:60px;top:60px;margin:0;font:400 100px/0.93 var(--font-poster)">Zuhayr<br>Tariq</p>
+      <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Full-stack<br>developer in<br>Islamabad</p>
     </div>`;
   await document.querySelector("img").decode();
   await document.fonts.ready;
-});
+}, sign);
 await page.screenshot({ path: path.join(root, "src/app/opengraph-image.jpg"), type: "jpeg", quality: 90 });
 
 /** A Z in the site's own type and colours. */
@@ -29,7 +37,7 @@ const icon = async (size, letter) => {
   await page.setViewportSize({ width: size, height: size });
   await page.evaluate(
     ([size, letter]) => {
-      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#a8cbff"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-wide)" font-size="${letter}" fill="#0b1440">Z</text></svg>`;
+      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#f7b027"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-poster)" font-size="${letter}" fill="#3d0a1c">Z</text></svg>`;
     },
     [size, letter]
   );

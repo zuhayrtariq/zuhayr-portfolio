@@ -29,7 +29,7 @@ const Planner = ({ picks, onChange }: { picks: Picks; onChange: (picks: Picks) =
             <Toggle
               key={value}
               value={value}
-              className="group inline-flex min-h-12 items-center border border-sky/60 px-4 text-small transition-[background-color,color,scale] duration-150 ease-out hover:bg-white/12 focus-visible:outline-sky active:scale-97 data-pressed:border-sky data-pressed:bg-sky data-pressed:text-ink"
+              className="group inline-flex min-h-12 items-center border border-ground/60 px-4 text-small transition-[background-color,color,scale] duration-150 ease-out hover:bg-white/12 focus-visible:outline-ground active:scale-97 data-pressed:border-ground data-pressed:bg-ground data-pressed:text-ink"
             >
               <svg
                 aria-hidden="true"

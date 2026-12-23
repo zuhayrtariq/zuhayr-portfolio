@@ -7,6 +7,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
+import { siteFonts } from "./fonts.mjs";
 
 const SCREENS = ["starling-mx", "runes", "analytra", "hypecaster", "yip"].map((slug) => `/work/${slug}-long.webp`);
 /** The size of the desk in the still picture, and the picture's size in units of it. See desk.module.css. */
@@ -25,12 +26,17 @@ const bundle = async (entry) => {
   return outputFiles[0].text;
 };
 
+// The names on the lids of the pile are set in the site's own type.
+const fonts = `${await siteFonts()} :root{--font-poster:"Rakkas"}`;
+
 // The scene asks for its pictures the way it does on the site, so this answers in Next's place.
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, "http://localhost");
   if (url.pathname === "/") {
     response.setHeader("content-type", "text/html");
-    return response.end('<!doctype html><title>desk</title><style>html{background:none}body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>');
+    return response.end(
+      `<!doctype html><title>desk</title><style>${fonts} html{background:none}body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>`
+    );
   }
   const path = url.pathname === "/_next/image" ? url.searchParams.get("url") : url.pathname;
   response.end(await readFile(`public${path}`).catch(() => ""));
@@ -68,6 +74,7 @@ console.log(`public/desk/desk.webp, ${still.width} by ${still.height}, ${Math.ro
 
 await page.setViewportSize({ width: 1400, height: 1400 });
 await open("scripts/bake-desk.stills.ts");
+await page.evaluate(() => document.fonts.load('100px Rakkas'));
 await page.evaluate(() => window.pile());
 const heap = await sharp(await page.locator("canvas").screenshot({ omitBackground: true }))
   .webp({ quality: 88, alphaQuality: 90 })

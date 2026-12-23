@@ -18,8 +18,8 @@ await page.goto(pathToFileURL(source).href);
 await page.addStyleTag({ content: await siteFonts() });
 
 const report = await page.evaluate(async () => {
-  const families = ["Special Gothic Expanded One", "Special Gothic"];
-  const loaded = await Promise.all(families.map((family) => document.fonts.load(`12px "${family}"`)));
+  const families = ["Rakkas", "Alegreya Sans"];
+  const loaded = await Promise.all(families.map((family) => document.fonts.load(`500 12px "${family}"`)));
   const last = document.body.lastElementChild.getBoundingClientRect().bottom;
   const padding = parseFloat(getComputedStyle(document.body).paddingBottom);
   return {

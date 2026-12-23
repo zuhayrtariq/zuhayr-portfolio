@@ -1,4 +1,3 @@
-import { FAQ } from "@/constants/faq";
 import { HOME_TITLE, PAGES } from "@/lib/metadata";
 import { CASES, PROJECTS, type Project } from "@/constants/projects";
 import { SITE } from "@/constants/site";
@@ -49,7 +48,7 @@ export const profileSchema = {
       name: SITE.name,
       url: SITE.url,
       // How Upwork and LinkedIn show the name to signed-out visitors.
-      alternateName: "Zuhayr T.",
+      alternateName: ["Zuhayr T.", "زہیر طارق"],
       image: {
         "@type": "ImageObject",
         url: `${SITE.url}/images/zuhayr-tariq.jpg`,
@@ -67,7 +66,7 @@ export const profileSchema = {
         skills:
           "Full-stack web development, API development, databases, payments, AI features, Next.js, React, React Native, TypeScript, Node.js, Python",
       },
-      award: "Upwork Top Rated Plus",
+      award: ["Upwork Top Rated Plus", "Gold medal, BS in Computer Science"],
       alumniOf: {
         "@type": "CollegeOrUniversity",
         name: "Institute of Business Management",
@@ -171,7 +170,6 @@ export const projectsSchema = {
   ],
 };
 
-/** The About page also carries the questions clients ask, so their markup lives with it. */
 export const aboutSchema = {
   "@context": "https://schema.org",
   "@graph": [
@@ -184,18 +182,6 @@ export const aboutSchema = {
       inLanguage: "en",
       isPartOf: { "@id": WEBSITE_ID },
       about: personRef,
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE.url}${PAGES.about.path}/#faq`,
-      inLanguage: "en",
-      isPartOf: { "@id": WEBSITE_ID },
-      about: { "@id": PERSON_ID },
-      mainEntity: FAQ.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: { "@type": "Answer", text: item.answer },
-      })),
     },
     breadcrumbs({ name: "About", path: PAGES.about.path }),
   ],

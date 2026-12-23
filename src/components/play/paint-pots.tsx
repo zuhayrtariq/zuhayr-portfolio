@@ -10,32 +10,32 @@ const PaintPots = () => {
   const [chosen, setChosen] = useState(GROUNDS[0].name);
 
   useEffect(() => {
-    const now = getComputedStyle(document.documentElement).getPropertyValue("--color-sky").trim().toLowerCase();
-    const ground = GROUNDS.find(({ sky }) => sky === now);
-    if (ground) setChosen(ground.name);
+    const now = getComputedStyle(document.documentElement).getPropertyValue("--color-ground").trim().toLowerCase();
+    const pot = GROUNDS.find(({ ground }) => ground === now);
+    if (pot) setChosen(pot.name);
   }, []);
 
   const paint = (name: string) => {
-    const { sky, haze } = GROUNDS.find((ground) => ground.name === name)!;
+    const { ground, pale } = GROUNDS.find((pot) => pot.name === name)!;
     const { style } = document.documentElement;
-    style.setProperty("--color-sky", sky);
-    style.setProperty("--color-haze", haze);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sky);
+    style.setProperty("--color-ground", ground);
+    style.setProperty("--color-pale", pale);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ground);
     setChosen(name);
     if (name === GROUNDS[0].name) localStorage.removeItem(GROUND_KEY);
-    else localStorage.setItem(GROUND_KEY, JSON.stringify({ sky, haze }));
+    else localStorage.setItem(GROUND_KEY, JSON.stringify({ ground, pale }));
   };
 
   return (
-    <section aria-labelledby="paint-title" className="bg-sky transition-colors duration-500 ease-out">
+    <section aria-labelledby="paint-title" className="bg-ground transition-colors duration-500 ease-out">
       <div className="shell grid gap-x-12 gap-y-10 py-20 lg:grid-cols-12 lg:py-28">
         <div className="lg:col-span-5">
           <h2 id="paint-title" className="text-h2 lg:text-[3.25rem]">
             Repaint the place
           </h2>
           <p className="mt-6 max-w-[40ch]">
-            I went with blue. If you’d have gone with something else, change it. The whole site keeps your colour until
-            you pick another.
+            I went with marigold. If you’d have gone with something else, change it. The whole site keeps your colour
+            until you pick another.
           </p>
         </div>
         <RadioGroup
@@ -44,13 +44,13 @@ const PaintPots = () => {
           onValueChange={(value) => paint(value as string)}
           className="grid grid-cols-3 gap-3 lg:col-span-7 lg:gap-4"
         >
-          {GROUNDS.map(({ name, sky }) => (
+          {GROUNDS.map(({ name, ground }) => (
             <Radio.Root
               key={name}
               value={name}
               aria-label={name}
               className="group flex aspect-[4/3] flex-col justify-end border-2 border-ink/30 p-3 text-left transition-[border-color,scale] duration-150 ease-out hover:border-ink active:scale-98 data-checked:border-ink lg:p-4"
-              style={{ background: sky }}
+              style={{ background: ground }}
             >
               <span className="font-semibold decoration-2 underline-offset-4 group-data-checked:underline">{name}</span>
             </Radio.Root>

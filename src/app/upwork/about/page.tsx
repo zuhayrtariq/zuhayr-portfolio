@@ -1,4 +1,4 @@
-import AboutPage from "@/components/about-page";
+import AboutPage from "@/components/about/about-page";
 import { PAGES, pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(PAGES.about);

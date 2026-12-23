@@ -1,5 +1,6 @@
 import { FAQ } from "@/constants/faq";
 import { JOBS } from "@/constants/history";
+import { PERSONAL } from "@/constants/personal";
 import { CASES, OTHERS } from "@/constants/projects";
 import { SITE } from "@/constants/site";
 import { TOOLS } from "@/constants/tools";
@@ -25,6 +26,9 @@ export function GET() {
     "## Questions and answers",
     "",
     ...FAQ.flatMap(({ question, answer }) => [`### ${question}`, "", answer, ""]),
+    "## About Zuhayr",
+    "",
+    ...PERSONAL.flatMap(({ question, answer }) => [`### ${question}`, "", answer, ""]),
     "## Work history",
     "",
     ...JOBS.map(({ title, company, years, summary }) => `- ${title}, ${company}, ${years}: ${summary}`),
@@ -36,7 +40,7 @@ export function GET() {
     "## Links",
     "",
     `- [About](${SITE.url}/about)`,
-    `- [Play](${SITE.url}/play): a game about stacking laptops, and a tool that puts a screenshot on the desk`,
+    `- [Play](${SITE.url}/play): a game about stacking every project, a machine that puts a Z on names, and the site’s earlier designs`,
     `- [Résumé (PDF)](${SITE.url}${SITE.resume})`,
     `- [GitHub](${SITE.github})`,
     `- [LinkedIn](${SITE.linkedin})`,

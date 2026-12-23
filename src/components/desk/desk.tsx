@@ -1,28 +1,35 @@
 "use client";
 
-import { SiteLink } from "@/components/site/audience";
+import { SiteLink, useAudience } from "@/components/site/audience";
+import UrduName from "@/components/site/urdu-name";
 import type { PagedProject } from "@/constants/projects";
+import { hrefFor } from "@/lib/audience";
+import { timeThere } from "@/lib/islamabad";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./desk.module.css";
-import type { DeskScene } from "./scene";
+import type { DeskScene, Thing } from "./scene";
 
 /** A product with a picture of its whole front page to put on a screen. */
 export type ScreenProject = Pick<PagedProject, "slug" | "title" | "summary"> & { image: string; picture: string };
 
 /**
  * The opening of the home page: Zuhayr's desk, with a product on each of its five screens. Scrolling
- * walks from one screen to the next. Without scripts, 3D or motion it is a picture and a list.
+ * walks from one screen to the next. Everything on the desk answers to being pressed, and a tag beside the
+ * mouse says what it is. Without scripts, 3D or motion it is a picture and a list.
  */
 const Desk = ({ projects, children }: { projects: ScreenProject[]; children: ReactNode }) => {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tag = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const about = hrefFor(useAudience(), "/about");
 
   useEffect(() => {
     const root = section.current!;
     const surface = canvas.current!;
+    const label = tag.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const stops = projects.length;
@@ -64,22 +71,68 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     const under = ({ target, clientX, clientY }: MouseEvent) => {
       if ((target as Element).closest("a, button, [data-stop] > *")) return undefined;
       const box = surface.getBoundingClientRect();
-      return scene?.screenAt(clientX - box.left, clientY - box.top);
+      return scene?.thingAt(clientX - box.left, clientY - box.top);
+    };
+
+    /** What the tag beside the mouse says. */
+    const nameOf = (thing: Thing) => {
+      if (typeof thing === "number") return thing + 1 === Math.round(progress) ? `Read about ${projects[thing].title}` : projects[thing].title;
+      return {
+        photo: "Me in Paris. The rest is on the About page",
+        lamp: `It’s ${timeThere()} in Islamabad. Switch the lamp ${scene?.lampIsOn() ? "off" : "on"}`,
+        medal: "Gold medal, for my computer science degree",
+        notebook: "Write to me",
+        mini: "Mac mini",
+        plant: "Give it a shake",
+        mug: "Careful, it’s full",
+      }[thing];
+    };
+
+    let over: Thing | undefined;
+    let fading: ReturnType<typeof setTimeout> | undefined;
+    const point = (thing: Thing | undefined) => {
+      over = thing;
+      root.style.cursor = thing === undefined || thing === "mini" ? "" : "pointer";
+      label.toggleAttribute("data-shown", thing !== undefined);
+      if (thing !== undefined) label.textContent = nameOf(thing);
+    };
+
+    /** The tag stays inside the window. */
+    const place = ({ clientX, clientY }: MouseEvent) => {
+      const x = Math.min(clientX + 18, innerWidth - label.offsetWidth - 12);
+      const y = Math.min(clientY + 22, innerHeight - label.offsetHeight - 12);
+      label.style.translate = `${Math.max(12, x)}px ${y}px`;
     };
 
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       scene?.lean(event.clientX / innerWidth - 0.5, event.clientY / innerHeight - 0.5);
-      root.style.cursor = under(event) === undefined ? "" : "pointer";
+      const thing = under(event);
+      if (thing !== over) point(thing);
+      if (thing !== undefined) place(event);
     };
 
+    const leave = () => point(undefined);
+
     const press = (event: MouseEvent) => {
-      const screen = under(event);
-      if (screen === undefined) return;
-      if (screen + 1 === Math.round(progress)) {
-        const link = root.querySelector<HTMLAnchorElement>(`[data-stop="${screen + 1}"] a`);
+      const thing = under(event);
+      if (thing === undefined) return;
+      if (thing === "photo") return router.push(about);
+      if (thing === "notebook") return document.getElementById("contact")?.scrollIntoView();
+      if (typeof thing === "string") {
+        if (thing === "lamp") scene!.switchLamp();
+        else scene!.touch(thing);
+        point(thing);
+        place(event);
+        // A finger doesn't move away the way a mouse does, so there the tag goes by itself.
+        clearTimeout(fading);
+        if (matchMedia("(hover: none)").matches) fading = setTimeout(leave, 2_200);
+        return;
+      }
+      if (thing + 1 === Math.round(progress)) {
+        const link = root.querySelector<HTMLAnchorElement>(`[data-stop="${thing + 1}"] a`);
         if (link) router.push(link.pathname);
-      } else goTo(screen + 1);
+      } else goTo(thing + 1);
     };
 
     read();
@@ -106,7 +159,9 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
         resize.observe(surface);
         watch.observe(root);
         root.addEventListener("pointermove", move);
+        root.addEventListener("pointerleave", leave);
         root.addEventListener("click", press);
+        addEventListener("scroll", leave, { passive: true });
       } catch (error) {
         // No 3D here. The page falls back to the picture and the list.
         console.error(error);
@@ -117,24 +172,31 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
 
     return () => {
       left = true;
+      clearTimeout(fading);
       removeEventListener("scroll", read);
       root.removeEventListener("focusin", reveal);
       root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerleave", leave);
       root.removeEventListener("click", press);
+      removeEventListener("scroll", leave);
       resize.disconnect();
       watch.disconnect();
       scene?.dispose();
       delete root.dataset.live;
     };
-  }, [projects, router]);
+  }, [projects, router, about]);
 
   return (
     <section ref={section} id="work" aria-label="Zuhayr’s desk, with five products on its screens" className={styles.desk}>
       <div className={styles.stage}>
+        <div data-stop="0" data-shown="" className={styles.sign}>
+          <UrduName />
+        </div>
         <div aria-hidden="true" className={styles.still}>
           <Image src="/desk/desk.webp" alt="" width={2200} height={1720} priority sizes="(min-width: 900px) 96vw, 200vw" />
         </div>
         <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
+        <div ref={tag} aria-hidden="true" className={styles.tag} />
 
         <div className={`${styles.words} shell`}>
           <div data-stop="0" data-shown="" className={styles.intro}>

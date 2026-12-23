@@ -13,8 +13,9 @@ const TIMES = { open: 2.6, rest: 1.9, move: 1.35, close: 3.2 };
 const film = async (pictures: string[], names: { title: string; kind: string }[]) => {
   const canvas = document.querySelector("canvas")!;
   const { renderer, scene, sun } = createStudio(canvas, { pixelRatio: 1 });
-  const { group, screens } = createDesk(createPaints());
+  const { group, screens, photo } = createDesk(createPaints());
   scene.add(group, createShadows(await new TextureLoader().loadAsync("/desk/shadows.webp")));
+  show(photo, await loadPicture("/images/zuhayr-paris.jpg", true));
   const textures = await Promise.all(pictures.map((src) => loadPicture(src)));
   textures.forEach((texture, index) => {
     texture.anisotropy = 16;
@@ -39,7 +40,7 @@ const film = async (pictures: string[], names: { title: string; kind: string }[]
   });
   const length = at - TIMES.move;
 
-  const [start, card, end] = ["#start", "#card", "#end"].map((id) => document.querySelector<HTMLElement>(id)!);
+  const [sign, start, card, end] = ["#sign", "#start", "#card", "#end"].map((id) => document.querySelector<HTMLElement>(id)!);
 
   const draw = (seconds: number) => {
     let index = stops.findLastIndex(({ from }) => seconds >= from);
@@ -63,6 +64,8 @@ const film = async (pictures: string[], names: { title: string; kind: string }[]
         stop === 0 ? 1 : clamp((seconds - stops[stop].from + 0.25) / 0.35),
         stop === poses.length - 1 ? 1 : clamp((stops[stop].to + 0.1 - seconds) / 0.25)
       );
+    // The name is on the wall behind the desk, so it goes as the view comes closer.
+    sign.style.opacity = String(shown(0));
     start.style.opacity = String(shown(0));
     end.style.opacity = String(shown(poses.length - 1));
     const screen = names.findIndex((_, i) => shown(i + 1) > 0);

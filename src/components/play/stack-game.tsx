@@ -1,5 +1,6 @@
 "use client";
 
+import { PILE } from "@/constants/pile";
 import { LAPTOP_HEIGHT } from "@/lib/desk/sizes";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
@@ -8,24 +9,21 @@ import type { Landing, StackScene } from "./stack-scene";
 
 const BEST = "best-stack";
 
-/** What there is to say about a pile of a given height. The last one it has reached is shown. */
-const REMARKS: [number, string][] = [
-  [1, "Two. Still a normal desk."],
-  [3, "Three. That’s all of mine. The rest are borrowed."],
-  [6, "It’s taller than my coffee mug now."],
-  [9, "I’d stop here. You won’t."],
-  [12, "Nobody can reach the bottom one any more."],
-  [17, "A foot of laptops."],
-  [24, "You could do this for a living."],
-  [32, "It has passed the top of my monitors."],
-];
+const remarkFor = ({ height, lean }: Landing) => {
+  if (height > PILE.length) return "That’s everything I’ve built so far. The blank ones are for what comes next.";
+  return `${PILE[Math.max(0, height - 1)].line}${lean > 0.82 ? " Careful, it’s leaning." : ""}`;
+};
 
-const remarkFor = ({ height, lean }: Landing) =>
-  lean > 0.82 ? "Careful. It’s leaning." : REMARKS.findLast(([from]) => height >= from)![1];
+/** Where it stopped, in terms of what is next in the pile. */
+const fallenAt = (height: number) => {
+  const next = PILE[height];
+  if (!next) return `It fell, but you got through all ${PILE.length}. I didn’t think anyone would.`;
+  return `It fell on ${next.title}. ${PILE.length - height} to go.`;
+};
 
 const heightOf = (laptops: number) => `${Math.round(laptops * LAPTOP_HEIGHT * 10)} cm`;
 
-/** Pile up laptops until they fall. Pressing anywhere on the picture, the button or the space bar drops one. */
+/** Pile up laptops, each with one of Zuhayr's projects on it, until they fall. Pressing anywhere on the picture, the button or the space bar drops one. */
 const StackGame = () => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -41,16 +39,23 @@ const StackGame = () => {
     setBest(Number(localStorage.getItem(BEST)) || 0);
     const resize = new ResizeObserver(() => scene.current?.resize());
     const watch = new IntersectionObserver(([entry]) => scene.current?.setActive(entry.isIntersecting));
-    import("./stack-scene")
-      .then(({ createStackScene }) => {
+    // The names on the lids are drawn in the site's own type.
+    Promise.all([import("./stack-scene"), document.fonts.ready])
+      .then(([{ createStackScene }]) => {
         if (left) return;
         scene.current = createStackScene(surface, {
-          onLand: setPile,
+          lids: PILE,
+          // A phone gives a small knock as each one lands.
+          onLand: (landing) => {
+            setPile(landing);
+            if (landing.height > 1) navigator.vibrate?.(12);
+          },
           onFall: (height) => {
             // The one that brought it down doesn't count.
             const score = height - 1;
             setPile({ height: score, lean: 0 });
             setState("fallen");
+            navigator.vibrate?.([30, 50, 80]);
             setBest((record) => {
               if (score > record) localStorage.setItem(BEST, String(score));
               return Math.max(record, score);
@@ -85,9 +90,9 @@ const StackGame = () => {
 
   const words = {
     loading: "Fetching the laptops…",
-    ready: "Drop each laptop on the one below it. The pile falls when its weight goes over an edge.",
-    playing: pile.height > 1 ? remarkFor(pile) : "Press when the next one is over the first.",
-    fallen: `It fell after ${pile.height} ${pile.height === 1 ? "laptop" : "laptops"}.`,
+    ready: `Each laptop is one thing I’ve made, oldest first. There are ${PILE.length}. Drop each one on the one below it, and don’t let the pile lean too far.`,
+    playing: remarkFor(pile),
+    fallen: fallenAt(pile.height),
     unavailable: "Your browser can’t draw this in 3D, so there’s no game here. Sorry.",
   }[state];
 
@@ -97,21 +102,23 @@ const StackGame = () => {
         ref={canvas}
         aria-hidden="true"
         onPointerDown={() => state === "playing" && press()}
-        className="block h-[92svh] max-h-[60rem] min-h-[38rem] w-full touch-manipulation select-none max-lg:h-[100svh]"
+        className="block h-[92svh] max-h-[60rem] min-h-[38rem] w-full touch-manipulation select-none max-lg:h-[calc(100svh-11rem)] max-lg:min-h-[26rem]"
       />
-      <div className="shell pointer-events-none absolute inset-0 flex flex-col pt-28 pb-24 lg:justify-center lg:pt-24 lg:pb-16">
-        <div className="lg:max-w-[34rem]">
-          <h1 id="stack-title" className="text-h2">
-            How many laptops can you stack?
+      {/* On a phone, the button and the score stand on the floor under the table. */}
+      <div className="h-44 bg-pale lg:hidden" />
+      <div className="shell pointer-events-none absolute inset-0 flex flex-col pt-20 sm:max-lg:pt-24 pb-24 lg:justify-center lg:pt-24 lg:pb-16">
+        <div className="lg:max-w-[38rem]">
+          <h1 id="stack-title" className="text-h2 max-sm:text-[clamp(2.125rem,10.4vw,2.625rem)]">
+            Can you stack everything I’ve built?
           </h1>
-          <p aria-live="polite" className="mt-5 max-w-[42ch] lg:min-h-28 lg:text-lead">
+          <p aria-live="polite" className="mt-5 max-w-[42ch] max-sm:mt-3 max-sm:text-[1.1875rem] max-sm:leading-[1.3] lg:min-h-28 lg:text-lead">
             {words}
           </p>
           <div hidden={state === "unavailable"}>
             <LazyMotion features={domMax} strict>
               <MotionConfig reducedMotion="user">
-                <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:bottom-44 max-lg:mt-0 max-lg:w-[calc(100%-2*clamp(20px,4.4vw,72px))] max-lg:justify-between max-lg:text-right">
-                  <span className="font-display text-[clamp(4rem,2rem+9vw,9rem)] leading-[0.8] tracking-tight">
+                <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:right-[clamp(20px,4.4vw,72px)] max-lg:bottom-24 max-lg:mt-0 max-lg:h-14 max-lg:items-center max-lg:gap-3">
+                  <span className="font-display text-[clamp(3.25rem,1rem+10vw,9rem)] leading-[0.8] tracking-tight max-lg:translate-y-1.5">
                     <span className="sr-only">Laptops in the pile: </span>
                     <m.span
                       key={pile.height}
@@ -123,8 +130,8 @@ const StackGame = () => {
                       {pile.height}
                     </m.span>
                   </span>
-                  <span className="text-small font-semibold">
-                    {heightOf(pile.height)} tall
+                  <span className="text-small font-semibold max-lg:leading-tight">
+                    of {PILE.length}, {heightOf(pile.height)} tall
                     <br />
                     {best ? `Your best is ${best}` : "No best yet"}
                   </span>
@@ -145,7 +152,7 @@ const StackGame = () => {
                 // Voice control and screen readers only send a click. After a key press, one can follow that is not another press.
                 onClick={(event) => event.detail === 0 && performance.now() - pressedAt.current > 600 && press()}
                 disabled={state === "loading"}
-                className="button pointer-events-auto min-w-44 touch-manipulation select-none"
+                className="button pointer-events-auto min-w-36 touch-manipulation lg:min-w-44 select-none"
               >
                 {state === "playing" ? "Drop it" : state === "fallen" ? "Try again" : "Start"}
               </button>

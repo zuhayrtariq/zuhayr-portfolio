@@ -1,17 +1,18 @@
 import { SiteLink } from "@/components/site/audience";
+import { PILE } from "@/constants/pile";
 import Image from "next/image";
 
 /** The way into the Play page. */
 const PlayTeaser = () => (
-  <section aria-labelledby="play-title" className="overflow-hidden bg-haze">
+  <section aria-labelledby="play-title" className="overflow-hidden bg-pale">
     <div className="shell grid items-center gap-x-12 lg:grid-cols-12">
       <div className="pt-20 lg:col-span-6 lg:py-28">
         <h2 id="play-title" className="max-w-[14ch] text-h2">
-          How many laptops can you stack?
+          Can you stack everything I’ve built?
         </h2>
         <p className="mt-7 max-w-[34ch] text-lead">
-          I own three, so anything after that is borrowed. You can also put your own screenshot on my desk, and repaint
-          this whole site.
+          That’s {PILE.length} laptops, with a project on each. On the same page are the eight designs this site had before
+          this one, and a machine that puts a Z on any name you give it.
         </p>
         <p className="mt-9">
           <SiteLink href="/play" className="button">

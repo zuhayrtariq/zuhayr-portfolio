@@ -51,13 +51,13 @@ export const PAGES = {
   about: {
     title: "About",
     description:
-      "Zuhayr Tariq’s jobs, degrees and everyday tools, with answers to the questions clients ask before a first call.",
+      "How Zuhayr Tariq got from Karachi to Islamabad by way of Istanbul, on a map, with the jobs, degrees and tools along the way.",
     path: "/about",
   },
   play: {
     title: "Play",
     description:
-      "Stack as many laptops as you can, put your own screenshot on Zuhayr Tariq’s desk, or repaint the site in another colour.",
+      "Stack everything Zuhayr Tariq has built, put a Z on the name of your app, leaf through eight designs this site used to have, or repaint it.",
     path: "/play",
   },
 } satisfies Record<string, PageMetadata>;

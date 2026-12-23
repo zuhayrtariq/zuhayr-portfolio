@@ -1,4 +1,4 @@
-import AboutPage from "@/components/about-page";
+import AboutPage from "@/components/about/about-page";
 import JsonLd from "@/components/site/json-ld";
 import { PAGES, pageMetadata } from "@/lib/metadata";
 import { aboutSchema } from "@/lib/structured-data";
