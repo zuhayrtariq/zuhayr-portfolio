@@ -1,12 +1,11 @@
+import { getCase } from "@/constants/projects";
 import { SITE } from "@/constants/site";
-import { OG_SIZE } from "@/lib/og";
-import { lowerFirst } from "@/lib/utils";
+import { OG_ALT, OG_SIZE } from "@/lib/og";
 import type { Metadata } from "next";
 
 export const OPEN_GRAPH = { type: "website", locale: "en_US", siteName: SITE.name } as const;
 
-export const HOME_TITLE = `${SITE.name} | ${SITE.role}`;
-const OG_ALT = `${SITE.name}, ${lowerFirst(SITE.role)}. Anyone can take off now. I land the plane.`;
+export const HOME_TITLE = `${SITE.name}, full-stack developer`;
 
 interface PageMetadata {
   title: string;
@@ -37,6 +36,41 @@ export const pageMetadata = ({
     title: `${title} | ${SITE.name}`,
     description,
     url: path,
-    ...(!hasOwnImage && { images: { url: "/opengraph-image", ...OG_SIZE, alt: OG_ALT, type: "image/png" } }),
+    ...(!hasOwnImage && { images: { url: "/opengraph-image.jpg", ...OG_SIZE, alt: OG_ALT, type: "image/jpeg" } }),
   },
 });
+
+/** The pages below the home page. Both copies of the site have each of them, under the same title. */
+export const PAGES = {
+  work: {
+    title: "Work",
+    description:
+      "Products Zuhayr Tariq has built or led: a knowledge platform for companies, the website of a card game app, analytics, video ads, pet adoption, ticketing and more.",
+    path: "/work",
+  },
+  about: {
+    title: "About",
+    description:
+      "Zuhayr Tariq’s jobs, degrees and everyday tools, with answers to the questions clients ask before a first call.",
+    path: "/about",
+  },
+  play: {
+    title: "Play",
+    description:
+      "Stack as many laptops as you can, put your own screenshot on Zuhayr Tariq’s desk, or repaint the site in another colour.",
+    path: "/play",
+  },
+} satisfies Record<string, PageMetadata>;
+
+/** Metadata for one project's page. `hasOwnImage` is true where the route draws its own link preview. */
+export const caseMetadata = (slug: string, hasOwnImage: boolean): Metadata => {
+  const project = getCase(slug);
+  if (!project) return {};
+  return pageMetadata({
+    title: `${project.title}, ${project.kind}`,
+    description: project.summary,
+    path: `/work/${slug}`,
+    type: "article",
+    hasOwnImage,
+  });
+};

@@ -1,0 +1,184 @@
+"use client";
+
+import { SITE } from "@/constants/site";
+import { briefOf, NO_PICKS, placeBrief } from "@/lib/brief";
+import { useRef, useState, type FormEvent } from "react";
+import Planner from "./planner";
+
+const CHANNELS = [
+  { label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
+  { label: "WhatsApp", value: SITE.phone, href: SITE.whatsapp },
+  { label: "Upwork", value: "Hire me on Upwork", href: SITE.upwork },
+];
+
+type Field = "name" | "email" | "phone" | "message";
+
+/** The same rules the server applies, in FormValidator, in the order the fields are on the page. */
+const problemWith: Record<Field, (value: string) => string | undefined> = {
+  message: (value) =>
+    value.trim().length < 10
+      ? "Write a sentence or two about the project."
+      : value.length > 2000
+        ? "Use 2,000 characters or fewer."
+        : undefined,
+  name: (value) =>
+    value.trim().length < 2 ? "Enter your name." : value.length > 50 ? "Use 50 characters or fewer." : undefined,
+  email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? undefined : "Enter an email address I can reply to."),
+  phone: (value) => (value.length > 30 ? "Use 30 characters or fewer." : undefined),
+};
+
+const inputClass =
+  "mt-2 block w-full border border-transparent bg-white px-4 py-3.5 text-body text-ink placeholder:text-slate focus:outline-3 focus:outline-offset-3 focus:outline-sky aria-invalid:border-alarm";
+
+/** The contact form, and the other ways to get in touch. */
+const Contact = () => {
+  const form = useRef<HTMLFormElement>(null);
+  const [state, setState] = useState<"ready" | "sending" | "sent" | "failed">("ready");
+  const [problems, setProblems] = useState<Partial<Record<Field, string>>>({});
+  const [picks, setPicks] = useState(NO_PICKS);
+  const [message, setMessage] = useState("");
+
+  const check = (field: Field, value: string) => {
+    const problem = problemWith[field](value);
+    setProblems((current) => ({ ...current, [field]: problem }));
+    return problem;
+  };
+
+  const send = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = new FormData(event.currentTarget);
+    const wrong = (Object.keys(problemWith) as Field[]).filter((field) => check(field, String(body.get(field) ?? "")));
+    if (wrong.length) {
+      form.current?.querySelector<HTMLElement>(`[name=${wrong[0]}]`)?.focus();
+      return;
+    }
+    setState("sending");
+    const sent = await fetch("/api/send", { method: "POST", body }).then(
+      (response) => response.ok,
+      () => false
+    );
+    setState(sent ? "sent" : "failed");
+    if (!sent) return;
+    setPicks(NO_PICKS);
+    setMessage("");
+  };
+
+  const field = (name: Field) => ({
+    name,
+    id: `contact-${name}`,
+    className: inputClass,
+    "aria-invalid": problems[name] ? true : undefined,
+    "aria-describedby": problems[name] ? `contact-${name}-problem` : undefined,
+    // A field is only checked again as it is corrected, so nobody is told off while still typing.
+    onChange: (event: { target: { value: string } }) => problems[name] && check(name, event.target.value),
+  });
+
+  const problem = (name: Field) =>
+    problems[name] && (
+      <p id={`contact-${name}-problem`} className="mt-2 text-small font-semibold text-[#ffb4a8]">
+        {problems[name]}
+      </p>
+    );
+
+  return (
+    <section id="contact" aria-labelledby="contact-title" className="bg-ink text-white">
+      <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+        <div className="lg:col-span-5">
+          <h2 id="contact-title" className="text-h2">
+            What do you need built?
+          </h2>
+          <p className="mt-7 max-w-[36ch] text-lead">
+            Press what fits and the first lines of your message write themselves. Add the rest in your own words. I’ll
+            write back with how I would build it.
+          </p>
+          <dl className="mt-10 grid gap-5">
+            {CHANNELS.map(({ label, value, href }) => (
+              <div key={label}>
+                <dt className="text-small text-sky">{label}</dt>
+                <dd>
+                  <a
+                    href={href}
+                    {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                    className="link inline-block py-1 font-semibold"
+                  >
+                    {value}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="lg:col-span-7">
+          {state === "sent" ? (
+            <div role="status">
+              <h3 className="text-h3">Your message is on its way to me</h3>
+              <p className="mt-4 max-w-[46ch]">I’ll reply to the email address you gave, usually the same day.</p>
+              <button type="button" onClick={() => setState("ready")} className="link mt-6 py-2 font-semibold">
+                Write another message
+              </button>
+            </div>
+          ) : (
+            <form ref={form} onSubmit={send} noValidate className="grid gap-6">
+              <Planner
+                picks={picks}
+                onChange={(next) => {
+                  setMessage(placeBrief(message, briefOf(picks), briefOf(next)));
+                  setPicks(next);
+                }}
+              />
+              <div>
+                <label htmlFor="contact-message">Your message</label>
+                <textarea
+                  {...field("message")}
+                  value={message}
+                  onChange={(event) => {
+                    setMessage(event.target.value);
+                    if (problems.message) check("message", event.target.value);
+                  }}
+                  rows={6}
+                  required
+                  placeholder="What should it do, and who is it for?"
+                />
+                {problem("message")}
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name">Your name</label>
+                  <input {...field("name")} autoComplete="name" required />
+                  {problem("name")}
+                </div>
+                <div>
+                  <label htmlFor="contact-email">Email</label>
+                  <input {...field("email")} type="email" autoComplete="email" spellCheck={false} required />
+                  {problem("email")}
+                </div>
+              </div>
+              <div>
+                <label htmlFor="contact-phone">Phone or WhatsApp (optional)</label>
+                <input {...field("phone")} type="tel" autoComplete="tel" />
+                {problem("phone")}
+              </div>
+              {state === "failed" && (
+                <p role="alert" className="text-[#ffb4a8]">
+                  Your message could not be sent. Try again, or email me at {SITE.email}.
+                </p>
+              )}
+              <div>
+                <button
+                  type="submit"
+                  disabled={state === "sending"}
+                  className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-sky)]"
+                >
+                  {state === "sending" ? "Sending…" : "Send message"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Contact;

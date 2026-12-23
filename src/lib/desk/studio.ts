@@ -1,0 +1,184 @@
+import {
+  BackSide,
+  Color,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  NoToneMapping,
+  PCFShadowMap,
+  PlaneGeometry,
+  PMREMGenerator,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  Vector3,
+  WebGLRenderer,
+  type Texture,
+} from "three";
+import {
+  createKeyboard,
+  createLamp,
+  createLaptop,
+  createMini,
+  createMonitor,
+  createMouse,
+  createMug,
+  createNotebook,
+  createPlant,
+  createTable,
+  DESK,
+  type Paints,
+} from "./parts";
+
+/** Where the main light stands, seen from the middle of the desk. The baked shadows use it too. */
+export const SUN = new Vector3(-7, 12, 9);
+
+/** The plane that carries the baked shadows reaches a little past the table on every side. */
+export const SHADOW_SIZE = { width: DESK.width, depth: DESK.depth };
+
+export interface Desk {
+  group: Group;
+  /** The five screens, in the order the opening visits them. */
+  screens: Mesh[];
+}
+
+/** Zuhayr's desk: a Mac mini, two monitors and three laptops, and what ends up around them. */
+export const createDesk = (paints: Paints): Desk => {
+  const group = new Group();
+  const left = createMonitor(paints);
+  left.group.position.set(-3.35, 0, -2.1);
+  left.group.rotation.y = 0.16;
+  const right = createMonitor(paints);
+  right.group.position.set(3.05, 0, -2.1);
+  right.group.rotation.y = -0.16;
+
+  const front = createLaptop(paints, 112);
+  front.group.position.set(-3.5, 0, 1.75);
+  front.group.rotation.y = 0.2;
+  const side = createLaptop(paints, 108);
+  side.group.position.set(7.7, 0, 0.1);
+  side.group.rotation.y = -0.42;
+  const far = createLaptop(paints, 110);
+  far.group.position.set(-7.9, 0, 0.0);
+  far.group.rotation.y = 0.46;
+
+  const keyboard = createKeyboard(paints);
+  keyboard.position.set(1.7, 0, 1.75);
+  const mouse = createMouse(paints);
+  mouse.position.set(3.95, 0, 1.8);
+  mouse.rotation.y = -0.12;
+  const mini = createMini(paints);
+  mini.position.set(-0.1, 0, -2.5);
+  const mug = createMug(paints);
+  mug.position.set(5.5, 0, 2.6);
+  mug.rotation.y = -0.7;
+  const lamp = createLamp(paints);
+  lamp.position.set(-9.2, 0, -3.0);
+  lamp.rotation.y = -0.35;
+  const plant = createPlant(paints);
+  plant.position.set(8.9, 0, -3.1);
+  const notebook = createNotebook(paints);
+  notebook.position.set(-6.3, 0, 2.9);
+  notebook.rotation.y = 0.3;
+
+  group.add(
+    createTable(paints),
+    left.group,
+    right.group,
+    front.group,
+    side.group,
+    far.group,
+    keyboard,
+    mouse,
+    mini,
+    mug,
+    lamp,
+    plant,
+    notebook
+  );
+  return { group, screens: [left.screen, right.screen, side.screen, front.screen, far.screen] };
+};
+
+/** What the room gives back to the objects in it: a pale ceiling, a blue floor and two large soft windows. */
+const createSurroundings = (renderer: WebGLRenderer) => {
+  const scene = new Scene();
+  const dome = new Mesh(
+    new SphereGeometry(40, 32, 16),
+    new ShaderMaterial({
+      side: BackSide,
+      uniforms: { above: { value: new Color("#eaf2ff") }, below: { value: new Color("#8fb4f2") } },
+      vertexShader: "varying float h; void main() { h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader:
+        "varying float h; uniform vec3 above; uniform vec3 below; void main() { gl_FragColor = vec4(mix(below, above, smoothstep(-0.4, 0.7, h)), 1.0); }",
+    })
+  );
+  scene.add(dome);
+  const pane = (width: number, height: number, strength: number, position: [number, number, number]) => {
+    const light = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ color: new Color(strength, strength, strength) }));
+    light.position.set(...position);
+    light.lookAt(0, 0, 0);
+    scene.add(light);
+  };
+  pane(16, 12, 7, [-16, 16, 10]);
+  pane(6, 18, 4, [20, 8, 6]);
+  const generator = new PMREMGenerator(renderer);
+  const surroundings = generator.fromScene(scene, 0.02).texture;
+  generator.dispose();
+  return surroundings;
+};
+
+/** A renderer on a clear canvas, and a scene lit the way the desk is. */
+export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach = 12, preserve = false } = {}) => {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: preserve, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, pixelRatio));
+  renderer.setClearColor(0, 0);
+  renderer.toneMapping = NoToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+
+  const scene = new Scene();
+  scene.environment = createSurroundings(renderer);
+  scene.environmentIntensity = 0.5;
+  scene.add(new HemisphereLight("#ffffff", "#8fb0ee", 0.3));
+  const sun = new DirectionalLight("#fffdf8", 1.7);
+  sun.position.copy(SUN).multiplyScalar(1.4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 50 });
+  sun.shadow.radius = 5;
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun, sun.target);
+
+  return {
+    renderer,
+    scene,
+    sun,
+    /** Frees everything the scene put on the graphics card. */
+    dispose: () => {
+      scene.traverse((object) => {
+        if (!(object instanceof Mesh)) return;
+        object.geometry.dispose();
+        for (const material of [object.material].flat()) {
+          material.map?.dispose();
+          material.dispose();
+        }
+      });
+      scene.environment?.dispose();
+      renderer.dispose();
+    },
+  };
+};
+
+/** The baked shadows, lying on the table. */
+export const createShadows = (texture: Texture) => {
+  const plane = new Mesh(
+    new PlaneGeometry(SHADOW_SIZE.width, SHADOW_SIZE.depth),
+    new MeshBasicMaterial({ color: "#16296f", alphaMap: texture, transparent: true, depthWrite: false, toneMapped: false })
+  );
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.y = 0.003;
+  return plane;
+};

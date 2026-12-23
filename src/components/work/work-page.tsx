@@ -1,0 +1,66 @@
+import { SiteLink } from "@/components/site/audience";
+import { CASES, OTHERS } from "@/constants/projects";
+import { SITE } from "@/constants/site";
+import type { Audience } from "@/lib/audience";
+import Image from "next/image";
+import ProjectRows from "./project-rows";
+
+/** Every project. Those with a page are bands of their own colour, each with the product on a laptop. */
+const WorkPage = ({ audience }: { audience: Audience }) => (
+  <main id="main">
+    <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20">
+      <h1 className="text-h1">Work</h1>
+      <p className="mt-6 max-w-[40ch] text-lead">
+        Products I’ve built or led. Most of them are live, so you can open them and try them.
+      </p>
+    </div>
+
+    <ul>
+      {CASES.map((project) => (
+        <li key={project.slug} style={{ background: project.ground, color: project.text }}>
+          <SiteLink
+            href={`/work/${project.slug}`}
+            className="group shell relative block overflow-clip focus-visible:outline-offset-[-6px]"
+          >
+            <div className="grid gap-x-12 lg:min-h-80 lg:grid-cols-12 lg:items-center">
+              <div className="pt-12 pb-6 lg:col-span-7 lg:py-14">
+                <h2 className="text-h2">{project.title}</h2>
+                <p className="mt-4 max-w-[48ch]">{project.summary}</p>
+              </div>
+              {project.image && (
+                <Image
+                  src={`/desk/${project.slug}.webp`}
+                  alt=""
+                  width={1500}
+                  height={1120}
+                  sizes="(min-width: 1024px) 38vw, 100vw"
+                  className="mx-auto -mb-[16%] w-full max-w-140 lg:absolute lg:top-2 lg:right-[clamp(0px,2.4vw,40px)] lg:mb-0 lg:w-[38%] lg:max-w-none lg:transition-transform lg:duration-500 lg:ease-out lg:group-hover:-translate-y-4 lg:group-focus-visible:-translate-y-4"
+                />
+              )}
+            </div>
+          </SiteLink>
+        </li>
+      ))}
+    </ul>
+
+    <section aria-labelledby="others-title" className="bg-white">
+      <div className="shell py-20 lg:py-28">
+        <h2 id="others-title" className="mb-12 text-h2">
+          Also mine
+        </h2>
+        <ProjectRows projects={OTHERS} audience={audience} />
+        {audience === "direct" && (
+          <p className="border-t border-ink/25 pt-8">
+            The practice projects I learned with are{" "}
+            <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+              on my GitHub
+            </a>
+            .
+          </p>
+        )}
+      </div>
+    </section>
+  </main>
+);
+
+export default WorkPage;

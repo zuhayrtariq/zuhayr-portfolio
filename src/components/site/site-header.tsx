@@ -1,127 +1,66 @@
 "use client";
 
-import Sign from "@/components/ui/sign";
+import { SiteLink, useAudience } from "@/components/site/audience";
 import { NAV_LINKS } from "@/constants/site";
-import { cn } from "@/lib/utils";
-import { MenuIcon, XIcon } from "lucide-react";
-import Link from "next/link";
+import { barePath } from "@/lib/audience";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
-const HEADER_HEIGHT = 80;
-
+/** Sits on the page at the top, then stays out of the way until the visitor scrolls back up. */
 const SiteHeader = () => {
-  const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  /** Pages that open on a dark picture, where the bar starts out clear with light type. */
-  const overDark = pathname === "/" || pathname.startsWith("/talk");
-
-  // On the home page the bar stays clear over the whole flight, which holds the screen while
-  // it plays. Past it, it steps out of the way while reading down and returns on the first
-  // scroll up. With reduced motion the flight is a still that scrolls away like any page, so
-  // the bar turns solid as soon as words start to pass under it.
-  useEffect(() => {
-    const held = pathname === "/" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hero = held ? document.querySelector('section[aria-labelledby="hero-title"]') : null;
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const past = hero ? hero.getBoundingClientRect().bottom <= HEADER_HEIGHT : y > 24;
-      setScrolled(past);
-      if (Math.abs(y - last) > 6) {
-        setHidden(past && y > last);
-        last = y;
-      }
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [pathname]);
+  const upwork = useAudience() === "upwork";
+  const path = barePath(usePathname());
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+    let last = scrollY;
+    // A reload part of the way down a page keeps its place there.
+    if (last >= 80) header.current!.dataset.state = "hidden";
+    const update = () => {
+      const y = scrollY;
+      if (Math.abs(y - last) < 6) return;
+      header.current!.dataset.state = y < 80 ? "top" : y < last ? "shown" : "hidden";
+      last = y;
+    };
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, []);
 
-  const solid = scrolled || open;
+  const contact = upwork ? "Message me" : "Write to me";
 
   return (
     <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[background-color,translate,box-shadow] duration-500 ease-[var(--ease-lights)] focus-within:translate-y-0",
-        solid
-          ? "on-cloud bg-cloud/92 shadow-[0_1px_0_rgb(7_18_51/0.1)] backdrop-blur-md"
-          : overDark
-            ? "on-night [text-shadow:0_1px_14px_rgb(7_18_51/0.6)]"
-            : "on-cloud",
-        hidden && !open && "-translate-y-full"
-      )}
+      ref={header}
+      data-state="top"
+      className="fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-300 ease-out focus-within:translate-y-0! data-[state=hidden]:-translate-y-full data-[state=hidden]:bg-ink data-[state=hidden]:text-white data-[state=shown]:bg-ink data-[state=shown]:text-white"
     >
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-sun focus:px-3 focus:py-2 focus:text-night"
+        className="absolute left-4 top-3 -translate-y-24 bg-white px-4 py-2 font-semibold text-ink focus:translate-y-0"
       >
-        Skip to content
+        Skip to the page
       </a>
-      <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-[clamp(20px,4vw,64px)] md:h-20">
-        <Link
-          href="/"
-          className="flex items-center gap-3 whitespace-nowrap font-display text-[19px] font-extrabold leading-none tracking-[-0.02em] font-stretch-[130%]"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- the favicon's own drawing, from scripts/build-avatar.mjs */}
-          <img src="/images/avatar-mark.webp" alt="" width={32} height={32} decoding="async" className="size-8" />
-          Zuhayr Tariq
-        </Link>
-
-        <nav aria-label="Main" className="hidden items-center gap-8 whitespace-nowrap lg:flex">
-          {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="link-underline text-ui decoration-transparent">
-              {link.name}
-            </Link>
+      <div className="shell flex h-18 items-center justify-between gap-3">
+        <SiteLink href="/" className="-my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem]">
+          {/* A phone has room for one name next to the pages. */}
+          Zuhayr<span className="max-sm:sr-only"> Tariq</span>
+        </SiteLink>
+        <nav aria-label="Pages" className="flex items-center gap-3 whitespace-nowrap text-small font-semibold min-[375px]:gap-4 sm:gap-9 sm:text-body">
+          {NAV_LINKS.map(({ name, href }) => (
+            <SiteLink
+              key={href}
+              href={href}
+              aria-current={path === href ? "page" : undefined}
+              className="py-3 decoration-2 underline-offset-[0.35em] hover:underline aria-[current]:underline"
+            >
+              {name}
+            </SiteLink>
           ))}
-          <Sign href="/#contact" className="h-11 [&>span:last-child]:w-11">
-            Start a project
-          </Sign>
+          <SiteLink href="/#contact" className="py-3 decoration-2 underline-offset-[0.35em] hover:underline">
+            {contact}
+          </SiteLink>
         </nav>
-
-        <button
-          type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <XIcon className="size-6" /> : <MenuIcon className="size-6" />}
-        </button>
       </div>
-
-      <nav id="mobile-nav" aria-label="Mobile" className={cn("px-[clamp(20px,4vw,64px)] pb-8 lg:hidden", open ? "block" : "hidden")}>
-        <ul className="flex flex-col">
-          {NAV_LINKS.map((link) => (
-            <li key={link.href} className="border-t">
-              <Link
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="flex h-14 items-center font-display text-[26px] font-extrabold tracking-[-0.02em] font-stretch-[130%]"
-              >
-                {link.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <span onClick={() => setOpen(false)} className="mt-5 block">
-          <Sign href="/#contact">Start a project</Sign>
-        </span>
-      </nav>
     </header>
   );
 };

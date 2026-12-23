@@ -1,10 +1,10 @@
 export const SITE = {
   name: "Zuhayr Tariq",
-  role: "Full-stack web and AI developer",
+  role: "Full-stack developer",
   // Vercel serves www and redirects the bare domain to it.
   url: "https://www.zuhayrr.com",
   description:
-    "Zuhayr Tariq is a full-stack web and AI developer. You describe the product, he builds it, and it goes live on the agreed date. Top Rated Plus on Upwork.",
+    "Zuhayr Tariq is a full-stack developer in Islamabad who builds whole products: the web app, the API, the database, payments and sign-in. Top Rated Plus on Upwork.",
   email: "zuhayrtariq4@gmail.com",
   phone: "+92 304 1420123",
   whatsapp: "https://wa.link/vk5n28",
@@ -15,10 +15,10 @@ export const SITE = {
 };
 
 export const NAV_LINKS = [
-  { name: "Work", href: "/#work" },
-  { name: "Record", href: "/#record" },
-  { name: "Experience", href: "/#experience" },
-  { name: "Talk to me", href: "/talk" },
+  { name: "Work", href: "/work" },
+  { name: "About", href: "/about" },
+  { name: "Play", href: "/play" },
 ];
 
-export const askAiHref = (question: string) => `/talk?q=${encodeURIComponent(question)}`;
+/** What the main button says to each audience. It is the same everywhere it appears. */
+export const HIRE_LABEL = { direct: "Write to me", upwork: "Message me on Upwork" } as const;

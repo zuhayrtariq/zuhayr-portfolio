@@ -1,4 +1,5 @@
 import { NewMessageEmail } from "@/components/email-template";
+import { SITE } from "@/constants/site";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { FormValidator } from "@/lib/validators/form";
 import { Resend } from "resend";
@@ -34,9 +35,9 @@ export async function POST(req: Request) {
     const resend = new Resend(apiKey);
     const { data, error } = await resend.emails.send({
       from: `${displayName} <zuhayr@resend.dev>`,
-      to: ["zuhayrtariq4@gmail.com"],
+      to: [SITE.email],
       replyTo: email,
-      subject: "New Mail From Portfolio",
+      subject: `${displayName} wrote to you from your portfolio`,
       react: NewMessageEmail({ name, email, phone, message }),
     });
 

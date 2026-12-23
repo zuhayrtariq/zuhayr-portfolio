@@ -1,4 +1,4 @@
-import HomeSection from "@/components/sections/home-section";
+import Home from "@/components/home/home";
 import JsonLd from "@/components/site/json-ld";
 import { profileSchema } from "@/lib/structured-data";
 import type { Metadata } from "next";
@@ -7,13 +7,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const Home = () => {
+export default function HomePage() {
   return (
-    <main id="main">
+    <>
       <JsonLd data={profileSchema} />
-      <HomeSection />
-    </main>
+      <Home audience="direct" />
+    </>
   );
-};
-
-export default Home;
+}

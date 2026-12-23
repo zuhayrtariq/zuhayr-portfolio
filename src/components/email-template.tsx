@@ -1,16 +1,4 @@
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Hr,
-  Html,
-  Preview,
-  Row,
-  Section,
-  Text,
-} from "@react-email/components";
-import * as React from "react";
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "@react-email/components";
 
 interface NewMessageEmailProps {
   name: string;
@@ -19,99 +7,25 @@ interface NewMessageEmailProps {
   message: string;
 }
 
-export const NewMessageEmail = ({
-  name,
-  email,
-  message,
-  phone,
-}: NewMessageEmailProps) => {
-  const previewText = `New message from ${name}`;
+/** What arrives when someone sends the contact form. Replying to it goes to them. */
+export const NewMessageEmail = ({ name, email, phone, message }: NewMessageEmailProps) => (
+  <Html lang="en">
+    <Head />
+    <Body style={{ backgroundColor: "#ffffff", color: "#0b1440", fontFamily: "Helvetica, Arial, sans-serif" }}>
+      <Preview>{message.slice(0, 120)}</Preview>
+      <Container style={{ maxWidth: "580px", margin: "0 auto", padding: "24px 0 40px" }}>
+        <Section>
+          <Text style={{ ...text, whiteSpace: "pre-wrap" }}>{message}</Text>
+        </Section>
+        <Hr style={{ borderColor: "#c8cede", margin: "28px 0 20px" }} />
+        <Section>
+          <Text style={{ ...text, fontWeight: 700 }}>{name}</Text>
+          <Text style={text}>{email}</Text>
+          {phone && <Text style={text}>{phone}</Text>}
+        </Section>
+      </Container>
+    </Body>
+  </Html>
+);
 
-  return (
-    <Html>
-      <Head />
-
-      <Body style={main}>
-        <Preview>{previewText}</Preview>
-        <Container style={container}>
-          <Section style={{ paddingBottom: "20px" }}>
-            <Row>
-              <Text style={heading}>Here&apos;s what {name} wrote</Text>
-              <Text style={review}>{message}</Text>
-              <Text style={paragraph}>
-                This email was sent to you by your portfolio.
-              </Text>
-
-              <Button style={button} href="https://zuhayrr.com">
-                Open Portfolio
-              </Button>
-            </Row>
-          </Section>
-
-          <Hr style={hr} />
-
-          <Section>
-            <Row>
-              <Text style={{ ...paragraph, fontWeight: "700" }}>
-                Contact Information
-              </Text>
-              <Text>Email: {email}</Text>
-              <Text>Contact No.: {phone}</Text>
-            </Row>
-          </Section>
-        </Container>
-      </Body>
-    </Html>
-  );
-};
-
-export default NewMessageEmail;
-
-const main = {
-  backgroundColor: "#ffffff",
-  fontFamily:
-    '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif',
-};
-
-const container = {
-  margin: "0 auto",
-  padding: "20px 0 48px",
-  width: "580px",
-  maxWidth: "100%",
-};
-
-const heading = {
-  fontSize: "32px",
-  lineHeight: "1.3",
-  fontWeight: "700",
-  color: "#484848",
-};
-
-const paragraph = {
-  fontSize: "18px",
-  lineHeight: "1.4",
-  color: "#484848",
-};
-
-const review = {
-  ...paragraph,
-  padding: "24px",
-  backgroundColor: "#f2f3f3",
-  borderRadius: "4px",
-};
-
-const button = {
-  backgroundColor: "#ff5a5f",
-  borderRadius: "3px",
-  color: "#fff",
-  fontSize: "18px",
-  padding: "19px 30px",
-  textDecoration: "none",
-  textAlign: "center" as const,
-  display: "block",
-};
-
-const hr = {
-  borderColor: "#cccccc",
-  margin: "20px 0",
-};
+const text = { fontSize: "17px", lineHeight: "1.5", margin: 0 };

@@ -1,107 +1,92 @@
-# Design: "I land the plane"
+# Design
 
-## Brief
-- **Subject:** Zuhayr Tariq is a full-stack web and AI developer. In 2026 anyone can get a demo out of a prompt, so the page has to answer one question: why hire him? His answer is delivery. He finishes, on the date agreed.
-- **Audience:** founders and product teams who opened a shared link from a proposal, a DM or WhatsApp, deciding in under a minute whether to write to him.
-- **Primary job:** make the delivery claim impossible to miss, prove it with shipped work and a checkable record, and get a project brief into the contact form.
-- **Pinned by the client:** real 3D, a wow in the first second, nothing that reads as a generated template. Earlier directions were rejected for that reason (see the end of this file).
+## The idea
 
-## Concept
-Everyone in software says "ship" and "launch". This page uses the older metaphor underneath them: **anyone can take off now; landing is the job.**
+**Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The first six screens are one flight, drawn live and flown by the scroll:
+The home page opens on Zuhayr's desk in 3D, with the things that are really on it: a Mac mini, two monitors and three laptops. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-1. Dawn. A paper plane (the prompt, the demo) floats over a sea of cloud. It leans toward the pointer.
-2. It dips into the cloud, the frame goes white, and what comes out the top is an airliner in the page's own livery.
-3. Cruise in full daylight.
-4. Descent through the cloud into dusk. Under it, an airport: approach lights running in, a town beyond.
-5. Wheels down, touchdown, roll out.
+The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site can relax. There is a chat to ask things in, a planner that writes the first lines of a message, and a Play page.
 
-The four steps of a project (Brief, Build, Updates, Launch) arrive on plates as their part of the flight goes by. Everything after the flight borrows one object each from an airport, and each object was chosen because it already does the job the section needs:
+## Who it is for
 
-| Section | Object | Why that object |
-| --- | --- | --- |
-| Work | Arrivals board (split-flap) | A list of things that have landed, each with a status. |
-| Why hire me | Before-landing checklist | The parts of a product a prompt skips are literally a checklist. |
-| Record | Six cockpit instruments | Numbers you read at a glance, not claims. |
-| Describe it | Flight plan | The AI drafts a plan before anything flies. |
-| Experience | Route with stops | Six employers in order; this content really is a sequence. |
-| Contact | Boarding pass | A form with a destination, and a stub with the other ways in. |
-
-Only the flight is spectacle. The sections under it are flat colour and type.
+Founders and product teams who opened a link and will decide in a minute or two whether to write. Many arrive from an Upwork proposal, so there are two copies of the site: the normal one, and `/upwork`, which has no way to make contact except through Upwork. `npm run check` tests that promise.
 
 ## Colour
-Four colours, used as whole grounds. No dark-mode-with-one-accent, no gradients as decoration.
 
-| Name | Hex | Role |
+The site itself has five colours. Every other colour on it belongs to a product.
+
+| Name | Value | Used for |
 | --- | --- | --- |
-| Cobalt | `#1838DC` | The sky at altitude. Ground for the checklist and contact sections, links and focus on light grounds. |
-| Cloud | `#F1F5FA` | The light ground: record, route, FAQ, the paper of the checklist and the boarding pass. |
-| Night | `#071233` | The dark ground: arrivals board, flight plan, footer, plates over the flight. Text on Cloud. |
-| Sun | `#FFCE1F` | Airport wayfinding yellow. Only for things that say "this way": the Sign buttons, plate headers, instrument needles, LIVE. |
+| Sky | `#a8cbff` | The ground of the site, taken from the sky in Zuhayr's portrait |
+| Haze | `#dbe9ff` | Quiet sections |
+| Blue | `#1f3fe0` | How a project goes, the timeline bars |
+| Ink | `#0b1440` | Text, the main button, the contact section |
+| White | `#ffffff` | Lists |
 
-A section sets `.on-cloud`, `.on-cobalt` or `.on-night`, which rebinds `--color-caption`, `--color-fog`, `--color-backdrop` and `--color-signal`, so components never ask which ground they are on. Product screenshots and brand logos keep their own colours.
+A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`.
 
-The 3D scene uses the same palette: cloud shadows are cobalt-tinted at every time of day, the livery is white, cobalt and sun.
+A visitor can repaint Sky and Haze on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Ink. A new use of either colour has to go through `--color-sky` or `--color-haze`, or it will stay blue.
 
 ## Type
-- **Anybody** (variable width axis) for headlines, set wide and heavy (`font-stretch: 135%`, 800) like a name painted along a fuselage. Sentence case, tight tracking.
-- **B612** for body and interface. It was drawn for Airbus cockpit displays, which is why it is here; it also happens to be very legible small.
-- **B612 Mono** only where characters sit in cells or columns: the split-flap board, instrument scales, dates on the route.
 
-No all-caps labels, no eyebrow above every heading, no single coloured word in a headline.
+Special Gothic Expanded One for headings and Special Gothic for everything else. Headings are sentence case. Body text is 19px and lines stay under about 65 characters.
 
-## Layout
-Left-aligned throughout, on a 1680px maximum with fluid side padding.
+## The desk
 
-```
-FLIGHT (sticky, 6.4 screens of scroll)
-+--------------------------------------------------------------+
-| Zuhayr Tariq                Work Record Experience [Start ↗] |
-|                                                              |
-| Anyone can                                                   |
-| take off now.                         ___                    |
-| I land the plane.                 ___/__/  <- aircraft,      |
-| I'm Zuhayr Tariq, ...                         right of centre |
-| [Start a project ↗]  See what has landed                     |
-|                                                              |
-| proof line                          [ avatar: captions     ] |
-|                                     [ Ask the captain  Ask ] |
-+--------------------------------------------------------------+
-  after the hero: one plate bottom-left, route strip bottom-right
+Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are no model files.
 
-SECTIONS: heading left, one object, nothing else
-+--------------------------------------------------------------+
-| Landed, and live.                         short paragraph    |
-| [ S T A R L I N G   M X | ENTERPRISE AI PLATFORM | L I V E ] |
-| [ Y I P                 | PET ADOPTION PLATFORM  | L I V E ] |
-| chosen product: text left, live site in a browser, right     |
-+--------------------------------------------------------------+
-```
+- `parts.ts` makes the objects and `studio.ts` puts them on the table and lights them. Units are decimetres.
+- `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
+- `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
+- `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the desk or a screenshot.
 
-On a phone the aircraft moves to the lower half of the frame, plates sit under the header, and the board keeps two columns (product, status).
+With reduced motion turned on, without JavaScript or without WebGL, the still stays and the five products are a list under it.
 
-## Motion
-- **One orchestrated moment:** the flight. It is scroll-linked, so it never plays at anyone.
-- **Three small arrivals**, each once: the board's flaps turn to their text, the instrument needles swing up, the footer's approach lights run.
-- Everything else is still. No fade-and-rise on sections, no hover effects on cards.
-- `prefers-reduced-motion`: the flight is not pinned, the plates are an ordinary list under a still of the first frame, flaps and needles are simply in place.
+## The chat
 
-## The scene (`src/components/flight/scene.ts`)
-Plain three.js, one canvas, four passes through one camera: a ray-marched sky, ground and cloud layer at about half resolution; the airport's lamps as points; the aircraft; a veil of cloud while the camera is inside the layer. Distances are kilometres. The flight plan (altitude, pitch, heading, sun, time of day) is a set of keyframe tables at the top of the file.
+`/api/chat` answers from the facts in `src/constants` and nothing else. It tries Claude, then OpenAI, and if neither has a key or an answer, it picks the closest answer that is already written on the site. The suggested questions never call a model. The panel says that an AI writes the answers.
 
-- It loads in its own chunk after the page is interactive, only on a real GPU (`src/lib/gpu.ts`), and stops drawing off screen or in a background tab.
-- It measures its own frame time for the first moments and lowers the cloud's resolution and step count if the machine is struggling.
-- Without WebGL the stage is a painted gradient and a flat paper plane; the words are identical.
+On the Upwork copy, `contact-guard.ts` also takes any address, number or link out of an answer before it is sent.
 
-## Rules for adding to this page
-- A new section gets one airport object, and only if that object does the section's job. Otherwise it is plain type on a ground.
-- Sun yellow means "this way". Do not use it for emphasis.
-- Every number on the page has to be checkable (Upwork profile, the live products).
+## Pages
 
-## Directions already tried and rejected by the client
-1. **"The Interview":** a quiet editorial layout with an AI avatar. Read as basic.
-2. **"Made of light":** near-black ground, one ember-orange accent, condensed serif, his name lit from behind by a WebGL lamp, bento tiles for the record. Read as AI-generic: it is the most common generated look there is.
-3. Variations on 2 (3D bust, globe, spotlight cards, lanyard badge). More effects on the same template did not change the verdict.
+| Page | What it is for |
+| --- | --- |
+| `/` | The desk, smaller projects, clients, how a project goes, who Zuhayr is, the way into Play, contact |
+| `/work` | Every project |
+| `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page |
+| `/about` | Jobs, degrees, tools and the questions clients ask |
+| `/play` | A game about stacking laptops, a tool that puts your screenshot on the desk, and the six colours |
 
-What changed this time is the idea, not the effects: the page is about one sentence, and the 3D is that sentence.
+The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
+
+## Rules
+
+These keep the site from looking or reading like a template.
+
+- No small label above a heading, no numbered sections, no all-caps labels, no arrows on links.
+- No grid of matching rounded cards, no gradient text, no glass, no glow, no coloured stripe down the side of a box.
+- Nothing fades up as it enters the window.
+- Say what a thing is. No "not this but that", no slogans at the end of a paragraph, no dashes joining sentences.
+- Every number can be checked, by a link or on a public profile. Reviews are word for word, with "…" where a sentence is left out.
+- A button says what it does, in the same words everywhere.
+
+## What was used
+
+- [three.js](https://threejs.org) for the desk and the game, [Motion](https://motion.dev) for small movements, [Base UI](https://base-ui.com) for the chat window, the toggles and the colour picker, and the [AI SDK](https://ai-sdk.dev) for the chat.
+- [threejs-skills](https://github.com/cloudai-x/threejs-skills) for light, shadow and speed, and [ResumeSkills](https://github.com/Paramchoudhary/ResumeSkills) for the CV.
+- [Impeccable](https://github.com/pbakaus/impeccable) and Anthropic's [frontend-design](https://github.com/anthropics/skills) for direction and critique. `npx impeccable detect <url>` checks a running page.
+- [Emil Kowalski's skills](https://github.com/emilkowalski/skills) for motion.
+- Vercel's [web-design-guidelines](https://github.com/vercel-labs/agent-skills) for accessibility and forms.
+- [Humanizer](https://github.com/blader/humanizer), [stop-slop](https://github.com/hardikpandya/stop-slop) and [taste-skill](https://github.com/Leonxlnx/taste-skill) for the writing.
+
+## Directions already tried and turned down
+
+All of them are in the git history. The lesson from them is that the picture has to be Zuhayr's own work, and that no single product should stand for all of it.
+
+1. **"The Interview".** A quiet editorial layout with an avatar. It read as basic.
+2. **"Made of light".** A near-black ground, one orange accent and a name lit by a WebGL lamp. It read as generated.
+3. **"I land the plane".** The page as a flight, with an arrivals board and a boarding pass. The aeroplane theme was not liked.
+4. **The workspace.** A coder's windows, first on green and then on blue, with a chat, a cloned voice and a tool that drafted a product from a prompt. Blue stayed.
+5. **One product taken apart.** The opening was Yip in four layers, with nothing to use or play with. It gave one product most of the site.
