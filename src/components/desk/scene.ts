@@ -49,8 +49,8 @@ export interface DeskScene {
   /** Sets which stop to look from. 0 is the whole desk, 1 the first screen. */
   goTo: (progress: number, now?: boolean) => void;
   lean: (x: number, y: number) => void;
-  /** The number of the screen under a point of the window, if there is one. */
-  screenAt: (x: number, y: number) => number | undefined;
+  /** What is under a point of the window, if it does something: a screen, by its number, or the photo. */
+  thingAt: (x: number, y: number) => number | "photo" | undefined;
   resize: () => void;
   setActive: (active: boolean) => void;
   dispose: () => void;
@@ -64,16 +64,18 @@ export const createDeskScene = async (
 ): Promise<DeskScene> => {
   const { renderer, scene, sun, dispose } = createStudio(canvas);
   const camera = new PerspectiveCamera();
-  const { group, screens } = createDesk(createPaints());
+  const { group, screens, photo } = createDesk(createPaints());
   scene.add(group);
 
   const measure = (): Stage => ({ width: canvas.clientWidth, height: canvas.clientHeight, unit });
   let stage = measure();
-  const [shadows, ...textures] = await Promise.all([
+  const [shadows, print, ...textures] = await Promise.all([
     new TextureLoader().loadAsync("/desk/shadows.webp"),
+    loadPicture("/images/zuhayr-paris.jpg", true),
     ...pictures.map((src) => loadPicture(src, isNarrow(stage))),
   ]);
   scene.add(createShadows(shadows));
+  show(photo, print);
   textures.forEach((texture, index) => {
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     show(screens[index], texture);
@@ -142,9 +144,10 @@ export const createDeskScene = async (
       goal.x = x;
       goal.y = y;
     },
-    screenAt: (x, y) => {
+    thingAt: (x, y) => {
       ray.setFromCamera(new Vector2((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2), camera);
       const hit = ray.intersectObjects(scene.children, true).find(({ object }) => !(object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.alphaMap));
+      if (hit?.object === photo) return "photo";
       const index = hit ? screens.indexOf(hit.object as Mesh) : -1;
       return index < 0 ? undefined : index;
     },

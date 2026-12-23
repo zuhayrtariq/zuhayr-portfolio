@@ -4,9 +4,11 @@
 
 **Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The home page opens on Zuhayr's desk in 3D, with the things that are really on it: a Mac mini, two monitors and three laptops. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
+The home page opens on Zuhayr's desk in 3D, with the things that are really on it: a Mac mini, two monitors and three laptops. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site can relax. There is a chat to ask things in, a planner that writes the first lines of a message, and a Play page.
+The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site is about a person, and says so in the first person. There is a story on a map, a chat to ask things in, a planner that writes the first lines of a message, and a Play page that could only be this one.
+
+Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
 ## Who it is for
 
@@ -14,29 +16,35 @@ Founders and product teams who opened a link and will decide in a minute or two 
 
 ## Colour
 
-The site itself has five colours. Every other colour on it belongs to a product.
+The colours are those of a hand-painted shop sign. The site itself has seven. Every other colour on it belongs to a product.
 
-| Name | Value | Used for |
-| --- | --- | --- |
-| Sky | `#a8cbff` | The ground of the site, taken from the sky in Zuhayr's portrait |
-| Haze | `#dbe9ff` | Quiet sections |
-| Blue | `#1f3fe0` | How a project goes, the timeline bars |
-| Ink | `#0b1440` | Text, the main button, the contact section |
-| White | `#ffffff` | Lists |
+| Name | Value | Token | Used for |
+| --- | --- | --- | --- |
+| Marigold | `#f7b027` | `ground` | The ground of the site |
+| Cream | `#ffe5ae` | `pale` | Quiet sections |
+| Maroon | `#3d0a1c` | `ink` | Text, the main button, the contact section, the table |
+| Pine | `#0d5742` | `strong` | How it is to work with Zuhayr, the timeline bars, the lamp |
+| Pink | `#f4a0b7` | `second` | The smaller second colour, on dark sections and in the game |
+| Crimson | `#d6233d` | `sign` | The name in Urdu, and nothing else |
+| White | `#ffffff` | `white` | Lists |
 
-A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`.
+A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`. The colours of the things on the desk are in `src/lib/desk/colours.ts`.
 
-A visitor can repaint Sky and Haze on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Ink. A new use of either colour has to go through `--color-sky` or `--color-haze`, or it will stay blue.
+A visitor can repaint Marigold and Cream on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold.
 
 ## Type
 
-Special Gothic Expanded One for headings and Special Gothic for everything else. Headings are sentence case. Body text is 19px and lines stay under about 65 characters.
+- **Rakkas** for headings. It was drawn for Arabic and Latin together, after the lettering on Egyptian film posters, so the English letters have a brush in them too.
+- **Alegreya Sans** for everything else, in medium and bold. Body text is 21px, because the letters are small for their size, and lines stay under about 65 characters.
+- **زہیر طارق** is drawn from Lalezar and kept as one shape in `src/components/site/urdu-name.tsx`, so no font is loaded for it. The two dots under the ی must always show. Without them the first word is a different word. Nothing on the desk may cover them.
+
+Headings are sentence case.
 
 ## The desk
 
 Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are no model files.
 
-- `parts.ts` makes the objects and `studio.ts` puts them on the table and lights them. Units are decimetres.
+- `colours.ts` has the colour of everything, `parts.ts` makes the objects and `studio.ts` puts them on the table and lights them. Units are decimetres.
 - `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
 - `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
 - `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the desk or a screenshot.
@@ -53,11 +61,11 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | The desk, smaller projects, clients, how a project goes, who Zuhayr is, the way into Play, contact |
+| `/` | The desk, smaller projects, clients, what it is like to work with Zuhayr, who that is, the way into Play, contact |
 | `/work` | Every project |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page |
-| `/about` | Jobs, degrees, tools and the questions clients ask |
-| `/play` | A game about stacking laptops, a tool that puts your screenshot on the desk, and the six colours |
+| `/about` | The story so far, on a map |
+| `/play` | A game about stacking every project on one desk, a machine that names things the way Zuhayr does, the eight designs before this one, a tool that puts your screenshot on the desk, and the six colours |
 
 The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
 
@@ -90,3 +98,4 @@ All of them are in the git history. The lesson from them is that the picture has
 3. **"I land the plane".** The page as a flight, with an arrivals board and a boarding pass. The aeroplane theme was not liked.
 4. **The workspace.** A coder's windows, first on green and then on blue, with a chat, a cloned voice and a tool that drafted a product from a prompt. Blue stayed.
 5. **One product taken apart.** The opening was Yip in four layers, with nothing to use or play with. It gave one product most of the site.
+6. **The blue desk.** The desk as it is now, in pale and strong blue, with one wide grotesque for the headings. The font and the colours looked like every other new site, and the pages said little about the person.

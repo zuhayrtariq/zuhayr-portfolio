@@ -66,7 +66,7 @@ const Chat = () => {
           setWanted(true);
           setOpen(!open);
         }}
-        className="fixed right-4 bottom-4 z-40 flex min-h-13 items-center gap-3 border border-white/25 bg-ink pr-5 text-small font-semibold text-white transition-[background-color,scale,opacity,visibility] duration-200 ease-out hover:bg-blue active:scale-97 aria-expanded:pointer-events-none aria-expanded:opacity-0 data-aside:invisible data-aside:opacity-0 sm:right-6 sm:bottom-6"
+        className="fixed right-4 bottom-4 z-40 flex min-h-13 items-center gap-3 border border-white/25 bg-ink pr-5 text-small font-semibold text-white transition-[background-color,scale,opacity,visibility] duration-200 ease-out hover:bg-strong active:scale-97 aria-expanded:pointer-events-none aria-expanded:opacity-0 data-aside:invisible data-aside:opacity-0 sm:right-6 sm:bottom-6"
       >
         <Image src={portrait} alt="" width={52} height={52} className="size-13 object-cover" />
         Ask a question

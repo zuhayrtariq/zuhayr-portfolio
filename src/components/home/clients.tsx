@@ -42,14 +42,14 @@ const Timeline = () => {
           {CLIENTS.map(({ work, hours, contracts }) => (
             <li key={work} className="lg:grid lg:min-h-11 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-center">
               <p className="text-small leading-snug lg:pr-8">
-                <span className="bg-haze font-semibold">{work}</span>
-                {hours && <span className="bg-haze">, {hours}</span>}
+                <span className="bg-pale font-semibold">{work}</span>
+                {hours && <span className="bg-pale">, {hours}</span>}
               </p>
               <div className="relative h-6 max-lg:mt-1.5">
                 {contracts.map(({ start, end }) => (
                   <div
                     key={start}
-                    className="absolute inset-y-0 min-w-1.5 bg-blue"
+                    className="absolute inset-y-0 min-w-1.5 bg-strong"
                     style={{ left: place(day(start)), width: end ? `calc(${place(day(end))} - ${place(day(start))})` : undefined, right: end ? undefined : 0 }}
                   >
                     <span className="sr-only">
@@ -76,7 +76,7 @@ const [first, ...others] = REVIEWS;
 
 /** What clients wrote on Upwork, and how long they stayed. */
 const Clients = () => (
-  <section aria-labelledby="clients-title" className="bg-haze">
+  <section aria-labelledby="clients-title" className="bg-pale">
     <div className="shell py-20 lg:py-32">
       <h2 id="clients-title" className="max-w-[16ch] text-h2">
         What clients wrote when the job was done

@@ -4,10 +4,10 @@ import { HOME_TITLE, OPEN_GRAPH } from "@/lib/metadata";
 import "@/styles/globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata, Viewport } from "next";
-import { Special_Gothic, Special_Gothic_Expanded_One } from "next/font/google";
+import { Alegreya_Sans, Rakkas } from "next/font/google";
 
-const wide = Special_Gothic_Expanded_One({ weight: "400", subsets: ["latin"], variable: "--font-wide" });
-const text = Special_Gothic({ subsets: ["latin"], variable: "--font-text", axes: ["wdth"] });
+const poster = Rakkas({ weight: "400", subsets: ["latin"], variable: "--font-poster" });
+const text = Alegreya_Sans({ weight: ["500", "700"], subsets: ["latin"], variable: "--font-text" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -46,14 +46,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#a8cbff",
+  themeColor: "#f7b027",
   colorScheme: "light",
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${wide.variable} ${text.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${poster.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         {/* Marks the page as scripted before it is painted, so the parts that need scripts can lay out for them. */}
         <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.js='';${GROUND_SCRIPT}` }} />

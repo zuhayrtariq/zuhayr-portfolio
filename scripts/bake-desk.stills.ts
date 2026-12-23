@@ -1,6 +1,7 @@
 import { Box3, Mesh, PerspectiveCamera, PlaneGeometry, ShadowMaterial } from "three";
 import { createDeskScene, loadPicture } from "../src/components/desk/scene";
 import { createStackScene } from "../src/components/play/stack-scene";
+import { PILE } from "../src/constants/pile";
 import { createLaptop, createPaints, show } from "../src/lib/desk/parts";
 import { createStudio } from "../src/lib/desk/studio";
 
@@ -14,6 +15,7 @@ const still = async (pictures: string[], unit: number) => {
 /** A pile of laptops from the game, for the way into the Play page. */
 const pile = () => {
   createStackScene(document.querySelector("canvas")!, {
+    lids: PILE,
     onLand: () => {},
     onFall: () => {},
     pose: [[0, 0], [0.3, -0.1], [0.1, 0.25], [-0.35, 0.1], [-0.1, -0.2], [0.4, 0.1], [0.75, -0.15], [0.35, 0.2], [0.05, -0.1], [0.5, 0.15], [0.9, 0.05]],

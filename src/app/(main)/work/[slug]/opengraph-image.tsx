@@ -15,9 +15,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const project = getCase((await params).slug)!;
   const byline = "by Zuhayr Tariq";
   const kind = project.kind.charAt(0).toUpperCase() + project.kind.slice(1);
-  const [wide, text, picture] = await Promise.all([
-    loadGoogleFont("Special+Gothic+Expanded+One", project.title),
-    loadGoogleFont("Special+Gothic", kind + byline),
+  const [poster, text, picture] = await Promise.all([
+    loadGoogleFont("Rakkas", project.title),
+    loadGoogleFont("Alegreya+Sans:wght@500", kind + byline),
     // next/og cannot read WebP, so the still of the product on a laptop is turned into a PNG.
     project.image ? sharp(path.join(process.cwd(), "public/desk", `${project.slug}.webp`)).resize(900).png().toBuffer() : undefined,
   ]);
@@ -33,12 +33,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           background: project.ground,
           color: project.text,
           fontFamily: "Text",
-          fontSize: 38,
+          fontWeight: 500,
+          fontSize: 42,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: picture ? 390 : 1000 }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontFamily: "Wide", fontSize: picture ? 64 : 80, lineHeight: 1, letterSpacing: "-0.02em" }}>{project.title}</div>
+            <div style={{ fontFamily: "Poster", fontWeight: 400, fontSize: picture ? 92 : 112, lineHeight: 0.95 }}>{project.title}</div>
             <div style={{ marginTop: 28, lineHeight: 1.3 }}>{kind}</div>
           </div>
           <div>{byline}</div>
@@ -57,8 +58,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     {
       ...size,
       fonts: [
-        { name: "Wide", data: wide, weight: 400, style: "normal" },
-        { name: "Text", data: text, weight: 400, style: "normal" },
+        { name: "Poster", data: poster, weight: 400, style: "normal" },
+        { name: "Text", data: text, weight: 500, style: "normal" },
       ],
     }
   );

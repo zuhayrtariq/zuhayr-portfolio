@@ -1,12 +1,15 @@
+import type { Lid } from "@/constants/pile";
 import { createClosedLaptop, createPaints } from "@/lib/desk/parts";
 import { LAPTOP, LAPTOP_HEIGHT } from "@/lib/desk/sizes";
 import { createStudio } from "@/lib/desk/studio";
 import {
+  CanvasTexture,
   CylinderGeometry,
   Group,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  SRGBColorSpace,
   Vector3,
 } from "three";
 
@@ -16,6 +19,9 @@ const GRAVITY = 42;
 /** How far above the pile the next laptop slides, and how far to each side it goes. */
 const HOVER = 0.95;
 const SWING = 3.5;
+
+/** The loose pile on the table before a game starts, as places on it. */
+const INTRO: [number, number][] = [[0, 0], [0.22, -0.1], [-0.05, 0.14], [0.3, 0.05], [0.1, -0.16], [-0.18, 0.06], [0.06, 0.12]];
 
 interface Piece {
   group: Group;
@@ -63,31 +69,62 @@ const balance = (pile: Piece[]) => {
   return worst;
 };
 
+/** The lid of a laptop with the name of what was built on it, as large as it fits. */
+const coverOf = ({ title, ground, text }: Lid) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = Math.round((1024 * D) / W);
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = ground;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-poster") || "serif";
+  context.font = `100px ${family}`;
+  const size = Math.min(250, (100 * canvas.width * 0.84) / context.measureText(title).width);
+  context.font = `${size}px ${family}`;
+  context.fillStyle = text;
+  context.textBaseline = "alphabetic";
+  context.fillText(title, canvas.width * 0.08, canvas.height * 0.86);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+};
+
 /** The stacking game. It reports each laptop that lands, and the moment the pile falls. */
 export const createStackScene = (
   canvas: HTMLCanvasElement,
-  { onLand, onFall, pose }: { onLand: (landing: Landing) => void; onFall: (height: number) => void; pose?: [number, number][] }
+  {
+    lids,
+    onLand,
+    onFall,
+    pose,
+  }: { lids: Lid[]; onLand: (landing: Landing) => void; onFall: (height: number) => void; pose?: [number, number][] }
 ): StackScene => {
   const { renderer, scene, sun, dispose } = createStudio(canvas, { reach: 7 });
   const paints = createPaints();
-  const colours = ["#d5e3fb", "#ffffff", "#1f3fe0", "#8fb4f2", "#2a3670"].map(
-    (color) => new MeshStandardMaterial({ color, roughness: 0.36, metalness: 0.12 })
-  );
   const camera = new PerspectiveCamera(26, 1, 1, 80);
 
   const table = new Group();
   const top = new Mesh(new CylinderGeometry(TABLE, TABLE, 0.3, 96), paints.top);
   top.position.y = -0.15;
   top.receiveShadow = true;
-  const foot = new Mesh(new CylinderGeometry(0.26, 0.2, 14, 32), paints.blue);
+  const foot = new Mesh(new CylinderGeometry(0.26, 0.2, 14, 32), paints.legs);
   foot.position.y = -7.3;
   table.add(top, foot);
   scene.add(table);
 
-  // Every laptop shares the shapes of these five.
-  const models = colours.map((colour) => createClosedLaptop(paints, colour));
+  const models: Group[] = [];
+  /** The laptop at one level of the pile. The ones after the last lid are blank. */
+  const modelAt = (level: number) => {
+    const lid = lids[level];
+    return (models[level] ??= lid
+      ? createClosedLaptop(paints, new MeshStandardMaterial({ color: lid.ground, roughness: 0.36, metalness: 0.12 }), coverOf(lid))
+      : createClosedLaptop(paints));
+  };
 
   let pile: Piece[] = [];
+  /** What is on the table until the first game. */
+  let waiting: Piece[] = [];
   let falling: Falling[] = [];
   let moving: { piece: Piece; axis: "x" | "z"; clock: number; speed: number; dropping: number } | undefined;
   let state: "ready" | "playing" | "fallen" = "ready";
@@ -99,7 +136,7 @@ export const createStackScene = (
   let active = true;
 
   const add = (x: number, z: number): Piece => {
-    const group = models[pile.length % models.length].clone();
+    const group = modelAt(pile.length).clone();
     group.position.set(x, 0, z);
     scene.add(group);
     return { group, x, z };
@@ -111,7 +148,7 @@ export const createStackScene = (
     const base = pile.at(-1)!;
     const piece = add(base.x, base.z);
     // Each one is a little quicker than the last, up to a point.
-    moving = { piece, axis, clock: -Math.PI / 2, speed: Math.min(1.9 + height * 0.085, 4.2), dropping: -1 };
+    moving = { piece, axis, clock: -Math.PI / 2, speed: Math.min(1.8 + height * 0.06, 3.4), dropping: -1 };
   };
 
   const fall = (level: number, x: number, z: number) => {
@@ -238,8 +275,9 @@ export const createStackScene = (
     pileUp(pose);
     resize();
   } else {
-    // Something to look at before the first press: the three Zuhayr has.
-    pileUp([[0, 0], [0.16, -0.08], [-0.12, 0.1]]);
+    // Something to look at before the first press.
+    pileUp(INTRO);
+    waiting = pile;
     pile = [];
     resize();
     frame = requestAnimationFrame(tick);
@@ -247,7 +285,8 @@ export const createStackScene = (
 
   return {
     start: () => {
-      for (const { group } of [...pile, ...falling, ...(moving ? [moving.piece] : [])]) scene.remove(group);
+      for (const { group } of [...waiting, ...pile, ...falling, ...(moving ? [moving.piece] : [])]) scene.remove(group);
+      waiting = [];
       pile = [];
       falling = [];
       sway = 0;

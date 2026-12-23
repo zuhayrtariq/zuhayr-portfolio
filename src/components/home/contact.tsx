@@ -3,6 +3,7 @@
 import { SITE } from "@/constants/site";
 import { briefOf, NO_PICKS, placeBrief } from "@/lib/brief";
 import { useRef, useState, type FormEvent } from "react";
+import LocalTime from "./local-time";
 import Planner from "./planner";
 
 const CHANNELS = [
@@ -28,7 +29,7 @@ const problemWith: Record<Field, (value: string) => string | undefined> = {
 };
 
 const inputClass =
-  "mt-2 block w-full border border-transparent bg-white px-4 py-3.5 text-body text-ink placeholder:text-slate focus:outline-3 focus:outline-offset-3 focus:outline-sky aria-invalid:border-alarm";
+  "mt-2 block w-full border border-transparent bg-white px-4 py-3.5 text-body text-ink placeholder:text-muted focus:outline-3 focus:outline-offset-3 focus:outline-ground aria-invalid:border-alarm";
 
 /** The contact form, and the other ways to get in touch. */
 const Contact = () => {
@@ -91,10 +92,13 @@ const Contact = () => {
             Press what fits and the first lines of your message write themselves. Add the rest in your own words. I’ll
             write back with how I would build it.
           </p>
+          <p className="mt-5 text-ground">
+            <LocalTime /> I usually reply the same day.
+          </p>
           <dl className="mt-10 grid gap-5">
             {CHANNELS.map(({ label, value, href }) => (
               <div key={label}>
-                <dt className="text-small text-sky">{label}</dt>
+                <dt className="text-small text-ground">{label}</dt>
                 <dd>
                   <a
                     href={href}
@@ -168,7 +172,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={state === "sending"}
-                  className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-sky)]"
+                  className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-ground)]"
                 >
                   {state === "sending" ? "Sending…" : "Send message"}
                 </button>

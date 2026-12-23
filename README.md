@@ -19,7 +19,10 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | `projects.ts` | Every project. One with a `slug` gets its own page. |
 | `record.ts` | The Upwork numbers, reviews and contract dates. |
 | `history.ts` | Jobs and degrees. |
-| `faq.ts` | The questions on the About page. |
+| `places.ts` | The story on the About page, and where each part of it is on the map. |
+| `personal.ts` | What the chat says about Zuhayr as a person. |
+| `faq.ts` | The questions clients ask, for the chat and `llms.txt`. |
+| `designs.ts` | The earlier designs on the Play page. |
 | `focus.ts` | The `/upwork/...` home pages made for one kind of job. |
 | `site.ts`, `tools.ts` | Contact details and the list of tools. |
 

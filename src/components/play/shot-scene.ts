@@ -18,8 +18,10 @@ const SAVED = { width: 2400, height: 1500 };
 /** The desk, with one picture on its screens. It is only drawn when something changes. */
 export const createShotScene = async (canvas: HTMLCanvasElement): Promise<ShotScene> => {
   const { renderer, scene, sun, dispose } = createStudio(canvas, { preserve: true });
-  const { group, screens } = createDesk(createPaints());
+  const { group, screens, frame } = createDesk(createPaints());
   const camera = new PerspectiveCamera();
+  // The picture is the visitor's to use, so Zuhayr's own photo stays out of it.
+  frame.visible = false;
   scene.add(group, createShadows(await new TextureLoader().loadAsync("/desk/shadows.webp")));
   sun.shadow.autoUpdate = false;
   sun.shadow.needsUpdate = true;

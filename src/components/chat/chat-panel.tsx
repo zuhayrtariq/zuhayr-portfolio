@@ -2,6 +2,7 @@
 
 import { SiteLink, useAudience } from "@/components/site/audience";
 import { faqFor } from "@/constants/faq";
+import { PERSONAL } from "@/constants/personal";
 import { CASES } from "@/constants/projects";
 import type { Audience } from "@/lib/audience";
 import { Dialog } from "@base-ui/react/dialog";
@@ -20,12 +21,12 @@ interface Message {
 
 /** Questions with an answer that is already written. They are answered on the spot, without a model. */
 const writtenFor = (audience: Audience) => [
-  ...faqFor(audience).filter(({ question }) => !question.startsWith("What happens")),
-  {
-    question: "Do you really have three laptops?",
-    answer:
-      "Three laptops, two monitors and a Mac mini. One of the laptops comes with me when I travel. You can find out how high they stack on the Play page.",
-  },
+  ...["What do you build?", "How does a project run?"].map((asked) => faqFor(audience).find(({ question }) => question === asked)!),
+  ...["What does the big lettering say?", "Why do so many of your projects start with a Z?", "What do you do when you’re not working?"].map(
+    (asked) => PERSONAL.find(({ question }) => question === asked)!
+  ),
+  ...faqFor(audience).filter(({ question }) => /^(How do I hire|I have a prototype|How can I check|Where are you)/.test(question)),
+  ...PERSONAL.filter(({ question }) => /^(Do you really|What is the gold|How many times)/.test(question)),
 ];
 
 /** Pages worth opening after an answer, going by what it mentions. */
@@ -35,6 +36,7 @@ const linksIn = (answer: string) => {
     href: `/work/${slug}`,
   }));
   if (/\bplay page\b/i.test(answer)) links.push({ name: "Open the Play page", href: "/play" });
+  if (/\babout page\b/i.test(answer)) links.push({ name: "Open the About page", href: "/about" });
   if (/\bform\b/i.test(answer)) links.push({ name: "Go to the form", href: "/#contact" });
   return links.slice(0, 3);
 };
@@ -119,17 +121,17 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
       <Dialog.Portal>
         <Dialog.Popup
           initialFocus={(how) => (how === "touch" ? null : input.current)}
-          className="fixed inset-x-0 bottom-0 z-60 flex h-[min(40rem,86svh)] origin-bottom-right flex-col bg-white text-small text-ink shadow-[0_24px_80px_-12px_rgb(11_20_64/0.5)] outline-none transition-[translate,scale,opacity] duration-300 ease-out data-ending-style:translate-y-4 data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:scale-97 data-starting-style:opacity-0 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-104"
+          className="fixed inset-x-0 bottom-0 z-60 flex h-[min(40rem,86svh)] origin-bottom-right flex-col bg-white text-small text-ink shadow-[0_24px_80px_-12px_rgb(40_4_16/0.5)] outline-none transition-[translate,scale,opacity] duration-300 ease-out data-ending-style:translate-y-4 data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:scale-97 data-starting-style:opacity-0 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-104"
         >
           <div className="flex items-center gap-4 bg-ink p-4 text-white">
             <Image src={portrait} alt="" width={56} height={56} className="size-14 shrink-0 object-cover" />
             <div className="min-w-0 flex-1">
               <Dialog.Title className="font-display text-[1.25rem] leading-tight">Ask me something</Dialog.Title>
-              <Dialog.Description className="mt-1 text-[0.9375rem] leading-snug text-sky">
+              <Dialog.Description className="mt-1 text-[0.9375rem] leading-snug text-ground">
                 An AI answers for me, from what’s on this site. It can get things wrong.
               </Dialog.Description>
             </div>
-            <Dialog.Close className="-m-1 self-start p-1 underline decoration-2 underline-offset-4 hover:text-sky">Close</Dialog.Close>
+            <Dialog.Close className="-m-1 self-start p-1 underline decoration-2 underline-offset-4 hover:text-ground">Close</Dialog.Close>
           </div>
 
           <LazyMotion features={domAnimation} strict>
@@ -143,7 +145,7 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
                       key={index}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className={role === "user" ? "max-w-[85%] self-end bg-haze px-4 py-2.5" : "max-w-[92%]"}
+                      className={role === "user" ? "max-w-[85%] self-end bg-pale px-4 py-2.5" : "max-w-[92%]"}
                     >
                       <span className="sr-only">{role === "user" ? "You: " : "Answer: "}</span>
                       <p className="whitespace-pre-wrap">{content || "Writing…"}</p>
@@ -162,14 +164,14 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
 
                 {suggestions.length > 0 && !waiting && (
                   <div className={messages.length ? "mt-auto pt-2" : ""}>
-                    <p className="mb-2 text-slate">{messages.length ? "You could also ask" : "Pick one, or type your own below."}</p>
+                    <p className="mb-2 text-muted">{messages.length ? "You could also ask" : "Pick one, or type your own below."}</p>
                     <ul className="grid gap-2">
                       {suggestions.map(({ question }) => (
                         <li key={question}>
                           <button
                             type="button"
                             onClick={() => void ask(question)}
-                            className="w-full border border-ink/25 px-4 py-2.5 text-left font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-haze active:scale-99"
+                            className="w-full border border-ink/25 px-4 py-2.5 text-left font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-pale active:scale-99"
                           >
                             {question}
                           </button>
@@ -196,7 +198,7 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
               rows={1}
               maxLength={1000}
               placeholder="Your question"
-              className="field-sizing-content max-h-32 min-h-12 flex-1 resize-none border border-ink/40 px-3 py-2.5 placeholder:text-slate"
+              className="field-sizing-content max-h-32 min-h-12 flex-1 resize-none border border-ink/40 px-3 py-2.5 placeholder:text-muted"
             />
             <button type="submit" disabled={waiting || !draft.trim()} className="button min-h-12 px-5 disabled:cursor-default">
               Send

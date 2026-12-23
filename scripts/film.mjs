@@ -19,21 +19,25 @@ const SCREENS = [
   { slug: "yip", title: "Yip", kind: "A pet adoption platform. I built all of it on my own." },
 ];
 
+/** The name in Urdu, as the site draws it. */
+const sign = (await readFile("src/components/site/urdu-name.tsx", "utf8")).match(/<svg[\s\S]*<\/svg>/)[0].replace("className={className}", "");
+
 const html = `<!doctype html><title>film</title><style>${await siteFonts()}
-  body { margin: 0; background: #a8cbff; color: #0b1440; font: 38px/1.36 "Special Gothic", sans-serif; overflow: hidden }
+  body { margin: 0; background: #f7b027; color: #3d0a1c; font: 500 44px/1.28 "Alegreya Sans", sans-serif; overflow: hidden }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh }
-  h1, h2 { margin: 0; font: 400 108px/0.98 "Special Gothic Expanded One", sans-serif; letter-spacing: -0.02em }
+  h1, h2 { margin: 0; font: 400 124px/0.93 Rakkas, serif }
   p { margin: 32px 0 0 }
   div { position: fixed; opacity: 0 }
+  #sign { left: 885px; top: 88px; width: 962px; color: #d6233d }
   #start { left: 96px; top: 340px; width: 780px }
-  #card { left: 96px; bottom: 96px; width: 520px; padding: 40px 44px 44px; background: #0b1440; color: #fff }
-  #card h2 { font-size: 60px }
-  #card p { margin-top: 18px; font-size: 30px }
+  #card { left: 96px; bottom: 96px; width: 520px; padding: 40px 44px 44px; background: #3d0a1c; color: #fff }
+  #card h2 { font-size: 80px }
+  #card p { margin-top: 18px; font-size: 34px }
   #end { left: 0; right: 0; top: 72px; text-align: center }
-  #end h2 { font-size: 92px }
+  #end h2 { font-size: 120px }
   #end p { margin-top: 14px }
-</style><canvas></canvas>
-<div id="start"><h1>Zuhayr Tariq builds whole products.</h1></div>
+</style><div id="sign">${sign}</div><canvas></canvas>
+<div id="start"><h1>I’m Zuhayr Tariq, and this is my desk</h1></div>
 <div id="card"><h2></h2><p></p></div>
 <div id="end"><h2>Zuhayr Tariq</h2><p>Full-stack developer</p></div>`;
 

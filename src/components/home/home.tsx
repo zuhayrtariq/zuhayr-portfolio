@@ -25,10 +25,16 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
   return (
     <main id="main">
       <Desk projects={screens}>
-        <h1 className="text-h1">Zuhayr Tariq builds whole products.</h1>
+        <h1 className="text-h1">I’m Zuhayr Tariq, and this is my desk</h1>
         <p className="mt-7 max-w-[28ch] text-lead lg:max-xl:max-w-[24ch]">
-          {focus?.intro ??
-            "I’m a full-stack developer in Islamabad. I lead engineering at Starling MX and build web and mobile apps for clients. This is my desk, with five of them on it."}
+          {focus?.intro ?? (
+            <>
+              I’m a full-stack developer in Islamabad.{" "}
+              <span className="max-sm:hidden">The five products on the screens are ones I’ve built or lead.</span>{" "}
+              Scroll and I’ll show you <span className="sm:hidden">the five products on the screens</span>
+              <span className="max-sm:hidden">each one</span>.
+            </>
+          )}
         </p>
         <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
           <a href="#contact" className="button">

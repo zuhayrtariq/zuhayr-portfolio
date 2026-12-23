@@ -70,7 +70,7 @@ const ShotMaker = () => {
   };
 
   const save = async () => {
-    const ground = getComputedStyle(document.documentElement).getPropertyValue("--color-sky").trim();
+    const ground = getComputedStyle(document.documentElement).getPropertyValue("--color-ground").trim();
     const blob = await scene.current!.save(ground);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -105,7 +105,7 @@ const ShotMaker = () => {
               <button type="button" disabled={state !== "ready"} onClick={() => file.current?.click()} className="button">
                 {name ? "Choose another picture" : "Choose a picture"}
               </button>
-              <p aria-live="polite" className={`mt-3 text-small ${problem ? "font-semibold text-alarm" : "text-slate"}`}>
+              <p aria-live="polite" className={`mt-3 text-small ${problem ? "font-semibold text-alarm" : "text-muted"}`}>
                 {problem || (name ? `Showing ${name}` : "Or drop one on the desk. A wide screenshot works best.")}
               </p>
             </div>
@@ -123,7 +123,7 @@ const ShotMaker = () => {
                 <Toggle
                   key={value}
                   value={value}
-                  className="min-h-12 border border-ink/40 px-4 text-small transition-[background-color,color,scale] duration-150 ease-out hover:bg-haze active:scale-97 data-pressed:border-ink data-pressed:bg-ink data-pressed:text-white"
+                  className="min-h-12 border border-ink/40 px-4 text-small transition-[background-color,color,scale] duration-150 ease-out hover:bg-pale active:scale-97 data-pressed:border-ink data-pressed:bg-ink data-pressed:text-white"
                 >
                   {label}
                 </Toggle>
@@ -143,7 +143,7 @@ const ShotMaker = () => {
           }}
           onDragLeave={() => setOver(false)}
           onDrop={drop}
-          className={`relative aspect-[8/5] overflow-hidden bg-sky lg:col-span-8 ${over ? "outline-4 outline-offset-4 outline-blue" : ""}`}
+          className={`relative aspect-[8/5] overflow-hidden bg-ground lg:col-span-8 ${over ? "outline-4 outline-offset-4 outline-strong" : ""}`}
         >
           <canvas ref={canvas} role="img" aria-label="My desk in 3D, with the picture on its screens" className="absolute inset-0 h-full w-full" />
           {state !== "ready" && (

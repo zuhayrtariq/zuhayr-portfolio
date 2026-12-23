@@ -3,10 +3,7 @@ import type { Audience } from "@/lib/audience";
 
 const HIRE_QUESTION = "How do I hire you?";
 
-/**
- * The questions clients ask before a first call. The About page shows them, and its structured
- * data and llms.txt repeat them, so all three always say the same thing.
- */
+/** The questions clients ask before a first call. The chat answers with them, and llms.txt repeats them. */
 export const FAQ = [
   {
     question: "What do you build?",

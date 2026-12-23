@@ -1,5 +1,6 @@
 "use client";
 
+import { PILE } from "@/constants/pile";
 import { LAPTOP_HEIGHT } from "@/lib/desk/sizes";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
@@ -8,24 +9,21 @@ import type { Landing, StackScene } from "./stack-scene";
 
 const BEST = "best-stack";
 
-/** What there is to say about a pile of a given height. The last one it has reached is shown. */
-const REMARKS: [number, string][] = [
-  [1, "Two. Still a normal desk."],
-  [3, "Three. That’s all of mine. The rest are borrowed."],
-  [6, "It’s taller than my coffee mug now."],
-  [9, "I’d stop here. You won’t."],
-  [12, "Nobody can reach the bottom one any more."],
-  [17, "A foot of laptops."],
-  [24, "You could do this for a living."],
-  [32, "It has passed the top of my monitors."],
-];
+const remarkFor = ({ height, lean }: Landing) => {
+  if (height > PILE.length) return "That’s everything I’ve built so far. The blank ones are for what comes next.";
+  return `${PILE[Math.max(0, height - 1)].line}${lean > 0.82 ? " Careful, it’s leaning." : ""}`;
+};
 
-const remarkFor = ({ height, lean }: Landing) =>
-  lean > 0.82 ? "Careful. It’s leaning." : REMARKS.findLast(([from]) => height >= from)![1];
+/** Where it stopped, in terms of what is next in the pile. */
+const fallenAt = (height: number) => {
+  const next = PILE[height];
+  if (!next) return `It fell, but you got through all ${PILE.length}. I didn’t think anyone would.`;
+  return `It fell on ${next.title}. ${PILE.length - height} to go.`;
+};
 
 const heightOf = (laptops: number) => `${Math.round(laptops * LAPTOP_HEIGHT * 10)} cm`;
 
-/** Pile up laptops until they fall. Pressing anywhere on the picture, the button or the space bar drops one. */
+/** Pile up laptops, each with one of Zuhayr's projects on it, until they fall. Pressing anywhere on the picture, the button or the space bar drops one. */
 const StackGame = () => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -41,10 +39,12 @@ const StackGame = () => {
     setBest(Number(localStorage.getItem(BEST)) || 0);
     const resize = new ResizeObserver(() => scene.current?.resize());
     const watch = new IntersectionObserver(([entry]) => scene.current?.setActive(entry.isIntersecting));
-    import("./stack-scene")
-      .then(({ createStackScene }) => {
+    // The names on the lids are drawn in the site's own type.
+    Promise.all([import("./stack-scene"), document.fonts.ready])
+      .then(([{ createStackScene }]) => {
         if (left) return;
         scene.current = createStackScene(surface, {
+          lids: PILE,
           onLand: setPile,
           onFall: (height) => {
             // The one that brought it down doesn't count.
@@ -85,9 +85,9 @@ const StackGame = () => {
 
   const words = {
     loading: "Fetching the laptops…",
-    ready: "Drop each laptop on the one below it. The pile falls when its weight goes over an edge.",
-    playing: pile.height > 1 ? remarkFor(pile) : "Press when the next one is over the first.",
-    fallen: `It fell after ${pile.height} ${pile.height === 1 ? "laptop" : "laptops"}.`,
+    ready: `Each laptop is one thing I’ve made, oldest first. There are ${PILE.length}. Drop each one on the one below it, and don’t let the pile lean too far.`,
+    playing: remarkFor(pile),
+    fallen: fallenAt(pile.height),
     unavailable: "Your browser can’t draw this in 3D, so there’s no game here. Sorry.",
   }[state];
 
@@ -100,9 +100,9 @@ const StackGame = () => {
         className="block h-[92svh] max-h-[60rem] min-h-[38rem] w-full touch-manipulation select-none max-lg:h-[100svh]"
       />
       <div className="shell pointer-events-none absolute inset-0 flex flex-col pt-28 pb-24 lg:justify-center lg:pt-24 lg:pb-16">
-        <div className="lg:max-w-[34rem]">
+        <div className="lg:max-w-[38rem]">
           <h1 id="stack-title" className="text-h2">
-            How many laptops can you stack?
+            Can you stack everything I’ve built?
           </h1>
           <p aria-live="polite" className="mt-5 max-w-[42ch] lg:min-h-28 lg:text-lead">
             {words}
@@ -124,7 +124,7 @@ const StackGame = () => {
                     </m.span>
                   </span>
                   <span className="text-small font-semibold">
-                    {heightOf(pile.height)} tall
+                    of {PILE.length}, {heightOf(pile.height)} tall
                     <br />
                     {best ? `Your best is ${best}` : "No best yet"}
                   </span>

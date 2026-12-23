@@ -1,7 +1,9 @@
 "use client";
 
-import { SiteLink } from "@/components/site/audience";
+import { SiteLink, useAudience } from "@/components/site/audience";
+import UrduName from "@/components/site/urdu-name";
 import type { PagedProject } from "@/constants/projects";
+import { hrefFor } from "@/lib/audience";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -13,12 +15,13 @@ export type ScreenProject = Pick<PagedProject, "slug" | "title" | "summary"> & {
 
 /**
  * The opening of the home page: Zuhayr's desk, with a product on each of its five screens. Scrolling
- * walks from one screen to the next. Without scripts, 3D or motion it is a picture and a list.
+ * walks from one screen to the next, and the photo opens the About page. Without scripts, 3D or motion it is a picture and a list.
  */
 const Desk = ({ projects, children }: { projects: ScreenProject[]; children: ReactNode }) => {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const router = useRouter();
+  const about = hrefFor(useAudience(), "/about");
 
   useEffect(() => {
     const root = section.current!;
@@ -64,7 +67,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     const under = ({ target, clientX, clientY }: MouseEvent) => {
       if ((target as Element).closest("a, button, [data-stop] > *")) return undefined;
       const box = surface.getBoundingClientRect();
-      return scene?.screenAt(clientX - box.left, clientY - box.top);
+      return scene?.thingAt(clientX - box.left, clientY - box.top);
     };
 
     const move = (event: PointerEvent) => {
@@ -76,6 +79,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     const press = (event: MouseEvent) => {
       const screen = under(event);
       if (screen === undefined) return;
+      if (screen === "photo") return router.push(about);
       if (screen + 1 === Math.round(progress)) {
         const link = root.querySelector<HTMLAnchorElement>(`[data-stop="${screen + 1}"] a`);
         if (link) router.push(link.pathname);
@@ -126,11 +130,14 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       scene?.dispose();
       delete root.dataset.live;
     };
-  }, [projects, router]);
+  }, [projects, router, about]);
 
   return (
     <section ref={section} id="work" aria-label="Zuhayr’s desk, with five products on its screens" className={styles.desk}>
       <div className={styles.stage}>
+        <div data-stop="0" data-shown="" className={styles.sign}>
+          <UrduName />
+        </div>
         <div aria-hidden="true" className={styles.still}>
           <Image src="/desk/desk.webp" alt="" width={2200} height={1720} priority sizes="(min-width: 900px) 96vw, 200vw" />
         </div>

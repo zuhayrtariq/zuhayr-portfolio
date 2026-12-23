@@ -18,9 +18,11 @@ import {
   type Texture,
 } from "three";
 import {
+  createFrame,
   createKeyboard,
   createLamp,
   createLaptop,
+  createMedal,
   createMini,
   createMonitor,
   createMouse,
@@ -31,6 +33,7 @@ import {
   DESK,
   type Paints,
 } from "./parts";
+import { DESK_COLOURS } from "./colours";
 
 /** Where the main light stands, seen from the middle of the desk. The baked shadows use it too. */
 export const SUN = new Vector3(-7, 12, 9);
@@ -42,9 +45,12 @@ export interface Desk {
   group: Group;
   /** The five screens, in the order the opening visits them. */
   screens: Mesh[];
+  frame: Group;
+  /** The photo in the frame. */
+  photo: Mesh;
 }
 
-/** Zuhayr's desk: a Mac mini, two monitors and three laptops, and what ends up around them. */
+/** Zuhayr's desk: a Mac mini, two monitors and three laptops, with a photo from Paris and the medal from his degree. */
 export const createDesk = (paints: Paints): Desk => {
   const group = new Group();
   const left = createMonitor(paints);
@@ -77,6 +83,14 @@ export const createDesk = (paints: Paints): Desk => {
   const lamp = createLamp(paints);
   lamp.position.set(-9.2, 0, -3.0);
   lamp.rotation.y = -0.35;
+  // The gold medal from his degree hangs off the lamp.
+  const medal = createMedal(paints);
+  medal.position.set(-0.16, 4.78, 0.2);
+  lamp.add(medal);
+  const frame = createFrame(paints);
+  frame.group.position.set(-0.2, 0, -0.35);
+  frame.group.rotation.y = -0.1;
+  frame.group.scale.setScalar(1.12);
   const plant = createPlant(paints);
   plant.position.set(8.9, 0, -3.1);
   const notebook = createNotebook(paints);
@@ -96,9 +110,10 @@ export const createDesk = (paints: Paints): Desk => {
     mug,
     lamp,
     plant,
-    notebook
+    notebook,
+    frame.group
   );
-  return { group, screens: [left.screen, right.screen, side.screen, front.screen, far.screen] };
+  return { group, frame: frame.group, photo: frame.photo, screens: [left.screen, right.screen, side.screen, front.screen, far.screen] };
 };
 
 /** What the room gives back to the objects in it: a pale ceiling, a blue floor and two large soft windows. */
@@ -108,7 +123,7 @@ const createSurroundings = (renderer: WebGLRenderer) => {
     new SphereGeometry(40, 32, 16),
     new ShaderMaterial({
       side: BackSide,
-      uniforms: { above: { value: new Color("#eaf2ff") }, below: { value: new Color("#8fb4f2") } },
+      uniforms: { above: { value: new Color(DESK_COLOURS.above) }, below: { value: new Color(DESK_COLOURS.below) } },
       vertexShader: "varying float h; void main() { h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader:
         "varying float h; uniform vec3 above; uniform vec3 below; void main() { gl_FragColor = vec4(mix(below, above, smoothstep(-0.4, 0.7, h)), 1.0); }",
@@ -141,7 +156,7 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
   const scene = new Scene();
   scene.environment = createSurroundings(renderer);
   scene.environmentIntensity = 0.5;
-  scene.add(new HemisphereLight("#ffffff", "#8fb0ee", 0.3));
+  scene.add(new HemisphereLight("#ffffff", DESK_COLOURS.below, 0.3));
   const sun = new DirectionalLight("#fffdf8", 1.7);
   sun.position.copy(SUN).multiplyScalar(1.4);
   sun.castShadow = true;
@@ -176,7 +191,7 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
 export const createShadows = (texture: Texture) => {
   const plane = new Mesh(
     new PlaneGeometry(SHADOW_SIZE.width, SHADOW_SIZE.depth),
-    new MeshBasicMaterial({ color: "#16296f", alphaMap: texture, transparent: true, depthWrite: false, toneMapped: false })
+    new MeshBasicMaterial({ color: DESK_COLOURS.shadow, alphaMap: texture, transparent: true, depthWrite: false, toneMapped: false })
   );
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = 0.003;

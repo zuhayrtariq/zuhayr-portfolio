@@ -19,6 +19,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { DESK_COLOURS } from "./colours";
 import { LAPTOP } from "./sizes";
 
 /** Everything is modelled in decimetres, at the size of the real thing: a 14-inch laptop is 3.12 wide. */
@@ -26,16 +27,22 @@ import { LAPTOP } from "./sizes";
 const paint = (color: number | string, roughness = 0.5, metalness = 0) =>
   new MeshStandardMaterial({ color, roughness, metalness });
 
-/** The room is painted in the site's blues, so that the only other colours in it are the products on the screens. */
+/** Each thing on the desk has a colour of its own, the way things on a desk do. See colours.ts. */
 export const createPaints = () => ({
-  top: paint("#edf3ff", 0.62),
-  shell: paint("#d5e3fb", 0.34, 0.15),
-  edge: paint("#b4c9ee", 0.4, 0.15),
-  key: paint("#1a2660", 0.55),
-  ink: paint("#0b1440", 0.38),
-  blue: paint("#1f3fe0", 0.42),
-  white: paint("#ffffff", 0.45),
-  leaf: paint("#2c56ea", 0.6),
+  top: paint(DESK_COLOURS.top, 0.62),
+  legs: paint(DESK_COLOURS.legs, 0.45),
+  shell: paint(DESK_COLOURS.shell, 0.34, 0.15),
+  edge: paint(DESK_COLOURS.edge, 0.4, 0.15),
+  key: paint(DESK_COLOURS.key, 0.55),
+  ink: paint(DESK_COLOURS.ink, 0.38),
+  white: paint(DESK_COLOURS.white, 0.45),
+  board: paint(DESK_COLOURS.board, 0.42),
+  lamp: paint(DESK_COLOURS.lamp, 0.36),
+  mug: paint(DESK_COLOURS.mug, 0.3),
+  pot: paint(DESK_COLOURS.pot, 0.5),
+  leaf: paint(DESK_COLOURS.leaf, 0.6),
+  cover: paint(DESK_COLOURS.cover, 0.6),
+  gold: paint(DESK_COLOURS.gold, 0.3, 0.35),
 });
 export type Paints = ReturnType<typeof createPaints>;
 
@@ -122,7 +129,7 @@ const keyboard = (width: number, depth: number) => {
   return mergeGeometries(keys)!;
 };
 
-const glass = () => new MeshBasicMaterial({ color: "#0b1440", toneMapped: false });
+const glass = () => new MeshBasicMaterial({ color: DESK_COLOURS.ink, toneMapped: false });
 
 /** Puts a picture on a screen, as wide as the screen and starting from its top. */
 export const show = (screen: Mesh, texture: Texture) => {
@@ -176,15 +183,22 @@ export const createLaptop = (paints: Paints, angle = 108) => {
   return { group, screen, hinge };
 };
 
-/** A closed laptop, for piling up. */
-export const createClosedLaptop = (paints: Paints, body: Material = paints.shell) => {
+/** A closed laptop, for piling up. A picture can cover its lid. */
+export const createClosedLaptop = (paints: Paints, body: Material = paints.shell, cover?: Texture) => {
   const { width, depth, base, lid } = LAPTOP;
   const group = new Group();
-  const cover = solid(slab(width, depth, lid, 0.14, 0.02), body);
-  cover.position.y = base + 0.012;
+  const top = solid(slab(width, depth, lid, 0.14, 0.02), body);
+  top.position.y = base + 0.012;
   const seam = solid(slab(width - 0.05, depth - 0.05, 0.03, 0.12, 0.005), paints.ink);
   seam.position.y = base - 0.008;
-  group.add(solid(slab(width, depth, base, 0.14, 0.028), body), seam, cover);
+  group.add(solid(slab(width, depth, base, 0.14, 0.028), body), seam, top);
+  if (cover) {
+    const sticker = new Mesh(plate(width - 0.05, depth - 0.05, 0.12), new MeshStandardMaterial({ map: cover, roughness: 0.42, metalness: 0.05 }));
+    sticker.rotation.x = -Math.PI / 2;
+    sticker.position.y = base + 0.012 + lid + 0.002;
+    sticker.receiveShadow = true;
+    group.add(sticker);
+  }
   return group;
 };
 
@@ -226,7 +240,7 @@ export const createKeyboard = (paints: Paints) => {
   const group = new Group();
   const keys = solid(keyboard(2.7, 1.0), paints.white);
   keys.position.y = 0.1;
-  group.add(solid(slab(2.84, 1.14, 0.09, 0.1, 0.02), paints.blue), keys);
+  group.add(solid(slab(2.84, 1.14, 0.09, 0.1, 0.02), paints.board), keys);
   return group;
 };
 
@@ -258,11 +272,11 @@ export const createMug = (paints: Paints) => {
       [0.36, 0.1],
       [0, 0.08],
     ]),
-    paints.blue
+    paints.mug
   );
   const drink = new Mesh(new CylinderGeometry(0.378, 0.378, 0.01, 40), paints.ink);
   drink.position.y = 0.74;
-  const handle = solid(new TorusGeometry(0.25, 0.055, 14, 32, Math.PI), paints.blue);
+  const handle = solid(new TorusGeometry(0.25, 0.055, 14, 32, Math.PI), paints.mug);
   handle.rotation.z = -Math.PI / 2;
   handle.position.set(0.4, 0.47, 0);
   group.add(cup, drink, handle);
@@ -281,9 +295,9 @@ export const createLamp = (paints: Paints) => {
       [0.12, 0.16],
       [0, 0.16],
     ]),
-    paints.blue
+    paints.lamp
   );
-  const pole = solid(new CylinderGeometry(0.055, 0.055, 4.6, 20), paints.blue);
+  const pole = solid(new CylinderGeometry(0.055, 0.055, 4.6, 20), paints.lamp);
   pole.position.y = 2.4;
   const joint = solid(new CylinderGeometry(0.13, 0.13, 0.22, 24), paints.ink);
   joint.rotation.x = Math.PI / 2;
@@ -291,7 +305,7 @@ export const createLamp = (paints: Paints) => {
   const arm = new Group();
   arm.position.y = 4.7;
   arm.rotation.z = -1.22;
-  const rod = solid(new CylinderGeometry(0.05, 0.05, 2.5, 20), paints.blue);
+  const rod = solid(new CylinderGeometry(0.05, 0.05, 2.5, 20), paints.lamp);
   rod.position.y = 1.0;
   arm.add(rod);
   const shade = solid(
@@ -305,7 +319,7 @@ export const createLamp = (paints: Paints) => {
       [0.26, 0.38],
       [0.1, 0.5],
     ]),
-    paints.blue
+    paints.lamp
   );
   (shade.material as MeshStandardMaterial).side = DoubleSide;
   const bulb = new Mesh(new SphereGeometry(0.2, 24, 16), new MeshBasicMaterial({ color: "#ffffff" }));
@@ -331,7 +345,7 @@ export const createPlant = (paints: Paints) => {
       [0.56, 0.86],
       [0, 0.86],
     ]),
-    paints.white
+    paints.pot
   );
   group.add(pot);
   const leaves: BufferGeometry[] = [];
@@ -380,12 +394,49 @@ export const createNotebook = (paints: Paints) => {
   const group = new Group();
   const pages = solid(slab(1.44, 2.04, 0.12, 0.05, 0.01), paints.white);
   pages.position.y = 0.02;
-  const cover = solid(slab(1.5, 2.1, 0.03, 0.08, 0.01), paints.blue);
+  const cover = solid(slab(1.5, 2.1, 0.03, 0.08, 0.01), paints.cover);
   cover.position.y = 0.135;
   const pen = solid(new CylinderGeometry(0.045, 0.045, 1.4, 16), paints.ink);
   pen.rotation.set(Math.PI / 2, 0, 0.5);
   pen.position.set(0.1, 0.21, 0.1);
-  group.add(solid(slab(1.5, 2.1, 0.03, 0.08, 0.01), paints.blue), pages, cover, pen);
+  group.add(solid(slab(1.5, 2.1, 0.03, 0.08, 0.01), paints.cover), pages, cover, pen);
+  return group;
+};
+
+/** A photo in a frame, leaning back on its own leg. The photo is set later, with `show`. */
+export const createFrame = (paints: Paints) => {
+  const group = new Group();
+  const lean = new Group();
+  const [width, height] = [1.72, 2.3];
+  const border = solid(new RoundedBoxGeometry(width, height, 0.1, 3, 0.03), paints.white);
+  border.position.y = height / 2;
+  const photo = screenOf(width - 0.24, height - 0.24, 0.005);
+  photo.position.set(0, height / 2, 0.052);
+  lean.add(border, photo);
+  lean.rotation.x = -0.2;
+  const leg = solid(new RoundedBoxGeometry(0.5, 1.6, 0.05, 2, 0.02), paints.edge);
+  leg.position.set(0, 0.72, -0.62);
+  leg.rotation.x = 0.42;
+  group.add(lean, leg);
+  return { group, photo };
+};
+
+/** A gold medal on its ribbon. It hangs from its own origin. */
+export const createMedal = (paints: Paints) => {
+  const group = new Group();
+  const drop = 1.75;
+  for (const side of [-1, 1]) {
+    const strip = solid(new RoundedBoxGeometry(0.2, drop, 0.02, 1, 0.008), paints.white);
+    strip.position.set(side * 0.095, -drop / 2, side * 0.012);
+    strip.rotation.z = side * 0.085;
+    group.add(strip);
+  }
+  const disc = solid(new CylinderGeometry(0.46, 0.46, 0.07, 48), paints.gold);
+  const rim = solid(new TorusGeometry(0.43, 0.045, 12, 48), paints.gold);
+  disc.rotation.x = Math.PI / 2;
+  disc.position.y = rim.position.y = -drop - 0.4;
+  rim.position.z = 0.03;
+  group.add(disc, rim);
   return group;
 };
 
@@ -402,7 +453,7 @@ export const createTable = (paints: Paints) => {
   group.add(top);
   for (const x of [-1, 1])
     for (const z of [-1, 1]) {
-      const leg = solid(new CylinderGeometry(0.2, 0.13, legs, 24), paints.blue);
+      const leg = solid(new CylinderGeometry(0.2, 0.13, legs, 24), paints.legs);
       leg.position.set(x * (width / 2 - 1.3), -thickness - legs / 2, z * (depth / 2 - 1.1));
       leg.receiveShadow = false;
       group.add(leg);

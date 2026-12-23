@@ -3,6 +3,7 @@
 import { SITE } from "@/constants/site";
 import { briefOf, NO_PICKS } from "@/lib/brief";
 import { useState } from "react";
+import LocalTime from "./local-time";
 import Planner from "./planner";
 
 /** The end of the page for a client from Upwork, who may only be sent back there. */
@@ -27,6 +28,9 @@ const ContactUpwork = () => {
             Reply to my proposal, or message me from my profile. I’ll write back with how I would build it, and we can
             book a call there too.
           </p>
+          <p className="mt-5 text-ground">
+            <LocalTime /> I usually reply the same day.
+          </p>
         </div>
         <div className="lg:col-span-7">
           <Planner
@@ -44,7 +48,7 @@ const ContactUpwork = () => {
               href={SITE.upwork}
               target="_blank"
               rel="noopener noreferrer"
-              className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-sky)]"
+              className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-ground)]"
             >
               Message me on Upwork
             </a>

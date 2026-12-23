@@ -126,8 +126,8 @@ export const PROJECTS: Project[] = [
       "This dashboard follows every active contract at Prime International Oil and Gas. It takes the data from SAP, shows the state of each contract, opens its PDF in a click and emails the person responsible before a date passes. Missed call-offs and expiries fell from about 20% to nearly zero.",
     built: "I designed and built it while I worked there, in React with a NestJS API and a SQL Server database.",
     tools: ["React", "NestJS", "TypeScript", "SQL Server", "TypeORM", "Nodemailer"],
-    ground: "#dbe9ff",
-    text: "#0b1440",
+    ground: "#c3d08b",
+    text: "#3d0a1c",
   },
   {
     title: "The Ticket Zone",
