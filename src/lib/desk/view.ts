@@ -36,7 +36,7 @@ export const opening = (stage: Stage): Pose => ({
 /** Pixels to a lens-height at distance 1. The desk grows with the window, up to where it would run into the words. */
 export const unitOf = (stage: Stage) =>
   stage.unit ??
-  (isNarrow(stage) ? Math.min(stage.width * 1.42, stage.height * 0.9) : Math.min(stage.height * 1.06, stage.width * 0.64));
+  (isNarrow(stage) ? Math.min(stage.width * 1.42, stage.height * 0.72) : Math.min(stage.height * 1.06, stage.width * 0.64));
 
 const place = new Vector3();
 const turn = new Quaternion();

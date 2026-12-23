@@ -40,12 +40,12 @@ const SiteHeader = () => {
       >
         Skip to the page
       </a>
-      <div className="shell flex h-18 items-center justify-between gap-4">
+      <div className="shell flex h-18 items-center justify-between gap-3">
         <SiteLink href="/" className="-my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem]">
           {/* A phone has room for one name next to the pages. */}
           Zuhayr<span className="max-sm:sr-only"> Tariq</span>
         </SiteLink>
-        <nav aria-label="Pages" className="flex items-center gap-4 text-small font-semibold sm:gap-9 sm:text-body">
+        <nav aria-label="Pages" className="flex items-center gap-3 whitespace-nowrap text-small font-semibold min-[375px]:gap-4 sm:gap-9 sm:text-body">
           {NAV_LINKS.map(({ name, href }) => (
             <SiteLink
               key={href}

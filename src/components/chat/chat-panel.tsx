@@ -121,7 +121,7 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
           initialFocus={(how) => (how === "touch" ? null : input.current)}
           className="fixed inset-x-0 bottom-0 z-60 flex h-[min(40rem,86svh)] origin-bottom-right flex-col bg-white text-small text-ink shadow-[0_24px_80px_-12px_rgb(11_20_64/0.5)] outline-none transition-[translate,scale,opacity] duration-300 ease-out data-ending-style:translate-y-4 data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-y-4 data-starting-style:scale-97 data-starting-style:opacity-0 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-104"
         >
-          <header className="flex items-center gap-4 bg-ink p-4 text-white">
+          <div className="flex items-center gap-4 bg-ink p-4 text-white">
             <Image src={portrait} alt="" width={56} height={56} className="size-14 shrink-0 object-cover" />
             <div className="min-w-0 flex-1">
               <Dialog.Title className="font-display text-[1.25rem] leading-tight">Ask me something</Dialog.Title>
@@ -130,7 +130,7 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
               </Dialog.Description>
             </div>
             <Dialog.Close className="-m-1 self-start p-1 underline decoration-2 underline-offset-4 hover:text-sky">Close</Dialog.Close>
-          </header>
+          </div>
 
           <LazyMotion features={domAnimation} strict>
             <MotionConfig reducedMotion="user" transition={{ type: "spring", duration: 0.35, bounce: 0 }}>

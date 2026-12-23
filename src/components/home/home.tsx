@@ -26,7 +26,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
     <main id="main">
       <Desk projects={screens}>
         <h1 className="text-h1">Zuhayr Tariq builds whole products.</h1>
-        <p className="mt-7 max-w-[28ch] text-lead">
+        <p className="mt-7 max-w-[28ch] text-lead lg:max-xl:max-w-[24ch]">
           {focus?.intro ??
             "I’m a full-stack developer in Islamabad. I lead engineering at Starling MX and build web and mobile apps for clients. This is my desk, with five of them on it."}
         </p>

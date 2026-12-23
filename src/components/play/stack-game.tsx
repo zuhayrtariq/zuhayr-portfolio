@@ -30,6 +30,7 @@ const StackGame = () => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const scene = useRef<StackScene | null>(null);
+  const pressedAt = useRef(0);
   const [state, setState] = useState<"loading" | "ready" | "playing" | "fallen" | "unavailable">("loading");
   const [pile, setPile] = useState<Landing>({ height: 0, lean: 0 });
   const [best, setBest] = useState(0);
@@ -74,6 +75,7 @@ const StackGame = () => {
   }, []);
 
   const press = () => {
+    pressedAt.current = performance.now();
     if (state === "playing") return scene.current?.drop();
     if (state !== "ready" && state !== "fallen") return;
     setState("playing");
@@ -83,7 +85,7 @@ const StackGame = () => {
 
   const words = {
     loading: "Fetching the laptops…",
-    ready: "Drop each laptop on the one below it. The pile only falls when its weight goes over an edge, so a crooked start can be put right.",
+    ready: "Drop each laptop on the one below it. The pile falls when its weight goes over an edge.",
     playing: pile.height > 1 ? remarkFor(pile) : "Press when the next one is over the first.",
     fallen: `It fell after ${pile.height} ${pile.height === 1 ? "laptop" : "laptops"}.`,
     unavailable: "Your browser can’t draw this in 3D, so there’s no game here. Sorry.",
@@ -105,46 +107,50 @@ const StackGame = () => {
           <p aria-live="polite" className="mt-5 max-w-[42ch] lg:min-h-28 lg:text-lead">
             {words}
           </p>
-          <LazyMotion features={domMax} strict>
-            <MotionConfig reducedMotion="user">
-              <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:bottom-44 max-lg:mt-0">
-                <span className="font-display text-[clamp(4rem,2rem+9vw,9rem)] leading-[0.8] tracking-tight">
-                  <span className="sr-only">Laptops in the pile: </span>
-                  <m.span
-                    key={pile.height}
-                    initial={{ y: -14 }}
-                    animate={{ y: 0 }}
-                    transition={{ type: "spring", duration: 0.35, bounce: 0.5 }}
-                    className="inline-block"
-                  >
-                    {pile.height}
-                  </m.span>
-                </span>
-                <span className="text-small font-semibold">
-                  {heightOf(pile.height)} tall
-                  <br />
-                  {best ? `Your best is ${best}` : "No best yet"}
-                </span>
-              </p>
-            </MotionConfig>
-          </LazyMotion>
-          <p className="mt-9 max-lg:absolute max-lg:bottom-24">
-            <button
-              ref={button}
-              type="button"
-              // Pressing, not letting go, is what counts in a game about timing.
-              onPointerDown={(event) => event.button === 0 && press()}
-              onKeyDown={(event) => {
-                if (event.repeat || (event.key !== " " && event.key !== "Enter")) return;
-                event.preventDefault();
-                press();
-              }}
-              disabled={state === "loading" || state === "unavailable"}
-              className="button pointer-events-auto min-w-44 touch-manipulation select-none"
-            >
-              {state === "playing" ? "Drop it" : state === "fallen" ? "Try again" : "Start"}
-            </button>
-          </p>
+          <div hidden={state === "unavailable"}>
+            <LazyMotion features={domMax} strict>
+              <MotionConfig reducedMotion="user">
+                <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:bottom-44 max-lg:mt-0 max-lg:w-[calc(100%-2*clamp(20px,4.4vw,72px))] max-lg:justify-between max-lg:text-right">
+                  <span className="font-display text-[clamp(4rem,2rem+9vw,9rem)] leading-[0.8] tracking-tight">
+                    <span className="sr-only">Laptops in the pile: </span>
+                    <m.span
+                      key={pile.height}
+                      initial={{ y: -14 }}
+                      animate={{ y: 0 }}
+                      transition={{ type: "spring", duration: 0.35, bounce: 0.5 }}
+                      className="inline-block"
+                    >
+                      {pile.height}
+                    </m.span>
+                  </span>
+                  <span className="text-small font-semibold">
+                    {heightOf(pile.height)} tall
+                    <br />
+                    {best ? `Your best is ${best}` : "No best yet"}
+                  </span>
+                </p>
+              </MotionConfig>
+            </LazyMotion>
+            <p className="mt-9 max-lg:absolute max-lg:bottom-24">
+              <button
+                ref={button}
+                type="button"
+                // Pressing, not letting go, is what counts in a game about timing.
+                onPointerDown={(event) => event.button === 0 && press()}
+                onKeyDown={(event) => {
+                  if (event.repeat || (event.key !== " " && event.key !== "Enter")) return;
+                  event.preventDefault();
+                  press();
+                }}
+                // Voice control and screen readers only send a click. After a key press, one can follow that is not another press.
+                onClick={(event) => event.detail === 0 && performance.now() - pressedAt.current > 600 && press()}
+                disabled={state === "loading"}
+                className="button pointer-events-auto min-w-44 touch-manipulation select-none"
+              >
+                {state === "playing" ? "Drop it" : state === "fallen" ? "Try again" : "Start"}
+              </button>
+            </p>
+          </div>
         </div>
       </div>
     </section>

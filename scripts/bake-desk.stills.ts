@@ -1,4 +1,4 @@
-import { Mesh, PerspectiveCamera, PlaneGeometry, ShadowMaterial } from "three";
+import { Box3, Mesh, PerspectiveCamera, PlaneGeometry, ShadowMaterial } from "three";
 import { createDeskScene, loadPicture } from "../src/components/desk/scene";
 import { createStackScene } from "../src/components/play/stack-scene";
 import { createLaptop, createPaints, show } from "../src/lib/desk/parts";
@@ -25,12 +25,17 @@ const product = async (picture: string) => {
   const canvas = document.querySelector("canvas")!;
   const { renderer, scene, sun } = createStudio(canvas, { reach: 4 });
   // From behind, so that the shadow falls towards the front and the laptop stands on something.
-  sun.position.set(-7, 17, -7);
+  sun.position.set(-8, 11, -10);
   sun.shadow.radius = 9;
   const { group, screen } = createLaptop(createPaints(), 112);
   const texture = await loadPicture(picture);
   texture.anisotropy = 16;
   show(screen, texture);
+  // The lid is seen by this light from its edge, and would throw a thin line across the ground.
+  group.updateMatrixWorld(true);
+  group.traverse((part) => {
+    if (part instanceof Mesh && new Box3().setFromObject(part).max.y > 0.4) part.castShadow = false;
+  });
   const ground = new Mesh(new PlaneGeometry(14, 14), new ShadowMaterial({ color: "#050a24", opacity: 0.34 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;

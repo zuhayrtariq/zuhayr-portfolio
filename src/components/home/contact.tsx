@@ -13,18 +13,18 @@ const CHANNELS = [
 
 type Field = "name" | "email" | "phone" | "message";
 
-/** The same rules the server applies, in FormValidator. */
+/** The same rules the server applies, in FormValidator, in the order the fields are on the page. */
 const problemWith: Record<Field, (value: string) => string | undefined> = {
-  name: (value) =>
-    value.trim().length < 2 ? "Enter your name." : value.length > 50 ? "Use 50 characters or fewer." : undefined,
-  email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? undefined : "Enter an email address I can reply to."),
-  phone: (value) => (value.length > 30 ? "Use 30 characters or fewer." : undefined),
   message: (value) =>
     value.trim().length < 10
       ? "Write a sentence or two about the project."
       : value.length > 2000
         ? "Use 2,000 characters or fewer."
         : undefined,
+  name: (value) =>
+    value.trim().length < 2 ? "Enter your name." : value.length > 50 ? "Use 50 characters or fewer." : undefined,
+  email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? undefined : "Enter an email address I can reply to."),
+  phone: (value) => (value.length > 30 ? "Use 30 characters or fewer." : undefined),
 };
 
 const inputClass =
