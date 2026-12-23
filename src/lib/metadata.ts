@@ -45,7 +45,7 @@ export const PAGES = {
   work: {
     title: "Work",
     description:
-      "Products Zuhayr Tariq has built or led: a pet adoption platform, a knowledge platform for companies, the website of a card game app, video ads, analytics, ticketing and more.",
+      "Products Zuhayr Tariq has built or led: a knowledge platform for companies, the website of a card game app, analytics, video ads, pet adoption, ticketing and more.",
     path: "/work",
   },
   about: {
@@ -53,6 +53,12 @@ export const PAGES = {
     description:
       "Zuhayr Tariq’s jobs, degrees and everyday tools, with answers to the questions clients ask before a first call.",
     path: "/about",
+  },
+  play: {
+    title: "Play",
+    description:
+      "Stack as many laptops as you can, put your own screenshot on Zuhayr Tariq’s desk, or repaint the site in another colour.",
+    path: "/play",
   },
 } satisfies Record<string, PageMetadata>;
 

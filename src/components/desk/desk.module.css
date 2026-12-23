@@ -1,0 +1,226 @@
+/* --unit is the size of the desk in the opening view. It is unitOf() in src/lib/desk/view.ts, and the two must agree. */
+.desk {
+  --unit: min(106svh, 64vw);
+  --x: 76.5%;
+  --y: 58.5%;
+  position: relative;
+  background: var(--color-sky);
+}
+
+.stage {
+  position: relative;
+  overflow: clip;
+}
+
+/* The desk drawn ahead of time. The picture is 1.65 units wide, with the middle of the desk at 50% and 42% of it. */
+.still {
+  position: absolute;
+  inset: 0;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.still img {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--unit) * 1.65);
+  max-width: none;
+  height: auto;
+  translate: -50% -42%;
+}
+
+.canvas {
+  display: none;
+}
+
+.words {
+  position: relative;
+}
+
+.intro {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  padding-block: 96px 88px;
+}
+
+.intro > div {
+  max-width: min(43rem, 44vw);
+}
+
+.list {
+  display: grid;
+  gap: 2rem;
+  padding-bottom: 5rem;
+}
+
+.card {
+  display: grid;
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.picture {
+  width: 100%;
+  height: auto;
+}
+
+.text {
+  align-self: center;
+  padding: clamp(1.25rem, 2.4vw, 2.5rem);
+}
+
+.tabs {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .card {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 11 / 10) {
+  .desk {
+    --unit: min(142vw, 90svh);
+    --x: 56%;
+    --y: 76%;
+  }
+
+  .intro {
+    align-content: start;
+  }
+
+  .intro > div {
+    max-width: 43rem;
+  }
+}
+
+/* The scene that follows the scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .desk:not([data-still]) {
+    height: 640svh;
+
+    & .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    & .canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+
+    & .words {
+      display: grid;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    & .list {
+      display: contents;
+    }
+
+    & .intro,
+    & .item {
+      grid-area: 1 / 1;
+      min-height: 0;
+    }
+
+    /* Words out of sight stay on the page for screen readers and the Tab key. */
+    & .intro > div,
+    & .card {
+      opacity: 0;
+      translate: 0 14px;
+      transition:
+        opacity 180ms var(--ease-out),
+        translate 180ms var(--ease-out);
+    }
+
+    & .intro[data-shown] > div,
+    & .item[data-shown] .card {
+      opacity: 1;
+      translate: 0 0;
+      pointer-events: auto;
+      transition-duration: 420ms;
+    }
+
+    & .item {
+      display: grid;
+      align-content: center;
+    }
+
+    & .card {
+      width: min(27rem, 32vw);
+      grid-template-columns: 1fr;
+    }
+
+    & .picture {
+      display: none;
+    }
+
+    & .tabs {
+      position: absolute;
+      inset: auto 0 0;
+      display: flex;
+      padding-bottom: 1.5rem;
+      font-size: var(--text-small);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    & .tabs button {
+      min-height: 3.25rem;
+      padding-inline: 0.875rem;
+      background: var(--color-ink);
+      color: var(--color-white);
+      pointer-events: auto;
+      text-decoration: underline transparent 0.14em;
+      text-underline-offset: 0.35em;
+      transition: text-decoration-color 160ms var(--ease-out);
+    }
+
+    & .tabs button:focus-visible {
+      outline-color: var(--color-sky);
+      outline-offset: -6px;
+    }
+
+    & .tabs button[aria-current="true"],
+    & .tabs button:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  :global(html[data-js]) .desk[data-live] {
+    & .canvas {
+      opacity: 1;
+    }
+
+    & .still {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 899px), (max-aspect-ratio: 11 / 10) {
+    :global(html[data-js]) .desk:not([data-still]) {
+      & .item {
+        align-content: end;
+        padding-bottom: 5.5rem;
+      }
+
+      & .card {
+        width: 100%;
+      }
+
+      & .tabs {
+        display: none;
+      }
+    }
+  }
+}

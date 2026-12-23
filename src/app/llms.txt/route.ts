@@ -36,6 +36,7 @@ export function GET() {
     "## Links",
     "",
     `- [About](${SITE.url}/about)`,
+    `- [Play](${SITE.url}/play): a game about stacking laptops, and a tool that puts a screenshot on the desk`,
     `- [Résumé (PDF)](${SITE.url}${SITE.resume})`,
     `- [GitHub](${SITE.github})`,
     `- [LinkedIn](${SITE.linkedin})`,

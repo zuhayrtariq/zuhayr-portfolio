@@ -6,21 +6,36 @@ import Image from "next/image";
 
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
-/** One project: what it does, what Zuhayr built, and its whole front page beside the words. */
+/** One project: the product on a laptop, what it does, what Zuhayr built, and its whole front page beside the words. */
 const CasePage = ({ project, audience }: { project: PagedProject; audience: Audience }) => {
   const next = CASES[(CASES.indexOf(project) + 1) % CASES.length];
-  const picture = project.page ?? (project.image && { src: project.image, width: 1600, height: 1000 });
+  const picture = project.page;
 
   return (
     <main id="main" data-dark={project.text === "#ffffff" || undefined}>
       <article style={{ background: project.ground, color: project.text }}>
-        <div className="shell pt-36 pb-20 lg:pt-44 lg:pb-32">
-          <h1 className="text-h1">{project.title}</h1>
-          <p className="mt-6 max-w-[34ch] text-lead">{project.kind[0].toUpperCase() + project.kind.slice(1)}</p>
+        <div className="shell pt-28 pb-20 lg:pt-28 lg:pb-32">
+          <div className={project.image ? "grid items-center gap-x-10 gap-y-6 lg:grid-cols-12" : ""}>
+            <div className="lg:col-span-5">
+              <h1 className="text-h1 lg:text-[clamp(3rem,5.2vw,5.5rem)]">{project.title}</h1>
+              <p className="mt-6 max-w-[34ch] text-lead">{project.kind[0].toUpperCase() + project.kind.slice(1)}</p>
+            </div>
+            {project.image && (
+              <Image
+                src={`/desk/${project.slug}.webp`}
+                alt={`${project.title} on a laptop.`}
+                width={1500}
+                height={1120}
+                priority
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                className="h-auto w-full lg:col-span-7"
+              />
+            )}
+          </div>
 
           <div className={`mt-14 grid gap-x-16 gap-y-14 lg:mt-20 ${picture ? "lg:grid-cols-12" : ""}`}>
-            <div className={picture ? "lg:col-span-5" : "max-w-[46rem]"}>
-              <div className="grid gap-10 lg:sticky lg:top-28">
+            <div className={picture ? "lg:col-span-5" : ""}>
+              <div className={picture ? "grid gap-10 lg:sticky lg:top-28" : "grid gap-x-16 gap-y-10 lg:grid-cols-2"}>
                 <section>
                   <h2 className="text-h3">What it does</h2>
                   <p className="mt-4">{project.about}</p>
@@ -51,7 +66,6 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
                   alt={`The front page of ${project.title}, from top to bottom.`}
                   width={picture.width}
                   height={picture.height}
-                  priority
                   sizes="(min-width: 1024px) 56vw, 100vw"
                   className="w-full"
                 />

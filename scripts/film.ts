@@ -1,0 +1,79 @@
+import { loadPicture } from "../src/components/desk/scene";
+import { createPaints, show } from "../src/lib/desk/parts";
+import { createDesk, createShadows, createStudio } from "../src/lib/desk/studio";
+import { between, facing, look, opening, type Pose, type Stage } from "../src/lib/desk/view";
+import { PerspectiveCamera, TextureLoader } from "three";
+
+const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+/** Seconds spent at the desk at the start, at each screen, moving between two of them, and at the desk at the end. */
+const TIMES = { open: 2.6, rest: 1.9, move: 1.35, close: 3.2 };
+
+const film = async (pictures: string[], names: { title: string; kind: string }[]) => {
+  const canvas = document.querySelector("canvas")!;
+  const { renderer, scene, sun } = createStudio(canvas, { pixelRatio: 1 });
+  const { group, screens } = createDesk(createPaints());
+  scene.add(group, createShadows(await new TextureLoader().loadAsync("/desk/shadows.webp")));
+  const textures = await Promise.all(pictures.map((src) => loadPicture(src)));
+  textures.forEach((texture, index) => {
+    texture.anisotropy = 16;
+    show(screens[index], texture);
+  });
+  const stage: Stage = { width: innerWidth, height: innerHeight };
+  renderer.setSize(stage.width, stage.height, false);
+  sun.shadow.autoUpdate = false;
+  sun.shadow.needsUpdate = true;
+  const camera = new PerspectiveCamera();
+
+  const home = opening(stage);
+  const middle: Pose = { ...home, x: 0.5, y: 0.6, yaw: -8, pitch: 20, distance: 50 };
+  const poses = [home, ...screens.map((screen) => facing(screen, stage)), middle];
+  /** When the view arrives at each pose and when it leaves. */
+  const stops: { from: number; to: number }[] = [];
+  let at = 0;
+  poses.forEach((_, index) => {
+    const stay = index === 0 ? TIMES.open : index === poses.length - 1 ? TIMES.close : TIMES.rest;
+    stops.push({ from: at, to: at + stay });
+    at += stay + TIMES.move;
+  });
+  const length = at - TIMES.move;
+
+  const [start, card, end] = ["#start", "#card", "#end"].map((id) => document.querySelector<HTMLElement>(id)!);
+
+  const draw = (seconds: number) => {
+    let index = stops.findLastIndex(({ from }) => seconds >= from);
+    const { to } = stops[index];
+    const moved = clamp((seconds - to) / TIMES.move);
+    if (index === poses.length - 1) index -= 1;
+    const t = seconds >= stops[poses.length - 1].from ? 1 : smooth(moved);
+    const pose = between(poses[index], poses[index + 1], t);
+    // The view never stands quite still.
+    look(camera, pose, stage, { x: Math.sin(seconds * 0.55) * 1.1, y: Math.cos(seconds * 0.4) * 0.5 });
+    textures.forEach((texture, screen) => {
+      const room = 1 - texture.repeat.y;
+      const since = seconds - stops[screen + 1].from - 0.45;
+      texture.offset.y = room * (1 - smooth(clamp(since / 5)) * 0.9);
+    });
+    renderer.render(scene, camera);
+
+    /** How much of the words of one stop shows, from 0 to 1. The first are there from the start and the last stay. */
+    const shown = (stop: number) =>
+      Math.min(
+        stop === 0 ? 1 : clamp((seconds - stops[stop].from + 0.25) / 0.35),
+        stop === poses.length - 1 ? 1 : clamp((stops[stop].to + 0.1 - seconds) / 0.25)
+      );
+    start.style.opacity = String(shown(0));
+    end.style.opacity = String(shown(poses.length - 1));
+    const screen = names.findIndex((_, i) => shown(i + 1) > 0);
+    card.style.opacity = screen < 0 ? "0" : String(shown(screen + 1));
+    if (screen < 0) return;
+    card.querySelector("h2")!.textContent = names[screen].title;
+    card.querySelector("p")!.textContent = names[screen].kind;
+  };
+  Object.assign(window, { draw });
+  draw(0);
+  return length;
+};
+
+Object.assign(window, { film });

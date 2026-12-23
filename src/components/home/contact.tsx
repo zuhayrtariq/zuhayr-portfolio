@@ -1,7 +1,9 @@
 "use client";
 
 import { SITE } from "@/constants/site";
+import { briefOf, NO_PICKS, placeBrief } from "@/lib/brief";
 import { useRef, useState, type FormEvent } from "react";
+import Planner from "./planner";
 
 const CHANNELS = [
   { label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
@@ -33,6 +35,8 @@ const Contact = () => {
   const form = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<"ready" | "sending" | "sent" | "failed">("ready");
   const [problems, setProblems] = useState<Partial<Record<Field, string>>>({});
+  const [picks, setPicks] = useState(NO_PICKS);
+  const [message, setMessage] = useState("");
 
   const check = (field: Field, value: string) => {
     const problem = problemWith[field](value);
@@ -54,6 +58,9 @@ const Contact = () => {
       () => false
     );
     setState(sent ? "sent" : "failed");
+    if (!sent) return;
+    setPicks(NO_PICKS);
+    setMessage("");
   };
 
   const field = (name: Field) => ({
@@ -81,8 +88,8 @@ const Contact = () => {
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[36ch] text-lead">
-            It can be a new product, a feature for one you have, or a project that has stalled. I’ll write back with how
-            I would build it.
+            Press what fits and the first lines of your message write themselves. Add the rest in your own words. I’ll
+            write back with how I would build it.
           </p>
           <dl className="mt-10 grid gap-5">
             {CHANNELS.map(({ label, value, href }) => (
@@ -113,6 +120,28 @@ const Contact = () => {
             </div>
           ) : (
             <form ref={form} onSubmit={send} noValidate className="grid gap-6">
+              <Planner
+                picks={picks}
+                onChange={(next) => {
+                  setMessage(placeBrief(message, briefOf(picks), briefOf(next)));
+                  setPicks(next);
+                }}
+              />
+              <div>
+                <label htmlFor="contact-message">Your message</label>
+                <textarea
+                  {...field("message")}
+                  value={message}
+                  onChange={(event) => {
+                    setMessage(event.target.value);
+                    if (problems.message) check("message", event.target.value);
+                  }}
+                  rows={6}
+                  required
+                  placeholder="What should it do, and who is it for?"
+                />
+                {problem("message")}
+              </div>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-name">Your name</label>
@@ -129,16 +158,6 @@ const Contact = () => {
                 <label htmlFor="contact-phone">Phone or WhatsApp (optional)</label>
                 <input {...field("phone")} type="tel" autoComplete="tel" />
                 {problem("phone")}
-              </div>
-              <div>
-                <label htmlFor="contact-message">The project</label>
-                <textarea
-                  {...field("message")}
-                  rows={6}
-                  required
-                  placeholder="What should it do, who is it for, and when do you need it?"
-                />
-                {problem("message")}
               </div>
               {state === "failed" && (
                 <p role="alert" className="text-[#ffb4a8]">

@@ -3,24 +3,27 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
+import { siteFonts } from "./fonts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const source = path.join(here, "cv.html");
 const out = path.join(here, "..", "public", "cv.pdf");
 const preview = process.argv.find((arg) => arg.startsWith("--preview="))?.split("=")[1];
 
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: "chrome" });
 // US Letter at 96 pixels to the inch, so the preview and the measurements match the printed page.
 const page = await browser.newPage({ viewport: { width: 816, height: 1056 }, deviceScaleFactor: 2 });
 await page.emulateMedia({ media: "print" });
-await page.goto(pathToFileURL(source).href, { waitUntil: "networkidle" });
+await page.goto(pathToFileURL(source).href);
+await page.addStyleTag({ content: await siteFonts() });
 
 const report = await page.evaluate(async () => {
-  await document.fonts.ready;
+  const families = ["Special Gothic Expanded One", "Special Gothic"];
+  const loaded = await Promise.all(families.map((family) => document.fonts.load(`12px "${family}"`)));
   const last = document.body.lastElementChild.getBoundingClientRect().bottom;
   const padding = parseFloat(getComputedStyle(document.body).paddingBottom);
   return {
-    fonts: ["Imbue", "Atkinson Hyperlegible Next"].filter((family) => !document.fonts.check(`12px "${family}"`)),
+    fonts: families.filter((_, i) => !loaded[i].length),
     // How far the content runs past the bottom margin, in pixels. Negative means room to spare.
     over: Math.round(last + padding - document.body.getBoundingClientRect().bottom),
   };

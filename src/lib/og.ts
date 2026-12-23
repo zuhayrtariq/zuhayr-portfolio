@@ -1,6 +1,6 @@
 export const OG_SIZE = { width: 1200, height: 630 };
 
-export const OG_ALT = "Zuhayr Tariq builds whole products. Beside the words, a pet adoption platform is taken apart into four layers.";
+export const OG_ALT = "Zuhayr Tariq builds whole products. Beside the words, a desk with two monitors and three laptops, each showing one of the products.";
 
 /**
  * Loads a TrueType copy of a Google font with only the letters in `text`, for next/og,

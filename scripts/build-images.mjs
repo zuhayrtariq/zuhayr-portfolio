@@ -12,24 +12,24 @@ const browser = await chromium.launch(executablePath ? { executablePath } : { ch
 
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
 await page.goto(base, { waitUntil: "load" });
-await page.evaluate(() => document.fonts.ready);
-await page.addStyleTag({
-  content: `
-    header, nextjs-portal, main > section > div > div:last-child > :not(:first-child), h1 ~ p:last-of-type { display: none !important }
-    main > section:first-child > div { height: 630px; min-height: 0 !important }
-  `,
+await page.evaluate(async () => {
+  document.body.innerHTML = `
+    <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#a8cbff;color:#0b1440">
+      <img src="/desk/desk.webp" alt="" style="position:absolute;left:304px;top:-84px;width:1160px;max-width:none">
+      <p style="position:absolute;left:64px;top:60px;margin:0;font:400 66px/1 var(--font-wide);letter-spacing:-0.02em">Zuhayr Tariq<br>builds whole<br>products.</p>
+      <p style="position:absolute;left:64px;bottom:58px;margin:0;font-size:32px;line-height:1.3">Full-stack developer<br>in Islamabad</p>
+    </div>`;
+  await document.querySelector("img").decode();
+  await document.fonts.ready;
 });
-// "Scroll down through it" makes no sense on a picture.
-await page.evaluate(() => (document.querySelector("h1 + p").textContent = "Full-stack developer in Islamabad"));
-await page.waitForTimeout(1500);
-await page.screenshot({ path: path.join(root, "src/app/opengraph-image.jpg"), type: "jpeg", quality: 88 });
+await page.screenshot({ path: path.join(root, "src/app/opengraph-image.jpg"), type: "jpeg", quality: 90 });
 
 /** A Z in the site's own type and colours. */
 const icon = async (size, letter) => {
   await page.setViewportSize({ width: size, height: size });
   await page.evaluate(
     ([size, letter]) => {
-      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#a8cbff"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-family="${getComputedStyle(document.documentElement).getPropertyValue("--font-wide")}" font-size="${letter}" fill="#0b1440">Z</text></svg>`;
+      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#a8cbff"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-wide)" font-size="${letter}" fill="#0b1440">Z</text></svg>`;
     },
     [size, letter]
   );

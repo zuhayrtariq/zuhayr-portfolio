@@ -11,7 +11,7 @@ const PROFILES = [
 
 const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
   <footer className="bg-ink text-white">
-    <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 py-9 text-small">
+    <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 pt-9 pb-24 text-small">
       <p>Zuhayr Tariq, Islamabad, {new Date().getFullYear()}</p>
       <ul className="flex flex-wrap gap-x-7 gap-y-1">
         {NAV_LINKS.map(({ name, href }) => (

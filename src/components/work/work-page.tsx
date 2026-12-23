@@ -5,7 +5,7 @@ import type { Audience } from "@/lib/audience";
 import Image from "next/image";
 import ProjectRows from "./project-rows";
 
-/** Every project. Those with a page are bands of their own colour, stacked like the layers on the home page. */
+/** Every project. Those with a page are bands of their own colour, each with the product on a laptop. */
 const WorkPage = ({ audience }: { audience: Audience }) => (
   <main id="main">
     <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20">
@@ -22,15 +22,20 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
             href={`/work/${project.slug}`}
             className="group shell relative block overflow-clip focus-visible:outline-offset-[-6px]"
           >
-            <div className="grid gap-x-12 gap-y-6 py-10 lg:min-h-64 lg:grid-cols-12 lg:items-center lg:py-12">
-              <div className="lg:col-span-7">
+            <div className="grid gap-x-12 lg:min-h-80 lg:grid-cols-12 lg:items-center">
+              <div className="pt-12 pb-6 lg:col-span-7 lg:py-14">
                 <h2 className="text-h2">{project.title}</h2>
                 <p className="mt-4 max-w-[48ch]">{project.summary}</p>
               </div>
               {project.image && (
-                <div className="relative aspect-[16/10] overflow-hidden lg:absolute lg:top-10 lg:right-[clamp(20px,4.4vw,72px)] lg:w-[34%] lg:transition-transform lg:duration-500 lg:ease-out lg:group-hover:-translate-y-5 lg:group-focus-visible:-translate-y-5">
-                  <Image src={project.image} alt="" fill sizes="(min-width: 1024px) 34vw, 100vw" className="object-cover object-top" />
-                </div>
+                <Image
+                  src={`/desk/${project.slug}.webp`}
+                  alt=""
+                  width={1500}
+                  height={1120}
+                  sizes="(min-width: 1024px) 38vw, 100vw"
+                  className="mx-auto -mb-[16%] w-full max-w-140 lg:absolute lg:top-2 lg:right-[clamp(0px,2.4vw,40px)] lg:mb-0 lg:w-[38%] lg:max-w-none lg:transition-transform lg:duration-500 lg:ease-out lg:group-hover:-translate-y-4 lg:group-focus-visible:-translate-y-4"
+                />
               )}
             </div>
           </SiteLink>

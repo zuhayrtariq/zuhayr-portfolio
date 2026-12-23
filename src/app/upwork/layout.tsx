@@ -1,3 +1,4 @@
+import Chat from "@/components/chat/chat";
 import { AudienceProvider } from "@/components/site/audience";
 import SiteFooter from "@/components/site/site-footer";
 import SiteHeader from "@/components/site/site-header";
@@ -22,6 +23,7 @@ export default function UpworkLayout({ children }: Readonly<{ children: React.Re
       <SiteHeader />
       {children}
       <SiteFooter audience="upwork" />
+      <Chat />
     </AudienceProvider>
   );
 }

@@ -1,16 +1,10 @@
 <!doctype html>
-<!-- The source of public/cv.pdf. Edit this, then run `npm run cv`. It must stay on one page. -->
+<!-- The source of public/cv.pdf. Edit this, then run `npm run cv`, which adds the site's fonts. It must stay on one page. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Zuhayr Tariq, full-stack web and AI developer</title>
+    <title>Zuhayr Tariq, full-stack developer</title>
     <meta name="author" content="Zuhayr Tariq" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Imbue:opsz,wght@10..100,400..600&display=block"
-    />
     <style>
       @page {
         size: Letter;
@@ -18,81 +12,67 @@
       }
       * {
         box-sizing: border-box;
-      }
-      html,
-      body {
         margin: 0;
+        padding: 0;
       }
       body {
         width: 8.5in;
         height: 11in;
-        padding: 0.4in 0.55in 0.36in;
+        padding-bottom: 0.4in;
         overflow: hidden;
-        font-family: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
-        font-size: 9pt;
-        line-height: 1.3;
-        color: #0b0c0c;
+        font-family: "Special Gothic", Arial, sans-serif;
+        font-size: 10pt;
+        line-height: 1.32;
+        color: #0b1440;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
       a {
         color: inherit;
-        text-decoration: none;
+        text-decoration: underline;
+        text-decoration-thickness: 0.5pt;
+        text-underline-offset: 2pt;
       }
       h1,
-      h2,
-      h3,
-      p,
-      ul {
-        margin: 0;
-        padding: 0;
+      h2 {
+        font-family: "Special Gothic Expanded One", Arial, sans-serif;
+        font-weight: 400;
+        letter-spacing: -0.015em;
       }
 
       header {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 0.3in;
-        padding-bottom: 9pt;
-        border-bottom: 1.6pt solid #ff4d1f;
+        padding: 0.42in 0.6in 0.26in;
+        background: #a8cbff;
       }
       h1 {
-        font-family: "Imbue", "Times New Roman", serif;
-        font-optical-sizing: auto;
-        font-weight: 500;
-        font-size: 40pt;
-        line-height: 0.82;
-        letter-spacing: -0.01em;
+        font-size: 33pt;
+        line-height: 1;
       }
       .role {
-        margin-top: 7pt;
-        font-size: 11pt;
-        font-weight: 700;
+        margin-top: 5pt;
+        font-size: 13pt;
       }
       .contact {
-        text-align: right;
-        font-size: 8.9pt;
-        line-height: 1.42;
-      }
-      .contact a {
-        border-bottom: 0.5pt solid #b9b5ab;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2pt 18pt;
+        margin-top: 11pt;
       }
 
       section {
-        margin-top: 9pt;
+        margin: 10pt 0.6in 0;
       }
       h2 {
-        margin-bottom: 3.5pt;
-        font-size: 9pt;
+        margin-bottom: 3pt;
+        font-size: 11.5pt;
+        color: #1f3fe0;
+      }
+      h3 {
+        font-size: 10pt;
         font-weight: 700;
-        color: #c9370f;
       }
-      h2 .more {
+      h3 span {
         font-weight: 400;
-        color: #55534d;
-      }
-      .job + .job {
-        margin-top: 5.5pt;
       }
       .line {
         display: flex;
@@ -100,224 +80,148 @@
         justify-content: space-between;
         gap: 12pt;
       }
-      h3 {
-        font-size: 9.5pt;
-        font-weight: 700;
+      .line + .line {
+        margin-top: 2pt;
       }
-      h3 span {
-        font-weight: 400;
+      ul + .line {
+        margin-top: 5pt;
       }
       .when {
         flex-shrink: 0;
-        color: #55534d;
       }
       p,
-      li,
-      dd {
+      li {
         text-wrap: pretty;
       }
       ul {
-        margin-top: 2pt;
         padding-left: 11pt;
       }
-      li {
-        padding-left: 1pt;
+      .plain {
+        padding: 0;
+        list-style: none;
       }
-      li::marker {
-        color: #ff4d1f;
-      }
-      .rows {
-        display: grid;
-        grid-template-columns: max-content 1fr;
-        column-gap: 12pt;
-        row-gap: 1.5pt;
-      }
-      .rows dt {
-        font-weight: 700;
-      }
-      .rows dd {
-        margin: 0;
-      }
-      dl {
-        margin: 0;
-      }
-      .muted {
-        color: #55534d;
+      .plain li + li {
+        margin-top: 2pt;
       }
     </style>
   </head>
   <body>
     <header>
-      <div>
-        <h1>Zuhayr Tariq</h1>
-        <p class="role">Full-stack web and AI developer</p>
-      </div>
+      <h1>Zuhayr Tariq</h1>
+      <p class="role">Full-stack developer</p>
       <p class="contact">
-        Islamabad, Pakistan &nbsp;·&nbsp; +92 304 1420123<br />
-        <a href="mailto:zuhayrtariq4@gmail.com">zuhayrtariq4@gmail.com</a> &nbsp;·&nbsp;
-        <a href="https://www.zuhayrr.com">zuhayrr.com</a><br />
-        <a href="https://linkedin.com/in/zuhayrtariq">linkedin.com/in/zuhayrtariq</a> &nbsp;·&nbsp;
-        <a href="https://github.com/zuhayrtariq">github.com/zuhayrtariq</a> &nbsp;·&nbsp;
-        <a href="https://www.upwork.com/freelancers/zuhayr">Upwork profile</a>
+        <span>Islamabad, Pakistan</span>
+        <span>+92 304 1420123</span>
+        <a href="mailto:zuhayrtariq4@gmail.com">zuhayrtariq4@gmail.com</a>
+        <a href="https://www.zuhayrr.com">zuhayrr.com</a>
+        <a href="https://github.com/zuhayrtariq">github.com/zuhayrtariq</a>
+        <a href="https://linkedin.com/in/zuhayrtariq">linkedin.com/in/zuhayrtariq</a>
+        <a href="https://www.upwork.com/freelancers/zuhayr">upwork.com/freelancers/zuhayr</a>
       </p>
     </header>
 
     <section>
       <h2>Summary</h2>
       <p>
-        Full-stack web and AI developer who builds products end to end: web and mobile apps, APIs and databases,
-        payments and auth, and AI features such as agents, retrieval (RAG) and voice. Lead Developer at Starling MX and
-        Top Rated Plus on Upwork (top 3% of freelancers), with 100% job success and a 5.0 rating across 13 client
-        reviews. Works with Claude, Gemini and GPT daily, tests everything that ships, and delivers on agreed dates.
+        Full-stack developer who builds whole products: the web app, the API, the database, payments, sign-in and the AI
+        features. Lead developer at Starling MX, and Top Rated Plus on Upwork with a 100% Job Success Score.
+        Speaks English and Urdu.
       </p>
     </section>
 
     <section>
-      <h2>Experience</h2>
-
-      <div class="job">
-        <div class="line">
-          <h3>Lead Developer <span>· <a href="https://www.starlingmx.com">Starling MX</a> · Remote</span></h3>
-          <span class="when">April 2026 – Present</span>
-        </div>
-        <ul>
-          <li>Lead engineering on an enterprise AI platform that loads an organization's knowledge into every model call.</li>
-          <li>
-            Own the full stack, from the Next.js web platform and live model playgrounds to the orchestration layer that
-            runs session-based agents over client-owned knowledge.
-          </li>
-          <li>Set technical direction, code quality and AI strategy for the team while shipping customer-facing features.</li>
-        </ul>
-      </div>
-
-      <div class="job">
-        <div class="line">
-          <h3>
-            Full-Stack and AI Developer, Top Rated Plus
-            <span>· <a href="https://www.upwork.com/freelancers/zuhayr">Upwork</a> · Freelance, remote</span>
-          </h3>
-          <span class="when">April 2025 – Present</span>
-        </div>
-        <ul>
-          <li>
-            Top Rated Plus, the top 3% of freelancers: 100% job success, a 5.0 rating across 13 reviews, 18 jobs and
-            about 2,500 hours.
-          </li>
-          <li>
-            Build production AI features (RAG pipelines, agents, tool calling) with OpenAI, Anthropic Claude, Gemini and
-            the Vercel AI SDK, and real-time voice agents with Vapi, the OpenAI Realtime API, Twilio and ElevenLabs.
-          </li>
-          <li>
-            Ship full-stack web apps, dashboards, chatbots and e-commerce in Next.js, React, Node.js and TypeScript,
-            with Stripe, Clerk, Supabase, Convex and Pinecone, on Vercel, AWS and Cloudflare.
-          </li>
-        </ul>
-      </div>
-
-      <div class="job">
-        <div class="line">
-          <h3>Business Application Development Officer <span>· Prime Pakistan · Karachi</span></h3>
-          <span class="when">August 2023 – July 2024</span>
-        </div>
-        <ul>
-          <li>
-            Designed and built a contract management tool that tracks active contracts, call-offs and requisitions and
-            sends automated email alerts, reducing manual follow-ups by 30%.
-          </li>
-          <li>
-            Built in-house products with cross-functional teams, including a display screen system and the internal
-            company website, improving internal communication and cutting manual work.
-          </li>
-        </ul>
-      </div>
-
-      <div class="job">
-        <div class="line">
-          <h3>Full Stack Developer <span>· TFM Digital · Remote</span></h3>
-          <span class="when">August 2022 – March 2023</span>
-        </div>
-        <ul>
-          <li>Built and maintained websites for digital marketing campaigns, working with the marketing team on each one.</li>
-          <li>Reworked site design and interface, leading to a 35% increase in user engagement and conversion rates.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <h2>Selected projects <span class="more">· more at <a href="https://www.zuhayrr.com/projects">zuhayrr.com/projects</a></span></h2>
-      <dl class="rows">
-        <dt><a href="https://www.starlingmx.com">Starling MX</a></dt>
-        <dd>
-          An enterprise AI platform whose "Org Brain" gives every model call the context of the whole organization, with
-          live model playgrounds and session-based agents.
-          <span class="muted">Next.js, OpenAI, Vercel AI SDK, Supabase, Pinecone.</span>
-        </dd>
-        <dt><a href="https://www.getyip.app">Yip</a></dt>
-        <dd>
-          A pet adoption platform that matches people to pets from a plain-language search across 48,000+ listings.
-          Built alone, end to end.
-          <span class="muted">Next.js, Clerk, Google Cloud Run, Mapbox, Sentry.</span>
-        </dd>
-        <dt><a href="https://analytra.io">Analytra</a></dt>
-        <dd>
-          AI analytics that connects websites, ad platforms, CRMs and Stripe, answers questions in plain language and
-          writes dashboard summaries with trends and recommendations.
-          <span class="muted">Next.js, OpenAI, Vercel AI SDK, Supabase, Snowflake.</span>
-        </dd>
-        <dt><a href="https://hypecaster.ai">Hypecaster</a></dt>
-        <dd>
-          An AI agent that scripts, voices, adds B-roll to and captions a short video.
-          <span class="muted">Next.js, OpenAI, Supabase, Clerk.</span>
-        </dd>
-      </dl>
-    </section>
-
-    <section>
       <h2>Skills</h2>
-      <dl class="rows">
-        <dt>Languages</dt>
-        <dd>TypeScript, JavaScript, Python, SQL, C++</dd>
-        <dt>Frameworks</dt>
-        <dd>Next.js, React, React Native (Expo), Node.js, NestJS, Express, Hono, tRPC, FastAPI, Tailwind CSS</dd>
-        <dt>AI and voice</dt>
-        <dd>
-          OpenAI, Anthropic Claude, Gemini, Vercel AI SDK, LangChain, LangGraph, Pinecone, Vapi, OpenAI Realtime API,
-          ElevenLabs, Deepgram, Twilio. Daily tools: Cursor with Claude, Gemini and GPT
-        </dd>
-        <dt>Data</dt>
-        <dd>PostgreSQL, Supabase, Neon, Convex, MongoDB, MySQL, SQL Server, Firebase, Redis (Upstash), Drizzle, Prisma</dd>
-        <dt>Payments, auth, shipping</dt>
-        <dd>Stripe, Stripe Connect, Clerk, Auth.js, Vercel, AWS, Cloudflare, Docker, GitHub Actions, Git, Figma</dd>
-        <dt>Spoken languages</dt>
-        <dd>English, Urdu</dd>
-      </dl>
+      <ul class="plain">
+        <li><b>Languages:</b> TypeScript, JavaScript, Python, SQL</li>
+        <li><b>Web and mobile:</b> Next.js, React, React Native, Node.js, NestJS, Express, tRPC, FastAPI, Tailwind CSS</li>
+        <li><b>Data:</b> PostgreSQL, Supabase, Convex, MongoDB, SQL Server, Redis, Pinecone, Drizzle, Prisma</li>
+        <li><b>AI:</b> Claude, OpenAI, Gemini, Vercel AI SDK, LangChain, retrieval (RAG), tool-calling agents, Vapi</li>
+        <li><b>Payments, sign-in and hosting:</b> Stripe, Clerk, Auth.js, Vercel, AWS, Google Cloud Run, Docker</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="line">
+        <h3>Lead Developer<span>, <a href="https://www.starlingmx.com">Starling MX</a>, remote</span></h3>
+        <span class="when">April 2026 – Present</span>
+      </div>
+      <ul>
+        <li>
+          Lead engineering on a platform that keeps a company’s approved documents in one library and gives them to the AI
+          tools its people use.
+        </li>
+        <li>
+          Build the Next.js web app, its live demos, and the layer that hands each model the documents it needs.
+        </li>
+        <li>Set the technical direction and the standard of the code for the team.</li>
+      </ul>
+
+      <div class="line">
+        <h3>Full-Stack Developer<span>, <a href="https://www.upwork.com/freelancers/zuhayr">Upwork</a>, freelance</span></h3>
+        <span class="when">April 2025 – Present</span>
+      </div>
+      <ul>
+        <li>Top Rated Plus, with more than 2,400 hours worked and 13 client reviews that average 5.0 out of 5.</li>
+        <li>Build web apps, dashboards and shops in Next.js, React and Node.js, with payments and sign-in.</li>
+        <li>
+          Add AI features to products: assistants that answer from a client’s own documents, agents that call tools, and
+          voice agents on Vapi and Twilio.
+        </li>
+      </ul>
+
+      <div class="line">
+        <h3>Business Application Development Officer<span>, Prime International Oil and Gas, Karachi</span></h3>
+        <span class="when">August 2023 – July 2024</span>
+      </div>
+      <ul>
+        <li>
+          Designed and built a contract monitoring dashboard in React, NestJS and SQL Server that reads contracts from SAP
+          and emails the person responsible before a date passes. Missed call-offs and expiries fell from about 20% to
+          nearly zero.
+        </li>
+        <li>Worked on a display screen system and the company’s internal website.</li>
+      </ul>
+
+      <div class="line">
+        <h3>Full-Stack Developer<span>, TFM Digital, remote</span></h3>
+        <span class="when">August 2022 – March 2023</span>
+      </div>
+      <ul>
+        <li>Built, redesigned and maintained websites for clients’ marketing campaigns, front end and back end.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <ul class="plain">
+        <li>
+          <b><a href="https://www.runepage.app">Runes</a>:</b> the website of a card game app with more than 60,000 players.
+          Built alone, with a searchable database of more than 1,100 cards. Next.js, Tailwind CSS.
+        </li>
+        <li>
+          <b><a href="https://www.getyip.app">Yip</a>:</b> a pet adoption platform that ranks more than 48,000 listings
+          against a description in plain words. Built alone. Next.js, Google Cloud Run, Clerk, Mapbox.
+        </li>
+        <li>
+          <b><a href="https://analytra.io">Analytra</a>:</b> analytics for marketing teams. Built the assistant that answers
+          questions about a team’s own data, and the reports. Next.js, Supabase, Snowflake, OpenAI.
+        </li>
+      </ul>
     </section>
 
     <section>
       <h2>Education</h2>
-
-      <div class="job">
-        <div class="line">
-          <h3>
-            MS in Computer Science
-            <span>· FAST NUCES, Karachi · GPA 3.89/4 · Advanced Algorithms, Machine Learning, Artificial Intelligence</span>
-          </h3>
-        </div>
+      <div class="line">
+        <h3>MS in Computer Science<span>, FAST NUCES, Karachi. GPA 3.89 out of 4.</span></h3>
       </div>
-
-      <div class="job">
-        <div class="line">
-          <h3>BS in Computer Science <span>· Institute of Business Management, Karachi · CGPA 3.8/4</span></h3>
-          <span class="when">Graduated August 2023</span>
-        </div>
-        <p class="muted">Gold Medalist, Dean's List, Presidential Merit Scholarship.</p>
+      <div class="line">
+        <h3>BS in Computer Science<span>, Institute of Business Management, Karachi. 3.8 out of 4, gold medallist.</span></h3>
+        <span class="when">August 2023</span>
       </div>
-
-      <div class="job">
-        <div class="line">
-          <h3>Exchange program <span>· Istanbul Aydin University, Istanbul · Web development, software QA</span></h3>
-          <span class="when">February 2022 – July 2022</span>
-        </div>
+      <div class="line">
+        <h3>Exchange semester<span>, Istanbul Aydin University</span></h3>
+        <span class="when">February 2022 – July 2022</span>
       </div>
     </section>
   </body>

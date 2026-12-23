@@ -10,20 +10,29 @@
     "check": "node scripts/check-site.mjs",
     "cv": "node scripts/build-cv.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "images": "node scripts/build-images.mjs"
+    "images": "node scripts/build-images.mjs",
+    "bake": "node scripts/bake-desk.mjs",
+    "film": "node scripts/film.mjs"
   },
   "engines": {
     "node": "22.x"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.127",
+    "@ai-sdk/openai": "^4.0.143",
+    "@base-ui/react": "^1.10.0",
     "@react-email/components": "^1.0.12",
     "@vercel/analytics": "^1.5.0",
+    "ai": "^7.1.18",
     "critters": "^0.0.25",
+    "motion": "^15.0.3",
     "next": "^15.5.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resend": "^4.1.2",
+    "sharp": "^0.35.6",
     "simple-icons": "^16.38.0",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -32,6 +41,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "^15.5.18",
     "playwright-core": "^1.65.0",

@@ -12,7 +12,7 @@ const base = (process.argv[2] ?? process.env.BASE ?? "http://localhost:3000").re
 const slugs = [...(await readFile("src/constants/projects.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 const focuses = [...(await readFile("src/constants/focus.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 
-const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about"];
+const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/play"];
 const upworkPages = [...pages.map((path) => (path === "/" ? "/upwork" : `/upwork${path}`)), ...focuses.map((slug) => `/upwork/${slug}`)];
 const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"];
 
@@ -33,7 +33,9 @@ const CONTACT = [
 
 // CHROMIUM_PATH points at another copy of Chromium where Chrome is not installed.
 const executablePath = process.env.CHROMIUM_PATH;
-const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
+// The 3D is drawn by the processor, so the check needs no graphics card.
+const args = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+const browser = await chromium.launch(executablePath ? { executablePath, args } : { channel: "chrome", args });
 let problems = 0;
 const fail = (where, what) => {
   problems++;

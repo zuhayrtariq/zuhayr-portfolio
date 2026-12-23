@@ -1,3 +1,4 @@
+import { GROUND_SCRIPT } from "@/constants/grounds";
 import { SITE } from "@/constants/site";
 import { HOME_TITLE, OPEN_GRAPH } from "@/lib/metadata";
 import "@/styles/globals.css";
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${wide.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         {/* Marks the page as scripted before it is painted, so the parts that need scripts can lay out for them. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js=''" }} />
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.js='';${GROUND_SCRIPT}` }} />
         <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
       </head>
       <body className="min-h-screen">

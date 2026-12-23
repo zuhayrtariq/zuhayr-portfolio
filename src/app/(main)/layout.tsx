@@ -1,3 +1,4 @@
+import Chat from "@/components/chat/chat";
 import SiteFooter from "@/components/site/site-footer";
 import SiteHeader from "@/components/site/site-header";
 
@@ -7,6 +8,7 @@ export default function MainLayout({ children }: Readonly<{ children: React.Reac
       <SiteHeader />
       {children}
       <SiteFooter />
+      <Chat />
     </>
   );
 }

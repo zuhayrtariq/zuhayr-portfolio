@@ -27,25 +27,6 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    title: "Yip",
-    slug: "yip",
-    kind: "a pet adoption platform",
-    summary:
-      "A pet adoption platform with more than 48,000 listings. You describe the pet you want in your own words and it ranks the listings by how well they fit. I built all of it on my own.",
-    role: "Sole developer",
-    year: "2026",
-    link: "https://www.getyip.app",
-    about:
-      "Yip helps people adopt a pet without scrolling through thousands of profiles. You describe the animal you want in your own words, such as “playful dog good with kids”, or answer a few questions about how you live, and Yip ranks the listings by how well they fit. You can save favourites, message the shelter and apply, all in the same place.",
-    built:
-      "I built all of it alone. The website is a Next.js app, and behind it is a separate API running on Google Cloud Run. Clerk handles sign-in with Apple, Google or email. Adopters and shelters message each other inside Yip, Mapbox draws the map of what is nearby, and the listings come in from shelters’ own data feeds. Sentry reports any error to me.",
-    tools: ["Next.js", "TypeScript", "Clerk", "Google Cloud Run", "Mapbox", "Sentry", "Tailwind CSS"],
-    image: "/work/yip.jpg",
-    page: { src: "/work/yip-long.webp", width: 1280, height: 3022 },
-    ground: "#ffe5f2",
-    text: "#2a1030",
-  },
-  {
     title: "Starling MX",
     slug: "starling-mx",
     kind: "a knowledge platform for companies",
@@ -83,21 +64,6 @@ export const PROJECTS: Project[] = [
     text: "#ffffff",
   },
   {
-    title: "Hypecaster",
-    slug: "hypecaster",
-    kind: "a tool that makes short video ads",
-    summary: "Makes short video ads. It writes the script, records the voiceover, finds the footage and adds the captions.",
-    link: "https://hypecaster.ai",
-    about:
-      "Hypecaster makes short video ads. It writes the script, records a natural voiceover, matches it with footage and adds the captions, so what comes out is a finished video.",
-    built: "I built it in Next.js and TypeScript, on Supabase, with Clerk for sign-in and OpenAI’s models behind it.",
-    tools: ["Next.js", "TypeScript", "Supabase", "Clerk", "OpenAI", "Tailwind CSS"],
-    image: "/work/hypecaster.jpg",
-    page: { src: "/work/hypecaster-long.webp", width: 1280, height: 3022 },
-    ground: "#6a2fdc",
-    text: "#ffffff",
-  },
-  {
     title: "Analytra",
     slug: "analytra",
     kind: "an analytics product for marketing teams",
@@ -113,6 +79,40 @@ export const PROJECTS: Project[] = [
     page: { src: "/work/analytra-long.webp", width: 1280, height: 3022 },
     ground: "#3fbcc0",
     text: "#04262a",
+  },
+  {
+    title: "Hypecaster",
+    slug: "hypecaster",
+    kind: "a tool that makes short video ads",
+    summary: "Makes short video ads. It writes the script, records the voiceover, finds the footage and adds the captions.",
+    link: "https://hypecaster.ai",
+    about:
+      "Hypecaster makes short video ads. It writes the script, records a natural voiceover, matches it with footage and adds the captions, so what comes out is a finished video.",
+    built: "I built it in Next.js and TypeScript, on Supabase, with Clerk for sign-in and OpenAI’s models behind it.",
+    tools: ["Next.js", "TypeScript", "Supabase", "Clerk", "OpenAI", "Tailwind CSS"],
+    image: "/work/hypecaster.jpg",
+    page: { src: "/work/hypecaster-long.webp", width: 1280, height: 3022 },
+    ground: "#6a2fdc",
+    text: "#ffffff",
+  },
+  {
+    title: "Yip",
+    slug: "yip",
+    kind: "a pet adoption platform",
+    summary:
+      "A pet adoption platform with more than 48,000 listings. You describe the pet you want in your own words and it ranks the listings by how well they fit. I built all of it on my own.",
+    role: "Sole developer",
+    year: "2026",
+    link: "https://www.getyip.app",
+    about:
+      "Yip helps people adopt a pet without scrolling through thousands of profiles. You describe the animal you want in your own words, such as “playful dog good with kids”, or answer a few questions about how you live, and Yip ranks the listings by how well they fit. You can save favourites, message the shelter and apply, all in the same place.",
+    built:
+      "I built all of it alone. The website is a Next.js app, and behind it is a separate API running on Google Cloud Run. Clerk handles sign-in with Apple, Google or email. Adopters and shelters message each other inside Yip, Mapbox draws the map of what is nearby, and the listings come in from shelters’ own data feeds. Sentry reports any error to me.",
+    tools: ["Next.js", "TypeScript", "Clerk", "Google Cloud Run", "Mapbox", "Sentry", "Tailwind CSS"],
+    image: "/work/yip.jpg",
+    page: { src: "/work/yip-long.webp", width: 1280, height: 3022 },
+    ground: "#ffe5f2",
+    text: "#2a1030",
   },
   {
     title: "Contract monitoring dashboard",

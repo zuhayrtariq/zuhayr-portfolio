@@ -6,7 +6,7 @@ The portfolio of Zuhayr Tariq, a full-stack developer in Islamabad. It is a Next
 
 ```bash
 npm install
-cp .env.example .env.local   # only the contact form needs a key
+cp .env.example .env.local   # keys for the contact form and the chat
 npm run dev
 ```
 
@@ -23,6 +23,8 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | `focus.ts` | The `/upwork/...` home pages made for one kind of job. |
 | `site.ts`, `tools.ts` | Contact details and the list of tools. |
 
+The chat reads the same files, so it learns a new fact as soon as the site has it.
+
 ## Two copies of the site
 
 `/upwork` is the same site for clients who come from an Upwork proposal. Upwork doesn't allow contact outside it before a contract starts, so nothing there shows an email address, a phone number, a form or a social link.
@@ -32,7 +34,9 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Opens every page of a running build at laptop and phone size, and reports broken links, errors, sideways scrolling and any contact detail on an Upwork page. |
+| `npm run bake` | Draws the 3D stills in `public/desk`: the desk, its shadows, and a laptop for every product. |
 | `npm run images` | Draws the icons and the link preview again. |
+| `npm run film film.mp4` | Films the desk, screen by screen. Needs ffmpeg. |
 | `npm run cv` | Builds `public/cv.pdf` from `scripts/cv.html`. |
 | `npm run indexnow` | Tells Bing that pages changed. Run it after a deploy. |
 | `node scripts/capture-work.mjs [slug]` | Takes a new screenshot of a live project. `capture-work-long.mjs` takes the whole page. |

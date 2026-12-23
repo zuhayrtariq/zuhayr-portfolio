@@ -1,7 +1,7 @@
 "use client";
 
 import { SiteLink, useAudience } from "@/components/site/audience";
-import { NAV_LINKS, SITE } from "@/constants/site";
+import { NAV_LINKS } from "@/constants/site";
 import { barePath } from "@/lib/audience";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -42,7 +42,8 @@ const SiteHeader = () => {
       </a>
       <div className="shell flex h-18 items-center justify-between gap-4">
         <SiteLink href="/" className="-my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem]">
-          {SITE.name}
+          {/* A phone has room for one name next to the pages. */}
+          Zuhayr<span className="max-sm:sr-only"> Tariq</span>
         </SiteLink>
         <nav aria-label="Pages" className="flex items-center gap-4 text-small font-semibold sm:gap-9 sm:text-body">
           {NAV_LINKS.map(({ name, href }) => (
