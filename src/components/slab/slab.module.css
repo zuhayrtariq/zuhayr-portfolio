@@ -16,6 +16,15 @@
   --thick: calc(var(--k) * 5.2);
 }
 
+/* Lies just under the face, in its colour. A browser cuts a face in two where another plane meets it, and pinholes show along the cut. */
+.slab::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--k) * 0.6);
+  background: var(--top);
+  transform: translateZ(calc(var(--k) * -1));
+}
+
 .face {
   position: absolute;
   inset: 0;
