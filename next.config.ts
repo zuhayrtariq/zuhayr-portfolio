@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  transpilePackages: ["three"],
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920, 2560],
@@ -15,13 +14,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizeCss: true,
-    optimizePackageImports: ["lucide-react", "simple-icons"],
-    serverActions: {
-      bodySizeLimit: "2mb",
-    },
+    optimizePackageImports: ["simple-icons"],
   },
   compiler: {
-    // Errors stay, so a failed email or AI call still shows up in the server log.
+    // Errors stay, so a failed email still shows up in the server log.
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
   poweredByHeader: false,
@@ -34,17 +30,19 @@ const nextConfig: NextConfig = {
           // No other site may put these pages in a frame.
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // The voice conversation needs the microphone; nothing needs the rest.
-          { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=(), payment=(), usb=()" },
+          { key: "Permissions-Policy", value: "microphone=(), camera=(), geolocation=(), payment=(), usb=()" },
         ],
       },
     ];
   },
   async redirects() {
+    // Pages from earlier versions of the site, which search engines and old links still point to.
     return [
-      { source: "/chat", destination: "/talk", permanent: true },
-      // The list of every project moved in with the case studies it links to.
       { source: "/projects", destination: "/work", permanent: true },
+      { source: "/experience", destination: "/about", permanent: true },
+      { source: "/how-i-work", destination: "/about", permanent: true },
+      { source: "/talk", destination: "/", permanent: true },
+      { source: "/chat", destination: "/", permanent: true },
     ];
   },
 };

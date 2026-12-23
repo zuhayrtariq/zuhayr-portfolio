@@ -1,45 +1,36 @@
 /**
- * The Upwork copy of the home page can be tailored to the kind of job a proposal answers:
- * /upwork/ai-agents and so on. A focus changes which products come first and what the work
- * section says about them. Nothing on these pages is said that the general page does not say.
+ * The Upwork copy of the home page can be fitted to the kind of job a proposal answers:
+ * /upwork/ai-agents and so on. That changes which products come first and how the work is
+ * introduced. Nothing is said there that the general page does not say.
  */
 export interface Focus {
   slug: string;
-  /** The kind of job, as it reads after "hiring for". */
-  job: string;
-  /** What the work section says first, in place of its general introduction. */
-  lead: string;
-  /** Case-study slugs, most relevant first. The rest follow in their usual order. */
+  title: string;
+  intro: string;
+  /** Slugs from PROJECTS, most relevant first. The rest follow in their usual order. */
   order: string[];
-  /** The example draft that is on the screens when the page arrives. One of DRAFT_EXAMPLES; the first by default. */
-  example?: string;
-  /** Open with the "why hire a developer" checks, before the work. */
-  checklistFirst?: boolean;
-  /** A line added under the introduction to those checks. */
-  note?: string;
 }
 
 export const FOCUSES: Focus[] = [
   {
     slug: "ai-agents",
-    job: "an AI build",
-    lead: "You're hiring for an AI build, so the AI products come first: an enterprise AI platform I lead, an agent that makes short videos, and analytics you can question in plain language. Each is live.",
+    title: "Four more products, starting with the AI ones",
+    intro:
+      "I lead engineering on the first of these. The next two write video ads and answer questions about a company’s numbers. All four are live, so you can open them and try them.",
     order: ["starling-mx", "hypecaster", "analytra"],
-    example: "/drafts/support.txt",
   },
   {
     slug: "web-apps",
-    job: "a web product",
-    lead: "You're hiring for a web product, so these come first: a pet adoption platform, and the web home of an app with more than 60,000 players. I built both alone, and both are live.",
-    order: ["yip", "runes", "starling-mx"],
+    title: "Four more products you can open",
+    intro: "I built the first one alone, for an app with more than 60,000 players. All four are live, so you can open them and try them.",
+    order: ["runes", "starling-mx", "analytra"],
   },
   {
     slug: "prototype-to-production",
-    job: "a prototype that has to become a product",
-    lead: "Products I built or led, each of them live. Open one and click around, or read how it was made.",
-    order: ["yip", "starling-mx", "runes"],
-    checklistFirst: true,
-    note: "Already have a prototype built with AI? Share the repository in your Upwork message. I'll tell you what's solid, what will break under real users, and what it takes to launch.",
+    title: "Four more products you can open",
+    intro:
+      "Every one of these is live and in use. If you already have a prototype, share the repository in your Upwork message and I’ll tell you what is solid and what it still needs before launch.",
+    order: ["starling-mx", "runes", "analytra"],
   },
 ];
 

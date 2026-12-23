@@ -1,11 +1,12 @@
-import SmoothScroll from "@/components/site/smooth-scroll";
-import Providers from "@/components/utils/providers";
-import { recursive } from "@/constants/fonts";
 import { SITE } from "@/constants/site";
 import { HOME_TITLE, OPEN_GRAPH } from "@/lib/metadata";
 import "@/styles/globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata, Viewport } from "next";
+import { Special_Gothic, Special_Gothic_Expanded_One } from "next/font/google";
+
+const wide = Special_Gothic_Expanded_One({ weight: "400", subsets: ["latin"], variable: "--font-wide" });
+const text = Special_Gothic({ subsets: ["latin"], variable: "--font-text", axes: ["wdth"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -14,29 +15,6 @@ export const metadata: Metadata = {
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
-  keywords: [
-    "Zuhayr Tariq",
-    "full-stack AI developer",
-    "AI web developer",
-    "full-stack web developer",
-    "hire AI developer",
-    "freelance full-stack developer",
-    "Next.js developer",
-    "React developer",
-    "React Native developer",
-    "Node.js developer",
-    "AI chatbot developer",
-    "Claude developer",
-    "Gemini developer",
-    "AI-assisted development",
-    "AI prototype to production",
-    "MVP development",
-    "AI agents",
-    "RAG",
-    "voice AI",
-    "Upwork Top Rated Plus",
-    "Pakistan",
-  ],
   applicationName: SITE.name,
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
@@ -67,29 +45,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1145c4",
+  themeColor: "#a8cbff",
   colorScheme: "light",
   viewportFit: "cover",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={recursive.variable}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${wide.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
+        {/* Marks the page as scripted before it is painted, so the parts that need scripts can lay out for them. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js=''" }} />
         <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
       </head>
-      <body className="min-h-screen bg-background text-foreground">
-        <SmoothScroll />
-        <Providers>{children}</Providers>
+      <body className="min-h-screen">
+        {children}
         <Analytics />
       </body>
     </html>

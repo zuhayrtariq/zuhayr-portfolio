@@ -1,0 +1,84 @@
+/* Each product stands in its own colours. A room sets --k, the size of its slab, and where the slab is. */
+.scene {
+  position: relative;
+  height: calc(var(--k) * 78);
+  perspective: calc(var(--k) * 210);
+  pointer-events: none;
+}
+
+.camera {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+
+.starling {
+  --k: min(0.96vw, 6.6px);
+}
+
+.starling .camera {
+  left: 52%;
+  transform: rotateX(48deg) rotateZ(26deg);
+}
+
+.hypecaster {
+  --k: 0.9vw;
+  height: calc(var(--k) * 58);
+}
+
+.hypecaster .camera {
+  top: 44%;
+  transform: rotateX(58deg);
+}
+
+.analytra {
+  --k: min(0.96vw, 6.6px);
+}
+
+.analytra .camera {
+  left: 48%;
+  transform: rotateX(48deg) rotateZ(-26deg);
+}
+
+@media (min-width: 1024px) {
+  .starling {
+    --k: min(0.57vw, 9.4px);
+  }
+
+  .starling .camera {
+    left: 68%;
+  }
+
+  .hypecaster {
+    --k: min(0.76vw, 13px);
+  }
+
+  .analytra {
+    --k: min(0.5vw, 9.4px);
+  }
+
+  .analytra .camera {
+    left: 37%;
+  }
+}
+
+/* The slabs lean back as they arrive and stand up as they are scrolled past. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .camera {
+      animation: lean linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes lean {
+  from {
+    rotate: x 14deg;
+  }
+
+  to {
+    rotate: x -10deg;
+  }
+}

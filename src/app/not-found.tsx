@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "This page doesn't exist. Head back to the home page, or ask Zuhayr's AI what you were looking for.",
+  description: "There is no page at this address.",
 };
 
 export default function NotFound() {

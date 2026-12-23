@@ -1,28 +1,24 @@
-import { caseStudies, getProject } from "@/constants/projects";
-import { loadGoogleFont, OG_COLORS, OG_FONTS, OG_SIZE } from "@/lib/og";
+import { CASES, getCase } from "@/constants/projects";
+import { loadGoogleFont, OG_SIZE } from "@/lib/og";
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
-export const alt = "Case study by Zuhayr Tariq";
+export const alt = "A project by Zuhayr Tariq";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-/** Every case study is of something that shipped. */
-const STATUS = "Shipped, and live";
+export const generateStaticParams = () => CASES.map(({ slug }) => ({ slug }));
 
-export function generateStaticParams() {
-  return caseStudies.map((p) => ({ slug: p.slug! }));
-}
-
+/** The project in its own colours, with its front page running off the corner. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const project = getProject(slug);
-  const title = project?.title ?? "Case study";
-  const summary = project?.summary ?? "";
-  const byline = "A case study by Zuhayr Tariq";
-
-  const [display, regular] = await Promise.all([
-    loadGoogleFont(OG_FONTS.display, title + STATUS),
-    loadGoogleFont(OG_FONTS.text, summary + byline),
+  const project = getCase((await params).slug)!;
+  const byline = "by Zuhayr Tariq";
+  const kind = project.kind.charAt(0).toUpperCase() + project.kind.slice(1);
+  const [wide, text, picture] = await Promise.all([
+    loadGoogleFont("Special+Gothic+Expanded+One", project.title),
+    loadGoogleFont("Special+Gothic", kind + byline),
+    project.image ? readFile(path.join(process.cwd(), "public", project.image)) : undefined,
   ]);
 
   return new ImageResponse(
@@ -32,31 +28,36 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
           padding: "64px 72px",
-          background: OG_COLORS.ink,
-          color: OG_COLORS.white,
+          background: project.ground,
+          color: project.text,
           fontFamily: "Text",
+          fontSize: 38,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontSize: 28, color: OG_COLORS.mist }}>{byline}</div>
-          <div style={{ display: "flex", background: OG_COLORS.mint, color: OG_COLORS.ink, fontFamily: "Display", fontSize: 26, padding: "10px 20px", borderRadius: 8 }}>
-            {STATUS}
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: picture ? 520 : 1000 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ fontFamily: "Wide", fontSize: 80, lineHeight: 1, letterSpacing: "-0.02em" }}>{project.title}</div>
+            <div style={{ marginTop: 28, lineHeight: 1.3 }}>{kind}</div>
           </div>
+          <div>{byline}</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-          <div style={{ fontFamily: "Display", fontSize: title.length > 14 ? 84 : 124, lineHeight: 0.96, letterSpacing: "-0.03em" }}>{title}</div>
-          <div style={{ fontSize: 31, lineHeight: 1.32, color: OG_COLORS.mist, maxWidth: 1000 }}>{summary}</div>
-        </div>
+        {picture && (
+          // eslint-disable-next-line jsx-a11y/alt-text -- next/og draws plain HTML
+          <img
+            src={`data:image/jpeg;base64,${picture.toString("base64")}`}
+            width={960}
+            height={600}
+            style={{ position: "absolute", left: 660, top: 130 }}
+          />
+        )}
       </div>
     ),
     {
       ...size,
       fonts: [
-        { name: "Display", data: display, weight: 900, style: "normal" },
-        { name: "Text", data: regular, weight: 400, style: "normal" },
+        { name: "Wide", data: wide, weight: 400, style: "normal" },
+        { name: "Text", data: text, weight: 400, style: "normal" },
       ],
     }
   );

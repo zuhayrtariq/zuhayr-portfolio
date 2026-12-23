@@ -1,376 +1,149 @@
 @import "tailwindcss";
-@import "lenis/dist/lenis.css";
 
 @theme {
-  /* The page's colours. Blue is the ground: in tests of the same site in different colours
-     it is the one people rate most trustworthy, and it sets the site apart from Upwork's
-     green in the next tab. It is kept saturated and fairly dark, which reads as competent.
-     DESIGN.md has the sources. */
-  --color-brand: #1145c4;
-  --color-ink: #0b183d;
-  --color-paper: #f3f6fb;
-  /* The surface of an editor or a terminal window. */
-  --color-screen: #09112a;
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-sky: #a8cbff;
+  --color-haze: #dbe9ff;
+  --color-blue: #1f3fe0;
+  --color-ink: #0b1440;
+  --color-slate: #465178;
+  --color-alarm: #b3261e;
 
-  /* The three states every tool a developer uses shows: done, broken, in progress. They keep
-     the colours those tools give them. Mint is also the one button that says go. */
-  --color-mint: #45eba1;
-  --color-fail: #e4553c;
-  --color-wait: #f5b83d;
-  /* Done, deep enough to read as a mark on paper. */
-  --color-ok: #087046;
+  --font-sans: var(--font-text), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-wide), "Arial Black", sans-serif;
 
-  /* The edge under a key, which the key sinks onto when it is pressed. */
-  --color-mint-edge: #1c9e66;
-  --color-brand-edge: #0a2c82;
+  --text-small: 1rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1.1875rem;
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.3125rem, 1.1rem + 0.8vw, 1.75rem);
+  --text-lead--line-height: 1.36;
+  --text-h3: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+  --text-h3--line-height: 1.12;
+  --text-h2: clamp(2rem, 1.1rem + 3.7vw, 4.5rem);
+  --text-h2--line-height: 1;
+  --text-h1: clamp(2.375rem, 1rem + 4.6vw, 5.75rem);
+  --text-h1--line-height: 0.98;
 
-  /* What a component asks for. Each ground below rebinds these, so a component
-     never needs to know which ground it is standing on. */
-  --color-backdrop: #f3f6fb;
-  --color-umbra: #e3e9f3;
-  --color-caption: #0b183d;
-  --color-fog: #4b5b7a;
-  --color-signal: #1145c4;
-  --color-error: #b3261e;
-
-  --text-fine: 14px;
-  --text-ui: 16px;
-  --text-body: 18px;
-  --text-lead: 22px;
-  --text-q-sm: 34px;
-  --text-q: 44px;
-
-  --ease-lights: cubic-bezier(0.22, 1, 0.36, 1);
-
-  --breakpoint-xs: 30rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@theme inline {
-  /* One family, Recursive, in three voices. See the voices further down. */
-  --font-display: var(--font-recursive), "Arial Black", sans-serif;
-  --font-text: var(--font-recursive), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-recursive), ui-monospace, "SF Mono", Menlo, monospace;
-
-  --color-background: var(--color-backdrop);
-  --color-foreground: var(--color-caption);
-  --color-muted-foreground: var(--color-fog);
-  --color-primary: var(--color-caption);
-  --color-primary-foreground: var(--color-backdrop);
-  --color-secondary: color-mix(in oklab, var(--color-caption) 8%, transparent);
-  --color-secondary-foreground: var(--color-caption);
-  --color-muted: color-mix(in oklab, var(--color-caption) 8%, transparent);
-  --color-accent: color-mix(in oklab, var(--color-caption) 10%, transparent);
-  --color-accent-foreground: var(--color-caption);
-  --color-card: var(--color-umbra);
-  --color-card-foreground: var(--color-caption);
-  --color-popover: var(--color-umbra);
-  --color-popover-foreground: var(--color-caption);
-  --color-destructive: var(--color-error);
-  --color-destructive-foreground: var(--color-backdrop);
-  --color-border: color-mix(in oklab, var(--color-caption) 16%, transparent);
-  --color-input: color-mix(in oklab, var(--color-caption) 34%, transparent);
-  --color-ring: var(--color-signal);
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1640px;
+  padding-inline: clamp(20px, 4.4vw, 72px);
 }
 
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: color-mix(in oklab, var(--color-caption) 16%, transparent);
-  }
-
   html {
-    color-scheme: light;
-    background-color: var(--color-paper);
-    scroll-padding-top: 5rem;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    background: var(--color-sky);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ink) var(--color-sky);
   }
 
   body {
-    font-family: var(--font-text);
+    font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.55;
-    color: var(--color-caption);
-    background-color: var(--color-backdrop);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Headlines are his voice: heavy, and a little hand-drawn. */
   h1,
   h2,
   h3 {
-    --mono: 0;
-    --casl: 0.5;
     font-family: var(--font-display);
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 0.98;
+    font-weight: 400;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  p {
+  p,
+  li,
+  dd,
+  blockquote {
     text-wrap: pretty;
   }
 
-  a,
-  button,
-  input,
-  textarea,
-  label {
-    touch-action: manipulation;
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-sky);
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus, var(--color-brand));
-    outline-offset: 3px;
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
   }
 
-  ::selection {
-    background-color: var(--color-mint);
-    color: var(--color-ink);
+  [id] {
+    scroll-margin-top: 88px;
   }
 
-  /* The grounds. A section takes one of these classes and everything inside follows. */
-  .on-paper {
-    --color-backdrop: #f3f6fb;
-    --color-umbra: #e3e9f3;
-    --color-caption: #0b183d;
-    --color-fog: #4b5b7a;
-    --color-signal: #1145c4;
-    --color-error: #b3261e;
-    --focus: #1145c4;
-    color-scheme: light;
-    color: var(--color-caption);
+  button,
+  summary {
+    cursor: pointer;
   }
 
-  .on-brand {
-    --color-backdrop: #1145c4;
-    --color-umbra: #0d389f;
-    --color-caption: #ffffff;
-    --color-fog: #d5e1ff;
-    --color-signal: #45eba1;
-    --color-error: #ffd9d4;
-    --focus: #45eba1;
-    color-scheme: dark;
-    color: var(--color-caption);
-  }
-
-  .on-ink {
-    --color-backdrop: #0b183d;
-    --color-umbra: #08122f;
-    --color-caption: #f3f6fb;
-    --color-fog: #a9b7d9;
-    --color-signal: #45eba1;
-    --color-error: #ffb4a8;
-    --focus: #45eba1;
-    color-scheme: dark;
-    color: var(--color-caption);
-  }
-
-  /* Inside an editor or terminal window. */
-  .on-screen {
-    --color-backdrop: #09112a;
-    --color-umbra: #060c20;
-    --color-caption: #e8eefb;
-    --color-fog: #8fa0c8;
-    --color-signal: #45eba1;
-    --color-error: #ff9d8c;
-    --focus: #45eba1;
-    color-scheme: dark;
-    color: var(--color-caption);
+  /* The header stands straight on the page at the top, so it turns white where the page is dark. */
+  body:has(main[data-dark]) > header[data-state="top"] {
+    color: var(--color-white);
   }
 
   @media (prefers-reduced-motion: reduce) {
     *,
-    *::before,
-    *::after {
+    ::before,
+    ::after {
       animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
 
-/* The voices. Recursive is one typeface with an axis from proportional to monospaced and an
-   axis from drawn-with-a-ruler to drawn-by-hand. What a tool writes is set in the first; what
-   he says is set in the second. Each element reads the axes from custom properties, so a
-   voice set on a container carries to everything inside it. */
-*,
-::before,
-::after {
-  font-variation-settings:
-    "MONO" var(--mono, 0),
-    "CASL" var(--casl, 0),
-    "slnt" var(--slnt, 0),
-    "CRSV" var(--crsv, 0.5);
-}
+@layer components {
+  /* A link inside or after a sentence. */
+  .link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-thickness 160ms var(--ease-out);
+  }
 
-.font-display {
-  --mono: 0;
-  --casl: 0.5;
-}
+  /* The one filled button. It takes its colours from the ground it sits on. */
+  .button {
+    display: inline-flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.6rem;
+    background: var(--button, var(--color-ink));
+    color: var(--button-text, var(--color-white));
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms var(--ease-out);
+  }
 
-.font-text {
-  --mono: 0;
-  --casl: 0;
-}
+  .button:active {
+    transform: scale(0.97);
+  }
 
-/* The tool's voice: code, logs, addresses. */
-.font-mono {
-  --mono: 1;
-  --casl: 0;
-}
-
-/* His own notes, the way many developers set their comments: slanted and cursive. */
-.voice-note {
-  --casl: 1;
-  --slnt: -15;
-  --crsv: 1;
-}
-
-@utility link-underline {
-  text-decoration-line: underline;
-  text-decoration-color: color-mix(in oklab, currentcolor 35%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.28em;
-  transition:
-    text-decoration-color 180ms var(--ease-lights),
-    text-decoration-thickness 180ms var(--ease-lights);
+  .button:disabled {
+    opacity: 0.6;
+  }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      text-decoration-color: var(--color-signal);
-      text-decoration-thickness: 2px;
+    .link:hover {
+      text-decoration-thickness: 0.16em;
     }
-  }
-}
 
-@utility prose-container {
-  width: 100%;
-  max-width: 100%;
-
-  & pre {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  & code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-}
-
-/* The first section is composed on a 1440 by 900 sheet. One unit of that sheet is --u, so the
-   headline and every window keep their proportions on any screen without being scaled as a picture. */
-@utility sheet {
-  --u: clamp(0.6px, min(100vw / 1440, 100svh / 900), 1.3px);
-}
-
-/* How wide the opening words may run. On a wide screen they keep clear of the windows: from
-   the page's left edge to where the nearest window begins. This utility sets both widths
-   itself, because a second max-width class beside it would decide the matter by the order
-   the two happen to be written out in. */
-@utility beside-windows {
-  max-width: 40rem;
-
-  @media (min-width: 80rem) {
-    max-width: calc(50vw - 160 * var(--u) - clamp(20px, 4vw, 64px) - max(0px, (100vw - 1680px) / 2) - 0.5rem);
-  }
-}
-
-/* The page's left edge, for what is placed against the screen and not inside the page's column. */
-@utility page-left {
-  left: max(clamp(20px, 4vw, 64px), calc((100vw - 1680px) / 2 + 64px));
-}
-
-/* The space the windows hang in, seen from a little right of centre. */
-@utility workspace {
-  perspective: calc(1500 * var(--u));
-  perspective-origin: 62% 46%;
-}
-
-/* A text cursor, as it sits at the end of a prompt. It blinks for a few seconds and then
-   holds still, so it is not flashing beside the words while they are being read. */
-@utility caret {
-  display: inline-block;
-  width: 0.5em;
-  height: 0.92em;
-  margin-left: 0.08em;
-  vertical-align: -0.08em;
-  background-color: currentcolor;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: caret 1.1s steps(1) 8;
-  }
-}
-
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* The bars beside a speaker's name on a call, moving while he speaks. */
-@keyframes voice {
-  0%,
-  100% {
-    transform: scaleY(0.3);
-  }
-
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-/* A ring that grows off the speaker's picture and fades. */
-@keyframes halo {
-  from {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(1.2);
-  }
-}
-
-/* Footage: a pre-blurred copy over the sharp frame fades out as the frame
-   crosses the viewport, which reads as a focus pull. */
-@utility footage-blur {
-  opacity: 0;
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      opacity: 1;
-      animation: rack-focus linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 42%;
+    .button:hover {
+      background: var(--button-hover, var(--color-blue));
     }
-  }
-}
-
-@keyframes rack-focus {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-/* The page inside a browser window scrolls down its own length, and back. */
-@keyframes screen-pan {
-  to {
-    transform: translateY(calc(-100% + 62.5cqw));
   }
 }

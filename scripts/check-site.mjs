@@ -12,11 +12,11 @@ const base = (process.argv[2] ?? process.env.BASE ?? "http://localhost:3000").re
 const slugs = [...(await readFile("src/constants/projects.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 const focuses = [...(await readFile("src/constants/focus.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 
-const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/how-i-work", "/experience", "/talk"];
+const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about"];
 const upworkPages = [...pages.map((path) => (path === "/" ? "/upwork" : `/upwork${path}`)), ...focuses.map((slug) => `/upwork/${slug}`)];
 const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"];
 
-/** Anything that would let a client reach him outside Upwork, as it could appear in a page's HTML. */
+/** Anything that would let a client get in touch outside Upwork, as it could appear in a page's HTML. */
 const CONTACT = [
   /mailto:/i,
   /\btel:/i,
@@ -31,7 +31,9 @@ const CONTACT = [
   /name="(email|phone)"/i,
 ];
 
-const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+// CHROMIUM_PATH points at another copy of Chromium where Chrome is not installed.
+const executablePath = process.env.CHROMIUM_PATH;
+const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
 let problems = 0;
 const fail = (where, what) => {
   problems++;
@@ -113,26 +115,37 @@ const steady = async (check) => {
   }
 };
 
-for (const route of routes) {
-  // The page as it is served, before any script runs.
-  if (route.startsWith("/upwork")) {
-    const found = await steady(async () => {
-      const html = await (await fetch(base + route)).text();
-      return CONTACT.filter((pattern) => pattern.test(html)).map((pattern) => `the HTML matches ${pattern}`);
-    });
-    if (found.length) fail(`${route} (served HTML)`, found);
-  }
+const SIZES = [
+  [1440, 900],
+  [390, 844],
+];
 
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 844],
-  ]) {
+const checks = routes.flatMap((route) => [
+  // The page as it is served, before any script runs.
+  ...(route.startsWith("/upwork")
+    ? [
+        async () => {
+          const found = await steady(async () => {
+            const html = await (await fetch(base + route)).text();
+            return CONTACT.filter((pattern) => pattern.test(html)).map((pattern) => `the HTML matches ${pattern}`);
+          });
+          if (found.length) fail(`${route} (served HTML)`, found);
+        },
+      ]
+    : []),
+  ...SIZES.map(([width, height]) => async () => {
     const errors = await steady(() => visit(route, width, height));
     if (errors.length) fail(`${route} at ${width}px`, errors);
     else console.log(`ok   ${route} at ${width}px`);
-  }
-}
+  }),
+]);
+
+// A few at a time: enough to be quick, few enough that pages still load at a normal speed.
+const worker = async () => {
+  for (let check = checks.shift(); check; check = checks.shift()) await check();
+};
+await Promise.all([worker(), worker(), worker(), worker()]);
 
 await browser.close();
-console.log(problems ? `\n${problems} problems` : `\nAll ${routes.length} pages are clean at both sizes, and the Upwork copy gives no way to reach him outside Upwork.`);
+console.log(problems ? `\n${problems} problems` : `\nAll ${routes.length} pages are clean at both sizes, and the Upwork copy shows no contact details.`);
 process.exit(problems ? 1 : 0);

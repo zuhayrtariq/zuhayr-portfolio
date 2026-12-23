@@ -1,103 +1,36 @@
 import { SiteLink } from "@/components/site/audience";
-import HireSign from "@/components/site/hire-sign";
-import { caseStudies } from "@/constants/projects";
 import { NAV_LINKS, SITE } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 
-const site = { title: "Site", links: NAV_LINKS };
-const studies = {
-  title: "Case studies",
-  links: caseStudies.map((project) => ({ name: project.title, href: `/work/${project.slug}` })),
-};
+const PROFILES = [
+  { name: "Upwork", href: SITE.upwork },
+  { name: "GitHub", href: SITE.github },
+  { name: "LinkedIn", href: SITE.linkedin },
+  { name: "Résumé", href: SITE.resume },
+];
 
-/** The other places he can be found. A client from Upwork is only ever sent back to Upwork. */
-const elsewhere = (audience: Audience) => ({
-  title: "Elsewhere",
-  links:
-    audience === "upwork"
-      ? [{ name: "My Upwork profile", href: SITE.upwork }]
-      : [
-          { name: "GitHub", href: SITE.github },
-          { name: "LinkedIn", href: SITE.linkedin },
-          { name: "Upwork", href: SITE.upwork },
-          { name: "Résumé (PDF)", href: SITE.resume },
-        ],
-});
-
-const linkClass = "link-underline inline-block py-1.5 decoration-transparent";
-
-const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => {
-  const columns = [site, studies, elsewhere(audience)];
-  return (
-    <footer className="on-ink overflow-hidden bg-ink">
-      <div className="mx-auto max-w-[1680px] px-[clamp(20px,4vw,64px)]">
-        <div className="grid gap-x-8 gap-y-14 pt-14 md:pt-20 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="flex items-center gap-3 text-ui text-fog">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the favicon's own drawing, from scripts/build-avatar.mjs */}
-              <img src="/images/avatar-mark.webp" alt="" width={40} height={40} loading="lazy" decoding="async" className="size-10" />
-              Taking on new projects
-            </p>
-            <p className="mt-7 max-w-[19ch] font-display text-[clamp(28px,2.9vw,44px)] font-extrabold leading-[1] tracking-[-0.025em]">
-              Have something to build? Describe it, and I&apos;ll ship it.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <HireSign />
-              {audience === "direct" && (
-                <a href={`mailto:${SITE.email}`} className="link-underline text-ui">
-                  {SITE.email}
-                </a>
-              )}
-            </div>
-          </div>
-
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
-            {columns.map((column) => (
-              <div key={column.title}>
-                <h2 className="font-text text-fine font-normal tracking-normal text-fog">{column.title}</h2>
-                <ul className="mt-4 text-ui">
-                  {column.links.map((link) => {
-                    const external = link.href.startsWith("http") || link.href === SITE.resume;
-                    return (
-                      <li key={link.href}>
-                        {external ? (
-                          <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                            {link.name}
-                          </a>
-                        ) : (
-                          <SiteLink href={link.href} className={linkClass}>
-                            {link.name}
-                          </SiteLink>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-16 flex flex-col gap-4 border-t pt-6 text-fine text-fog sm:flex-row sm:items-start sm:justify-between md:mt-24">
-          <p className="max-w-[72ch]">
-            &copy; {new Date().getFullYear()} Zuhayr Tariq. Islamabad, Pakistan, working worldwide.
-            {audience === "upwork" &&
-              " This is the copy of my site for Upwork clients. It has no email, phone number or contact form, because Upwork asks us to talk there until a contract starts."}
-          </p>
-          <a href="#main" className="link-underline shrink-0 decoration-transparent">
-            Back to the top
-          </a>
-        </div>
-      </div>
-
-      {/* The name signs off the page, set as wide as the page is. It is decoration, so it
-          is drawn from CSS and never reaches the accessibility tree. */}
-      <div
-        aria-hidden
-        className="pointer-events-none mt-10 select-none whitespace-nowrap text-center font-display text-[length:9.2vw] font-black leading-[0.82] tracking-[-0.04em] text-white/8 before:content-['Zuhayr_Tariq']"
-      />
-    </footer>
-  );
-};
+const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
+  <footer className="bg-ink text-white">
+    <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 py-9 text-small">
+      <p>Zuhayr Tariq, Islamabad, {new Date().getFullYear()}</p>
+      <ul className="flex flex-wrap gap-x-7 gap-y-1">
+        {NAV_LINKS.map(({ name, href }) => (
+          <li key={href}>
+            <SiteLink href={href} className="link inline-block py-1.5">
+              {name}
+            </SiteLink>
+          </li>
+        ))}
+        {(audience === "upwork" ? PROFILES.slice(0, 1) : PROFILES).map(({ name, href }) => (
+          <li key={name}>
+            <a href={href} target="_blank" rel="noopener noreferrer" className="link inline-block py-1.5">
+              {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </footer>
+);
 
 export default SiteFooter;

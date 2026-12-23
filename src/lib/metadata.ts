@@ -1,13 +1,11 @@
-import { getProject } from "@/constants/projects";
+import { getCase } from "@/constants/projects";
 import { SITE } from "@/constants/site";
-import { OG_SIZE } from "@/lib/og";
-import { lowerFirst } from "@/lib/utils";
+import { OG_ALT, OG_SIZE } from "@/lib/og";
 import type { Metadata } from "next";
 
 export const OPEN_GRAPH = { type: "website", locale: "en_US", siteName: SITE.name } as const;
 
-export const HOME_TITLE = `${SITE.name} | ${SITE.role}`;
-const OG_ALT = `${SITE.name}, ${lowerFirst(SITE.role)}. A prompt gets you a demo. I ship the product.`;
+export const HOME_TITLE = `${SITE.name}, full-stack developer`;
 
 interface PageMetadata {
   title: string;
@@ -38,44 +36,32 @@ export const pageMetadata = ({
     title: `${title} | ${SITE.name}`,
     description,
     url: path,
-    ...(!hasOwnImage && { images: { url: "/opengraph-image", ...OG_SIZE, alt: OG_ALT, type: "image/png" } }),
+    ...(!hasOwnImage && { images: { url: "/opengraph-image.jpg", ...OG_SIZE, alt: OG_ALT, type: "image/jpeg" } }),
   },
 });
 
 /** The pages below the home page. Both copies of the site have each of them, under the same title. */
 export const PAGES = {
   work: {
-    title: "Full-stack and AI projects",
+    title: "Work",
     description:
-      "Everything Zuhayr Tariq has built, from the enterprise AI platform he leads and a pet adoption platform he built alone to AI agents, voice apps, dashboards and e-commerce.",
+      "Products Zuhayr Tariq has built or led: a pet adoption platform, a knowledge platform for companies, the website of a card game app, video ads, analytics, ticketing and more.",
     path: "/work",
   },
-  how: {
-    title: "How I work",
+  about: {
+    title: "About",
     description:
-      "How Zuhayr Tariq works with clients, remotely from Islamabad: how he decides something is done, what he does when it breaks, his hours against yours, how he uses AI, and the questions clients ask first.",
-    path: "/how-i-work",
-  },
-  experience: {
-    title: "Experience and stack",
-    description:
-      "Five years, from an SAP internship to Lead Developer at Starling MX and Top Rated Plus on Upwork: where Zuhayr Tariq has worked, where he studied, and the stack he builds with.",
-    path: "/experience",
-  },
-  talk: {
-    title: "Talk to me",
-    description: "Ask Zuhayr's AI about his work, his stack, or how he'd build your product. It answers out loud.",
-    path: "/talk",
+      "Zuhayr Tariq’s jobs, degrees and everyday tools, with answers to the questions clients ask before a first call.",
+    path: "/about",
   },
 } satisfies Record<string, PageMetadata>;
 
-/** Metadata for one case study. `hasOwnImage` is true where the route draws its own link preview. */
-export const caseStudyMetadata = (slug: string, hasOwnImage: boolean): Metadata => {
-  const project = getProject(slug);
+/** Metadata for one project's page. `hasOwnImage` is true where the route draws its own link preview. */
+export const caseMetadata = (slug: string, hasOwnImage: boolean): Metadata => {
+  const project = getCase(slug);
   if (!project) return {};
   return pageMetadata({
-    // "Yip: Pet adoption platform" says what the page is about; a bare product name does not.
-    title: project.kind ? `${project.title}: ${project.kind}` : `${project.title} case study`,
+    title: `${project.title}, ${project.kind}`,
     description: project.summary,
     path: `/work/${slug}`,
     type: "article",

@@ -1,21 +1,20 @@
+import { SITE } from "@/constants/site";
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Zuhayr Tariq",
+    name: SITE.name,
     short_name: "Zuhayr",
-    description: "Zuhayr Tariq, full-stack web and AI developer. A prompt gets you a demo. I ship the product.",
+    description: SITE.description,
     start_url: "/",
-    display: "standalone",
-    background_color: "#0b183d",
-    theme_color: "#1145c4",
-    // Drawn by scripts/build-avatar.mjs.
+    display: "browser",
+    background_color: "#a8cbff",
+    theme_color: "#a8cbff",
+    // Drawn by scripts/build-images.mjs.
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    categories: ["portfolio", "technology", "developer"],
     lang: "en",
   };
 }

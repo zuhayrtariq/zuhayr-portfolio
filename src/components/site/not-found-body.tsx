@@ -1,30 +1,18 @@
 import { SiteLink } from "@/components/site/audience";
 
-/** What a visitor sees at an address that doesn't exist, with the two ways back. */
-const NotFoundBody = () => {
-  return (
-    <main id="main" className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 md:px-8">
-      <p className="text-[17px] text-muted-foreground">Error 404</p>
-      <h1 className="mt-3 text-[38px] md:text-[60px]">This page doesn&apos;t exist.</h1>
-      <p className="mt-5 max-w-md text-[19px] text-muted-foreground">
-        The link may be old or mistyped. Head back to the homepage, or ask my AI what you were looking for.
-      </p>
-      <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-        <SiteLink
-          href="/"
-          className="inline-flex h-12 items-center justify-center rounded-md bg-brand px-7 font-bold text-white"
-        >
-          Go to homepage
-        </SiteLink>
-        <SiteLink
-          href="/talk"
-          className="inline-flex h-12 items-center justify-center rounded-md border border-ink/30 px-7 font-bold transition-colors hover:border-ink"
-        >
-          Ask my AI
-        </SiteLink>
-      </div>
-    </main>
-  );
-};
+const NotFoundBody = () => (
+  <main id="main" className="shell flex min-h-svh flex-col justify-center py-28">
+    <h1 className="max-w-[14ch] text-h1">There’s no page here</h1>
+    <p className="mt-7 max-w-[36ch] text-lead">The link may be old or mistyped. Everything on the site starts from these two.</p>
+    <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+      <SiteLink href="/" className="button">
+        Go to the home page
+      </SiteLink>
+      <SiteLink href="/work" className="link py-3 font-semibold">
+        See the work
+      </SiteLink>
+    </p>
+  </main>
+);
 
 export default NotFoundBody;

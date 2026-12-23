@@ -1,7 +1,6 @@
 import { AudienceProvider } from "@/components/site/audience";
 import SiteFooter from "@/components/site/site-footer";
 import SiteHeader from "@/components/site/site-header";
-import TalkBubble from "@/components/site/talk-bubble";
 import type { Metadata } from "next";
 
 /**
@@ -13,21 +12,16 @@ import type { Metadata } from "next";
  */
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
-  // The root layout names his X account here, which is one more way to reach him.
+  // The root layout names his X account here, which is one more way around Upwork.
   twitter: { card: "summary_large_image" },
 };
 
-export default function UpworkLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function UpworkLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <AudienceProvider value="upwork">
       <SiteHeader />
       {children}
       <SiteFooter audience="upwork" />
-      <TalkBubble />
     </AudienceProvider>
   );
 }

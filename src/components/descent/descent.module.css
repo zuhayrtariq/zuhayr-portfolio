@@ -1,0 +1,203 @@
+/* One product, taken apart. --k is a hundredth of a slab's width; see slab.module.css. */
+.descent {
+  --k: min(0.64vw, 1.1svh);
+  /* Where the middle of the stack sits, measured from the middle of the window. */
+  --dx: 20.5vw;
+  --dy: 4svh;
+  position: relative;
+  background: var(--color-sky);
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--k) * 230);
+  pointer-events: none;
+}
+
+.camera,
+.piece {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.camera {
+  left: 50%;
+  top: 50%;
+}
+
+.cast {
+  position: absolute;
+  background: rgb(70 20 60 / 0.32);
+  filter: blur(calc(var(--k) * 1.1));
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  padding-block: 96px 40px;
+}
+
+.intro {
+  max-width: min(43rem, 42vw);
+}
+
+.caption {
+  max-width: min(25rem, 31vw);
+}
+
+.captions {
+  display: grid;
+  gap: 3rem;
+  margin-top: 6rem;
+}
+
+@media (max-width: 1199px) {
+  .descent {
+    --dx: 23vw;
+  }
+
+  .caption {
+    max-width: 28vw;
+  }
+}
+
+@media (max-width: 899px) {
+  .descent {
+    --k: min(1.08vw, 0.6svh);
+    --dx: 7vw;
+    --dy: 23svh;
+  }
+
+  /* Standing still, the stack takes a place of its own between the introduction and the layers. */
+  .words {
+    display: contents;
+  }
+
+  .intro,
+  .captions {
+    padding-inline: clamp(20px, 4.4vw, 72px);
+  }
+
+  .intro {
+    max-width: 43rem;
+    order: -1;
+    padding-top: 92px;
+  }
+
+  .captions {
+    margin-top: 0;
+    padding-bottom: 5rem;
+  }
+
+  .caption {
+    max-width: 27rem;
+  }
+
+  .scene {
+    --dy: 0px;
+    position: relative;
+    height: 150vw;
+  }
+}
+
+/* The scrolling version. Without scripts, or with motion turned off, the stack stands still above a plain list. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .descent {
+    height: 560svh;
+  }
+
+  :global(html[data-js]) .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  :global(html[data-js]) .intro,
+  :global(html[data-js]) .caption {
+    grid-area: 1 / 1;
+  }
+
+  :global(html[data-js]) .captions {
+    display: contents;
+  }
+
+  :global(html[data-js]) .caption {
+    align-self: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (min-width: 900px) {
+    :global(html[data-js]) .last {
+      align-self: end;
+      padding: clamp(20px, 2.4vw, 40px);
+      margin-inline-start: calc(clamp(20px, 2.4vw, 40px) * -1);
+      background: var(--color-ink);
+      color: var(--color-white);
+    }
+  }
+
+  .camera {
+    animation: tilt 1500ms cubic-bezier(0.65, 0, 0.15, 1) backwards;
+  }
+
+  .camera > * {
+    animation: part 1500ms cubic-bezier(0.65, 0, 0.15, 1) backwards;
+  }
+
+  .piece {
+    animation: lift 900ms 900ms var(--ease-out) backwards;
+  }
+
+  @media (max-width: 899px) {
+    :global(html[data-js]) .scene {
+      --dy: 23svh;
+      position: absolute;
+      height: auto;
+    }
+
+    :global(html[data-js]) .words {
+      display: grid;
+      align-content: start;
+      padding-block: 92px 24px;
+    }
+
+    :global(html[data-js]) .intro {
+      padding: 0;
+    }
+
+    :global(html[data-js]) .caption {
+      align-self: start;
+    }
+  }
+}
+
+@keyframes tilt {
+  from {
+    transform: translate(calc(var(--dx) * 1.2), var(--dy)) scale(0.72);
+  }
+}
+
+@keyframes part {
+  from {
+    transform: translateZ(0);
+  }
+}
+
+@keyframes lift {
+  from {
+    transform: translateZ(1px);
+  }
+}

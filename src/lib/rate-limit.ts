@@ -1,8 +1,8 @@
 const buckets = new Map<string, number[]>();
 
 /**
- * Sliding-window limiter, per server instance. It stops casual abuse of the paid
- * AI and voice APIs; it is not a hard global quota across instances.
+ * Sliding-window limiter, per server instance. It stops someone from flooding the contact
+ * form; it is not a hard quota across instances.
  */
 export function rateLimit(key: string, limit: number, windowMs: number) {
   const now = Date.now();

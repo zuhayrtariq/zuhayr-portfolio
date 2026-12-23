@@ -1,17 +1,15 @@
-import ProjectsSection from "@/components/sections/projects-section";
 import JsonLd from "@/components/site/json-ld";
+import WorkPage from "@/components/work/work-page";
 import { PAGES, pageMetadata } from "@/lib/metadata";
 import { projectsSchema } from "@/lib/structured-data";
 
 export const metadata = pageMetadata(PAGES.work);
 
-const WorkPage = () => {
+export default function Page() {
   return (
-    <main id="main">
+    <>
       <JsonLd data={projectsSchema} />
-      <ProjectsSection />
-    </main>
+      <WorkPage audience="direct" />
+    </>
   );
-};
-
-export default WorkPage;
+}

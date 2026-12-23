@@ -1,2 +1,38 @@
-# Z's Personal Website
+# zuhayrr.com
 
+The portfolio of Zuhayr Tariq, a full-stack developer in Islamabad. It is a Next.js app on Vercel. [DESIGN.md](DESIGN.md) explains how it looks and why.
+
+## Run it
+
+```bash
+npm install
+cp .env.example .env.local   # only the contact form needs a key
+npm run dev
+```
+
+## Change what it says
+
+All the facts are in `src/constants`, and the pages, the search markup and `llms.txt` read them from there.
+
+| File | What is in it |
+| --- | --- |
+| `projects.ts` | Every project. One with a `slug` gets its own page. |
+| `record.ts` | The Upwork numbers, reviews and contract dates. |
+| `history.ts` | Jobs and degrees. |
+| `faq.ts` | The questions on the About page. |
+| `focus.ts` | The `/upwork/...` home pages made for one kind of job. |
+| `site.ts`, `tools.ts` | Contact details and the list of tools. |
+
+## Two copies of the site
+
+`/upwork` is the same site for clients who come from an Upwork proposal. Upwork doesn't allow contact outside it before a contract starts, so nothing there shows an email address, a phone number, a form or a social link.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Opens every page of a running build at laptop and phone size, and reports broken links, errors, sideways scrolling and any contact detail on an Upwork page. |
+| `npm run images` | Draws the icons and the link preview again. |
+| `npm run cv` | Builds `public/cv.pdf` from `scripts/cv.html`. |
+| `npm run indexnow` | Tells Bing that pages changed. Run it after a deploy. |
+| `node scripts/capture-work.mjs [slug]` | Takes a new screenshot of a live project. `capture-work-long.mjs` takes the whole page. |

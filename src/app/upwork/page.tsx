@@ -1,4 +1,4 @@
-import HomeSection from "@/components/sections/home-section";
+import Home from "@/components/home/home";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -6,9 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function UpworkHome() {
-  return (
-    <main id="main">
-      <HomeSection audience="upwork" />
-    </main>
-  );
+  return <Home audience="upwork" />;
 }
