@@ -2,9 +2,9 @@ import { SiteLink } from "@/components/site/audience";
 import { PILE } from "@/constants/pile";
 import Image from "next/image";
 
-/** The way into the Play page. */
+/** The way into the Play page, for the casual look. The professional one has it in the menu only. */
 const PlayTeaser = () => (
-  <section aria-labelledby="play-title" className="overflow-hidden bg-pale">
+  <section aria-labelledby="play-title" data-only="casual" className="overflow-hidden bg-pale">
     <div className="shell grid items-center gap-x-12 lg:grid-cols-12">
       <div className="pt-20 lg:col-span-6 lg:py-28">
         <h2 id="play-title" className="max-w-[14ch] text-h2">

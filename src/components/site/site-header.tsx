@@ -5,6 +5,7 @@ import { NAV_LINKS } from "@/constants/site";
 import { barePath } from "@/lib/audience";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import LookSwitch from "./look";
 import UrduName from "./urdu-name";
 
 /** Sits on the page at the top, then stays out of the way until the visitor scrolls back up. */
@@ -42,7 +43,7 @@ const SiteHeader = () => {
         Skip to the page
       </a>
       <div className="shell flex h-18 items-center justify-between gap-3">
-        <SiteLink href="/" className="signature relative -my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem]">
+        <SiteLink href="/" className="signature relative -my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem] professional:text-[1.25rem] professional:sm:text-[1.5rem]">
           {/* A phone has room for one name next to the pages. */}
           <span className="block">
             Zuhayr<span className="max-sm:sr-only"> Tariq</span>
@@ -63,6 +64,8 @@ const SiteHeader = () => {
           <SiteLink href="/#contact" className="painted py-3">
             {contact}
           </SiteLink>
+          {/* A phone has it in the room and at the end of every page. */}
+          <LookSwitch className="max-lg:hidden" />
         </nav>
       </div>
     </header>

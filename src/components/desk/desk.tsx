@@ -1,6 +1,7 @@
 "use client";
 
 import { SiteLink, useAudience } from "@/components/site/audience";
+import LookSwitch, { useLook } from "@/components/site/look";
 import Rocker from "@/components/site/rocker";
 import UrduName from "@/components/site/urdu-name";
 import type { PagedProject } from "@/constants/projects";
@@ -8,7 +9,7 @@ import { hrefFor } from "@/lib/audience";
 import { timeThere } from "@/lib/islamabad";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./desk.module.css";
 import type { DeskScene, Thing } from "./scene";
 
@@ -30,8 +31,16 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
   const wall = useRef<HTMLDivElement>(null);
   const room = useRef<DeskScene>(undefined);
   const [night, setNight] = useState(false);
+  const look = useLook();
+  const wears = useRef(look);
   const router = useRouter();
   const about = hrefFor(useAudience(), "/about");
+
+  // Before the page is painted, so that the other look comes in with its room.
+  useLayoutEffect(() => {
+    wears.current = look;
+    room.current?.setLook(look);
+  }, [look]);
 
   useEffect(() => {
     const root = section.current!;
@@ -85,18 +94,19 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     /** What the tag beside the mouse says. */
     const nameOf = (thing: Thing) => {
       if (typeof thing === "number") return thing + 1 === Math.round(progress) ? `Read about ${projects[thing].title}` : projects[thing].title;
+      const casual = wears.current === "casual";
       return {
-        photo: "Me in Paris. The rest is on the About page",
-        chair: "My chair. Give it a spin",
-        standard: `Pull the cord to turn it ${scene?.isOn("standard") ? "off" : "on"}`,
-        suitcase: "When I travel, one of the laptops comes along",
-        rug: "Every shape on the rug is a Z",
+        photo: casual ? "Me in Paris. The rest is on the About page" : "More about me on the About page",
+        chair: casual ? "My chair. Give it a spin" : "My own chair, modelled from a photo",
+        standard: casual ? `Pull the cord to turn it ${scene?.isOn("standard") ? "off" : "on"}` : `Turn the lamp ${scene?.isOn("standard") ? "off" : "on"}`,
+        suitcase: casual ? "When I travel, one of the laptops comes along" : "I work from the road too, with one of the laptops",
+        rug: casual ? "Every shape on the rug is a Z" : "The pattern is my initial, Z",
         lamp: `It’s ${timeThere()} in Islamabad. Switch the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
         medal: "Gold medal, for my computer science degree",
         notebook: "Write to me",
         mini: "Mac mini",
-        plant: "Give it a shake",
-        mug: "Careful, it’s full",
+        plant: casual ? "Give it a shake" : "Plant",
+        mug: casual ? "Careful, it’s full" : "Mug",
       }[thing];
     };
 
@@ -199,8 +209,10 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       try {
         const { createDeskScene } = await import("./scene");
         if (left) return;
-        const made = await createDeskScene(surface, projects.map(({ picture }) => picture), { wall: wall.current! });
+        const made = await createDeskScene(surface, projects.map(({ picture }) => picture), { wall: wall.current!, look: wears.current });
         if (left) return made.dispose();
+        // It may have been switched while this was loading.
+        made.setLook(wears.current);
         scene = room.current = made;
         scene.goTo(progress, true);
         root.dataset.live = "";
@@ -262,7 +274,9 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
           </div>
         </div>
         <div aria-hidden="true" className={styles.still}>
-          <Image src="/desk/room.webp" alt="" width={2203} height={1836} priority sizes="(min-width: 900px) 76vw, 144vw" />
+          <Image src="/desk/room.webp" alt="" width={2203} height={1836} priority sizes="(min-width: 900px) 76vw, 144vw" data-only="casual" />
+          {/* A browser leaves this one alone until the professional look puts it on the page. */}
+          <Image src="/desk/room-professional.webp" alt="" width={2203} height={1836} loading="lazy" sizes="(min-width: 900px) 76vw, 144vw" data-only="professional" />
         </div>
         <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
         <div ref={tag} aria-hidden="true" className={styles.tag} />
@@ -310,6 +324,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
             <Rocker on={!night} onSwitch={flip} className={styles.switch}>
               Lights
             </Rocker>
+            <LookSwitch className={styles.looks} />
             <p aria-hidden="true" className={styles.hint}>
               Drag to look around
             </p>

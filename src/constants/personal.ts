@@ -77,6 +77,12 @@ export const PERSONAL: PersonalAnswer[] = [
     answer: `This is design number ${DESIGNS.length + 1}. The other ${DESIGNS.length} are in a pile on the Play page, and you can flick through them.`,
   },
   {
+    question: "What does the dress code do?",
+    asked: /\b(dress code|themes?|casual|professional (look|version|mode|site|page))\b/i,
+    answer:
+      "It changes how this site is dressed. Casual is my room in its own colours. Professional says the same things with less going on. The switch is at the top of every page and in the footer, and on a phone it’s at the bottom of the first screen.",
+  },
+  {
     question: "What was the first thing you built?",
     asked: /\b(first|oldest|earliest)\b.*\b(job|project|thing|client|site|website|app)\b|\bhow did you (start|get (started|into))\b|\bwhen did you start\b/i,
     answer: `I’ve loved coding for as long as I can remember. My first paid job on Upwork was a WordPress site that takes bookings, in August 2022. It’s at the bottom of the pile of ${PILE.length} projects on the Play page.`,

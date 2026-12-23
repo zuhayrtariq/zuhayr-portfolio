@@ -61,9 +61,16 @@
 
 .name {
   font-family: var(--font-display);
+  font-weight: var(--look-weight, 400);
+  font-stretch: var(--look-width, 100%);
   font-size: clamp(1.125rem, 0.6rem + 2vw, 2.75rem);
   line-height: 1;
   letter-spacing: -0.02em;
+}
+
+/* The photo from Paris is only on the casual page. */
+:global(html[data-astryx-theme="professional"]) :is(.string, .place[data-place="Paris"]) {
+  display: none;
 }
 
 .note {
@@ -139,6 +146,11 @@
     translate: -84% 0.8rem;
     text-align: right;
     justify-items: end;
+  }
+
+  /* There is only room for one line under it. */
+  .place[data-place="Karachi"] .note {
+    max-width: none;
   }
 
   .place[data-place="Karachi"]::before {

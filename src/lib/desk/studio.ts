@@ -31,9 +31,10 @@ import {
   createPlant,
   createTable,
   DESK,
+  repaint,
   type Paints,
 } from "./parts";
-import { DESK_COLOURS } from "./colours";
+import { DESK_COLOURS, type RoomColours } from "./colours";
 
 /** Where the main light stands, seen from the middle of the desk. The baked shadows use it too. */
 export const SUN = new Vector3(-7, 12, 9);
@@ -124,14 +125,14 @@ export const createDesk = (paints: Paints): Desk => {
   };
 };
 
-/** What the room gives back to the objects in it: a pale ceiling, a blue floor and two large soft windows. */
-const createSurroundings = (renderer: WebGLRenderer) => {
+/** What the room gives back to the objects in it: a ceiling, a floor and two large soft windows. */
+const createSurroundings = (renderer: WebGLRenderer, colours: RoomColours) => {
   const scene = new Scene();
   const dome = new Mesh(
     new SphereGeometry(40, 32, 16),
     new ShaderMaterial({
       side: BackSide,
-      uniforms: { above: { value: new Color(DESK_COLOURS.above) }, below: { value: new Color(DESK_COLOURS.below) } },
+      uniforms: { above: { value: new Color(colours.above) }, below: { value: new Color(colours.below) } },
       vertexShader: "varying float h; void main() { h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader:
         "varying float h; uniform vec3 above; uniform vec3 below; void main() { gl_FragColor = vec4(mix(below, above, smoothstep(-0.4, 0.7, h)), 1.0); }",
@@ -162,10 +163,28 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  scene.environment = createSurroundings(renderer);
+  /** One for each set of colours the room has been painted in. */
+  const surroundings = new Map<RoomColours, Texture>();
   scene.environmentIntensity = 0.5;
   const sky = new HemisphereLight("#ffffff", DESK_COLOURS.below, 0.3);
   scene.add(sky);
+  /** Lights the scene as a room of these colours would. */
+  const surround = (colours: RoomColours) => {
+    if (!surroundings.has(colours)) surroundings.set(colours, createSurroundings(renderer, colours));
+    scene.environment = surroundings.get(colours)!;
+    sky.groundColor.set(colours.below);
+  };
+  surround(DESK_COLOURS);
+  /** Paints everything in the scene in the colours of the other look. */
+  const dress = (paints: Paints, colours: RoomColours) => {
+    repaint(paints, colours);
+    surround(colours);
+    scene.traverse((part) => {
+      if (!(part instanceof Mesh)) return;
+      part.material.map?.userData.draw?.(colours);
+      if (part.name === "pool" || part.name === "shadow") part.material.color.set(colours[part.name]);
+    });
+  };
   const sun = new DirectionalLight("#fffdf8", 1.7);
   sun.position.copy(SUN).multiplyScalar(1.4);
   sun.castShadow = true;
@@ -181,6 +200,7 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
     scene,
     sun,
     sky,
+    dress,
     /** Frees everything the scene put on the graphics card. */
     dispose: () => {
       scene.traverse((object) => {
@@ -191,7 +211,7 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
           material.dispose();
         }
       });
-      scene.environment?.dispose();
+      for (const texture of surroundings.values()) texture.dispose();
       renderer.dispose();
     },
   };
@@ -203,6 +223,7 @@ export const createShadows = (texture: Texture) => {
     new PlaneGeometry(SHADOW_SIZE.width, SHADOW_SIZE.depth),
     new MeshBasicMaterial({ color: DESK_COLOURS.shadow, alphaMap: texture, transparent: true, depthWrite: false, toneMapped: false })
   );
+  plane.name = "shadow";
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = 0.003;
   return plane;

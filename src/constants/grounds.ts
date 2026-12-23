@@ -1,4 +1,4 @@
-/** The colours a visitor can paint the site. The first is its own. Ink text is easy to read on every one. */
+/** The colours a visitor can paint the casual look. The first is its own. Ink text is easy to read on every one. */
 export const GROUNDS = [
   { name: "Marigold", ground: "#f7b027", pale: "#ffe5ae" },
   { name: "Pistachio", ground: "#c3d08b", pale: "#e6ebc8" },
@@ -11,4 +11,4 @@ export const GROUNDS = [
 export const GROUND_KEY = "paint";
 
 /** Runs in the head, before anything is painted, so a repainted site never flashes its first colour. */
-export const GROUND_SCRIPT = `try{var g=JSON.parse(localStorage.getItem("${GROUND_KEY}"));if(g&&/^#[0-9a-f]{6}$/.test(g.ground)&&/^#[0-9a-f]{6}$/.test(g.pale)){var s=document.documentElement.style;s.setProperty("--color-ground",g.ground);s.setProperty("--color-pale",g.pale)}}catch(e){}`;
+export const GROUND_SCRIPT = `try{var g=JSON.parse(localStorage.getItem("${GROUND_KEY}"));if(g&&/^#[0-9a-f]{6}$/.test(g.ground)&&/^#[0-9a-f]{6}$/.test(g.pale)){var s=document.documentElement.style;s.setProperty("--paint-ground",g.ground);s.setProperty("--paint-pale",g.pale)}}catch(e){}`;

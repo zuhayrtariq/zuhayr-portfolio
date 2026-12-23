@@ -1,5 +1,5 @@
 // Loads every page of a running copy of the site in a real browser, at a laptop and a phone
-// size, and reports anything broken. It also proves the promise the /upwork pages make:
+// size and in both looks, and reports anything broken. It also proves the promise the /upwork pages make:
 // that nothing on them gives a way to reach Zuhayr outside Upwork, and no link leaves them.
 //
 // Usage: npm run build && npm start, then: npm run check [base]
@@ -81,26 +81,31 @@ const visit = async (route, width, height) => {
     }
     await page.waitForTimeout(500);
 
-    const seen = await page.evaluate(() => ({
-      overflow: document.documentElement.scrollWidth - innerWidth,
-      h1: document.querySelectorAll("h1").length,
-      links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
-      text: document.body.innerText,
-      forms: [...document.querySelectorAll("form")].map((f) => [...f.querySelectorAll("[name]")].map((el) => el.getAttribute("name")).join(",")),
-    }));
-
     const expected = missing ? 404 : 200;
     if (response.status() !== expected) errors.push(`status ${response.status()}, expected ${expected}`);
-    if (seen.h1 !== 1) errors.push(`${seen.h1} h1 elements`);
-    if (seen.overflow > 0) errors.push(`scrolls sideways by ${seen.overflow}px`);
 
-    if (inUpwork) {
-      // Every link is to Upwork, to a live product or employer, or to another page of this copy.
-      const leaving = seen.links.filter((href) => href.startsWith("/") && !href.startsWith("/upwork") && !href.startsWith("/_next/"));
-      if (leaving.length) errors.push(`links that leave the Upwork copy: ${[...new Set(leaving)].join(", ")}`);
-      const contact = CONTACT.filter((pattern) => pattern.test(seen.text) || seen.links.some((href) => pattern.test(href)));
-      errors.push(...contact.map((pattern) => `the page shows something matching ${pattern}`));
-      if (seen.forms.some((names) => /email|phone/.test(names))) errors.push("a form asks for an email or a phone number");
+    for (const look of ["casual", "professional"]) {
+      const wrong = (what) => errors.push(`${look}: ${what}`);
+      await page.evaluate((next) => (document.documentElement.dataset.astryxTheme = next), look);
+      await page.waitForTimeout(400);
+      const seen = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        h1: document.querySelectorAll("h1").length,
+        links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
+        text: document.body.innerText,
+        forms: [...document.querySelectorAll("form")].map((f) => [...f.querySelectorAll("[name]")].map((el) => el.getAttribute("name")).join(",")),
+      }));
+      if (seen.h1 !== 1) wrong(`${seen.h1} h1 elements`);
+      if (seen.overflow > 0) wrong(`scrolls sideways by ${seen.overflow}px`);
+
+      if (inUpwork) {
+        // Every link is to Upwork, to a live product or employer, or to another page of this copy.
+        const leaving = seen.links.filter((href) => href.startsWith("/") && !href.startsWith("/upwork") && !href.startsWith("/_next/"));
+        if (leaving.length) wrong(`links that leave the Upwork copy: ${[...new Set(leaving)].join(", ")}`);
+        for (const pattern of CONTACT)
+          if (pattern.test(seen.text) || seen.links.some((href) => pattern.test(href))) wrong(`the page shows something matching ${pattern}`);
+        if (seen.forms.some((names) => /email|phone/.test(names))) wrong("a form asks for an email or a phone number");
+      }
     }
     return [...new Set(errors)];
   } finally {
@@ -149,5 +154,5 @@ const worker = async () => {
 await Promise.all([worker(), worker(), worker(), worker()]);
 
 await browser.close();
-console.log(problems ? `\n${problems} problems` : `\nAll ${routes.length} pages are clean at both sizes, and the Upwork copy shows no contact details.`);
+console.log(problems ? `\n${problems} problems` : `\nAll ${routes.length} pages are clean at both sizes and in both looks, and the Upwork copy shows no contact details.`);
 process.exit(problems ? 1 : 0);

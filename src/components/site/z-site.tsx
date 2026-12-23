@@ -2,6 +2,7 @@
 
 import { zLine } from "@/lib/z-name";
 import { useEffect, useSyncExternalStore } from "react";
+import { useLook } from "./look";
 
 const KEY = "z-site";
 const listeners = new Set<() => void>();
@@ -28,15 +29,21 @@ export const useZ = () =>
 /** The names on the site: its headings, the pages in the header, the main buttons and the products under the desk. */
 const NAMES = "h1, h2, h3, header nav a, .button, [data-tab]";
 
-const firstWordsIn = (element: Element) => {
+/** The words of the other look are on the page too, out of sight, so they are passed over. */
+const firstWordsIn = (element: Element, look: string) => {
   const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) if (/\p{L}/u.test(texts.currentNode.nodeValue!)) return texts.currentNode as Text;
+  while (texts.nextNode()) {
+    const text = texts.currentNode as Text;
+    const only = text.parentElement!.closest<HTMLElement>("[data-only]")?.dataset.only ?? look;
+    if (only === look && /\p{L}/u.test(text.nodeValue!)) return text;
+  }
   return undefined;
 };
 
 /** Puts the Zs on while they are wanted, on every page that is opened, and has the button that takes them off. */
 const ZSite = () => {
   const on = useZ();
+  const look = useLook();
 
   useEffect(() => {
     if (!on) return;
@@ -45,7 +52,7 @@ const ZSite = () => {
 
     const rename = () => {
       for (const element of document.querySelectorAll(NAMES)) {
-        const text = firstWordsIn(element);
+        const text = firstWordsIn(element, look);
         if (!text || changed.get(text)?.after === text.nodeValue) continue;
         const before = text.nodeValue!;
         const after = zLine(before);
@@ -63,7 +70,7 @@ const ZSite = () => {
       // Text that React has written since then is left as it is.
       for (const [text, { before, after }] of changed) if (text.nodeValue === after) text.nodeValue = before;
     };
-  }, [on]);
+  }, [on, look]);
 
   if (!on) return null;
   return (

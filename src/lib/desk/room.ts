@@ -1,7 +1,6 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   CylinderGeometry,
   DoubleSide,
   Group,
@@ -10,15 +9,14 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createChair } from "./chair";
-import { DESK_COLOURS } from "./colours";
-import { DESK, lathe, solid, type Paints } from "./parts";
+import { DESK_COLOURS, type RoomColours } from "./colours";
+import { DESK, drawn, lathe, solid, type Paints } from "./parts";
 
 const { lerp } = MathUtils;
 
@@ -28,25 +26,13 @@ export const FLOOR = -DESK.thickness - DESK.legs;
 /** The plane that carries the shadows on the floor, and where its middle is. */
 export const FLOOR_SHADOW = { width: 44, depth: 36, x: 3, z: 1 };
 
-const drawn = (width: number, height: number, draw: (pen: CanvasRenderingContext2D) => void) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  draw(canvas.getContext("2d")!);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-};
-
 const RUG = { width: 23, depth: 14.72 };
 
 /** A flat-woven rug. Every shape in the middle of it is a Z, in steps, the way a kilim is woven. */
-const createRug = () => {
+const createRug = (paints: Paints) => {
   const [across, down] = [100, 64];
   const cell = 16;
-  const { rug, rugEdge, rugLine, rugLetters } = DESK_COLOURS;
-  const map = drawn(across * cell, down * cell, (pen) => {
+  const map = drawn(across * cell, down * cell, (pen, { rug, rugEdge, rugLine, rugLetters }) => {
     const block = (x: number, y: number, width: number, height: number, color: string) => {
       pen.fillStyle = color;
       pen.fillRect(x * cell, y * cell, width * cell, height * cell);
@@ -97,7 +83,7 @@ const createRug = () => {
       const tassel = new PlaneGeometry(long, 0.14).rotateX(-Math.PI / 2).rotateY(0.1 * Math.sin(i * 3.1));
       tassels.push(tassel.translate(side * (RUG.width / 2 + long / 2 - 0.03), 0.015, ((i + 0.5) / 40 - 0.5) * (RUG.depth - 0.3)));
     }
-  const fringe = new Mesh(mergeGeometries(tassels)!, new MeshStandardMaterial({ color: rugLine, roughness: 1 }));
+  const fringe = new Mesh(mergeGeometries(tassels)!, paints.rugLine);
   group.add(cloth, fringe);
   return group;
 };
@@ -112,14 +98,15 @@ const createSuitcase = (paints: Paints) => {
   const ribs: BufferGeometry[] = [];
   for (let i = 0; i < 9; i++) ribs.push(new RoundedBoxGeometry(0.16, height - 0.9, depth + 0.1, 2, 0.06).translate((i - 4) * 0.37, 0, 0));
   const zip = new RoundedBoxGeometry(width + 0.03, height + 0.03, 0.12, 4, 0.05);
-  body.add(solid(mergeGeometries(ribs)!, paints.rib), solid(zip, paints.ink));
+  body.add(solid(mergeGeometries(ribs)!, paints.rib), solid(zip, paints.trim));
 
   const family = getComputedStyle(document.documentElement).getPropertyValue("--font-poster") || "serif";
-  const sticker = (words: string, ground: string, text: string, w: number, x: number, y: number, turn: number, round = false) => {
+  const sticker = (words: keyof RoomColours["stickers"], w: number, x: number, y: number, turn: number, round = false) => {
     const h = round ? w : w * 0.42;
-    const map = drawn(512, Math.round((512 * h) / w), (pen) => {
+    const map = drawn(512, Math.round((512 * h) / w), (pen, { white, stickers }) => {
+      const [ground, text] = stickers[words];
       const { width: full, height: tall } = pen.canvas;
-      pen.fillStyle = DESK_COLOURS.white;
+      pen.fillStyle = white;
       pen.beginPath();
       if (round) pen.arc(full / 2, tall / 2, full / 2, 0, 7);
       else pen.roundRect(0, 0, full, tall, 34);
@@ -142,11 +129,10 @@ const createSuitcase = (paints: Paints) => {
     mesh.rotation.z = turn;
     body.add(mesh);
   };
-  const { white, ink, cover, gold, mug, top } = DESK_COLOURS;
-  sticker("Istanbul", top, white, 2.1, -0.45, 1.55, 0.12);
-  sticker("Paris", cover, ink, 1.65, 0.72, 0.62, -0.16);
-  sticker("Karachi", gold, ink, 1.95, -0.55, -0.35, -0.07);
-  sticker("Islamabad", mug, top, 2.2, 0.4, -1.45, 0.09);
+  sticker("Istanbul", 2.1, -0.45, 1.55, 0.12);
+  sticker("Paris", 1.65, 0.72, 0.62, -0.16);
+  sticker("Karachi", 1.95, -0.55, -0.35, -0.07);
+  sticker("Islamabad", 2.2, 0.4, -1.45, 0.09);
 
   const handle = new Group();
   for (const side of [-1, 1]) {
@@ -154,7 +140,7 @@ const createSuitcase = (paints: Paints) => {
     rod.position.set(side * 0.75, 0.45, 0);
     handle.add(rod);
   }
-  const grip = solid(new RoundedBoxGeometry(1.95, 0.34, 0.42, 4, 0.14), paints.ink);
+  const grip = solid(new RoundedBoxGeometry(1.95, 0.34, 0.42, 4, 0.14), paints.trim);
   grip.position.y = 0.85;
   handle.add(grip);
   handle.position.set(0, 0.55 + height - 0.2, -0.5);
@@ -165,7 +151,7 @@ const createSuitcase = (paints: Paints) => {
       wheels.push(new RoundedBoxGeometry(0.44, 0.34, 0.5, 2, 0.08).toNonIndexed().translate(x * 1.4, 0.52, z * 0.68));
     }
   const strip = wheels.map((wheel) => (wheel.index ? wheel.toNonIndexed() : wheel));
-  group.add(body, handle, solid(mergeGeometries(strip)!, paints.ink));
+  group.add(body, handle, solid(mergeGeometries(strip)!, paints.trim));
   return group;
 };
 
@@ -219,9 +205,9 @@ export const createStandardLamp = (paints: Paints) => {
     mesh.position.y = y;
     return mesh;
   };
-  const cord = solid(new CylinderGeometry(0.018, 0.018, 1.5, 8), paints.gold);
+  const cord = solid(new CylinderGeometry(0.018, 0.018, 1.5, 8), paints.cord);
   cord.position.set(0.6, -1.7, 0.7);
-  const pull = solid(new CylinderGeometry(0.03, 0.1, 0.26, 16), paints.gold);
+  const pull = solid(new CylinderGeometry(0.03, 0.1, 0.26, 16), paints.cord);
   pull.position.set(0.6, -2.55, 0.7);
   head.add(shadeOf, ring(1.97, -1.27), ring(1.06, 1.27), cord, pull);
   group.add(foot, pole, head);
@@ -240,7 +226,7 @@ export const CHAIR_TURN = -0.62;
 export const createRoom = (paints: Paints): Room => {
   const group = new Group();
   group.position.y = FLOOR;
-  const rug = createRug();
+  const rug = createRug(paints);
   rug.position.set(0.6, 0, 4.2);
   rug.rotation.y = 0.05;
   const { group: chair, seat } = createChair(paints);
@@ -262,6 +248,7 @@ export const createFloorShadows = (texture: Texture) => {
     new PlaneGeometry(width, depth),
     new MeshBasicMaterial({ color: DESK_COLOURS.shadow, alphaMap: texture, transparent: true, depthWrite: false, toneMapped: false })
   );
+  plane.name = "shadow";
   plane.rotation.x = -Math.PI / 2;
   plane.position.set(x, FLOOR + 0.045, z);
   return plane;
@@ -285,6 +272,7 @@ export const createPool = (radius: number) => {
     new PlaneGeometry(radius * 2, radius * 2),
     new MeshBasicMaterial({ color: DESK_COLOURS.pool, map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
   );
+  pool.name = "pool";
   pool.rotation.x = -Math.PI / 2;
   return pool;
 };

@@ -70,15 +70,15 @@ for (const [surface, name, width, soft] of [
   }
 }
 
-if (wants("still")) {
+// What is left of the shadow on the floor goes out towards the sides, where the picture ends.
+const sides = `<svg width="${STILL.width}" height="${STILL.height}"><linearGradient id="g"><stop offset="0" stop-opacity="0"/><stop offset="0.06"/><stop offset="0.94"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+for (const [look, name] of wants("still") ? [["casual", "room"], ["professional", "room-professional"]] : []) {
   await open("scripts/bake-desk.stills.ts");
   await page.evaluate(() => document.fonts.load("100px Rakkas"));
-  await page.evaluate(([pictures, unit]) => window.still(pictures, unit), [SCREENS, UNIT]);
+  await page.evaluate(([pictures, unit, look]) => window.still(pictures, unit, look), [SCREENS, UNIT, look]);
   const drawn = await page.locator("canvas").screenshot({ omitBackground: true });
-  // What is left of the shadow on the floor goes out towards the sides, where the picture ends.
-  const sides = `<svg width="${STILL.width}" height="${STILL.height}"><linearGradient id="g"><stop offset="0" stop-opacity="0"/><stop offset="0.06"/><stop offset="0.94"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
-  const still = await sharp(drawn).composite([{ input: Buffer.from(sides), blend: "dest-in" }]).webp({ quality: 88, alphaQuality: 90 }).toFile("public/desk/room.webp");
-  console.log(`public/desk/room.webp, ${still.width} by ${still.height}, ${Math.round(still.size / 1000)} kB`);
+  const still = await sharp(drawn).composite([{ input: Buffer.from(sides), blend: "dest-in" }]).webp({ quality: 88, alphaQuality: 90 }).toFile(`public/desk/${name}.webp`);
+  console.log(`public/desk/${name}.webp, ${still.width} by ${still.height}, ${Math.round(still.size / 1000)} kB`);
 }
 
 if (wants("pile")) {

@@ -1,5 +1,6 @@
 import Desk, { type ScreenProject } from "@/components/desk/desk";
 import { SiteLink } from "@/components/site/audience";
+import Say from "@/components/site/say";
 import ProjectRows from "@/components/work/project-rows";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
@@ -28,23 +29,44 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
   return (
     <main id="main">
       <Desk projects={screens}>
-        <h1 className="text-h1">I’m Zuhayr Tariq, and this is my desk</h1>
+        <h1 className="text-h1">
+          <Say
+            casual="I’m Zuhayr Tariq, and this is my desk"
+            professional={
+              <>
+                Zuhayr Tariq, <span className="whitespace-nowrap">full-stack</span> developer
+              </>
+            }
+          />
+        </h1>
         <p className="mt-7 max-w-[28ch] text-lead lg:max-xl:max-w-[24ch]">
-          {focus?.intro ?? (
+          {focus ? (
             <>
-              I’m a full-stack developer in Islamabad.{" "}
-              <span className="max-sm:hidden">The five products on the screens are ones I’ve built or lead.</span>{" "}
-              Scroll and I’ll show you <span className="sm:hidden">the five products on the screens</span>
-              <span className="max-sm:hidden">each one</span>.
+              <span data-only="casual">I’m a full-stack developer in Islamabad.</span> {focus.intro}
             </>
+          ) : (
+            <Say
+              casual={
+                <>
+                  I’m a full-stack developer in Islamabad.{" "}
+                  <span className="max-sm:hidden">The five products on the screens are ones I’ve built or lead.</span>{" "}
+                  Scroll and I’ll show you <span className="sm:hidden">the five products on the screens</span>
+                  <span className="max-sm:hidden">each one</span>.
+                </>
+              }
+              professional="I lead engineering at Starling MX and build web apps for clients. The five products on the screens are ones I’ve built or lead."
+            />
           )}
         </p>
         <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
           <a href="#contact" className="button">
             {HIRE_LABEL[audience]}
           </a>
-          <a href="#ask" className="link py-3 font-semibold">
+          <a href="#ask" data-only="casual" className="link py-3 font-semibold">
             Ask me something
+          </a>
+          <a href="#call" data-only="professional" className="link py-3 font-semibold">
+            Book a call
           </a>
         </p>
       </Desk>
@@ -52,7 +74,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       <section aria-labelledby="more-title" className="bg-white">
         <div className="shell py-20 lg:py-32">
           <h2 id="more-title" className="mb-12 max-w-[18ch] text-h2 lg:mb-16">
-            More than fits on the desk
+            <Say casual="More than fits on the desk" professional="More of my work" />
           </h2>
           <ProjectRows projects={CASES.filter(({ slug }) => !order.includes(slug))} audience={audience} />
           <p className="border-t border-ink/25 pt-8">

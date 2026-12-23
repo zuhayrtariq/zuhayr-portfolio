@@ -16,10 +16,12 @@ import {
   Vector2,
   type Material,
   type Texture,
+  CanvasTexture,
+  SRGBColorSpace,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { DESK_COLOURS } from "./colours";
+import { DESK_COLOURS, type RoomColours } from "./colours";
 import { LAPTOP } from "./sizes";
 
 /** Everything is modelled in decimetres, at the size of the real thing: a 14-inch laptop is 3.12 wide. */
@@ -43,6 +45,8 @@ export const createPaints = () => ({
   leaf: paint(DESK_COLOURS.leaf, 0.6),
   cover: paint(DESK_COLOURS.cover, 0.6),
   gold: paint(DESK_COLOURS.gold, 0.3, 0.35),
+  cord: paint(DESK_COLOURS.cord, 0.3, 0.35),
+  trim: paint(DESK_COLOURS.trim, 0.38),
   leather: new MeshStandardMaterial({ color: DESK_COLOURS.leather, roughness: 0.52, vertexColors: true }),
   velvet: paint(DESK_COLOURS.velvet, 0.95),
   frame: paint(DESK_COLOURS.frame, 0.34, 0.25),
@@ -50,8 +54,33 @@ export const createPaints = () => ({
   shade: paint(DESK_COLOURS.shade, 0.8),
   case: paint(DESK_COLOURS.case, 0.42),
   rib: paint(DESK_COLOURS.rib, 0.42),
+  rugLine: paint(DESK_COLOURS.rugLine, 1),
 });
 export type Paints = ReturnType<typeof createPaints>;
+
+/** A texture drawn in the colours of the room, which `draw` in its userData does again for another set of them. */
+export const drawn = (width: number, height: number, draw: (pen: CanvasRenderingContext2D, colours: RoomColours) => void) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  const pen = canvas.getContext("2d")!;
+  texture.userData.draw = (colours: RoomColours) => {
+    pen.clearRect(0, 0, width, height);
+    draw(pen, colours);
+    texture.needsUpdate = true;
+  };
+  texture.userData.draw(DESK_COLOURS);
+  return texture;
+};
+
+/** Paints everything over in the colours of the other look. */
+export const repaint = (paints: Paints, colours: RoomColours) => {
+  for (const key of Object.keys(paints) as (keyof Paints)[]) paints[key].color.set(colours[key]);
+  paints.shade.emissive.set(colours.lit);
+};
 
 /** A flat rectangle with round corners, facing +z, with its picture coordinates running from 0 to 1. */
 export const plate = (width: number, height: number, radius: number) => {
@@ -306,7 +335,7 @@ export const createLamp = (paints: Paints) => {
   );
   const pole = solid(new CylinderGeometry(0.055, 0.055, 4.6, 20), paints.lamp);
   pole.position.y = 2.4;
-  const joint = solid(new CylinderGeometry(0.13, 0.13, 0.22, 24), paints.ink);
+  const joint = solid(new CylinderGeometry(0.13, 0.13, 0.22, 24), paints.trim);
   joint.rotation.x = Math.PI / 2;
   joint.position.y = 4.7;
   const arm = new Group();
