@@ -3,6 +3,8 @@ import { SITE } from "@/constants/site";
 
 const DAY = 86_400_000;
 const START = Date.parse("2025-04-01");
+/** The day the site was built. */
+const TODAY = Date.now();
 
 const day = (date: string) => Date.parse(date);
 const monthAndYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -20,9 +22,8 @@ const quarters = (end: number) => {
 
 /** Every contract as a bar as long as it lasted. The right edge is the day the site was built. */
 const Timeline = () => {
-  const today = Date.now();
-  const place = (time: number) => `${(((time - START) / (today - START)) * 100).toFixed(2)}%`;
-  const marks = quarters(today - 45 * DAY);
+  const place = (time: number) => `${(((time - START) / (TODAY - START)) * 100).toFixed(2)}%`;
+  const marks = quarters(TODAY - 45 * DAY);
 
   return (
     <>
@@ -65,7 +66,7 @@ const Timeline = () => {
         </ul>
       </div>
       <p className="mt-8 max-w-[62ch] text-small">
-        Drawn on {longDate.format(today)}. Bars that touch the right edge are contracts still running. Before April 2025
+        Drawn on {longDate.format(TODAY)}. Bars that touch the right edge are contracts still running. Before April 2025
         I did four smaller jobs, the first of them in {monthAndYear.format(day("2022-08-16"))}.
       </p>
     </>

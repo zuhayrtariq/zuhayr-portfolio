@@ -1,4 +1,4 @@
-import { MathUtils, Matrix4, Quaternion, Vector3, type Mesh, type PerspectiveCamera } from "three";
+import { MathUtils, Matrix4, PerspectiveCamera, Quaternion, Vector3, type Mesh } from "three";
 
 /** Everything is framed as if through a lens this wide, over a stage `unit` pixels tall. */
 const LENS = 26;
@@ -24,19 +24,22 @@ export interface Stage {
 
 export const isNarrow = ({ width, height }: Stage) => width < 900 || width / height < 1.1;
 
+/** The place of the middle of the room in the still picture. */
+export const STILL = { x: 0.5, y: 0.5 };
+
 /** The opening view. The still picture shown before the scene has loaded is drawn from here too, so the two line up. */
 export const opening = (stage: Stage): Pose => ({
-  target: new Vector3(0, 1.2, 0),
+  target: new Vector3(1.6, -1.4, 2),
   yaw: -24,
-  pitch: 19,
-  distance: 45,
-  ...(stage.unit ? { x: 0.5, y: 0.42 } : isNarrow(stage) ? { x: 0.56, y: 0.76 } : { x: 0.765, y: 0.585 }),
+  pitch: 21,
+  distance: 52,
+  ...(stage.unit ? STILL : isNarrow(stage) ? { x: 0.5, y: 0.76 } : { x: 0.715, y: 0.575 }),
 });
 
 /** Pixels to a lens-height at distance 1. The desk grows with the window, up to where it would run into the words. */
 export const unitOf = (stage: Stage) =>
   stage.unit ??
-  (isNarrow(stage) ? Math.min(stage.width * 1.42, stage.height * 0.72) : Math.min(stage.height * 1.06, stage.width * 0.64));
+  (isNarrow(stage) ? Math.min(stage.width, stage.height * 0.56) : Math.min(stage.height * 0.85, stage.width * 0.53));
 
 const place = new Vector3();
 const turn = new Quaternion();
@@ -90,4 +93,33 @@ export const look = (camera: PerspectiveCamera, pose: Pose, stage: Stage, lean =
   camera.far = pose.distance + 60;
   camera.setViewOffset(stage.width, stage.height, (0.5 - pose.x) * stage.width, (0.5 - pose.y) * stage.height, stage.width, stage.height);
   camera.updateProjectionMatrix();
+};
+
+/**
+ * Hangs a piece of the page on a wall behind the room. The wall is square to the opening view, so from there the
+ * page looks as it was laid out. From anywhere else, this is the CSS transform that keeps it on the wall.
+ */
+export const createWall = (stage: Stage, behind = 9) => {
+  const camera = new PerspectiveCamera();
+  const pose = opening(stage);
+  look(camera, pose, stage);
+  camera.updateMatrixWorld(true);
+  const far = pose.distance + behind;
+  const depth = new Vector3(0, 0, -far).applyMatrix4(camera.projectionMatrix).z;
+  /** The place on the wall behind a pixel of the page. */
+  const at = (x: number, y: number) => new Vector3((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2, depth).unproject(camera);
+  const corner = at(0, 0);
+  const across = at(1000, 0).sub(corner).divideScalar(1000);
+  const down = at(0, 1000).sub(corner).divideScalar(1000);
+  const wall = new Matrix4().makeBasis(across, down, across.clone().cross(down).normalize()).setPosition(corner);
+  const { width, height } = stage;
+  const pixels = new Matrix4().set(width / 2, 0, 0, width / 2, 0, -height / 2, 0, height / 2, 0, 0, 0, 0, 0, 0, 0, 1);
+  const seen = new Matrix4();
+  return (from: PerspectiveCamera) => {
+    from.updateMatrixWorld(true);
+    seen.copy(pixels).multiply(from.projectionMatrix).multiply(from.matrixWorldInverse).multiply(wall);
+    const scale = seen.elements[15];
+    const flat = seen.elements.map((value, index) => (index === 10 ? 1 : +(value / scale).toFixed(9)));
+    return scale > 0 ? `matrix3d(${flat.join(",")})` : "";
+  };
 };

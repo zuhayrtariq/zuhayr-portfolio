@@ -1,4 +1,5 @@
 import { HOME_TITLE, PAGES } from "@/lib/metadata";
+import { HOURLY } from "@/constants/call";
 import { CASES, PROJECTS, type Project } from "@/constants/projects";
 import { SITE } from "@/constants/site";
 
@@ -78,6 +79,9 @@ export const profileSchema = {
         "Mobile app development",
         "API development",
         "AI agents",
+        "AI cost optimisation",
+        "Claude API",
+        "Claude Code",
         "Voice assistants",
         "Next.js",
         "React",
@@ -86,22 +90,37 @@ export const profileSchema = {
         "Node.js",
         "Python",
         "PostgreSQL",
+        "Supabase",
+        "Vercel",
         "Stripe",
       ],
       address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
       email: SITE.email,
       sameAs: [SITE.upwork, SITE.linkedin, SITE.github],
-      makesOffer: {
-        "@type": "Offer",
-        url: SITE.upwork,
-        itemOffered: {
-          "@type": "Service",
-          name: "Full-stack development",
-          description:
-            "Web and mobile apps with the APIs, databases, payments and sign-in behind them, taken from a written scope to launch. Also finishes existing prototypes.",
-          areaServed: "Worldwide",
+      makesOffer: [
+        {
+          "@type": "Offer",
+          url: SITE.upwork,
+          itemOffered: {
+            "@type": "Service",
+            name: "Full-stack development",
+            description:
+              "Web and mobile apps with the APIs, databases, payments and sign-in behind them, taken from a written scope to launch. Also finishes existing prototypes.",
+            areaServed: "Worldwide",
+          },
         },
-      },
+        {
+          "@type": "Offer",
+          url: `${SITE.url}/#call`,
+          priceSpecification: { "@type": "UnitPriceSpecification", price: HOURLY, priceCurrency: "USD", unitCode: "HUR" },
+          itemOffered: {
+            "@type": "Service",
+            name: "Consultation call",
+            description: "Advice by the hour on a product, its code, or an AI setup and what it costs to run.",
+            areaServed: "Worldwide",
+          },
+        },
+      ],
     },
     {
       "@type": "ItemList",

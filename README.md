@@ -1,6 +1,6 @@
 # zuhayrr.com
 
-The portfolio of Zuhayr Tariq, a full-stack developer in Islamabad. It is a Next.js app on Vercel. [DESIGN.md](DESIGN.md) explains how it looks and why.
+The portfolio of Zuhayr Tariq, a full-stack developer in Islamabad. It is a Next.js 16 app on Vercel. [DESIGN.md](DESIGN.md) explains how it looks and why.
 
 ## Run it
 
@@ -24,22 +24,24 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | `faq.ts` | The questions clients ask, for the chat and `llms.txt`. |
 | `designs.ts` | The earlier designs on the Play page. |
 | `focus.ts` | The `/upwork/...` home pages made for one kind of job. |
+| `call.ts` | The hourly rate and how long a paid call can be. |
+| `stickers.ts` | The tools on the laptop lid, and the day the site's packages were last updated. |
 | `site.ts`, `tools.ts` | Contact details and the list of tools. |
 
 The chat reads the same files, so it learns a new fact as soon as the site has it.
 
 ## Two copies of the site
 
-`/upwork` is the same site for clients who come from an Upwork proposal. Upwork doesn't allow contact outside it before a contract starts, so nothing there shows an email address, a phone number, a form or a social link.
+`/upwork` is the same site for clients who come from an Upwork proposal. Upwork doesn't allow contact outside it before a contract starts, so nothing there shows an email address, a phone number, a social link or a form that asks for either. Booking a call there writes a message to send on Upwork.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Opens every page of a running build at laptop and phone size, and reports broken links, errors, sideways scrolling and any contact detail on an Upwork page. |
-| `npm run bake` | Draws the 3D stills in `public/desk`: the desk, its shadows, and a laptop for every product. |
+| `npm run bake` | Draws the 3D stills in `public/desk`: the room, its shadows, and a laptop for every product. Add `desk`, `floor`, `still`, `pile` or `products` to draw only those. |
 | `npm run images` | Draws the icons and the link preview again. |
-| `npm run film film.mp4` | Films the desk, screen by screen. Needs ffmpeg. |
+| `npm run film film.mp4` | Films the room, screen by screen, until the lights go off. Needs ffmpeg. |
 | `npm run cv` | Builds `public/cv.pdf` from `scripts/cv.html`. |
 | `npm run indexnow` | Tells Bing that pages changed. Run it after a deploy. |
 | `node scripts/capture-work.mjs [slug]` | Takes a new screenshot of a live project. `capture-work-long.mjs` takes the whole page. |

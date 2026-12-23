@@ -24,7 +24,8 @@ const ask = async (model: LanguageModel, instructions: string, messages: ModelMe
   let failed = false;
   const result = streamText({
     model,
-    instructions,
+    // The notes are the same for every visitor, so Claude keeps them and the next question costs less.
+    instructions: { role: "system", content: instructions, providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } } },
     messages,
     // Room for the model to think as well as answer. The instructions keep the answer itself short.
     maxOutputTokens: 1500,

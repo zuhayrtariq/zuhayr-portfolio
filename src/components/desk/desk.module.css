@@ -1,10 +1,30 @@
-/* --unit is the size of the desk in the opening view. It is unitOf() in src/lib/desk/view.ts, and the two must agree. */
+/* --unit is the size of the room in the opening view. It is unitOf() in src/lib/desk/view.ts, and the two must agree. */
 .desk {
-  --unit: min(106svh, 64vw);
-  --x: 76.5%;
-  --y: 58.5%;
+  --unit: min(85svh, 53vw);
+  --x: 71.5%;
+  --y: 57.5%;
   position: relative;
   background: var(--color-ground);
+  transition:
+    background-color 700ms var(--ease-out),
+    color 700ms var(--ease-out);
+}
+
+/* With the lights off. The lamps and the screens are lit in the scene itself. */
+.desk[data-night] {
+  background: var(--color-night);
+  color: var(--color-white);
+  --button: var(--color-ground);
+  --button-text: var(--color-ink);
+  --button-hover: var(--color-white);
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  height: 100svh;
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 
 .stage {
@@ -18,9 +38,9 @@
  */
 .sign {
   position: absolute;
-  left: calc(var(--x) - 0.51 * var(--unit));
-  top: calc(58.5svh - 0.475 * var(--unit));
-  width: calc(0.84 * var(--unit));
+  left: calc(var(--x) - 0.475 * var(--unit));
+  top: calc(var(--y) - 0.57 * var(--unit));
+  width: calc(0.785 * var(--unit));
   color: var(--color-sign);
   pointer-events: none;
 }
@@ -30,7 +50,7 @@
   width: 100%;
 }
 
-/* The desk drawn ahead of time. The picture is 1.65 units wide, with the middle of the desk at 50% and 42% of it. */
+/* The room drawn ahead of time. The picture is 1.44 units wide, with the middle of the room in the middle of it. */
 .still {
   position: absolute;
   inset: 0;
@@ -42,10 +62,10 @@
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: calc(var(--unit) * 1.65);
+  width: calc(var(--unit) * 1.44);
   max-width: none;
   height: auto;
-  translate: -50% -42%;
+  translate: -50% -50%;
 }
 
 .canvas {
@@ -73,6 +93,33 @@
 
 .tag[data-shown] {
   visibility: visible;
+}
+
+/* The light switch. */
+.switch {
+  display: flex;
+  visibility: hidden;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 0.5rem 1.1rem;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.hint {
+  visibility: hidden;
+  padding: 0.45rem 0.8rem 0.4rem;
+  background: var(--color-white);
+  color: var(--color-ink);
+  rotate: -1.5deg;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.desk[data-looked] .hint {
+  opacity: 0;
 }
 
 .words {
@@ -123,7 +170,7 @@
   padding: clamp(1.25rem, 2.4vw, 2.5rem);
 }
 
-.tabs {
+.bar {
   display: none;
 }
 
@@ -135,17 +182,9 @@
 
 @media (max-width: 899px), (max-aspect-ratio: 11 / 10) {
   .desk {
-    --unit: min(142vw, 72svh);
-    --x: 56%;
+    --unit: min(100vw, 56svh);
+    --x: 50%;
     --y: 76%;
-  }
-
-  /* Here the name stands on top of the monitors, in the middle of the window. */
-  .sign {
-    --width: min(82vw, 0.72 * var(--unit));
-    left: calc(50% - var(--width) / 2);
-    top: calc(76svh - 0.255 * var(--unit) - 0.286 * var(--width));
-    width: var(--width);
   }
 
   .intro {
@@ -172,10 +211,6 @@
 
 /* A small phone has no room for the words at full size above the desk. */
 @media (max-width: 500px) and (max-height: 740px) {
-  .sign {
-    --width: 62vw;
-  }
-
   .intro {
     padding-top: 4rem;
   }
@@ -264,6 +299,11 @@
       transition-duration: 420ms;
     }
 
+    /* Somebody looking around the room gets all of it. */
+    &[data-looking] .intro > div {
+      opacity: 0;
+    }
+
     & .item {
       display: grid;
       align-content: center;
@@ -278,14 +318,36 @@
       display: none;
     }
 
-    & .tabs {
+    & .bar {
       position: absolute;
       inset: auto 0 0;
       display: flex;
+      align-items: flex-end;
+      gap: 1rem;
       padding-bottom: 1.5rem;
       font-size: var(--text-small);
       font-weight: 600;
       pointer-events: none;
+    }
+
+    & .tabs {
+      display: flex;
+    }
+
+    & .controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 180ms var(--ease-out),
+        visibility 180ms;
+    }
+
+    & .controls[data-shown] {
+      opacity: 1;
+      visibility: visible;
     }
 
     & .tabs button {
@@ -297,6 +359,11 @@
       text-decoration: underline transparent 0.14em;
       text-underline-offset: 0.35em;
       transition: text-decoration-color 160ms var(--ease-out);
+    }
+
+    &[data-night] .tabs button {
+      background: var(--color-ground);
+      color: var(--color-ink);
     }
 
     & .tabs button:focus-visible {
@@ -313,6 +380,13 @@
   :global(html[data-js]) .desk[data-live] {
     & .canvas {
       opacity: 1;
+      /* A finger that goes up or down scrolls the page. One that goes sideways looks around the room. */
+      touch-action: pan-y;
+    }
+
+    & .switch,
+    & .hint {
+      visibility: inherit;
     }
 
     & .still {
@@ -322,6 +396,10 @@
 
   @media (max-width: 899px), (max-aspect-ratio: 11 / 10) {
     :global(html[data-js]) .desk:not([data-still]) {
+      &[data-looking] .intro > div {
+        opacity: 1;
+      }
+
       & .item {
         align-content: end;
         padding-bottom: 5.5rem;

@@ -36,7 +36,7 @@ const StackGame = () => {
   useEffect(() => {
     const surface = canvas.current!;
     let left = false;
-    setBest(Number(localStorage.getItem(BEST)) || 0);
+    const recall = requestAnimationFrame(() => setBest(Number(localStorage.getItem(BEST)) || 0));
     const resize = new ResizeObserver(() => scene.current?.resize());
     const watch = new IntersectionObserver(([entry]) => scene.current?.setActive(entry.isIntersecting));
     // The names on the lids are drawn in the site's own type.
@@ -72,6 +72,7 @@ const StackGame = () => {
       });
     return () => {
       left = true;
+      cancelAnimationFrame(recall);
       resize.disconnect();
       watch.disconnect();
       scene.current?.dispose();

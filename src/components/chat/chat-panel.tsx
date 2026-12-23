@@ -21,12 +21,12 @@ interface Message {
 
 /** Questions with an answer that is already written. They are answered on the spot, without a model. */
 const writtenFor = (audience: Audience) => [
-  ...["What do you build?", "How does a project run?"].map((asked) => faqFor(audience).find(({ question }) => question === asked)!),
+  ...["What do you build?", "How do you keep AI costs down?", "Can I book a call with you?"].map((asked) => faqFor(audience).find(({ question }) => question === asked)!),
   ...["What does the big lettering say?", "Why do so many of your projects start with a Z?", "What do you do when you’re not working?"].map(
     (asked) => PERSONAL.find(({ question }) => question === asked)!
   ),
-  ...faqFor(audience).filter(({ question }) => /^(How do I hire|I have a prototype|How can I check|Where are you)/.test(question)),
-  ...PERSONAL.filter(({ question }) => /^(Do you really|What is the gold|How many times)/.test(question)),
+  ...faqFor(audience).filter(({ question }) => /^(How does a project|How do I hire|What do you charge|I have a prototype|How can I check|Where are you)/.test(question)),
+  ...PERSONAL.filter(({ question }) => /^(Is that your real|What is the gold|How many times)/.test(question)),
 ];
 
 /** Pages worth opening after an answer, going by what it mentions. */
@@ -37,6 +37,8 @@ const linksIn = (answer: string) => {
   }));
   if (/\bplay page\b/i.test(answer)) links.push({ name: "Open the Play page", href: "/play" });
   if (/\babout page\b/i.test(answer)) links.push({ name: "Open the About page", href: "/about" });
+  if (/\bsample bill\b/i.test(answer)) links.push({ name: "Try the sample bill", href: "/#ai-bill" });
+  if (/\bBook an hour with me\b/i.test(answer)) links.push({ name: "Pick a time", href: "/#call" });
   if (/\bform\b/i.test(answer)) links.push({ name: "Go to the form", href: "/#contact" });
   return links.slice(0, 3);
 };

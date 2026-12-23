@@ -12,7 +12,9 @@ const PaintPots = () => {
   useEffect(() => {
     const now = getComputedStyle(document.documentElement).getPropertyValue("--color-ground").trim().toLowerCase();
     const pot = GROUNDS.find(({ ground }) => ground === now);
-    if (pot) setChosen(pot.name);
+    // The colour from an earlier visit is already on the page. The picker catches up with it.
+    const frame = requestAnimationFrame(() => pot && setChosen(pot.name));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const paint = (name: string) => {

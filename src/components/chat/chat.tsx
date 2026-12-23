@@ -12,7 +12,8 @@ const ChatPanel = dynamic(load, { ssr: false });
 /** The button that stays in the corner of every page, and the panel it opens. A link to #ask opens it as well. */
 const Chat = () => {
   const [open, setOpen] = useState(false);
-  // The button gets out of the way while the contact form is behind it.
+  // The button gets out of the way while the contact form is behind it. It does so for the room on the home page
+  // too, in globals.css, where a link beside the first button does the same.
   const [aside, setAside] = useState(false);
   const pathname = usePathname();
   // The panel is only downloaded once someone reaches for it.
@@ -59,6 +60,7 @@ const Chat = () => {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
+        data-chat=""
         data-aside={aside || undefined}
         onPointerEnter={() => void load()}
         onFocus={() => void load()}

@@ -1,28 +1,35 @@
 "use client";
 
 import { SiteLink, useAudience } from "@/components/site/audience";
+import Rocker from "@/components/site/rocker";
 import UrduName from "@/components/site/urdu-name";
 import type { PagedProject } from "@/constants/projects";
 import { hrefFor } from "@/lib/audience";
 import { timeThere } from "@/lib/islamabad";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./desk.module.css";
 import type { DeskScene, Thing } from "./scene";
 
 /** A product with a picture of its whole front page to put on a screen. */
 export type ScreenProject = Pick<PagedProject, "slug" | "title" | "summary"> & { image: string; picture: string };
 
+/** A drag this long, in pixels, is a look around and not a press. */
+const SLIP = 6;
+
 /**
- * The opening of the home page: Zuhayr's desk, with a product on each of its five screens. Scrolling
- * walks from one screen to the next. Everything on the desk answers to being pressed, and a tag beside the
- * mouse says what it is. Without scripts, 3D or motion it is a picture and a list.
+ * The opening of the home page: Zuhayr's room, with a product on each of the five screens on the desk. Scrolling
+ * walks from one screen to the next, and dragging looks around. Everything in the room answers to being pressed, and
+ * a tag beside the mouse says what it is. Without scripts, 3D or motion it is a picture and a list.
  */
 const Desk = ({ projects, children }: { projects: ScreenProject[]; children: ReactNode }) => {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const tag = useRef<HTMLDivElement>(null);
+  const wall = useRef<HTMLDivElement>(null);
+  const room = useRef<DeskScene>(undefined);
+  const [night, setNight] = useState(false);
   const router = useRouter();
   const about = hrefFor(useAudience(), "/about");
 
@@ -46,6 +53,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       const current = Math.abs(at - nearest) < 0.36 ? nearest : -1;
       if (current === shown) return;
       shown = current;
+      root.toggleAttribute("data-opening", current === 0);
       for (const part of parts) part.toggleAttribute("data-shown", Number(part.dataset.stop) === current);
       tabs.forEach((tab, index) => tab.setAttribute("aria-current", String(index + 1 === current)));
     };
@@ -79,7 +87,11 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       if (typeof thing === "number") return thing + 1 === Math.round(progress) ? `Read about ${projects[thing].title}` : projects[thing].title;
       return {
         photo: "Me in Paris. The rest is on the About page",
-        lamp: `It’s ${timeThere()} in Islamabad. Switch the lamp ${scene?.lampIsOn() ? "off" : "on"}`,
+        chair: "My chair. Give it a spin",
+        standard: `Pull the cord to turn it ${scene?.isOn("standard") ? "off" : "on"}`,
+        suitcase: "When I travel, one of the laptops comes along",
+        rug: "Every shape on the rug is a Z",
+        lamp: `It’s ${timeThere()} in Islamabad. Switch the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
         medal: "Gold medal, for my computer science degree",
         notebook: "Write to me",
         mini: "Mac mini",
@@ -92,7 +104,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     let fading: ReturnType<typeof setTimeout> | undefined;
     const point = (thing: Thing | undefined) => {
       over = thing;
-      root.style.cursor = thing === undefined || thing === "mini" ? "" : "pointer";
+      root.style.cursor = thing === undefined ? (root.hasAttribute("data-opening") ? "grab" : "") : thing === "mini" || thing === "rug" ? "" : "pointer";
       label.toggleAttribute("data-shown", thing !== undefined);
       if (thing !== undefined) label.textContent = nameOf(thing);
     };
@@ -104,8 +116,43 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       label.style.translate = `${Math.max(12, x)}px ${y}px`;
     };
 
+    /** Where the pointer went down, and whether it has moved far enough since to be a look around the room. */
+    let held: { x: number; y: number; looking: boolean } | undefined;
+    const hold = (event: PointerEvent) => {
+      held = undefined;
+      if (event.button || shown !== 0 || (event.target as Element).closest("a, button, [data-stop] > *")) return;
+      held = { x: event.clientX, y: event.clientY, looking: false };
+    };
+    const look = (event: PointerEvent) => {
+      if (!held) return false;
+      const across = event.clientX - held.x;
+      const up = event.clientY - held.y;
+      if (!held.looking && Math.hypot(across, up) < SLIP) return true;
+      if (!held.looking) {
+        held.looking = true;
+        root.dataset.looked = root.dataset.looking = "";
+        root.setPointerCapture(event.pointerId);
+        point(undefined);
+        root.style.cursor = "grabbing";
+      }
+      const span = Math.min(innerWidth, 1200);
+      scene?.turn((-across / span) * 110, event.pointerType === "mouse" ? (up / span) * 60 : 0);
+      held.x = event.clientX;
+      held.y = event.clientY;
+      return true;
+    };
+    const letGo = () => {
+      if (held?.looking) {
+        root.style.cursor = "grab";
+        delete root.dataset.looking;
+        scene?.comeBack();
+      }
+      // The click that ends a drag comes after this, and is not a press.
+      setTimeout(() => (held = undefined));
+    };
+
     const move = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (look(event) || event.pointerType !== "mouse") return;
       scene?.lean(event.clientX / innerWidth - 0.5, event.clientY / innerHeight - 0.5);
       const thing = under(event);
       if (thing !== over) point(thing);
@@ -115,12 +162,13 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     const leave = () => point(undefined);
 
     const press = (event: MouseEvent) => {
+      if (held?.looking) return;
       const thing = under(event);
       if (thing === undefined) return;
       if (thing === "photo") return router.push(about);
       if (thing === "notebook") return document.getElementById("contact")?.scrollIntoView();
       if (typeof thing === "string") {
-        if (thing === "lamp") scene!.switchLamp();
+        if (thing === "lamp" || thing === "standard") scene!.switchLamp(thing);
         else scene!.touch(thing);
         point(thing);
         place(event);
@@ -151,13 +199,16 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       try {
         const { createDeskScene } = await import("./scene");
         if (left) return;
-        const made = await createDeskScene(surface, projects.map(({ picture }) => picture));
+        const made = await createDeskScene(surface, projects.map(({ picture }) => picture), { wall: wall.current! });
         if (left) return made.dispose();
-        scene = made;
+        scene = room.current = made;
         scene.goTo(progress, true);
         root.dataset.live = "";
         resize.observe(surface);
         watch.observe(root);
+        root.addEventListener("pointerdown", hold);
+        root.addEventListener("pointerup", letGo);
+        root.addEventListener("pointercancel", letGo);
         root.addEventListener("pointermove", move);
         root.addEventListener("pointerleave", leave);
         root.addEventListener("click", press);
@@ -175,6 +226,9 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       clearTimeout(fading);
       removeEventListener("scroll", read);
       root.removeEventListener("focusin", reveal);
+      root.removeEventListener("pointerdown", hold);
+      root.removeEventListener("pointerup", letGo);
+      root.removeEventListener("pointercancel", letGo);
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", leave);
       root.removeEventListener("click", press);
@@ -182,18 +236,33 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       resize.disconnect();
       watch.disconnect();
       scene?.dispose();
+      room.current = undefined;
       delete root.dataset.live;
     };
   }, [projects, router, about]);
 
+  const flip = (on: boolean) => {
+    setNight(!on);
+    room.current?.setNight(!on);
+  };
+
   return (
-    <section ref={section} id="work" aria-label="Zuhayr’s desk, with five products on its screens" className={styles.desk}>
+    <section
+      ref={section}
+      id="work"
+      aria-label="Zuhayr’s room, with five products on the screens on the desk"
+      data-opening=""
+      data-night={night ? "" : undefined}
+      className={styles.desk}
+    >
       <div className={styles.stage}>
-        <div data-stop="0" data-shown="" className={styles.sign}>
-          <UrduName />
+        <div ref={wall} className={styles.wall}>
+          <div data-stop="0" data-shown="" className={styles.sign}>
+            <UrduName />
+          </div>
         </div>
         <div aria-hidden="true" className={styles.still}>
-          <Image src="/desk/desk.webp" alt="" width={2200} height={1720} priority sizes="(min-width: 900px) 96vw, 200vw" />
+          <Image src="/desk/desk.webp" alt="" width={2203} height={1836} priority sizes="(min-width: 900px) 76vw, 144vw" />
         </div>
         <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
         <div ref={tag} aria-hidden="true" className={styles.tag} />
@@ -229,13 +298,23 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
           </ol>
         </div>
 
-        <nav aria-label="Products on the desk" className={`${styles.tabs} shell`}>
-          {projects.map(({ slug, title }) => (
-            <button key={slug} type="button" data-tab="">
-              {title}
-            </button>
-          ))}
-        </nav>
+        <div className={`${styles.bar} shell`}>
+          <nav aria-label="Products on the desk" className={styles.tabs}>
+            {projects.map(({ slug, title }) => (
+              <button key={slug} type="button" data-tab="">
+                {title}
+              </button>
+            ))}
+          </nav>
+          <div data-stop="0" data-shown="" className={styles.controls}>
+            <Rocker on={!night} onSwitch={flip} className={styles.switch}>
+              Lights
+            </Rocker>
+            <p aria-hidden="true" className={styles.hint}>
+              Drag to look around
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

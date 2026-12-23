@@ -14,6 +14,20 @@ export const DESK_COLOURS = {
   leaf: "#1c7a4c",
   cover: "#f2a3b8",
   gold: "#ffb92e",
+  /** The chair is the grey and black that it is. */
+  leather: "#444349",
+  velvet: "#1d1b1e",
+  frame: "#232226",
+  rubber: "#161518",
+  shade: "#f2a3b8",
+  case: "#0f5f48",
+  rib: "#0b4c39",
+  rug: "#f2a3b8",
+  rugEdge: "#7a2434",
+  rugLine: "#fff0d2",
+  rugLetters: ["#7a2434", "#fff6e6", "#0f5f48"],
+  /** Lamplight on the floor. */
+  pool: "#c8671d",
   /** What the room gives back to them, from above and from below. */
   above: "#fff6e2",
   below: "#e9a53a",

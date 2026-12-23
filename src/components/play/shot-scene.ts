@@ -1,7 +1,7 @@
 import { createPaints, show } from "@/lib/desk/parts";
 import { createDesk, createShadows, createStudio } from "@/lib/desk/studio";
-import { facing, look, opening, type Pose, type Stage } from "@/lib/desk/view";
-import { CanvasTexture, Color, PerspectiveCamera, SRGBColorSpace, TextureLoader, type Texture } from "three";
+import { facing, look, unitOf, type Pose, type Stage } from "@/lib/desk/view";
+import { CanvasTexture, Color, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, type Texture } from "three";
 import { VIEWS, type View } from "./views";
 
 export interface ShotScene {
@@ -31,7 +31,11 @@ export const createShotScene = async (canvas: HTMLCanvasElement): Promise<ShotSc
 
   const poseFor = (stage: Stage): Pose => {
     const { screen } = VIEWS.find(({ value }) => value === view)!;
-    if (screen < 0) return { ...opening(stage), x: 0.5, y: 0.47, distance: 45 * Math.max(1, (0.98 * stage.height * 1.45) / stage.width) };
+    if (screen < 0) {
+      // The whole desk, with the same room around it however the picture is shaped.
+      const distance = (53 * unitOf(stage)) / Math.min(stage.height, stage.width * 0.62);
+      return { target: new Vector3(0, 1.2, 0), yaw: -24, pitch: 19, distance, x: 0.5, y: 0.45 };
+    }
     const pose = facing(screens[screen], stage);
     return { ...pose, x: 0.5, y: screen === 1 ? 0.45 : 0.42, yaw: pose.yaw + 24, distance: pose.distance * 0.86 };
   };

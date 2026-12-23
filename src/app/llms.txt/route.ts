@@ -1,3 +1,4 @@
+import { HOURLY } from "@/constants/call";
 import { FAQ } from "@/constants/faq";
 import { JOBS } from "@/constants/history";
 import { PERSONAL } from "@/constants/personal";
@@ -17,6 +18,8 @@ export function GET() {
     `> ${SITE.description}`,
     "",
     `To hire Zuhayr, use the contact form at ${SITE.url}/#contact, write to ${SITE.email}, or go through Upwork: ${SITE.upwork}`,
+    "",
+    `To book a paid call at $${HOURLY} an hour, pick a time at ${SITE.url}/#call`,
     "",
     "## Projects",
     "",

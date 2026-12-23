@@ -1,7 +1,12 @@
+import { CALLS, HOURLY, priceOf } from "@/constants/call";
 import { SITE } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 
 const HIRE_QUESTION = "How do I hire you?";
+const CALL_QUESTION = "Can I book a call with you?";
+
+const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
+const CALL_PRICES = list.format(CALLS.map(({ minutes, name }) => `$${priceOf(minutes)} for ${name.charAt(0).toLowerCase()}${name.slice(1)}`));
 
 /** The questions clients ask before a first call. The chat answers with them, and llms.txt repeats them. */
 export const FAQ = [
@@ -13,6 +18,14 @@ export const FAQ = [
   {
     question: HIRE_QUESTION,
     answer: `Write a few lines about the project in the form on this site, or email me at ${SITE.email}. If you would rather work through Upwork, you can hire me from my profile there.`,
+  },
+  {
+    question: CALL_QUESTION,
+    answer: `Yes. It’s ${CALL_PRICES}. Pick a time under “Book an hour with me” on the home page, and I’ll write back to confirm it and tell you how to pay.`,
+  },
+  {
+    question: "What do you charge?",
+    answer: `My rate on Upwork is $${HOURLY} an hour, and a call with me costs the same. For a whole project, tell me what you need. I’ll write down what is included, and we agree on it before I start.`,
   },
   {
     question: "How does a project run?",
@@ -30,6 +43,16 @@ export const FAQ = [
       "Yes. Send me the repository or a link. I’ll tell you what is solid, what will break once real people use it, and what it takes to launch. That is usually access rules, payments, error handling, tests and deployment. I keep what works.",
   },
   {
+    question: "How do you keep AI costs down?",
+    answer:
+      "Three ways, mostly. The instructions that go with every question are stored, so the model rereads them for a fraction of the price. Easy questions go to a small model. The ones that everybody asks get an answer written by hand, which costs nothing. The home page has a sample bill where you can switch each of them on and see what it saves.",
+  },
+  {
+    question: "Do you write code with AI?",
+    answer:
+      "Yes, with Claude Code and Cursor, every day. They make me faster, and I read, test and understand every change before it ships.",
+  },
+  {
     question: "How can I check your track record?",
     answer:
       "My Upwork profile is public. It shows Top Rated Plus, a 100% Job Success Score and a 5.0 rating from 13 reviews, over more than 2,400 hours of work. Clients write those reviews when a contract ends.",
@@ -41,16 +64,13 @@ export const FAQ = [
   },
 ];
 
-/** The same answers for one audience. A client who came from Upwork is told to hire there, and nowhere else. */
+/** What changes for a client who came from Upwork. They are told to hire there, and nowhere else. */
+const ON_UPWORK: Record<string, string> = {
+  [HIRE_QUESTION]:
+    "Reply to my proposal, or message me from my Upwork profile. Upwork asks clients and freelancers to keep the conversation there until a contract starts, so that is also where we book a call.",
+  [CALL_QUESTION]: `Yes. It’s ${CALL_PRICES}, paid through Upwork. Pick a time under “Book an hour with me” on the home page. It writes a message that you can send me on Upwork.`,
+};
+
+/** The same answers for one audience. */
 export const faqFor = (audience: Audience) =>
-  audience === "direct"
-    ? FAQ
-    : FAQ.map((item) =>
-        item.question === HIRE_QUESTION
-          ? {
-              ...item,
-              answer:
-                "Reply to my proposal, or message me from my Upwork profile. Upwork asks clients and freelancers to keep the conversation there until a contract starts, so that is also where we book a call.",
-            }
-          : item
-      );
+  audience === "direct" ? FAQ : FAQ.map(({ question, answer }) => ({ question, answer: ON_UPWORK[question] ?? answer }));

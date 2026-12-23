@@ -6,11 +6,14 @@ import { CASES } from "@/constants/projects";
 import { HIRE_LABEL } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import About from "./about";
+import AiBill from "./ai-bill";
+import BookCall from "./book-call";
 import Clients from "./clients";
 import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
 import PlayTeaser from "./play-teaser";
 import Process from "./process";
+import Tools from "./tools";
 
 /** The products on the five screens, in the order the opening visits them. */
 const ON_THE_DESK = ["starling-mx", "runes", "analytra", "hypecaster", "yip"];
@@ -61,9 +64,12 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       </section>
 
       <Clients />
+      <Tools />
+      <AiBill />
       <Process audience={audience} />
       <About />
       <PlayTeaser />
+      <BookCall />
       {audience === "upwork" ? <ContactUpwork /> : <Contact />}
     </main>
   );
