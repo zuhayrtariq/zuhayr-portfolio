@@ -44,19 +44,19 @@ const Contact = () => {
   const [picks, setPicks] = useState(NO_PICKS);
   const [message, setMessage] = useState("");
 
-  const restored = useRef(false);
   useEffect(() => {
-    if (restored.current) return;
-    restored.current = true;
-    const draft = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
-    if (!draft) return;
-    setPicks({ ...NO_PICKS, ...draft.picks });
-    setMessage(draft.message ?? "");
-    for (const name of TYPED) (form.current!.elements.namedItem(name) as HTMLInputElement).value = draft[name] ?? "";
+    const frame = requestAnimationFrame(() => {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
+      if (!draft) return;
+      setPicks({ ...NO_PICKS, ...draft.picks });
+      setMessage(draft.message ?? "");
+      for (const name of TYPED) (form.current!.elements.namedItem(name) as HTMLInputElement).value = draft[name] ?? "";
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
-  const keep = (draft: { picks?: typeof picks; message?: string } = {}) => {
-    const typed = Object.fromEntries(TYPED.map((name) => [name, (form.current!.elements.namedItem(name) as HTMLInputElement).value]));
+  const keep = (from: HTMLFormElement, draft: { picks?: typeof picks; message?: string } = {}) => {
+    const typed = Object.fromEntries(TYPED.map((name) => [name, (from.elements.namedItem(name) as HTMLInputElement).value]));
     sessionStorage.setItem(DRAFT, JSON.stringify({ picks, message, ...typed, ...draft }));
   };
 
@@ -93,9 +93,9 @@ const Contact = () => {
     "aria-invalid": problems[name] ? true : undefined,
     "aria-describedby": problems[name] ? `contact-${name}-problem` : undefined,
     // A field is only checked again as it is corrected, so nobody is told off while still typing.
-    onChange: (event: { target: { value: string } }) => {
-      if (problems[name]) check(name, event.target.value);
-      keep();
+    onChange: ({ target }: { target: HTMLInputElement | HTMLTextAreaElement }) => {
+      if (problems[name]) check(name, target.value);
+      keep(target.form!);
     },
   });
 
@@ -158,7 +158,7 @@ const Contact = () => {
                   const written = placeBrief(message, briefOf(picks), briefOf(next));
                   setMessage(written);
                   setPicks(next);
-                  keep({ picks: next, message: written });
+                  keep(form.current!, { picks: next, message: written });
                 }}
               />
               <div>
@@ -169,7 +169,7 @@ const Contact = () => {
                   onChange={(event) => {
                     setMessage(event.target.value);
                     if (problems.message) check("message", event.target.value);
-                    keep({ message: event.target.value });
+                    keep(event.target.form!, { message: event.target.value });
                   }}
                   rows={6}
                   required

@@ -49,6 +49,19 @@ const toolAnswer = (question: string) => {
   return `Yes, I work with ${tool}.${made.length ? ` I used it for ${made.join(" and ")}, for example.` : ""}`;
 };
 
+/** What a product that uses AI costs to run, which is not a question about Zuhayr's own rate. */
+const AI = String.raw`\b(ai|claude|llm|tokens?|openai|gpt|models?)\b`;
+const LESS = String.raw`\b(bills?|cheap(er)?|optimi[sz]\w*|reduce|lower|cut|save|usage|caching|spend(ing)?|costs? (down|low))\b`;
+const AI_COSTS = new RegExp(`${AI}.*${LESS}|${LESS}.*${AI}`, "i");
+
+/** Asking for a time to talk. */
+const CALL =
+  /\b(book|schedule|arrange|set up|have|get|do)\b.*\b(call|meeting)\b|\bconsult(ation|ations|ing|ancy)?\b|\bpaid call\b|\bbook (an?|some|your) (hour|time|slot)\b/i;
+
+/** Writing code with an AI, as opposed to building one into a product. */
+const CODES_WITH_AI =
+  /\bclaude code\b|\bcursor\b|\b(ai|vibe|copilot|chatgpt)\b.*\b(code|coding|write|programming)\b|\b(code|coding|write|programming)\b.*\b(with|using) (ai|claude|chatgpt|copilot)\b/i;
+
 const PRICE = /\b(price|pricing|costs?|charge|budget|quote|(your|hourly|day) rates?|how much)\b/i;
 
 /** Questions about how the work goes, which share their words with questions about clients and time. */
@@ -61,7 +74,10 @@ export const writtenAnswer = (question: string, audience: Audience) => {
   const personal = PERSONAL.find(({ asked }) => asked.test(question));
   if (personal) return personal.answer;
   const about = (part: string) => faqFor(audience).find((item) => item.question.includes(part))!.answer;
-  if (PRICE.test(question)) return about("hire you");
+  if (AI_COSTS.test(question)) return about("AI costs");
+  if (CALL.test(question)) return about("book a call");
+  if (PRICE.test(question)) return about("you charge");
+  if (CODES_WITH_AI.test(question)) return about("code with AI");
   const tool = toolAnswer(question);
   if (tool) return tool;
   if (HOW_IT_RUNS.test(question)) return about("project run");

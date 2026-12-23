@@ -3,9 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Lets a local production build run next to `next dev` without sharing .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [390, 640, 828, 1080, 1280, 1600, 1920, 2560],
@@ -17,8 +14,8 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["simple-icons"],
   },
   compiler: {
-    // Errors stay, so a failed email still shows up in the server log.
-    removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
+    // Errors stay, so a failed email still shows up in the server log. So does the note in the browser's console.
+    removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "info"] } : false,
   },
   poweredByHeader: false,
   async headers() {

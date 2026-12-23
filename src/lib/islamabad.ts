@@ -14,7 +14,7 @@ export const isDark = (now = new Date()) => hourThere(now) >= 18 || hourThere(no
 /** How far ahead of the visitor Zuhayr is, in words, such as "4 and a half hours ahead of you". */
 export const aheadOf = (now = new Date()) => {
   const minutes = OFFSET + now.getTimezoneOffset();
-  if (!minutes) return "the same time as where you are";
+  if (!minutes) return "on the same clock as you";
   const hours = Math.floor(Math.abs(minutes) / 60);
   const rest = Math.abs(minutes) % 60;
   const part = { 0: "", 15: "a quarter", 30: "a half", 45: "three quarters" }[rest] ?? `${rest} minutes`;

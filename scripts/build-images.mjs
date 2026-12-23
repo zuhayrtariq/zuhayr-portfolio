@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,10 +21,12 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, red
 await page.route("**/*.js*", (route) => route.abort());
 await page.goto(base, { waitUntil: "load" });
 await page.evaluate(async (sign) => {
+  // The middle of the room and its size, with the name and the picture placed from there as desk.module.css does.
+  const [x, y, unit] = [826, 368, 602];
   document.body.innerHTML = `
     <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f7b027;color:#3d0a1c">
-      <div style="position:absolute;left:500px;top:28px;width:650px;color:#d6233d">${sign}</div>
-      <img src="/desk/desk.webp" alt="" style="position:absolute;left:262px;top:-26px;width:1290px;max-width:none">
+      <div style="position:absolute;left:${x - 0.475 * unit}px;top:${y - 0.57 * unit}px;width:${0.785 * unit}px;color:#d6233d">${sign}</div>
+      <img src="/desk/room.webp" alt="" style="position:absolute;left:${x - 0.72 * unit}px;top:${y - 0.6 * unit}px;width:${1.44 * unit}px;max-width:none">
       <p style="position:absolute;left:60px;top:60px;margin:0;font:400 100px/0.93 var(--font-poster)">Zuhayr<br>Tariq</p>
       <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Full-stack<br>developer in<br>Islamabad</p>
     </div>`;
@@ -51,7 +54,7 @@ await writeFile(path.join(root, "src/app/apple-icon.png"), await icon(180, 88));
 await writeFile(path.join(root, "src/app/icon.png"), await icon(96, 96));
 
 // A .ico file is a short header in front of a PNG.
-const png = await icon(48, 96);
+const png = await sharp(await icon(48, 96)).ensureAlpha().png({ palette: false }).toBuffer();
 const header = Buffer.alloc(22);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(1, 4);

@@ -1,0 +1,97 @@
+/* The back of a laptop. Everything on it is measured against its width, so a phone gets the same laptop, smaller. */
+.lid {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 312 / 221;
+  background: #dcdad6;
+  border-radius: 4.2% / 6%;
+  box-shadow: inset 0 -0.35rem 0 #b9b5b0;
+}
+
+.sticker {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  width: calc(var(--size) * 1cqw);
+  padding: 0;
+  background: var(--sticker);
+  color: var(--print);
+  /* The white edge that a sticker is cut out with. */
+  border: 0.75cqw solid #fff;
+  font-weight: 800;
+  font-size: calc(var(--size) * var(--letter) * 1cqw);
+  line-height: 1;
+  white-space: nowrap;
+  translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px));
+  rotate: calc(var(--turn) * 1deg);
+  filter: drop-shadow(0 0.25cqw 0.2cqw rgb(28 4 9 / 0.28));
+  transition:
+    scale 180ms var(--ease-out),
+    filter 180ms var(--ease-out);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sticker svg {
+  flex: none;
+  width: calc(var(--size) * 0.19cqw);
+  height: auto;
+}
+
+.round,
+.square {
+  aspect-ratio: 1;
+  flex-direction: column;
+  gap: 0.7cqw;
+}
+
+.round svg,
+.square svg {
+  width: calc(var(--size) * 0.36cqw);
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.square {
+  border-radius: 1.4cqw;
+}
+
+.strip {
+  height: calc(var(--size) * 0.3cqw);
+  border-radius: 1.2cqw;
+}
+
+.sticker[aria-pressed="true"] {
+  scale: 1.09;
+  filter: drop-shadow(0 1cqw 0.9cqw rgb(28 4 9 / 0.34));
+}
+
+.sticker:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sticker {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sticker:active {
+    cursor: grabbing;
+  }
+
+  .sticker:hover {
+    scale: 1.05;
+  }
+
+  .sticker[aria-pressed="true"]:hover {
+    scale: 1.09;
+  }
+}

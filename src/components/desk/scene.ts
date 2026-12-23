@@ -1,9 +1,10 @@
 import { isDark } from "@/lib/islamabad";
+import { createLights } from "@/lib/desk/lights";
 import { createPaints, show } from "@/lib/desk/parts";
+import { CHAIR_TURN, createFloorShadows, createRoom, type Room } from "@/lib/desk/room";
 import { createDesk, createShadows, createStudio, type Desk } from "@/lib/desk/studio";
-import { between, facing, isNarrow, look, opening, type Pose, type Stage } from "@/lib/desk/view";
+import { between, createWall, facing, isNarrow, look, opening, type Pose, type Stage } from "@/lib/desk/view";
 import {
-  Color,
   ImageBitmapLoader,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -12,13 +13,11 @@ import {
   MeshBasicMaterial,
   PerspectiveCamera,
   Raycaster,
-  SpotLight,
   SRGBColorSpace,
   Texture,
   TextureLoader,
   Vector2,
   type Object3D,
-  type SphereGeometry,
 } from "three";
 
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
@@ -51,8 +50,11 @@ export const loadPicture = async (src: string, narrow = false) => {
   return texture;
 };
 
-/** Something on the desk that answers when it is pressed: a screen, by its number, or one of the other things. */
-export type Thing = number | "photo" | keyof Desk["things"];
+/** Something in the room that answers when it is pressed: a screen, by its number, or one of the other things. */
+export type Thing = number | "photo" | keyof Desk["things"] | keyof Room["things"];
+
+/** Where the suitcase stands. */
+const SUITCASE = { x: -8.8 };
 
 /** How something moves after a touch, `t` seconds later. It is still again once that is over. */
 const MOVES: Partial<Record<Thing, { lasts: number; to: (part: Object3D, t: number) => void }>> = {
@@ -78,59 +80,82 @@ const MOVES: Partial<Record<Thing, { lasts: number; to: (part: Object3D, t: numb
       part.rotation.y = -0.7 + smooth(turn) * Math.PI * 2;
     },
   },
+  chair: {
+    lasts: 3.4,
+    to: (part, t) => {
+      const turn = 1 - (1 - Math.min(1, t / 3.4)) ** 3;
+      part.getObjectByName("seat")!.rotation.y = CHAIR_TURN + turn * Math.PI * 4;
+    },
+  },
+  suitcase: {
+    lasts: 1.1,
+    to: (part, t) => {
+      // It rolls off a little and comes back.
+      const roll = Math.exp(-3 * t) * Math.sin(t * 6);
+      part.position.x = SUITCASE.x + roll * 1.6;
+      part.rotation.z = -roll * 0.09;
+    },
+  },
 };
 
-const DAY = { sun: 1.7, room: 0.5, bulb: new Color("#ffffff") };
-const LAMPLIT = { sun: 0.78, room: 0.34, bulb: new Color("#fff0b8") };
+/** The lamp on the desk, and the one that stands on the floor. */
+export type Lamp = "lamp" | "standard";
 
 export interface DeskScene {
   /** Sets which stop to look from. 0 is the whole desk, 1 the first screen. */
   goTo: (progress: number, now?: boolean) => void;
   lean: (x: number, y: number) => void;
+  /** Walks around the room, in degrees. */
+  turn: (across: number, up: number) => void;
+  /** Comes back to where nothing in the room stands behind the words. */
+  comeBack: () => void;
   /** What is under a point of the window, if it does something. */
   thingAt: (x: number, y: number) => Thing | undefined;
   /** Sets something moving, if it can. */
   touch: (thing: Thing) => void;
-  lampIsOn: () => boolean;
-  switchLamp: () => void;
+  isOn: (lamp: Lamp) => boolean;
+  switchLamp: (lamp: Lamp) => void;
+  /** Turns the lights in the room off, and the lamps on, or the other way around. */
+  setNight: (night: boolean) => void;
   resize: () => void;
   setActive: (active: boolean) => void;
   dispose: () => void;
 }
 
-/** Zuhayr's desk with a picture on each screen, drawn on `canvas`. */
+/**
+ * Zuhayr's room: the desk with a picture on each screen, and what stands around it, drawn on `canvas`.
+ * `wall` is a piece of the page that hangs behind it all.
+ */
 export const createDeskScene = async (
   canvas: HTMLCanvasElement,
   pictures: string[],
-  { still = false, unit }: { still?: boolean; unit?: number } = {}
+  { still = false, unit, wall }: { still?: boolean; unit?: number; wall?: HTMLElement } = {}
 ): Promise<DeskScene> => {
-  const { renderer, scene, sun, dispose } = createStudio(canvas);
+  const studio = createStudio(canvas);
+  const { renderer, scene, sun, dispose } = studio;
   const camera = new PerspectiveCamera();
-  const { group, screens, photo, things } = createDesk(createPaints());
-  scene.add(group);
+  const paints = createPaints();
+  const desk = createDesk(paints);
+  const room = createRoom(paints);
+  const { screens, photo } = desk;
+  const things = { ...desk.things, ...room.things };
+  scene.add(desk.group, room.group);
 
-  // The lamp is on when it is dark in Islamabad, until somebody switches it.
-  const head = things.lamp.getObjectByName("head")!;
-  const bulb = (things.lamp.getObjectByName("bulb") as Mesh<SphereGeometry, MeshBasicMaterial>).material;
-  const glow = new SpotLight("#ffcf7d", 0, 0, 0.82, 0.75, 1.1);
-  glow.target.position.set(-0.7, -5, 1.6);
-  head.add(glow, glow.target);
-  const lamp = { on: isDark(), now: 0 };
-  const light = () => {
-    glow.intensity = lamp.now * 64;
-    sun.intensity = MathUtils.lerp(DAY.sun, LAMPLIT.sun, lamp.now);
-    scene.environmentIntensity = MathUtils.lerp(DAY.room, LAMPLIT.room, lamp.now);
-    bulb.color.lerpColors(DAY.bulb, LAMPLIT.bulb, lamp.now);
-  };
+  // The lamp on the desk is on when it is dark in Islamabad, until somebody switches it.
+  const goals = { lamp: !still && isDark() ? 1 : 0, standard: 0, night: 0 };
+  const lit = { lamp: 0, standard: 0, night: 0 };
 
   const measure = (): Stage => ({ width: canvas.clientWidth, height: canvas.clientHeight, unit });
   let stage = measure();
-  const [shadows, print, ...textures] = await Promise.all([
+  const [onDesk, onFloor, print, ...textures] = await Promise.all([
     new TextureLoader().loadAsync("/desk/shadows.webp"),
+    new TextureLoader().loadAsync("/desk/floor.webp"),
     loadPicture("/images/zuhayr-paris.jpg", true),
     ...pictures.map((src) => loadPicture(src, isNarrow(stage))),
   ]);
-  scene.add(createShadows(shadows));
+  const shades = [createShadows(onDesk), createFloorShadows(onFloor)];
+  scene.add(...shades);
+  const light = createLights(studio, paints, things, shades);
   show(photo, print);
   textures.forEach((texture, index) => {
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -144,30 +169,44 @@ export const createDeskScene = async (
   const clocks = pictures.map((_, index) => index * 1.7);
   let visiting = 0;
   let active = true;
-  const now = { progress: 0, x: 0, y: 0 };
-  const goal = { progress: 0, x: 0, y: 0 };
+  const now = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
+  const goal = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
+  let hang: ReturnType<typeof createWall> | undefined;
 
   /** What is moving, and for how many seconds it has been. */
   const moving = new Map<Thing, number>();
 
   const draw = () => {
     const stop = Math.min(Math.floor(now.progress), poses.length - 2);
-    look(camera, between(poses[stop], poses[stop + 1], settle(now.progress - stop)), stage, { x: now.x * 5, y: now.y * 3 });
+    // The further into the desk, the less is left of a walk around the room.
+    const stay = 1 - settle(now.progress);
+    look(camera, between(poses[stop], poses[stop + 1], settle(now.progress - stop)), stage, {
+      x: now.x * 5 + now.across * stay,
+      y: now.y * 3 + now.up * stay,
+    });
     renderer.render(scene, camera);
+    if (wall && hang && now.progress < 1) wall.style.transform = hang(camera);
   };
 
   const tick = (time: number) => {
     const passed = last ? Math.min(time - last, 60) : 16;
     last = time;
     const step = 1 - Math.exp(-passed / 110);
-    for (const key of ["progress", "x", "y"] as const) {
+    for (const key of ["progress", "x", "y", "across", "up"] as const) {
       const left = goal[key] - now[key];
       now[key] = Math.abs(left) < 0.0004 ? goal[key] : now[key] + left * step;
     }
-    if (Math.abs(Number(lamp.on) - lamp.now) > 0.002) {
-      lamp.now += (Number(lamp.on) - lamp.now) * (1 - Math.exp(-passed / 90));
-      light();
+    if (now.progress > 1) goal.across = goal.up = 0;
+    let changed = false;
+    for (const key of ["lamp", "standard", "night"] as const) {
+      const left = goals[key] - lit[key];
+      if (!left) continue;
+      lit[key] = Math.abs(left) < 0.002 ? goals[key] : lit[key] + left * (1 - Math.exp(-passed / (key === "night" ? 160 : 90)));
+      changed = true;
     }
+    if (changed) light(lit);
+    // The chair looks where the mouse goes.
+    if (!moving.has("chair")) things.chair.getObjectByName("seat")!.rotation.y = CHAIR_TURN + now.x * 0.5;
     for (const [thing, since] of moving) {
       const { lasts, to } = MOVES[thing]!;
       const t = since + passed / 1000;
@@ -193,6 +232,7 @@ export const createDeskScene = async (
   const resize = () => {
     stage = measure();
     renderer.setSize(stage.width, stage.height, false);
+    hang = createWall(stage);
     poses = [opening(stage), ...screens.slice(0, pictures.length).map((screen) => facing(screen, stage))];
     draw();
   };
@@ -200,6 +240,7 @@ export const createDeskScene = async (
   // The shadows are only drawn again when something moves.
   sun.shadow.autoUpdate = false;
   sun.shadow.needsUpdate = true;
+  light(lit);
   look(camera, opening(stage), stage);
   await renderer.compileAsync(scene, camera);
   resize();
@@ -215,6 +256,15 @@ export const createDeskScene = async (
     lean: (x, y) => {
       goal.x = x;
       goal.y = y;
+    },
+    turn: (across, up) => {
+      goal.across = MathUtils.clamp(goal.across + across, -48, 66);
+      goal.up = MathUtils.clamp(goal.up + up, -13, 26);
+    },
+    comeBack: () => {
+      if (isNarrow(stage)) return;
+      goal.across = MathUtils.clamp(goal.across, -14, 34);
+      goal.up = MathUtils.clamp(goal.up, -6, 10);
     },
     thingAt: (x, y) => {
       ray.setFromCamera(new Vector2((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2), camera);
@@ -233,9 +283,14 @@ export const createDeskScene = async (
     touch: (thing) => {
       if (MOVES[thing] && !moving.has(thing)) moving.set(thing, 0);
     },
-    lampIsOn: () => lamp.on,
-    switchLamp: () => {
-      lamp.on = !lamp.on;
+    isOn: (lamp) => goals[lamp] === 1,
+    switchLamp: (lamp) => {
+      goals[lamp] = 1 - goals[lamp];
+    },
+    setNight: (night) => {
+      goals.night = Number(night);
+      goals.lamp = night || isDark() ? 1 : 0;
+      goals.standard = Number(night);
     },
     resize,
     setActive: (next) => {

@@ -43,11 +43,18 @@ export const createPaints = () => ({
   leaf: paint(DESK_COLOURS.leaf, 0.6),
   cover: paint(DESK_COLOURS.cover, 0.6),
   gold: paint(DESK_COLOURS.gold, 0.3, 0.35),
+  leather: new MeshStandardMaterial({ color: DESK_COLOURS.leather, roughness: 0.52, vertexColors: true }),
+  velvet: paint(DESK_COLOURS.velvet, 0.95),
+  frame: paint(DESK_COLOURS.frame, 0.34, 0.25),
+  rubber: paint(DESK_COLOURS.rubber, 0.55),
+  shade: paint(DESK_COLOURS.shade, 0.8),
+  case: paint(DESK_COLOURS.case, 0.42),
+  rib: paint(DESK_COLOURS.rib, 0.42),
 });
 export type Paints = ReturnType<typeof createPaints>;
 
 /** A flat rectangle with round corners, facing +z, with its picture coordinates running from 0 to 1. */
-const plate = (width: number, height: number, radius: number) => {
+export const plate = (width: number, height: number, radius: number) => {
   const x = -width / 2;
   const y = -height / 2;
   const shape = new Shape()
@@ -72,7 +79,7 @@ const plate = (width: number, height: number, radius: number) => {
 };
 
 /** A slab lying down, with corners of `radius` seen from above and a softened edge. Its underside is at y = 0. */
-const slab = (width: number, depth: number, height: number, radius: number, soft = 0.03) => {
+export const slab = (width: number, depth: number, height: number, radius: number, soft = 0.03) => {
   const w = width / 2 - soft;
   const d = depth / 2 - soft;
   const r = Math.min(radius, w, d);
@@ -96,7 +103,7 @@ const slab = (width: number, depth: number, height: number, radius: number, soft
   return geometry.rotateX(-Math.PI / 2).translate(0, soft, 0);
 };
 
-const solid = (geometry: BufferGeometry, material: Material) => {
+export const solid = (geometry: BufferGeometry, material: Material) => {
   const mesh = new Mesh(geometry, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -253,7 +260,7 @@ export const createMouse = (paints: Paints) => {
   return group;
 };
 
-const lathe = (points: [number, number][], segments = 48) =>
+export const lathe = (points: [number, number][], segments = 48) =>
   new LatheGeometry(
     points.map(([x, y]) => new Vector2(x, y)),
     segments

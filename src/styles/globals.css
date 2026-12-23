@@ -11,6 +11,7 @@
   --color-alarm: #b3131e;
   --color-second: #f4a0b7;
   --color-sign: #d6233d;
+  --color-night: #270812;
 
   --font-sans: var(--font-text), "Gill Sans", "Trebuchet MS", sans-serif;
   --font-display: var(--font-poster), "Rockwell", Georgia, serif;
@@ -92,8 +93,13 @@
   }
 
   /* The header stands straight on the page at the top, so it turns white where the page is dark. */
-  body:has(main[data-dark]) > header[data-state="top"] {
+  body:has(main[data-dark], #work[data-night]) > header[data-state="top"] {
     color: var(--color-white);
+  }
+
+  html[data-js] body:has(#work[data-opening][data-live]) [data-chat] {
+    visibility: hidden;
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

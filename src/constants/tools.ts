@@ -17,10 +17,18 @@ export const TOOLS = [
   },
   {
     title: "AI features",
-    list: ["OpenAI", "Claude", "Gemini", "Vercel AI SDK", "LangGraph", "Pinecone", "Vapi", "ElevenLabs", "Twilio"],
+    list: ["Claude", "OpenAI", "Gemini", "Vercel AI SDK", "MCP", "LangGraph", "Pinecone", "Vapi", "ElevenLabs", "Twilio"],
+  },
+  {
+    title: "Writing code with AI",
+    list: ["Claude Code", "Cursor"],
   },
   {
     title: "Hosting and monitoring",
     list: ["Vercel", "AWS", "Google Cloud", "Cloudflare", "Docker", "GitHub Actions", "Sentry"],
+  },
+  {
+    title: "Automation",
+    list: ["n8n", "Make.com"],
   },
 ];

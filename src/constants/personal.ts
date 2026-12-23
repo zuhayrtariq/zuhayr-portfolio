@@ -31,6 +31,23 @@ export const PERSONAL: PersonalAnswer[] = [
     answer: "Urdu and English. The big lettering behind my desk is my name in Urdu.",
   },
   {
+    question: "Is that your real chair?",
+    asked: /\bchair\b/i,
+    answer:
+      "Yes. I have that one, and it was modelled from a photo of it, down to the pillow with the B on it. Press it on the home page and it spins.",
+  },
+  {
+    question: "What is on the rug?",
+    asked: /\b(rug|carpet)\b/i,
+    answer: "The letter Z, over and over. It’s my initial, and it gets into most things I make.",
+  },
+  {
+    question: "What are the stickers on the suitcase?",
+    asked: /\b(suitcase|luggage)\b/i,
+    answer:
+      "Karachi, Istanbul, Paris and Islamabad. I studied in the first two, the photo on my desk is from the third, and I live in the last.",
+  },
+  {
     question: "Do you really have three laptops?",
     asked: /\b(three|3|how many)\b.*\blaptops?\b|\b(your|real|on (your|the)) (desk|setup|set-up|monitors?|keyboard)\b|\bmac mini\b/i,
     answer:

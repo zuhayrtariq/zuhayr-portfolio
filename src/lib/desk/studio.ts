@@ -153,7 +153,7 @@ const createSurroundings = (renderer: WebGLRenderer) => {
 };
 
 /** A renderer on a clear canvas, and a scene lit the way the desk is. */
-export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach = 12, preserve = false } = {}) => {
+export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach = 17, preserve = false } = {}) => {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: preserve, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, pixelRatio));
   renderer.setClearColor(0, 0);
@@ -164,12 +164,13 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
   const scene = new Scene();
   scene.environment = createSurroundings(renderer);
   scene.environmentIntensity = 0.5;
-  scene.add(new HemisphereLight("#ffffff", DESK_COLOURS.below, 0.3));
+  const sky = new HemisphereLight("#ffffff", DESK_COLOURS.below, 0.3);
+  scene.add(sky);
   const sun = new DirectionalLight("#fffdf8", 1.7);
   sun.position.copy(SUN).multiplyScalar(1.4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 50 });
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 60 });
   sun.shadow.radius = 5;
   sun.shadow.normalBias = 0.03;
   sun.shadow.bias = -0.0004;
@@ -179,6 +180,7 @@ export const createStudio = (canvas: HTMLCanvasElement, { pixelRatio = 2, reach 
     renderer,
     scene,
     sun,
+    sky,
     /** Frees everything the scene put on the graphics card. */
     dispose: () => {
       scene.traverse((object) => {
