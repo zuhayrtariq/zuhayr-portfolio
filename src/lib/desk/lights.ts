@@ -1,4 +1,5 @@
 import { Color, MathUtils, PointLight, SpotLight, type Mesh, type MeshBasicMaterial, type Object3D, type SphereGeometry } from "three";
+import { DESK_COLOURS } from "./colours";
 import type { Paints } from "./parts";
 import { createPool, FLOOR } from "./room";
 import type { createStudio } from "./studio";
@@ -38,7 +39,7 @@ export const createLights = (
   const gleam = new PointLight("#cfd6ff", 0, 16, 1.2);
   gleam.position.set(0, 3.2, 2.6);
   scene.add(pool, gleam);
-  paints.shade.emissive.set("#ff8a63");
+  paints.shade.emissive.set(DESK_COLOURS.lit);
 
   return ({ lamp, standard, night }: Lit) => {
     const level = ([day, evening, dark]: number[]) => MathUtils.lerp(MathUtils.lerp(day, evening, lamp), dark, night);

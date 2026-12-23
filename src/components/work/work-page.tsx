@@ -3,6 +3,7 @@ import { CASES, OTHERS } from "@/constants/projects";
 import { SITE } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import ProjectRows from "./project-rows";
 
 /** Every project. Those with a page are bands of their own colour, each with the product on a laptop. */
@@ -17,7 +18,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
 
     <ul>
       {CASES.map((project) => (
-        <li key={project.slug} style={{ background: project.ground, color: project.text }}>
+        <li key={project.slug} className="band professional:border-t professional:border-ink/20" style={{ "--band": project.ground, "--band-text": project.text } as CSSProperties}>
           <SiteLink
             href={`/work/${project.slug}`}
             className="group shell relative block overflow-clip focus-visible:outline-offset-[-6px]"

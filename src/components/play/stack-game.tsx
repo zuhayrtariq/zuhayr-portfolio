@@ -1,10 +1,11 @@
 "use client";
 
+import { useLook } from "@/components/site/look";
 import { PILE } from "@/constants/pile";
 import { LAPTOP_HEIGHT } from "@/lib/desk/sizes";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Landing, StackScene } from "./stack-scene";
 
 const BEST = "best-stack";
@@ -32,6 +33,13 @@ const StackGame = () => {
   const [state, setState] = useState<"loading" | "ready" | "playing" | "fallen" | "unavailable">("loading");
   const [pile, setPile] = useState<Landing>({ height: 0, lean: 0 });
   const [best, setBest] = useState(0);
+  const look = useLook();
+  const wears = useRef(look);
+
+  useLayoutEffect(() => {
+    wears.current = look;
+    scene.current?.setLook(look);
+  }, [look]);
 
   useEffect(() => {
     const surface = canvas.current!;
@@ -62,6 +70,7 @@ const StackGame = () => {
             });
           },
         });
+        scene.current.setLook(wears.current);
         resize.observe(surface);
         watch.observe(surface);
         setState("ready");

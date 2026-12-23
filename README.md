@@ -30,6 +30,10 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 
 The chat reads the same files, so it learns a new fact as soon as the site has it.
 
+## Two looks
+
+The site has a casual look and a professional one, and visitors can switch. `?look=professional` at the end of any address opens it in that look. `src/themes` has what differs between them, and [DESIGN.md](DESIGN.md#two-looks) explains the rest.
+
 ## Two copies of the site
 
 `/upwork` is the same site for clients who come from an Upwork proposal. Upwork doesn't allow contact outside it before a contract starts, so nothing there shows an email address, a phone number, a social link or a form that asks for either. Booking a call there writes a message to send on Upwork.
@@ -38,7 +42,8 @@ The chat reads the same files, so it learns a new fact as soon as the site has i
 
 | Command | What it does |
 | --- | --- |
-| `npm run check` | Opens every page of a running build at laptop and phone size, and reports broken links, errors, sideways scrolling and any contact detail on an Upwork page. |
+| `npm run looks` | Writes `src/themes/looks.css` from the two theme files. Run it after changing one of them. Add `-- --check` to see whether it is up to date. |
+| `npm run check` | Opens every page of a running build at laptop and phone size and in both looks, and reports broken links, errors, sideways scrolling and any contact detail on an Upwork page. |
 | `npm run bake` | Draws the 3D stills in `public/desk`: the room, its shadows, and a laptop for every product. Add `desk`, `floor`, `still`, `pile` or `products` to draw only those. |
 | `npm run images` | Draws the icons and the link preview again. |
 | `npm run film film.mp4` | Films the room, screen by screen, until the lights go off. Needs ffmpeg. |

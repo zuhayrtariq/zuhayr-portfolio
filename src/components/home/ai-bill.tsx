@@ -1,6 +1,7 @@
 "use client";
 
 import Rocker from "@/components/site/rocker";
+import Say from "@/components/site/say";
 import { billFor, COMMON, EASY, PRICES, QUESTION, type Savings } from "@/lib/ai-bill";
 import { useState } from "react";
 import styles from "./ai-bill.module.css";
@@ -27,10 +28,9 @@ const SAVINGS: { key: keyof Savings; name: string; says: string }[] = [
 ];
 
 const whole = new Intl.NumberFormat("en-US");
-const dollars = (amount: number) =>
-  amount >= 100
-    ? `$${whole.format(Math.round(amount))}`
-    : `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+/** In a sentence, a large amount is easier to read without its cents. */
+const about = (amount: number) => (amount >= 100 ? `$${whole.format(Math.round(amount))}` : cents.format(amount));
 
 const Line = ({ name, amount }: { name: string; amount: string }) => (
   <div className={styles.line}>
@@ -53,7 +53,7 @@ const AiBill = () => {
       <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
         <div className="lg:col-span-7">
           <h2 id="bill-title" className="max-w-[13ch] text-h2">
-            I keep the AI bill small
+            <Say casual="I keep the AI bill small" professional="Keeping AI costs down" />
           </h2>
           <p className="mt-7 max-w-[40ch] text-lead">
             If your product has Claude in it, you pay for every word it reads and every word it writes. How it’s built
@@ -99,7 +99,7 @@ const AiBill = () => {
         </div>
 
         <div className="lg:col-span-5 lg:self-center">
-          <div className={`${styles.receipt} lg:rotate-1`}>
+          <div className={`${styles.receipt} casual:lg:rotate-1`}>
             <p className="font-display text-h3">One month of Claude</p>
             <hr className={styles.rule} />
             <dl className="grid gap-2">
@@ -108,14 +108,14 @@ const AiBill = () => {
             </dl>
             <hr className={styles.rule} />
             <dl className="grid gap-2">
-              <Line name="Reading the instructions" amount={dollars(bill.instructions)} />
-              <Line name="Reading the questions" amount={dollars(bill.questions)} />
-              <Line name="Writing the answers" amount={dollars(bill.answers)} />
+              <Line name="Reading the instructions" amount={cents.format(bill.instructions)} />
+              <Line name="Reading the questions" amount={cents.format(bill.questions)} />
+              <Line name="Writing the answers" amount={cents.format(bill.answers)} />
             </dl>
             <hr className={styles.rule} />
             <dl aria-live="polite" className={`${styles.line} font-display text-h2`}>
               <dt className="text-h3">Total</dt>
-              <dd>{dollars(bill.total)}</dd>
+              <dd>{cents.format(bill.total)}</dd>
             </dl>
             <div aria-hidden="true" className={`${styles.left} mt-5`}>
               <span style={{ width: `${left * 100}%` }} />
@@ -123,7 +123,7 @@ const AiBill = () => {
             <p className="mt-3">
               {left > 0.995
                 ? "That’s with every switch off."
-                : `With every switch off it’s ${dollars(full.total)}, so this saves ${Math.round((1 - left) * 100)}%.`}
+                : `With every switch off it’s ${about(full.total)}, so this saves ${Math.round((1 - left) * 100)}%.`}
             </p>
             <p className="mt-6 text-small text-muted">
               An example, and yours will differ. Each question brings {whole.format(QUESTION.instructions)} tokens of

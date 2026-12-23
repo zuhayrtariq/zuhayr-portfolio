@@ -14,7 +14,27 @@ Nothing personal is made up. What is on the site comes from Zuhayr's own profile
 
 Founders and product teams who opened a link and will decide in a minute or two whether to write. Many arrive from an Upwork proposal, so there are two copies of the site: the normal one, and `/upwork`, which has no way to make contact except through Upwork. `npm run check` tests that promise.
 
+## Two looks
+
+A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
+
+- **Casual** is what everybody sees first. It is the room in its own colours, with Zuhayr talking the way they talk.
+- **Professional** is the same room as an architect's white model. Only the things that are work keep their colour: the five products, the photo, the medal and the name. The words say what Zuhayr does before anything else, the paper and the photos lie straight, and the jokes stay on the Play page.
+
+It is one site with two sets of clothes, so nothing is true in one and missing in the other except the asides. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
+
+How it works:
+
+- `src/themes/casual.mjs` and `professional.mjs` hold everything that differs in colour, type and size. They are an [Astryx](https://github.com/meta/astryx) theme family, and `npm run looks` writes them out as `looks.css`. Changing `data-astryx-theme` on the page changes the look. `globals.css` hands the values to Tailwind, so a class such as `bg-ground` is right in both.
+- `src/components/site/look.tsx` is the switch. It also has `useLook`, for the parts that a script draws.
+- `<Say casual professional>` says the same thing in the words of each look, and `data-only` keeps a whole part to one of them. Tailwind has `professional:` and `casual:` for the few classes that differ.
+- `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D in both. The room is repainted while it stands there.
+
+Something new has to be looked at in both. If it only works in one, it needs a `data-only` and a reason.
+
 ## Colour
+
+This is the casual look. The professional one is at the end of this part.
 
 The colours are those of a hand-painted shop sign. The site itself has seven, and an eighth for when the lights are off. Every other colour on it belongs to a product.
 
@@ -31,7 +51,17 @@ The colours are those of a hand-painted shop sign. The site itself has seven, an
 
 A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`. The colours of the things on the desk are in `src/lib/desk/colours.ts`.
 
-A visitor can repaint Marigold and Cream on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold.
+A visitor can repaint Marigold and Cream on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold. The professional look can't be repainted, so picking a colour there goes back to casual.
+
+The professional look is the grey of a plaster model with one red. Maroon and White are the same in both.
+
+| Name | Value | Token | Used for |
+| --- | --- | --- | --- |
+| Plaster | `#cfd6d3` | `ground` | The ground of the site |
+| Chalk | `#e9edeb` | `pale` | Quiet sections |
+| Garnet | `#8f1330` | `strong`, `sign` | The name in Urdu, and the one thing in a section that matters most, such as the contracts still running |
+| Mist | `#dde3e0` | `second` | The AI bill |
+| Slate | `#1d2422` | `night` | The ground of the opening with the lights off |
 
 ## Type
 
@@ -41,6 +71,8 @@ A visitor can repaint Marigold and Cream on the Play page. `src/constants/ground
 
 Headings are sentence case.
 
+In the professional look the headings are in **Anek Latin**, semibold and a little narrow. It comes from a family that was drawn for the scripts of South Asia, by the same people as Baloo. The name is drawn from **Noto Nastaliq Urdu**, the hanging hand that Urdu books and newspapers are set in, and it is kept as a shape too. Its dots hang lower than Lalezar's, so the name is smaller and higher there. Only visitors who choose this look download its font.
+
 ## The room
 
 Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are no model files.
@@ -49,7 +81,7 @@ Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are
 - `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
 - `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
 - The name in Urdu is part of the page and not of the 3D. `createWall` in `view.ts` works out the CSS that keeps it on a wall behind the room while somebody looks around.
-- `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the room or a screenshot. `npm run bake floor still` draws only those two.
+- `npm run bake` draws the shadows, the still in both looks and the laptop pictures of every product. Run it after changing the room or a screenshot. `npm run bake floor still` draws only those two.
 
 Dragging looks around the room. On a wide window the view comes back far enough that nothing stands behind the words, and on a phone a sideways drag looks around while an upward one still scrolls. The switch turns the lights off, and then the lamps do the work.
 
@@ -67,7 +99,7 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | The room, smaller projects, clients, the tools, the AI bill, what it is like to work with Zuhayr, who that is, the way into Play, booking a call, contact |
+| `/` | The room, smaller projects, clients, the tools, the AI bill, what it is like to work with Zuhayr, who that is, the way into Play, booking a call, contact. The professional look shows how a project runs in four stages, where the casual one has a letter |
 | `/work` | Every project |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page |
 | `/about` | The story so far, on a map |
@@ -90,7 +122,9 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - A button on the Play page puts a Z on every heading of the site until the tab is closed (`z-site.tsx`).
 - A phone knocks when a laptop lands in the game, and there is a note in the console.
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
-- The stickers on the laptop lid can be moved around.
+- The stickers on the laptop lid can be moved around. In the professional look they are in rows.
+- The site changes clothes from right to left, the way Urdu is written.
+- The four laptops beside the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
 
@@ -106,6 +140,16 @@ These keep the site from looking or reading like a template.
 - A button says what it does, in the same words everywhere.
 
 ## What was used
+
+For the two looks:
+
+- [Astryx](https://github.com/meta/astryx), Meta's design system, for the theme family. Only its theme tools are used. Its components bring a stylesheet of about 340 kB, and the site has its own.
+- [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) for going through the professional look: one bright thing on a screen, straight receipts with every amount written the same way, quiet weights.
+- [Hallmark](https://github.com/Nutlope/hallmark) for choosing typefaces that aren't on every other site, and its `sloplint` for the code.
+- [Hairline](https://github.com/lucasmarkes/hairline) for the four laptops. The figure was drawn and checked with its skill, and `src/lib/hairline.ts` has the part of its core that the site needs, with its licence.
+- [21st.dev](https://21st.dev)'s command line tool for checking the components.
+
+For the rest:
 
 - [three.js](https://threejs.org) for the room and the game, [Motion](https://motion.dev) for small movements, [Base UI](https://base-ui.com) for the chat window, the toggles and the colour picker, and the [AI SDK](https://ai-sdk.dev) for the chat.
 - [threejs-skills](https://github.com/cloudai-x/threejs-skills) for light, shadow and speed, and [ResumeSkills](https://github.com/Paramchoudhary/ResumeSkills) for the CV.

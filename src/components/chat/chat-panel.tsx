@@ -1,8 +1,10 @@
 "use client";
 
 import { SiteLink, useAudience } from "@/components/site/audience";
+import { useLook } from "@/components/site/look";
 import { faqFor } from "@/constants/faq";
 import { PERSONAL } from "@/constants/personal";
+import type { Look } from "@/constants/looks";
 import { CASES } from "@/constants/projects";
 import type { Audience } from "@/lib/audience";
 import { Dialog } from "@base-ui/react/dialog";
@@ -19,15 +21,20 @@ interface Message {
   failed?: boolean;
 }
 
-/** Questions with an answer that is already written. They are answered on the spot, without a model. */
-const writtenFor = (audience: Audience) => [
-  ...["What do you build?", "How do you keep AI costs down?", "Can I book a call with you?"].map((asked) => faqFor(audience).find(({ question }) => question === asked)!),
-  ...["What does the big lettering say?", "Why do so many of your projects start with a Z?", "What do you do when you’re not working?"].map(
+/** Questions with an answer that is already written. They are answered on the spot, without a model. The professional look asks about the work first. */
+const writtenFor = (audience: Audience, look: Look) => {
+  const first = ["What do you build?", "How do you keep AI costs down?", "Can I book a call with you?"].map(
+    (asked) => faqFor(audience).find(({ question }) => question === asked)!
+  );
+  const personal = ["What does the big lettering say?", "Why do so many of your projects start with a Z?", "What do you do when you’re not working?"].map(
     (asked) => PERSONAL.find(({ question }) => question === asked)!
-  ),
-  ...faqFor(audience).filter(({ question }) => /^(How does a project|How do I hire|What do you charge|I have a prototype|How can I check|Where are you)/.test(question)),
-  ...PERSONAL.filter(({ question }) => /^(Is that your real|What is the gold|How many times)/.test(question)),
-];
+  );
+  const work = faqFor(audience).filter(({ question }) =>
+    /^(How does a project|How do I hire|What do you charge|I have a prototype|How can I check|Where are you)/.test(question)
+  );
+  const rest = PERSONAL.filter(({ question }) => /^(Is that your real|What is the gold|How many times)/.test(question));
+  return look === "professional" ? [...first, ...work, ...personal, ...rest] : [...first, ...personal, ...work, ...rest];
+};
 
 /** Pages worth opening after an answer, going by what it mentions. */
 const linksIn = (answer: string) => {
@@ -50,7 +57,7 @@ const PROBLEM = {
 
 const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
   const audience = useAudience();
-  const written = writtenFor(audience);
+  const written = writtenFor(audience, useLook());
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);

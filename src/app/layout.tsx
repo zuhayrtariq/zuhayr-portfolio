@@ -1,13 +1,17 @@
 import ConsoleNote from "@/components/site/console-note";
+import { UrduNameShapes } from "@/components/site/urdu-name";
 import { GROUND_SCRIPT } from "@/constants/grounds";
+import { FIRST_LOOK, LOOK_SCRIPT } from "@/constants/looks";
 import { SITE } from "@/constants/site";
 import { HOME_TITLE, OPEN_GRAPH } from "@/lib/metadata";
 import "@/styles/globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import type { Metadata, Viewport } from "next";
-import { Alegreya_Sans, Rakkas } from "next/font/google";
+import { Alegreya_Sans, Anek_Latin, Rakkas } from "next/font/google";
 
 const poster = Rakkas({ weight: "400", subsets: ["latin"], variable: "--font-poster" });
+// The headings of the professional look. A page only fetches it once something on it is set in it.
+const plain = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-plain", preload: false });
 const text = Alegreya_Sans({ weight: ["500", "700"], subsets: ["latin"], variable: "--font-text" });
 
 export const metadata: Metadata = {
@@ -54,13 +58,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${poster.variable} ${text.variable}`} suppressHydrationWarning>
+    <html lang="en" data-astryx-theme={FIRST_LOOK} className={`${poster.variable} ${plain.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         {/* Marks the page as scripted before it is painted, so the parts that need scripts can lay out for them. */}
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.js='';${GROUND_SCRIPT}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.dataset.js='';${GROUND_SCRIPT}${LOOK_SCRIPT}` }} />
         <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
       </head>
       <body className="min-h-screen">
+        <UrduNameShapes />
         {children}
         <ConsoleNote />
         <Analytics />

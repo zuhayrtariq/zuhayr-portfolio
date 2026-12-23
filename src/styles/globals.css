@@ -1,20 +1,25 @@
+@import "../themes/looks.css";
 @import "tailwindcss";
 
+/*
+ * Everything that differs between the casual and the professional look comes from src/themes. The second value of each
+ * var() is the casual one, for a browser that is too old for the way the themes are written.
+ */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-ground: #f7b027;
-  --color-pale: #ffe5ae;
-  --color-strong: #0d5742;
-  --color-ink: #3d0a1c;
-  --color-muted: #6e4450;
+  --color-ground: var(--look-ground, #f7b027);
+  --color-pale: var(--look-pale, #ffe5ae);
+  --color-strong: var(--look-strong, #0d5742);
+  --color-ink: var(--look-ink, #3d0a1c);
+  --color-muted: var(--look-muted, #6e4450);
   --color-alarm: #b3131e;
-  --color-second: #f4a0b7;
-  --color-sign: #d6233d;
-  --color-night: #270812;
+  --color-second: var(--look-second, #f4a0b7);
+  --color-sign: var(--look-sign, #d6233d);
+  --color-night: var(--look-night, #270812);
 
   --font-sans: var(--font-text), "Gill Sans", "Trebuchet MS", sans-serif;
-  --font-display: var(--font-poster), "Rockwell", Georgia, serif;
+  --font-display: var(--look-display, var(--font-poster), "Rockwell", Georgia, serif);
 
   --text-small: 1.125rem;
   --text-small--line-height: 1.42;
@@ -22,15 +27,18 @@
   --text-body--line-height: 1.48;
   --text-lead: clamp(1.4375rem, 1.2rem + 0.9vw, 1.9375rem);
   --text-lead--line-height: 1.32;
-  --text-h3: clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem);
-  --text-h3--line-height: 1.08;
-  --text-h2: clamp(2.625rem, 1.45rem + 4.1vw, 5.75rem);
-  --text-h2--line-height: 0.96;
-  --text-h1: clamp(3.125rem, 0.6rem + 5.6vw, 7.25rem);
-  --text-h1--line-height: 0.93;
+  --text-h3: var(--look-h3, clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem));
+  --text-h3--line-height: var(--look-h3-leading, 1.08);
+  --text-h2: var(--look-h2, clamp(2.625rem, 1.45rem + 4.1vw, 5.75rem));
+  --text-h2--line-height: var(--look-h2-leading, 0.96);
+  --text-h1: var(--look-h1, clamp(3.125rem, 0.6rem + 5.6vw, 7.25rem));
+  --text-h1--line-height: var(--look-h1-leading, 0.93);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
+
+@custom-variant professional (html[data-astryx-theme="professional"] &);
+@custom-variant casual (html:not([data-astryx-theme="professional"]) &);
 
 @utility shell {
   margin-inline: auto;
@@ -60,10 +68,23 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.005em;
     text-wrap: balance;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: var(--look-weight, 400);
+    font-stretch: var(--look-width, 100%);
+    letter-spacing: var(--look-tracking, -0.005em);
+  }
+
+  /* Words that only one of the two looks uses. Both are on the page, so the right ones are there from the first paint. */
+  html[data-astryx-theme="professional"] [data-only="casual"],
+  html:not([data-astryx-theme="professional"]) [data-only="professional"] {
+    display: none !important;
   }
 
   p,
@@ -93,7 +114,8 @@
   }
 
   /* The header stands straight on the page at the top, so it turns white where the page is dark. */
-  body:has(main[data-dark], #work[data-night]) > header[data-state="top"] {
+  html[data-astryx-theme="casual"] body:has(main[data-dark]) > header[data-state="top"],
+  body:has(#work[data-night]) > header[data-state="top"] {
     color: var(--color-white);
   }
 
@@ -142,6 +164,12 @@
     clip-path: inset(0);
   }
 
+  html[data-astryx-theme="professional"] .painted::after {
+    inset: auto 0 0.4em;
+    height: 2px;
+    mask: none;
+  }
+
   /* Zuhayr's name in the header. Under the mouse it is wiped away from right to left, the way Urdu is written, to show it in Urdu. */
   .signature > span,
   .signature > svg {
@@ -151,6 +179,17 @@
 
   .signature > svg {
     clip-path: inset(-0.4em -0.4em -0.4em calc(100% + 0.4em));
+  }
+
+  /* A band in the colour of the product it shows. The professional look keeps the bands white and leaves the colour to the product. */
+  .band {
+    background: var(--band);
+    color: var(--band-text);
+  }
+
+  html[data-astryx-theme="professional"] .band {
+    background: var(--color-white);
+    color: var(--color-ink);
   }
 
   /* The one filled button. It takes its colours from the ground it sits on. */
@@ -197,5 +236,21 @@
     .button:hover {
       background: var(--button-hover, var(--color-strong));
     }
+  }
+}
+
+/* The other look comes in from right to left, the way the name on the wall is written. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: look 720ms cubic-bezier(0.62, 0, 0.2, 1);
+  mix-blend-mode: normal;
+}
+
+@keyframes look {
+  from {
+    clip-path: inset(0 0 0 100%);
   }
 }

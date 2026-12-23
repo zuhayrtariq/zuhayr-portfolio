@@ -1,8 +1,9 @@
 "use client";
 
+import { useLook } from "@/components/site/look";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "react";
 import type { ShotScene } from "./shot-scene";
 import { VIEWS, type View } from "./views";
 
@@ -16,6 +17,14 @@ const ShotMaker = () => {
   const [name, setName] = useState("");
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
+  const look = useLook();
+  const wears = useRef(look);
+
+  // Before the page is painted again, so that the desk changes together with everything around it.
+  useLayoutEffect(() => {
+    wears.current = look;
+    scene.current?.setLook(look);
+  }, [look]);
 
   useEffect(() => {
     const surface = canvas.current!;
@@ -31,6 +40,7 @@ const ShotMaker = () => {
           .then(async (made) => {
             if (left) return made.dispose();
             scene.current = made;
+            made.setLook(wears.current);
             await made.setPicture("/work/runes.jpg");
             resize.observe(surface);
             setState("ready");

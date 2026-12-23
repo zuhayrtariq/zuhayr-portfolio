@@ -1,7 +1,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
+  type CanvasTexture,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
@@ -9,12 +9,11 @@ import {
   Mesh,
   MeshStandardMaterial,
   Shape,
-  SRGBColorSpace,
   Vector2,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { solid, type Paints } from "./parts";
+import { drawn, solid, type Paints } from "./parts";
 
 /** Zuhayr's own chair, modelled on a photo of it. In decimetres, standing on y = 0 and facing +z. */
 
@@ -185,22 +184,16 @@ const createSeat = (paints: Paints) => {
 };
 
 /** The letter on its pillows, in the same block shape, on black velvet. */
-const createLetter = () => {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const pen = canvas.getContext("2d")!;
-  pen.fillStyle = "#ffb12b";
-  pen.fill(
-    new Path2D(
-      "M40 30H150C196 30 214 62 214 92C214 110 207 120 198 128C220 142 230 162 230 182C230 214 204 232 168 232H40V186H160C176 186 184 178 184 166C184 154 176 148 160 148H40ZM88 70H142C160 70 166 78 166 88C166 98 160 106 142 106H88Z"
-    ),
-    "evenodd"
-  );
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-};
+const createLetter = () =>
+  drawn(256, 256, (pen, { letter }) => {
+    pen.fillStyle = letter;
+    pen.fill(
+      new Path2D(
+        "M40 30H150C196 30 214 62 214 92C214 110 207 120 198 128C220 142 230 162 230 182C230 214 204 232 168 232H40V186H160C176 186 184 178 184 166C184 154 176 148 160 148H40ZM88 70H142C160 70 166 78 166 88C166 98 160 106 142 106H88Z"
+      ),
+      "evenodd"
+    );
+  });
 
 /** A stuffed pillow. `pinch` draws its sides in between the corners. */
 const pillow = (width: number, height: number, thick: number, pinch: number, taper = 0) => {

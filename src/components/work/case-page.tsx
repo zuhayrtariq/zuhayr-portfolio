@@ -3,8 +3,11 @@ import { CASES, type PagedProject } from "@/constants/projects";
 import type { Audience } from "@/lib/audience";
 import { hostOf } from "@/lib/utils";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+const bandOf = ({ ground, text }: PagedProject) => ({ "--band": ground, "--band-text": text }) as CSSProperties;
 
 /** One project: the product on a laptop, what it does, what Zuhayr built, and its whole front page beside the words. */
 const CasePage = ({ project, audience }: { project: PagedProject; audience: Audience }) => {
@@ -13,7 +16,7 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
 
   return (
     <main id="main" data-dark={project.text === "#ffffff" || undefined}>
-      <article style={{ background: project.ground, color: project.text }}>
+      <article className="band" style={bandOf(project)}>
         <div className="shell pt-28 pb-20 lg:pt-28 lg:pb-32">
           <div className={project.image ? "grid items-center gap-x-10 gap-y-6 lg:grid-cols-12" : ""}>
             <div className="lg:col-span-5">
@@ -77,8 +80,8 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
 
       <SiteLink
         href={`/work/${next.slug}`}
-        className="group relative block overflow-clip focus-visible:outline-offset-[-6px]"
-        style={{ background: next.ground, color: next.text }}
+        className="band group relative block overflow-clip professional:border-t professional:border-ink/20 focus-visible:outline-offset-[-6px]"
+        style={bandOf(next)}
       >
         <span className="shell block py-14 lg:py-20">
           <span className="block">Next project</span>

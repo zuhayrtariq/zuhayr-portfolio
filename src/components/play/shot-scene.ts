@@ -1,3 +1,5 @@
+import type { Look } from "@/constants/looks";
+import { ROOM_COLOURS } from "@/lib/desk/colours";
 import { createPaints, show } from "@/lib/desk/parts";
 import { createDesk, createShadows, createStudio } from "@/lib/desk/studio";
 import { facing, look, unitOf, type Pose, type Stage } from "@/lib/desk/view";
@@ -7,6 +9,7 @@ import { VIEWS, type View } from "./views";
 export interface ShotScene {
   setPicture: (source: ImageBitmap | string) => Promise<void>;
   setView: (view: View) => void;
+  setLook: (look: Look) => void;
   /** Draws the view again at the size of a picture to keep, on a plain ground. */
   save: (ground: string) => Promise<Blob>;
   resize: () => void;
@@ -17,8 +20,9 @@ const SAVED = { width: 2400, height: 1500 };
 
 /** The desk, with one picture on its screens. It is only drawn when something changes. */
 export const createShotScene = async (canvas: HTMLCanvasElement): Promise<ShotScene> => {
-  const { renderer, scene, sun, dispose } = createStudio(canvas, { preserve: true });
-  const { group, screens, frame } = createDesk(createPaints());
+  const { renderer, scene, sun, dress, dispose } = createStudio(canvas, { preserve: true });
+  const paints = createPaints();
+  const { group, screens, frame } = createDesk(paints);
   const camera = new PerspectiveCamera();
   // The picture is the visitor's to use, so Zuhayr's own photo stays out of it.
   frame.visible = false;
@@ -75,6 +79,10 @@ export const createShotScene = async (canvas: HTMLCanvasElement): Promise<ShotSc
     },
     setView: (next) => {
       view = next;
+      draw();
+    },
+    setLook: (next) => {
+      dress(paints, ROOM_COLOURS[next]);
       draw();
     },
     save: async (ground) => {

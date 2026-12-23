@@ -1,4 +1,6 @@
+import type { Look } from "@/constants/looks";
 import type { Lid } from "@/constants/pile";
+import { ROOM_COLOURS } from "@/lib/desk/colours";
 import { createClosedLaptop, createPaints } from "@/lib/desk/parts";
 import { LAPTOP, LAPTOP_HEIGHT } from "@/lib/desk/sizes";
 import { createStudio } from "@/lib/desk/studio";
@@ -47,6 +49,7 @@ export interface StackScene {
   drop: () => void;
   resize: () => void;
   setActive: (active: boolean) => void;
+  setLook: (look: Look) => void;
   dispose: () => void;
 }
 
@@ -101,7 +104,7 @@ export const createStackScene = (
     pose,
   }: { lids: Lid[]; onLand: (landing: Landing) => void; onFall: (height: number) => void; pose?: [number, number][] }
 ): StackScene => {
-  const { renderer, scene, sun, dispose } = createStudio(canvas, { reach: 7 });
+  const { renderer, scene, sun, dress, dispose } = createStudio(canvas, { reach: 7 });
   const paints = createPaints();
   const camera = new PerspectiveCamera(26, 1, 1, 80);
 
@@ -311,6 +314,10 @@ export const createStackScene = (
       if (state === "playing" && moving && moving.dropping < 0) moving.dropping = 0;
     },
     resize,
+    setLook: (look) => {
+      dress(paints, ROOM_COLOURS[look]);
+      renderer.render(scene, camera);
+    },
     setActive: (nextActive) => {
       if (pose || nextActive === active) return;
       active = nextActive;

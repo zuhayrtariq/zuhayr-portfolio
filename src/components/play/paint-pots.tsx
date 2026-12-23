@@ -1,16 +1,19 @@
 "use client";
 
 import { GROUND_KEY, GROUNDS } from "@/constants/grounds";
+import { switchLook } from "@/components/site/look";
+import Say from "@/components/site/say";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Repaints the whole site, and remembers the colour on this device. */
 const PaintPots = () => {
   const [chosen, setChosen] = useState(GROUNDS[0].name);
+  const pots = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const now = getComputedStyle(document.documentElement).getPropertyValue("--color-ground").trim().toLowerCase();
+    const now = getComputedStyle(document.documentElement).getPropertyValue("--paint-ground").trim().toLowerCase();
     const pot = GROUNDS.find(({ ground }) => ground === now);
     // The colour from an earlier visit is already on the page. The picker catches up with it.
     const frame = requestAnimationFrame(() => pot && setChosen(pot.name));
@@ -20,10 +23,11 @@ const PaintPots = () => {
   const paint = (name: string) => {
     const { ground, pale } = GROUNDS.find((pot) => pot.name === name)!;
     const { style } = document.documentElement;
-    style.setProperty("--color-ground", ground);
-    style.setProperty("--color-pale", pale);
+    style.setProperty("--paint-ground", ground);
+    style.setProperty("--paint-pale", pale);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ground);
     setChosen(name);
+    void switchLook("casual", pots.current!);
     if (name === GROUNDS[0].name) localStorage.removeItem(GROUND_KEY);
     else localStorage.setItem(GROUND_KEY, JSON.stringify({ ground, pale }));
   };
@@ -36,11 +40,14 @@ const PaintPots = () => {
             Repaint the place
           </h2>
           <p className="mt-6 max-w-[40ch]">
-            I went with marigold. If you’d have gone with something else, change it. The whole site keeps your colour
-            until you pick another.
+            <Say
+              casual="I went with marigold. If you’d have gone with something else, change it. The whole site keeps your colour until you pick another."
+              professional="The professional version keeps to its own colours. Pick one of these and the site goes casual again, in that colour."
+            />
           </p>
         </div>
         <RadioGroup
+          ref={pots}
           aria-labelledby="paint-title"
           value={chosen}
           onValueChange={(value) => paint(value as string)}

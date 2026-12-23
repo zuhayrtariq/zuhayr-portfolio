@@ -1,6 +1,7 @@
 import { SiteLink } from "@/components/site/audience";
 import { NAV_LINKS, SITE } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
+import LookSwitch from "./look";
 import UrduName from "./urdu-name";
 
 const PROFILES = [
@@ -14,6 +15,10 @@ const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
   <footer className="overflow-clip bg-ink text-white">
     <div className="shell pt-14 pb-12 lg:pt-20 lg:pb-16">
       <UrduName className="ml-auto w-[min(46rem,100%)] text-ground" />
+    </div>
+    <div className="shell flex flex-wrap items-center gap-x-5 gap-y-3 pb-9 text-small">
+      <p>Dress code</p>
+      <LookSwitch />
     </div>
     <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 pt-9 pb-24 text-small">
       <p>Zuhayr Tariq, Islamabad, {new Date().getFullYear()}</p>

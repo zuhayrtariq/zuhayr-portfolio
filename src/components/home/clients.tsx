@@ -50,7 +50,8 @@ const Timeline = () => {
                 {contracts.map(({ start, end }) => (
                   <div
                     key={start}
-                    className="absolute inset-y-0 min-w-1.5 bg-strong"
+                    // The professional look keeps its one strong colour for the contracts that are still running.
+                    className={`absolute inset-y-0 min-w-1.5 bg-strong ${end ? "professional:bg-ink/55" : ""}`}
                     style={{ left: place(day(start)), width: end ? `calc(${place(day(end))} - ${place(day(start))})` : undefined, right: end ? undefined : 0 }}
                   >
                     <span className="sr-only">
