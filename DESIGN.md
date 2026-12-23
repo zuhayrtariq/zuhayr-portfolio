@@ -49,6 +49,8 @@ Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are
 - `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
 - `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the desk or a screenshot.
 
+Things on the desk answer to being pressed. `createDesk` lists them, `scene.ts` moves them and `desk.tsx` writes the tag beside the mouse. The lamp follows the clock in Islamabad and is on from six in the evening until six in the morning. None of it is the only way to anything: the photo and the notebook lead to pages that the menu has too.
+
 With reduced motion turned on, without JavaScript or without WebGL, the still stays and the five products are a list under it.
 
 ## The chat
@@ -68,6 +70,17 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 | `/play` | A game about stacking every project on one desk, a machine that names things the way Zuhayr does, the eight designs before this one, a tool that puts your screenshot on the desk, and the six colours |
 
 The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
+
+## Small things
+
+- Zuhayr's name in the header turns into Urdu under the mouse, wiped from right to left.
+- The page you are on has a brush stroke under it in the menu.
+- The contact section gives the time in Islamabad, how far that is from the visitor, and when to expect an answer. A message that has not been sent waits in the tab.
+- The end of each project shows the next one on its laptop.
+- A button on the Play page puts a Z on every heading of the site until the tab is closed (`z-site.tsx`).
+- A phone knocks when a laptop lands in the game, and there is a note in the console.
+
+A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
 
 ## Rules
 

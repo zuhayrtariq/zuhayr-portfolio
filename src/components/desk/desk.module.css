@@ -52,6 +52,29 @@
   display: none;
 }
 
+/* A tag that says what is under the mouse. */
+.tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  visibility: hidden;
+  padding: 0.45rem 0.8rem 0.4rem;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1.25;
+  width: max-content;
+  max-width: min(24rem, 100vw - 1.5rem);
+  rotate: -1.5deg;
+  pointer-events: none;
+}
+
+.tag[data-shown] {
+  visibility: visible;
+}
+
 .words {
   position: relative;
 }

@@ -27,6 +27,7 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
       <div className="shell grid gap-x-16 gap-y-12 pt-32 pb-20 lg:grid-cols-12 lg:items-center lg:pt-36 lg:pb-24">
         <div className="lg:col-span-7">
           <h1 className="text-h1">Hi, I’m Zuhayr</h1>
+          <p className="mt-5 font-semibold">You say it “zoo-HAIR”.</p>
           <p className="mt-8 max-w-[34ch] text-lead">
             I’ve loved tech and coding for as long as I can remember. I studied it all the way to a master’s, and I still
             spend most of my day building things.

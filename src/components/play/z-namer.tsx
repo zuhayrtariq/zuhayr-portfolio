@@ -1,5 +1,6 @@
 "use client";
 
+import { switchZ, useZ } from "@/components/site/z-site";
 import { zName, type ZName } from "@/lib/z-name";
 import { useState } from "react";
 
@@ -20,6 +21,7 @@ const widthOf = (name: string) =>
 const ZNamer = () => {
   const [typed, setTyped] = useState(TRY[0]);
   const result = zName(typed);
+  const everywhere = useZ();
 
   return (
     <section aria-labelledby="z-title" className="overflow-clip bg-second">
@@ -66,6 +68,14 @@ const ZNamer = () => {
           </span>
           <span className="mt-3 block text-lead">{result ? remarkOn(typed, result) : "Type something and it gets a Z."}</span>
         </output>
+        <p className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button type="button" onClick={() => switchZ(!everywhere)} className="button">
+            {everywhere ? "Take the Zs off my site" : "Put a Z on my whole site"}
+          </button>
+          <span className="max-w-[34ch] text-small">
+            {everywhere ? "Have a look around. It stays on until you close the tab." : "Every page, every project, every button."}
+          </span>
+        </p>
       </div>
     </section>
   );

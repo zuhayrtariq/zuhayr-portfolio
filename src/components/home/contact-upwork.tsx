@@ -28,8 +28,8 @@ const ContactUpwork = () => {
             Reply to my proposal, or message me from my profile. I’ll write back with how I would build it, and we can
             book a call there too.
           </p>
-          <p className="mt-5 text-ground">
-            <LocalTime /> I usually reply the same day.
+          <p className="mt-5 max-w-[42ch] text-ground">
+            <LocalTime />
           </p>
         </div>
         <div className="lg:col-span-7">

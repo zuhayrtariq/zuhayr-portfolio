@@ -1,3 +1,4 @@
+import ConsoleNote from "@/components/site/console-note";
 import { GROUND_SCRIPT } from "@/constants/grounds";
 import { SITE } from "@/constants/site";
 import { HOME_TITLE, OPEN_GRAPH } from "@/lib/metadata";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="min-h-screen">
         {children}
+        <ConsoleNote />
         <Analytics />
       </body>
     </html>

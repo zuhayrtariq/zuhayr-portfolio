@@ -77,7 +77,7 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
 
       <SiteLink
         href={`/work/${next.slug}`}
-        className="group block focus-visible:outline-offset-[-6px]"
+        className="group relative block overflow-clip focus-visible:outline-offset-[-6px]"
         style={{ background: next.ground, color: next.text }}
       >
         <span className="shell block py-14 lg:py-20">
@@ -86,6 +86,16 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
             {next.title}
           </span>
         </span>
+        {next.image && (
+          <Image
+            src={`/desk/${next.slug}.webp`}
+            alt=""
+            width={1500}
+            height={1120}
+            sizes="30vw"
+            className="absolute top-5 right-[clamp(0px,5vw,80px)] h-auto w-[30%] transition-transform duration-500 ease-out group-hover:-translate-y-6 group-focus-visible:-translate-y-6 max-lg:hidden"
+          />
+        )}
       </SiteLink>
     </main>
   );

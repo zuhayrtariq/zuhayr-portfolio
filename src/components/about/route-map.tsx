@@ -1,4 +1,5 @@
 import { MOVES, PARIS, PLACES, type Place } from "@/constants/places";
+import { Clock } from "@/components/home/local-time";
 import type { CSSProperties } from "react";
 import styles from "./route-map.module.css";
 
@@ -25,7 +26,7 @@ const RouteMap = () => (
         {PLACES.map(({ name, note, x, y }) => (
           <li key={name} data-place={name} className={styles.place} style={{ "--x": x / 16, "--y": y / 9 } as CSSProperties}>
             <span className={styles.name}>{name}</span>
-            {note && <span className={styles.note}>{note}</span>}
+            {note && <span className={styles.note}>{name === "Islamabad" ? <Clock /> : note}</span>}
           </li>
         ))}
       </ul>

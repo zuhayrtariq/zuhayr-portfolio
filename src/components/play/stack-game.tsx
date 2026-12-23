@@ -45,12 +45,17 @@ const StackGame = () => {
         if (left) return;
         scene.current = createStackScene(surface, {
           lids: PILE,
-          onLand: setPile,
+          // A phone gives a small knock as each one lands.
+          onLand: (landing) => {
+            setPile(landing);
+            if (landing.height > 1) navigator.vibrate?.(12);
+          },
           onFall: (height) => {
             // The one that brought it down doesn't count.
             const score = height - 1;
             setPile({ height: score, lean: 0 });
             setState("fallen");
+            navigator.vibrate?.([30, 50, 80]);
             setBest((record) => {
               if (score > record) localStorage.setItem(BEST, String(score));
               return Math.max(record, score);

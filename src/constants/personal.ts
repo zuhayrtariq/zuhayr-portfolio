@@ -21,6 +21,11 @@ export const PERSONAL: PersonalAnswer[] = [
     answer: "It’s my name, Zuhayr Tariq, in Urdu. You read it from right to left.",
   },
   {
+    question: "How do you say your name?",
+    asked: /\b(pronounce|pronunciation|say (your|the) name)\b/i,
+    answer: "Zoo-HAIR. The big lettering behind my desk is the same name in Urdu.",
+  },
+  {
     question: "Which languages do you speak?",
     asked: /\blanguages?\b.*\bspeak\b|\bspeak\b.*\b(language|english|urdu|hindi|punjabi|turkish|french)|\b(mother tongue|(first|native) language)\b/i,
     answer: "Urdu and English. The big lettering behind my desk is my name in Urdu.",

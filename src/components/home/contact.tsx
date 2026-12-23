@@ -2,7 +2,8 @@
 
 import { SITE } from "@/constants/site";
 import { briefOf, NO_PICKS, placeBrief } from "@/lib/brief";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import CopyButton from "../site/copy-button";
 import LocalTime from "./local-time";
 import Planner from "./planner";
 
@@ -31,6 +32,10 @@ const problemWith: Record<Field, (value: string) => string | undefined> = {
 const inputClass =
   "mt-2 block w-full border border-transparent bg-white px-4 py-3.5 text-body text-ink placeholder:text-muted focus:outline-3 focus:outline-offset-3 focus:outline-ground aria-invalid:border-alarm";
 
+/** Where a message that has not been sent waits, so that a reload or a look at another page doesn't lose it. */
+const DRAFT = "message-draft";
+const TYPED = ["name", "email", "phone"] as const;
+
 /** The contact form, and the other ways to get in touch. */
 const Contact = () => {
   const form = useRef<HTMLFormElement>(null);
@@ -38,6 +43,22 @@ const Contact = () => {
   const [problems, setProblems] = useState<Partial<Record<Field, string>>>({});
   const [picks, setPicks] = useState(NO_PICKS);
   const [message, setMessage] = useState("");
+
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null");
+    if (!draft) return;
+    setPicks({ ...NO_PICKS, ...draft.picks });
+    setMessage(draft.message ?? "");
+    for (const name of TYPED) (form.current!.elements.namedItem(name) as HTMLInputElement).value = draft[name] ?? "";
+  }, []);
+
+  const keep = (draft: { picks?: typeof picks; message?: string } = {}) => {
+    const typed = Object.fromEntries(TYPED.map((name) => [name, (form.current!.elements.namedItem(name) as HTMLInputElement).value]));
+    sessionStorage.setItem(DRAFT, JSON.stringify({ picks, message, ...typed, ...draft }));
+  };
 
   const check = (field: Field, value: string) => {
     const problem = problemWith[field](value);
@@ -60,6 +81,7 @@ const Contact = () => {
     );
     setState(sent ? "sent" : "failed");
     if (!sent) return;
+    sessionStorage.removeItem(DRAFT);
     setPicks(NO_PICKS);
     setMessage("");
   };
@@ -71,7 +93,10 @@ const Contact = () => {
     "aria-invalid": problems[name] ? true : undefined,
     "aria-describedby": problems[name] ? `contact-${name}-problem` : undefined,
     // A field is only checked again as it is corrected, so nobody is told off while still typing.
-    onChange: (event: { target: { value: string } }) => problems[name] && check(name, event.target.value),
+    onChange: (event: { target: { value: string } }) => {
+      if (problems[name]) check(name, event.target.value);
+      keep();
+    },
   });
 
   const problem = (name: Field) =>
@@ -92,8 +117,8 @@ const Contact = () => {
             Press what fits and the first lines of your message write themselves. Add the rest in your own words. I’ll
             write back with how I would build it.
           </p>
-          <p className="mt-5 text-ground">
-            <LocalTime /> I usually reply the same day.
+          <p className="mt-5 max-w-[42ch] text-ground">
+            <LocalTime />
           </p>
           <dl className="mt-10 grid gap-5">
             {CHANNELS.map(({ label, value, href }) => (
@@ -107,6 +132,9 @@ const Contact = () => {
                   >
                     {value}
                   </a>
+                  {label === "Email" && (
+                    <CopyButton text={value} label="Copy the email address" className="link ml-5 py-1 text-small text-ground" />
+                  )}
                 </dd>
               </div>
             ))}
@@ -127,8 +155,10 @@ const Contact = () => {
               <Planner
                 picks={picks}
                 onChange={(next) => {
-                  setMessage(placeBrief(message, briefOf(picks), briefOf(next)));
+                  const written = placeBrief(message, briefOf(picks), briefOf(next));
+                  setMessage(written);
                   setPicks(next);
+                  keep({ picks: next, message: written });
                 }}
               />
               <div>
@@ -139,6 +169,7 @@ const Contact = () => {
                   onChange={(event) => {
                     setMessage(event.target.value);
                     if (problems.message) check("message", event.target.value);
+                    keep({ message: event.target.value });
                   }}
                   rows={6}
                   required

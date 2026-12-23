@@ -324,6 +324,8 @@ export const createLamp = (paints: Paints) => {
   (shade.material as MeshStandardMaterial).side = DoubleSide;
   const bulb = new Mesh(new SphereGeometry(0.2, 24, 16), new MeshBasicMaterial({ color: "#ffffff" }));
   const head = new Group();
+  head.name = "head";
+  bulb.name = "bulb";
   head.add(shade, bulb);
   head.position.set(2.05, 5.4, 0);
   head.rotation.z = 0.28;

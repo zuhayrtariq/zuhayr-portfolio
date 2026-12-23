@@ -27,6 +27,14 @@ const beats = (word: string) =>
     .replace(/e$/, "")
     .match(/[aeiouy]+/g) ?? ["a"]).length;
 
+/** Starts a line of text with a Z, and leaves the rest of it alone. */
+export const zLine = (text: string) =>
+  text.replace(/\p{L}[\p{L}\p{N}]*/u, (word) => {
+    if (/^z/i.test(word)) return word;
+    const rest = /^[aeiou]/i.test(word) ? word.toLowerCase() : word.toLowerCase().replace(/^(y|[^aeiouy]+)/, "");
+    return `Z${rest || word.toLowerCase()}`;
+  });
+
 export const zName = (input: string): ZName | undefined => {
   const text = input.replace(/[^\p{L}\p{N}\s.&'’-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 28);
   if (!text) return undefined;

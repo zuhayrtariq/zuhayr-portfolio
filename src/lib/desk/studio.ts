@@ -48,6 +48,8 @@ export interface Desk {
   frame: Group;
   /** The photo in the frame. */
   photo: Mesh;
+  /** The other things that do something when they are pressed. */
+  things: Record<"lamp" | "medal" | "plant" | "mug" | "notebook" | "mini", Group>;
 }
 
 /** Zuhayr's desk: a Mac mini, two monitors and three laptops, with a photo from Paris and the medal from his degree. */
@@ -113,7 +115,13 @@ export const createDesk = (paints: Paints): Desk => {
     notebook,
     frame.group
   );
-  return { group, frame: frame.group, photo: frame.photo, screens: [left.screen, right.screen, side.screen, front.screen, far.screen] };
+  return {
+    group,
+    frame: frame.group,
+    photo: frame.photo,
+    screens: [left.screen, right.screen, side.screen, front.screen, far.screen],
+    things: { lamp, medal, plant, mug, notebook, mini },
+  };
 };
 
 /** What the room gives back to the objects in it: a pale ceiling, a blue floor and two large soft windows. */
