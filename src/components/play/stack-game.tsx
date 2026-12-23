@@ -97,21 +97,23 @@ const StackGame = () => {
         ref={canvas}
         aria-hidden="true"
         onPointerDown={() => state === "playing" && press()}
-        className="block h-[92svh] max-h-[60rem] min-h-[38rem] w-full touch-manipulation select-none max-lg:h-[100svh]"
+        className="block h-[92svh] max-h-[60rem] min-h-[38rem] w-full touch-manipulation select-none max-lg:h-[calc(100svh-11rem)] max-lg:min-h-[26rem]"
       />
-      <div className="shell pointer-events-none absolute inset-0 flex flex-col pt-28 pb-24 lg:justify-center lg:pt-24 lg:pb-16">
+      {/* On a phone, the button and the score stand on the floor under the table. */}
+      <div className="h-44 bg-pale lg:hidden" />
+      <div className="shell pointer-events-none absolute inset-0 flex flex-col pt-20 sm:max-lg:pt-24 pb-24 lg:justify-center lg:pt-24 lg:pb-16">
         <div className="lg:max-w-[38rem]">
-          <h1 id="stack-title" className="text-h2">
+          <h1 id="stack-title" className="text-h2 max-sm:text-[clamp(2.125rem,10.4vw,2.625rem)]">
             Can you stack everything I’ve built?
           </h1>
-          <p aria-live="polite" className="mt-5 max-w-[42ch] lg:min-h-28 lg:text-lead">
+          <p aria-live="polite" className="mt-5 max-w-[42ch] max-sm:mt-3 max-sm:text-[1.1875rem] max-sm:leading-[1.3] lg:min-h-28 lg:text-lead">
             {words}
           </p>
           <div hidden={state === "unavailable"}>
             <LazyMotion features={domMax} strict>
               <MotionConfig reducedMotion="user">
-                <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:bottom-44 max-lg:mt-0 max-lg:w-[calc(100%-2*clamp(20px,4.4vw,72px))] max-lg:justify-between max-lg:text-right">
-                  <span className="font-display text-[clamp(4rem,2rem+9vw,9rem)] leading-[0.8] tracking-tight">
+                <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:right-[clamp(20px,4.4vw,72px)] max-lg:bottom-24 max-lg:mt-0 max-lg:h-14 max-lg:items-center max-lg:gap-3">
+                  <span className="font-display text-[clamp(3.25rem,1rem+10vw,9rem)] leading-[0.8] tracking-tight max-lg:translate-y-1.5">
                     <span className="sr-only">Laptops in the pile: </span>
                     <m.span
                       key={pile.height}
@@ -123,7 +125,7 @@ const StackGame = () => {
                       {pile.height}
                     </m.span>
                   </span>
-                  <span className="text-small font-semibold">
+                  <span className="text-small font-semibold max-lg:leading-tight">
                     of {PILE.length}, {heightOf(pile.height)} tall
                     <br />
                     {best ? `Your best is ${best}` : "No best yet"}
@@ -145,7 +147,7 @@ const StackGame = () => {
                 // Voice control and screen readers only send a click. After a key press, one can follow that is not another press.
                 onClick={(event) => event.detail === 0 && performance.now() - pressedAt.current > 600 && press()}
                 disabled={state === "loading"}
-                className="button pointer-events-auto min-w-44 touch-manipulation select-none"
+                className="button pointer-events-auto min-w-36 touch-manipulation lg:min-w-44 select-none"
               >
                 {state === "playing" ? "Drop it" : state === "fallen" ? "Try again" : "Start"}
               </button>
