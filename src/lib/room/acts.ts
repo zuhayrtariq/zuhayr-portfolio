@@ -305,7 +305,7 @@ export class Cast {
     const goal = (): HandGoal => {
       const swing = Math.sin((person.time - start) * 9) * 0.32;
       const [sin, cos] = [Math.sin(person.facing), Math.cos(person.facing)];
-      const place = (right: number, up: number, front: number) => at(person.x * 0 + right * -cos + front * sin, up, right * sin + front * cos);
+      const place = (right: number, up: number, front: number) => at(front * sin - right * cos, up, right * sin + front * cos);
       const hips = person.figure.place[person.figure.at.chest];
       return { at: place(0.34 + swing * 0.12, 0, 0.16).add(at(hips.x, hips.y + 0.24, hips.z)), along: place(swing, 1, 0.05).normalize(), back: place(0, 0, -1), elbow: place(0.7, -0.75, 0.1) };
     };
@@ -360,7 +360,7 @@ const lampsOff = { pendant: 0, stand: 0, desk: 0, sign: 0 };
 const welcome: Act[] = [
   async (t, w) => {
     const c = new Cast(t, w);
-    const { guest, rig, host } = w;
+    const { guest, rig } = w;
     w.toMood({ hour: 0.05, ...lampsOff, screens: 0.4 });
     w.screens.still("review");
     w.hostDoes("work");
@@ -399,7 +399,6 @@ const welcome: Act[] = [
     guest.look(at(-3, 1.3, -0.3));
     await t.wait(1.2);
     guest.look(eyesOf(w, "host"));
-    void host;
     await t.wait(0.4);
   },
   async (t, w) => {
