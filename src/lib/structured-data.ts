@@ -65,7 +65,7 @@ export const profileSchema = {
         name: SITE.role,
         occupationLocation: { "@type": "Country", name: "Pakistan" },
         skills:
-          "Full-stack web development, API development, databases, payments, AI features, Next.js, React, React Native, TypeScript, Node.js, Python",
+          "Technical research, technical leadership, full-stack web development, API development, databases, payments, AI features, Next.js, React, React Native, TypeScript, Node.js, Python",
       },
       award: ["Upwork Top Rated Plus", "Gold medal, BS in Computer Science"],
       alumniOf: {
@@ -75,6 +75,9 @@ export const profileSchema = {
       },
       knowsLanguage: ["en", "ur"],
       knowsAbout: [
+        "Technical research",
+        "Technical leadership",
+        "Product development",
         "Full-stack web development",
         "Mobile app development",
         "API development",
@@ -105,7 +108,7 @@ export const profileSchema = {
             "@type": "Service",
             name: "Full-stack development",
             description:
-              "Web and mobile apps with the APIs, databases, payments and sign-in behind them, taken from a written scope to launch. Also finishes existing prototypes.",
+              "Web and mobile apps with the APIs, databases, payments and sign-in behind them, taken from research and a written scope to launch. Also finishes existing prototypes.",
             areaServed: "Worldwide",
           },
         },

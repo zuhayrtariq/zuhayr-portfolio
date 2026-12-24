@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
       { source: "/projects", destination: "/work", permanent: true },
       { source: "/experience", destination: "/about", permanent: true },
       { source: "/how-i-work", destination: "/about", permanent: true },
+      { source: "/play", destination: "/lab", permanent: true },
+      { source: "/upwork/play", destination: "/upwork/lab", permanent: true },
       { source: "/talk", destination: "/#ask", permanent: false },
       { source: "/chat", destination: "/#ask", permanent: false },
     ];

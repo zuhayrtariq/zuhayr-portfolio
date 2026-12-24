@@ -1,6 +1,5 @@
 import Path from "@/components/plain/path";
 import { SiteLink } from "@/components/site/audience";
-import Say from "@/components/site/say";
 import { SITE } from "@/constants/site";
 import { TOOLS } from "@/constants/tools";
 import type { Audience } from "@/lib/audience";
@@ -8,6 +7,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import sea from "../../../public/images/me.png";
 import paris from "../../../public/images/zuhayr-paris.jpg";
+import Best from "./best";
 import RouteMap from "./route-map";
 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (
@@ -28,21 +28,15 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
     <div className="bg-pale professional:bg-white">
       <div className="shell flex flex-wrap items-center justify-between gap-x-16 gap-y-12 pt-32 pb-20 lg:flex-nowrap lg:pt-40 lg:pb-28">
         <div>
-          <h1 className="text-h1">
-            <Say casual="Hi, I’m Zuhayr" professional="I’m Zuhayr Tariq" />
-          </h1>
-          <p className="mt-5 font-semibold">You say it “zoo-HAIR”.</p>
+          <h1 className="text-h1">I’m Zuhayr Tariq</h1>
+          <p className="mt-5 font-semibold">Pronounced “zoo-HAIR”</p>
           <p className="mt-8 max-w-[38ch] text-lead professional:max-w-[50ch]">
-            <Say
-              casual="I’ve loved tech and coding for as long as I can remember. I studied it all the way to a master’s, and I still spend most of my day building things."
-              professional="I’m a full-stack developer with a master’s in computer science. I lead engineering at Starling MX and build web and mobile apps for clients."
-            />
+            I’m a full-stack developer who likes to research. I find out how a problem is best solved, then build the solution and
+            take responsibility for it.
           </p>
           <p className="mt-6 max-w-[54ch] professional:max-w-[62ch]">
-            <Say
-              casual="These days I lead engineering at Starling MX and build apps for clients. When I’m not at my desk I’m usually travelling. One of my three laptops comes along, so I answer from the road too."
-              professional="I usually build the whole product: the screens, the server behind them, the database, payments and sign-in. I work from Islamabad, and from the road when I travel."
-            />
+            I lead engineering at Starling MX and build web and mobile apps for clients. I have a master’s in computer science, and I
+            work from Islamabad.
           </p>
         </div>
         <Image
@@ -55,51 +49,45 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
       </div>
     </div>
 
+    <Best />
+
     <Path audience={audience} />
 
     <section data-only="casual" data-part="story" aria-labelledby="story-title" className="overflow-clip bg-white">
       <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
         <div className="lg:col-span-7">
           <h2 id="story-title" className="text-h2">
-            How I got to Islamabad
+            My background
           </h2>
           <div className="mt-9 grid max-w-[46ch] gap-7 text-lead lg:mt-12">
             <Chapter place="Karachi">
-              I did my computer science degree at the Institute of Business Management, on a merit scholarship. For one
-              winter I was an intern at <Out href="https://lucky-cement.com">Lucky Cement</Out>, writing reports in SAP.
+              I studied computer science at the Institute of Business Management, on a merit scholarship. I also completed an
+              internship at <Out href="https://lucky-cement.com">Lucky Cement</Out>, writing reports and database queries in SAP.
             </Chapter>
             <Chapter place="Istanbul">
-              In 2022 I went for an exchange semester at Istanbul Aydin University. I took web development and software
-              testing.
+              In spring 2022 I spent an exchange semester at Istanbul Aydin University, where I took web development and
+              software testing.
             </Chapter>
             <Chapter place="Karachi again">
-              That August I got my first job on Upwork, a WordPress site that took bookings, and started at{" "}
-              <Out href="https://tfm.digital/">TFM Digital</Out>. Then came{" "}
-              <Out href="https://www.upwork.com/agencies/1553342477126914048/">EZ Solvers</Out>, my degree with a gold
-              medal, and a year at <Out href="https://piogcl.com/">Prime</Out>, an oil and gas company, where I built the{" "}
+              In August 2022 I completed my first project on Upwork and joined{" "}
+              <Out href="https://tfm.digital/">TFM Digital</Out>, followed by{" "}
+              <Out href="https://www.upwork.com/agencies/1553342477126914048/">EZ Solvers</Out>. I graduated as the gold
+              medallist, then spent a year at <Out href="https://piogcl.com/">Prime</Out>, an oil and gas company, where I built the{" "}
               <SiteLink href="/work/contract-monitoring" className="link">
                 dashboard that watches their contracts
               </SiteLink>
-              . I also went back to university for the master’s, at FAST NUCES.
+              . I also completed a master’s at FAST NUCES, with a GPA of 3.89 out of 4.
             </Chapter>
             <Chapter place="Islamabad">
-              This is where I live now. I’ve been freelancing on <Out href={SITE.upwork}>Upwork</Out> since April 2025.
-              That’s more than 2,400 hours so far, and one client has kept me for 1,490 of them. In 2026 I became lead
+              I live and work here now. On <Out href={SITE.upwork}>Upwork</Out> I have completed more than 2,400 hours
+              for clients since April 2025, 1,490 of them for one client who still works with me. In 2026 I became lead
               developer at <Out href="https://www.starlingmx.com">Starling MX</Out>.
             </Chapter>
-            <p>
-              Somewhere along the way I also rebuilt YouTube, Google Docs and Apple’s iPhone page, and gave most of them a
-              name with a Z in it.{" "}
-              <SiteLink href="/play#z-title" className="link">
-                I can do yours too
-              </SiteLink>
-              .
-            </p>
           </div>
           {audience === "direct" && (
             <p className="mt-12">
               <a href={SITE.resume} className="link font-semibold">
-                The same thing as a résumé (PDF)
+                Download my résumé (PDF)
               </a>
             </p>
           )}
@@ -113,7 +101,7 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
               sizes="240px"
               className="w-full -rotate-2"
             />
-            <figcaption className="mt-4 text-small">Paris, at night.</figcaption>
+            <figcaption className="mt-4 text-small">Paris</figcaption>
           </figure>
         </div>
       </div>
@@ -126,7 +114,8 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
             What I work with
           </h2>
           <p className="mt-7 max-w-[32ch] text-lead">
-            Mostly TypeScript, with Next.js and React on the front and Node.js behind it. The rest depends on the job.
+            Mostly TypeScript, with Next.js and React for the interface and Node.js behind it. I choose the rest for each project
+            after comparing the options.
           </p>
         </div>
         <dl className="grid content-start gap-y-4 lg:col-span-7 lg:pt-2">

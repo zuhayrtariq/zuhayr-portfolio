@@ -49,13 +49,17 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
           <p className="mt-4">{project.built}</p>
           <p className="mt-4">Made with {list.format(project.tools)}.</p>
         </section>
+        <section>
+          <h2 className="text-h3">Skills it called for</h2>
+          <p className="mt-4">{project.skills}</p>
+        </section>
         <p className="flex flex-wrap gap-x-7 gap-y-3 font-semibold">
           {project.link && (
             <a href={project.link} target="_blank" rel="noopener noreferrer" className="link">
               Open {hostOf(project.link)}
             </a>
           )}
-          {page && <SeeFrontPage>See its front page up close</SeeFrontPage>}
+          {page && <SeeFrontPage>View the full front page</SeeFrontPage>}
           {project.github && audience === "direct" && (
             <a href={project.github} target="_blank" rel="noopener noreferrer" className="link">
               Read the code

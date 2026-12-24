@@ -4,6 +4,7 @@ import { JOBS } from "@/constants/history";
 import { PERSONAL } from "@/constants/personal";
 import { CASES, OTHERS } from "@/constants/projects";
 import { SITE } from "@/constants/site";
+import { ABILITIES, STRENGTHS } from "@/constants/strengths";
 import { TOOLS } from "@/constants/tools";
 
 export const dynamic = "force-static";
@@ -20,6 +21,14 @@ export function GET() {
     `To hire Zuhayr, use the contact form at ${SITE.url}/#contact, write to ${SITE.email}, or go through Upwork: ${SITE.upwork}`,
     "",
     `To book a paid call at $${HOURLY} an hour, pick a time at ${SITE.url}/#call`,
+    "",
+    "## Why hire Zuhayr",
+    "",
+    ...STRENGTHS.map(({ name, says, proof }) => `- ${name}. ${says} ${proof}`),
+    "",
+    "## What Zuhayr does best",
+    "",
+    ...ABILITIES.map(({ name, says }) => `- ${name}: ${says}`),
     "",
     "## Projects",
     "",
@@ -43,7 +52,7 @@ export function GET() {
     "## Links",
     "",
     `- [About](${SITE.url}/about)`,
-    `- [Play](${SITE.url}/play): a game about stacking every project, a machine that puts a Z on names, and the site’s earlier designs`,
+    `- [Lab](${SITE.url}/lab): a tool that puts a screenshot on a 3D desk, and an experiment with balance that stacks Zuhayr’s projects`,
     `- [Résumé (PDF)](${SITE.url}${SITE.resume})`,
     `- [GitHub](${SITE.github})`,
     `- [LinkedIn](${SITE.linkedin})`,

@@ -4,9 +4,11 @@
 
 **Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is woven out of Zs, and the suitcase has a sticker for each city in the story on the About page. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
+The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has a sticker for each city in the story on the About page. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Play page that could only be this one.
+Right after the opening, both looks say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
+
+The work is presented plainly: what it is, what Zuhayr did, the skills it called for, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -18,18 +20,18 @@ Founders and product teams who opened a link and will decide in a minute or two 
 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
-- **Casual** is what everybody sees first. It is the room in its own colours, with Zuhayr talking the way they talk.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the other projects, every contract drawn to scale, the reviews, how a project runs, the tools in sentences and the AI bill as one bar. Everything shown is the real thing: a page, a date, an amount. The jokes stay on the Play page.
+- **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the other projects, every contract drawn to scale, the reviews, how a project runs, the tools in sentences and the AI bill as one bar. Everything shown is the real thing: a page, a date, an amount.
 
-Nothing is true in one and missing in the other except the asides. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
+Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
 How it works:
 
 - `src/themes/casual.mjs` and `professional.mjs` hold everything that differs in colour, type and size. They are an [Astryx](https://github.com/meta/astryx) theme family, and `npm run looks` writes them out as `looks.css`. Changing `data-astryx-theme` on the page changes the look. `globals.css` hands the values to Tailwind, so a class such as `bg-ground` is right in both.
 - `src/components/site/look.tsx` is the switch. It also has `useLook`, for the parts that a script draws.
 - `src/components/plain` has the sections that only the professional look uses. `data-only` keeps a part to one look, and `data-part` names what it is about. When somebody switches in the middle of a page, the part with the same name in the other look takes its place, so they go on from there.
-- What a visitor fills in is shared: the bill, the call, the contact form and the chat. `<Say casual professional>` says the same thing in the words of each look, and Tailwind has `professional:` and `casual:` for the classes that differ.
-- The room is casual only. `desk.tsx` doesn't fetch three.js in the professional look, and starts when somebody switches. `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D on the Play page in both.
+- What a visitor fills in is shared: the bill, the call, the contact form and the chat. Tailwind has `professional:` and `casual:` for the classes that differ.
+- The room is casual only. `desk.tsx` doesn't fetch three.js in the professional look, and starts when somebody switches. `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D on the Lab page in both.
 
 Something new has to be looked at in both. Zuhayr's photos stay small in both: a print or a portrait, never a whole opening or half a section.
 
@@ -45,14 +47,14 @@ The colours are those of a hand-painted shop sign. The site itself has seven, an
 | Cream | `#ffe5ae` | `pale` | Quiet sections |
 | Maroon | `#3d0a1c` | `ink` | Text, the main button, the contact section, the table |
 | Pine | `#0d5742` | `strong` | How it is to work with Zuhayr, the timeline bars, the lamp |
-| Pink | `#f4a0b7` | `second` | The second colour: the AI bill, the shade of the standing lamp, dark sections and the game |
+| Pink | `#f4a0b7` | `second` | The second colour: the AI bill, the shade of the standing lamp, dark sections and the Lab |
 | Crimson | `#d6233d` | `sign` | The name in Urdu, and nothing else |
 | White | `#ffffff` | `white` | Lists |
 | Night | `#270812` | `night` | The ground of the opening with the lights off, and nothing else |
 
 A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`. The colours of the things on the desk are in `src/lib/desk/colours.ts`.
 
-A visitor can repaint Marigold and Cream on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold. The professional look can't be repainted, so picking a colour there goes back to casual.
+A visitor can change Marigold and Cream on the Lab page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold. The professional look keeps its own colours, so the choice is not offered there.
 
 The professional look is maroon and white with one red. Maroon is the ground of the opening, the contact section and the footer, and it is what makes the white product pages stand out. The products bring the other colours.
 
@@ -100,11 +102,11 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, smaller projects, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into Play, booking a call, contact. Professional: five products, more work, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
+| `/` | Casual: the room, why to hire Zuhayr, smaller projects, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, why to hire Zuhayr, more work, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
-| `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | Casual: the story so far, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
-| `/play` | A game about stacking every project on one desk, a machine that names things the way Zuhayr does, the eight designs before this one, a tool that puts your screenshot on the desk, and the six colours |
+| `/work/[slug]` | What one product does, what Zuhayr did on it, the skills it called for, and its whole front page, which opens at its real size when it is pressed |
+| `/about` | What Zuhayr does best, beside the products that show it. Casual: their background, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
+| `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 
 The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
 
@@ -122,8 +124,8 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - The end of each project shows the next one.
 - In the professional opening the page inside a strip follows the mouse down, so the rest of it can be seen without leaving.
 - A front page that is pressed grows from the spot under the pointer to the size it has in a browser, and can be dragged (`front-page.tsx`).
-- A button on the Play page puts a Z on every heading of the site until the tab is closed (`z-site.tsx`).
-- A phone knocks when a laptop lands in the game, and there is a note in the console.
+- A phone knocks when a laptop lands on the stack, and a note in the console says what the site is made with.
+- On the casual home page the reasons to hire Zuhayr stand in the notebook from the desk, lying open (`why.tsx`).
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
@@ -138,6 +140,9 @@ These keep the site from looking or reading like a template.
 - No small label above a heading, no numbered sections, no all-caps labels, no arrows on links.
 - No grid of matching rounded cards, no gradient text, no glass, no glow, no coloured stripe down the side of a box.
 - Nothing fades up as it enters the window.
+- Both looks are written in the voice of a consultant: first person, plain, complete sentences, no jokes and no slang.
+- A strength is never stated alone. Beside it stands a number, a project or a client's own words.
+- No wordplay on Zuhayr's initial, and nothing about earlier versions of the site.
 - Say what a thing is. No "not this but that", no slogans at the end of a paragraph, no dashes joining sentences.
 - Every number can be checked, by a link or on a public profile. Reviews are word for word, with "…" where a sentence is left out.
 - A button says what it does, in the same words everywhere.

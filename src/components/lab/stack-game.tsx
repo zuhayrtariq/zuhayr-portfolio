@@ -11,15 +11,15 @@ import type { Landing, StackScene } from "./stack-scene";
 const BEST = "best-stack";
 
 const remarkFor = ({ height, lean }: Landing) => {
-  if (height > PILE.length) return "That’s everything I’ve built so far. The blank ones are for what comes next.";
-  return `${PILE[Math.max(0, height - 1)].line}${lean > 0.82 ? " Careful, it’s leaning." : ""}`;
+  if (height > PILE.length) return "Every project is on the stack. The blank laptops are for what comes next.";
+  return `${PILE[Math.max(0, height - 1)].line}${lean > 0.82 ? " The stack is close to falling." : ""}`;
 };
 
 /** Where it stopped, in terms of what is next in the pile. */
 const fallenAt = (height: number) => {
   const next = PILE[height];
-  if (!next) return `It fell, but you got through all ${PILE.length}. I didn’t think anyone would.`;
-  return `It fell on ${next.title}. ${PILE.length - height} to go.`;
+  if (!next) return `The stack fell after all ${PILE.length} projects.`;
+  return `The stack fell at ${next.title}, with ${PILE.length - height} to go.`;
 };
 
 const heightOf = (laptops: number) => `${Math.round(laptops * LAPTOP_HEIGHT * 10)} cm`;
@@ -99,11 +99,11 @@ const StackGame = () => {
   };
 
   const words = {
-    loading: "Fetching the laptops…",
-    ready: `Each laptop is one thing I’ve made, oldest first. There are ${PILE.length}. Drop each one on the one below it, and don’t let the pile lean too far.`,
+    loading: "Loading…",
+    ready: `An experiment with balance, drawn in three.js. Each laptop is one of my projects, oldest first. The stack stands for as long as the centre of its weight stays over every laptop below.`,
     playing: remarkFor(pile),
     fallen: fallenAt(pile.height),
-    unavailable: "Your browser can’t draw this in 3D, so there’s no game here. Sorry.",
+    unavailable: "This experiment needs 3D graphics, which your browser does not support.",
   }[state];
 
   return (
@@ -118,9 +118,9 @@ const StackGame = () => {
       <div className="h-44 bg-pale lg:hidden" />
       <div className="shell pointer-events-none absolute inset-0 flex flex-col pt-20 sm:max-lg:pt-24 pb-24 lg:justify-center lg:pt-24 lg:pb-16">
         <div className="lg:max-w-[38rem]">
-          <h1 id="stack-title" className="text-h2 max-sm:text-[clamp(2.125rem,10.4vw,2.625rem)]">
-            Can you stack everything I’ve built?
-          </h1>
+          <h2 id="stack-title" className="text-h2 max-sm:text-[clamp(2.125rem,10.4vw,2.625rem)]">
+            {PILE.length} projects in balance
+          </h2>
           <p aria-live="polite" className="mt-5 max-w-[42ch] max-sm:mt-3 max-sm:text-[1.1875rem] max-sm:leading-[1.3] lg:min-h-28 lg:text-lead">
             {words}
           </p>
@@ -129,7 +129,7 @@ const StackGame = () => {
               <MotionConfig reducedMotion="user">
                 <p className="mt-5 flex items-baseline gap-4 max-lg:absolute max-lg:right-[clamp(20px,4.4vw,72px)] max-lg:bottom-24 max-lg:mt-0 max-lg:h-14 max-lg:items-center max-lg:gap-3">
                   <span className="font-display text-[clamp(3.25rem,1rem+10vw,9rem)] leading-[0.8] tracking-tight max-lg:translate-y-1.5">
-                    <span className="sr-only">Laptops in the pile: </span>
+                    <span className="sr-only">Laptops on the stack: </span>
                     <m.span
                       key={pile.height}
                       initial={{ y: -14 }}
@@ -143,7 +143,7 @@ const StackGame = () => {
                   <span className="text-small font-semibold max-lg:leading-tight">
                     of {PILE.length}, {heightOf(pile.height)} tall
                     <br />
-                    {best ? `Your best is ${best}` : "No best yet"}
+                    {best ? `Your best: ${best}` : "No result yet"}
                   </span>
                 </p>
               </MotionConfig>
@@ -164,7 +164,7 @@ const StackGame = () => {
                 disabled={state === "loading"}
                 className="button pointer-events-auto min-w-36 touch-manipulation lg:min-w-44 select-none"
               >
-                {state === "playing" ? "Drop it" : state === "fallen" ? "Try again" : "Start"}
+                {state === "playing" ? "Drop" : state === "fallen" ? "Try again" : "Start"}
               </button>
             </p>
           </div>

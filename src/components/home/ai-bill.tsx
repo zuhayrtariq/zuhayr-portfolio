@@ -27,10 +27,10 @@ const AiBill = () => {
       <Bill stop={stop} onStop={setStop} savings={savings} onSavings={setSavings} bill={bill} full={full} />
       <div data-only="casual" className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
         <div className="lg:col-span-7">
-          <h2 className="max-w-[13ch] text-h2">I keep the AI bill small</h2>
+          <h2 className="max-w-[13ch] text-h2">Keeping AI costs down</h2>
           <p className="mt-7 max-w-[40ch] text-lead">
-            If your product has Claude in it, you pay for every word it reads and every word it writes. How it’s built
-            decides how many that is. Try it.
+            A product that uses Claude pays for every word the model reads and writes. The way it is built decides how
+            many that is. Change this example to see the difference.
           </p>
 
           <div className="mt-10 max-w-xl">
@@ -73,7 +73,7 @@ const AiBill = () => {
 
         <div className="lg:col-span-5 lg:self-center">
           <div className={`${styles.receipt} lg:rotate-1`}>
-            <p className="font-display text-h3">One month of Claude</p>
+            <p className="font-display text-h3">One month of Claude usage</p>
             <hr className={styles.rule} />
             <dl className="grid gap-2">
               <Line name="Questions" amount={whole.format(count)} />
@@ -95,11 +95,11 @@ const AiBill = () => {
             </div>
             <p className="mt-3">
               {left > 0.995
-                ? "That’s with every switch off."
-                : `With every switch off it’s ${about(full.total)}, so this saves ${Math.round((1 - left) * 100)}%.`}
+                ? "This is the cost with every saving switched off."
+                : `Without these savings it is ${about(full.total)}, so this setup costs ${Math.round((1 - left) * 100)}% less.`}
             </p>
             <p className="mt-6 text-small text-muted">
-              An example, and yours will differ. Each question brings {whole.format(QUESTION.instructions)} tokens of
+              This is an example, and your numbers will differ. Each question brings {whole.format(QUESTION.instructions)} tokens of
               instructions and {whole.format(QUESTION.asked)} of its own, and gets {QUESTION.answered} back.{" "}
               {PRICES.large.name} and {PRICES.small.name.replace("Claude ", "")} at{" "}
               <a href={PRICES.source} target="_blank" rel="noopener noreferrer" className="link">
@@ -111,9 +111,9 @@ const AiBill = () => {
         </div>
 
         <p className="max-w-[52ch] lg:col-span-12">
-          Already have a bill that’s too big?{" "}
+          Is your current AI bill too high?{" "}
           <a href="#call" className="link font-semibold">
-            Book a call and we’ll go through it
+            Book a call and we’ll review it
           </a>
           .
         </p>

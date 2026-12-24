@@ -25,8 +25,8 @@ const ContactUpwork = () => {
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[38ch] text-lead">
-            Reply to my proposal, or message me from my profile. I’ll write back with how I would build it, and we can
-            book a call there too.
+            Reply to my proposal, or message me from my profile. I’ll look into it and reply with how I would
+            approach it, and we can book a call there too.
           </p>
           <p className="mt-5 max-w-[42ch] text-ground">
             <LocalTime />
@@ -41,7 +41,7 @@ const ContactUpwork = () => {
             }}
           />
           <p aria-live="polite" className="mt-9 min-h-24 max-w-[52ch] text-lead">
-            {brief || "Press what fits, and I’ll write the start of your message here."}
+            {brief || "Select what applies, and the start of your message appears here."}
           </p>
           <p className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
             <a

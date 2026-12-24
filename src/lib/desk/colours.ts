@@ -34,7 +34,7 @@ export const DESK_COLOURS = {
   rug: "#f2a3b8",
   rugEdge: "#7a2434",
   rugLine: "#fff0d2",
-  rugLetters: ["#7a2434", "#fff6e6", "#0f5f48"],
+  rugShapes: ["#7a2434", "#fff6e6", "#0f5f48"],
   /** The stickers on the suitcase: the ground of each and its letters. */
   stickers: { Istanbul: ["#7a2434", "#fffaf2"], Paris: ["#f2a3b8", "#24060f"], Karachi: ["#ffb92e", "#24060f"], Islamabad: ["#fff3dc", "#7a2434"] },
   /** Lamplight on the floor. */
@@ -50,7 +50,7 @@ export type RoomColours = typeof DESK_COLOURS;
 const [PLASTER, CARD, SLATE] = ["#f4f5f3", "#dfe2df", "#c3c9c5"];
 
 /**
- * The game and the laptop on the Play page in the professional look, as an architect's white model. What is on the
+ * The game and the laptop on the Lab page in the professional look, as an architect's white model. What is on the
  * screens keeps its colours, so it is what is looked at.
  */
 const MODEL: RoomColours = {
@@ -82,7 +82,7 @@ const MODEL: RoomColours = {
   rug: PLASTER,
   rugEdge: SLATE,
   rugLine: PLASTER,
-  rugLetters: [CARD, "#ffffff", SLATE],
+  rugShapes: [CARD, "#ffffff", SLATE],
   stickers: {
     Istanbul: ["#ffffff", "#8d9792"],
     Paris: ["#ffffff", "#8d9792"],

@@ -11,10 +11,9 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
 
-/** The name in Urdu, as the site draws it. */
-const sign = (await readFile(path.join(root, "src/components/site/urdu-name.tsx"), "utf8"))
-  .match(/<svg[\s\S]*<\/svg>/)[0]
-  .replace("className={className}", 'width="100%"');
+/** The name in Urdu, as the casual look draws it. */
+const [, shape] = (await readFile(path.join(root, "src/components/site/urdu-name.tsx"), "utf8")).match(/id="name-casual"\s+d="([^"]+)"/);
+const sign = `<svg viewBox="0 0 1000 286" width="100%" fill="currentColor"><path d="${shape}"/></svg>`;
 
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
 // Only the page's fonts and styles are wanted. Its scripts would put the page back.
@@ -35,12 +34,12 @@ await page.evaluate(async (sign) => {
 }, sign);
 await page.screenshot({ path: path.join(root, "src/app/opengraph-image.jpg"), type: "jpeg", quality: 90 });
 
-/** A Z in the site's own type and colours. */
+/** Zuhayr's initials in the site's own type and colours. */
 const icon = async (size, letter) => {
   await page.setViewportSize({ width: size, height: size });
   await page.evaluate(
     ([size, letter]) => {
-      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#f7b027"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-poster)" font-size="${letter}" fill="#3d0a1c">Z</text></svg>`;
+      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#f7b027"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-poster)" font-size="${letter}" letter-spacing="-2" fill="#3d0a1c">ZT</text></svg>`;
     },
     [size, letter]
   );
@@ -48,13 +47,13 @@ const icon = async (size, letter) => {
 };
 
 await mkdir(path.join(root, "public/icons"), { recursive: true });
-await writeFile(path.join(root, "public/icons/icon-192.png"), await icon(192, 88));
-await writeFile(path.join(root, "public/icons/icon-512.png"), await icon(512, 88));
-await writeFile(path.join(root, "src/app/apple-icon.png"), await icon(180, 88));
-await writeFile(path.join(root, "src/app/icon.png"), await icon(96, 96));
+await writeFile(path.join(root, "public/icons/icon-192.png"), await icon(192, 62));
+await writeFile(path.join(root, "public/icons/icon-512.png"), await icon(512, 62));
+await writeFile(path.join(root, "src/app/apple-icon.png"), await icon(180, 62));
+await writeFile(path.join(root, "src/app/icon.png"), await icon(96, 68));
 
 // A .ico file is a short header in front of a PNG.
-const png = await sharp(await icon(48, 96)).ensureAlpha().png({ palette: false }).toBuffer();
+const png = await sharp(await icon(48, 68)).ensureAlpha().png({ palette: false }).toBuffer();
 const header = Buffer.alloc(22);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(1, 4);

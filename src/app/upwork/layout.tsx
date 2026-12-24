@@ -2,7 +2,6 @@ import Chat from "@/components/chat/chat";
 import { AudienceProvider } from "@/components/site/audience";
 import SiteFooter from "@/components/site/site-footer";
 import SiteHeader from "@/components/site/site-header";
-import ZSite from "@/components/site/z-site";
 import type { Metadata } from "next";
 
 /**
@@ -25,7 +24,6 @@ export default function UpworkLayout({ children }: Readonly<{ children: React.Re
       {children}
       <SiteFooter audience="upwork" />
       <Chat />
-      <ZSite />
     </AudienceProvider>
   );
 }

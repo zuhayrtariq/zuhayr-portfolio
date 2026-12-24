@@ -6,6 +6,7 @@ import Reviews from "@/components/plain/reviews";
 import Showcase from "@/components/plain/showcase";
 import Toolbox from "@/components/plain/toolbox";
 import Who from "@/components/plain/who";
+import Reasons from "@/components/plain/reasons";
 import { SiteLink } from "@/components/site/audience";
 import ProjectRows from "@/components/work/project-rows";
 import type { Focus } from "@/constants/focus";
@@ -18,9 +19,10 @@ import BookCall from "./book-call";
 import Clients from "./clients";
 import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
+import LabTeaser from "./lab-teaser";
 import Letter from "./letter";
-import PlayTeaser from "./play-teaser";
 import Tools from "./tools";
+import Why from "./why";
 
 /** The products on the five screens, in the order the opening visits them. */
 const ON_THE_DESK = ["starling-mx", "runes", "analytra", "hypecaster", "yip"];
@@ -38,25 +40,19 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
   return (
     <main id="main">
       <Desk projects={screens}>
-        <h1 className="text-h1">I’m Zuhayr Tariq, and this is my desk</h1>
+        <h1 className="text-h1">
+          <span className="whitespace-nowrap">Zuhayr Tariq,</span> <span className="whitespace-nowrap">full-stack</span> developer
+        </h1>
         <p className="mt-7 max-w-[28ch] text-lead lg:max-xl:max-w-[24ch]">
-          I’m a full-stack developer in Islamabad.{" "}
-          {focus ? (
-            focus.intro
-          ) : (
-            <>
-              <span className="max-sm:hidden">The five products on the screens are ones I’ve built or lead.</span> Scroll and I’ll show
-              you <span className="sm:hidden">the five products on the screens</span>
-              <span className="max-sm:hidden">each one</span>.
-            </>
-          )}
+          I research the problem first, then build the whole product.{" "}
+          {focus ? focus.intro : <span className="max-sm:hidden">Scroll to see five that I’ve built or lead.</span>}
         </p>
         <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
           <a href="#contact" className="button">
             {HIRE_LABEL[audience]}
           </a>
           <a href="#ask" className="link py-3 font-semibold">
-            Ask me something
+            Ask a question
           </a>
         </p>
       </Desk>
@@ -66,8 +62,8 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </h1>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-x-16 gap-y-7 lg:flex-nowrap">
           <p className="max-w-[52ch] text-lead">
-            I lead engineering at Starling MX and build web apps for clients.{" "}
-            {focus ? focus.intro : "These are five products I’ve built or lead. Open one to see what I did."}
+            I research the problem first, then build the whole product, from the screens to the database.{" "}
+            {focus ? focus.intro : "Here are five that I’ve built or lead."}
           </p>
           <p className="flex shrink-0 items-center gap-x-7">
             <a href="#contact" className="button">
@@ -83,10 +79,13 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </div>
       </Showcase>
 
+      <Why />
+      <Reasons />
+
       <section data-only="casual" data-part="more" aria-labelledby="more-title" className="bg-white">
         <div className="shell py-20 lg:py-32">
           <h2 id="more-title" className="mb-12 max-w-[18ch] text-h2 lg:mb-16">
-            More than fits on the desk
+            More of my work
           </h2>
           <ProjectRows projects={others} audience={audience} />
           <p className="border-t border-ink/25 pt-8">
@@ -108,7 +107,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       <Letter audience={audience} />
       <About />
       <Who />
-      <PlayTeaser />
+      <LabTeaser />
       <BookCall />
       {audience === "upwork" ? <ContactUpwork /> : <Contact />}
     </main>

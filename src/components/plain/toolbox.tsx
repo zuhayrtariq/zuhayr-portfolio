@@ -40,7 +40,7 @@ const Toolbox = () => (
         </p>
       </div>
       <p className="mt-12 max-w-[62ch] lg:mt-16">
-        I keep it all current. The site you’re on runs on {list.format(RUNS_ON.map(({ name, version }) => `${name} ${version}`))}, and
+        I follow new releases and keep my projects up to date. This site runs on {list.format(RUNS_ON.map(({ name, version }) => `${name} ${version}`))}, and
         I last updated it on {day.format(new Date(UPDATED))}.
       </p>
     </div>

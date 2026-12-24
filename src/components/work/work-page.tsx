@@ -17,13 +17,13 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
     <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20 professional:lg:pt-40 professional:lg:pb-16">
       <h1 className="text-h1">Work</h1>
       <p className="mt-6 max-w-[40ch] text-lead">
-        Products I’ve built or led. Most of them are live, so you can open them and try them.
+        Products I’ve built or led, and the skills each one called for. Most of them are live, so you can try them yourself.
       </p>
     </div>
 
     <div data-only="professional" className="shell pb-20 lg:pb-32">
       <WorkIndex
-        projects={CASES.map(({ slug, title, kind, role, image, summary, tools }) => ({ slug, title, kind, role, image, summary, tools }))}
+        projects={CASES.map(({ slug, title, kind, role, image, summary, skills, tools }) => ({ slug, title, kind, role, image, summary, skills, tools }))}
       />
     </div>
     <ul data-only="casual">
@@ -57,7 +57,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
     <section aria-labelledby="others-title" className="bg-white professional:bg-pale">
       <div className="shell py-20 lg:py-28">
         <h2 id="others-title" className="mb-12 text-h2">
-          Also mine
+          Other projects
         </h2>
         <div data-only="casual">
           <ProjectRows projects={OTHERS} audience={audience} />
@@ -67,7 +67,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
         </div>
         {audience === "direct" && (
           <p className="pt-8 casual:border-t casual:border-ink/25">
-            The practice projects I learned with are{" "}
+            More of my code is{" "}
             <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="link font-semibold">
               on my GitHub
             </a>

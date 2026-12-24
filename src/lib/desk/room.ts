@@ -28,11 +28,11 @@ export const FLOOR_SHADOW = { width: 44, depth: 36, x: 3, z: 1 };
 
 const RUG = { width: 23, depth: 14.72 };
 
-/** A flat-woven rug. Every shape in the middle of it is a Z, in steps, the way a kilim is woven. */
+/** A flat-woven rug with stepped diamonds, the way a kilim is woven. */
 const createRug = (paints: Paints) => {
   const [across, down] = [100, 64];
   const cell = 16;
-  const map = drawn(across * cell, down * cell, (pen, { rug, rugEdge, rugLine, rugLetters }) => {
+  const map = drawn(across * cell, down * cell, (pen, { rug, rugEdge, rugLine, rugShapes }) => {
     const block = (x: number, y: number, width: number, height: number, color: string) => {
       pen.fillStyle = color;
       pen.fillRect(x * cell, y * cell, width * cell, height * cell);
@@ -58,16 +58,23 @@ const createRug = (paints: Paints) => {
       }
     block(6, 6, across - 12, down - 12, rugEdge);
     block(7, 7, across - 14, down - 14, rug);
-    const letter = (x: number, y: number, color: string) => {
-      block(x, y, 7, 2, color);
-      block(x + 4, y + 2, 2, 1, color);
-      block(x + 3, y + 3, 2, 1, color);
-      block(x + 2, y + 4, 2, 1, color);
-      block(x + 1, y + 5, 2, 1, color);
-      block(x, y + 6, 7, 2, color);
+    // Diamonds in steps, each around a smaller one, in rows that are set between each other.
+    const diamond = (x: number, y: number, size: number, color: string) => {
+      for (let step = 0; step < size; step++) block(x - size + step, y - step - 1, (size - step) * 2, 2 * step + 2, color);
     };
-    for (let row = 0; row < 5; row++)
-      for (let column = 0; column < 9; column++) letter(9.5 + column * 9.25, 8 + row * 10, rugLetters[(column + row * 2) % rugLetters.length]);
+    pen.save();
+    pen.beginPath();
+    pen.rect(7 * cell, 7 * cell, (across - 14) * cell, (down - 14) * cell);
+    pen.clip();
+    for (let row = 0; row < 7; row++)
+      for (let column = 0; column < 10; column++) {
+        const [x, y] = [7 + column * 10.75 + (row % 2) * 5.375, 7 + row * (50 / 6)];
+        const color = rugShapes[(column + Math.floor(row / 2) + (row % 2)) % rugShapes.length];
+        diamond(x, y, 5, color);
+        diamond(x, y, 3, rug);
+        diamond(x, y, 1.5, color);
+      }
+    pen.restore();
     // The weave.
     pen.fillStyle = "rgb(0 0 0 / 0.05)";
     for (let y = 0; y < down * cell; y += 4) pen.fillRect(0, y, across * cell, 1.6);
@@ -216,7 +223,8 @@ export const createStandardLamp = (paints: Paints) => {
 
 export interface Room {
   group: Group;
-  things: Record<"chair" | "standard" | "suitcase" | "rug", Group>;
+  things: Record<"chair" | "standard" | "suitcase", Group>;
+  rug: Group;
 }
 
 /** How the chair is turned when nobody touches it: away from the desk, towards the visitor. */
@@ -238,7 +246,7 @@ export const createRoom = (paints: Paints): Room => {
   suitcase.position.set(-8.8, 0.02, 6.2);
   suitcase.rotation.y = -0.1;
   group.add(rug, chair, standard, suitcase);
-  return { group, things: { chair, standard, suitcase, rug } };
+  return { group, things: { chair, standard, suitcase }, rug };
 };
 
 /** The shadows on the floor and the rug, drawn ahead of time like the ones on the desk. */

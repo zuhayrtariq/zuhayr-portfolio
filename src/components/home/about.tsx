@@ -3,24 +3,25 @@ import Image from "next/image";
 import sea from "../../../public/images/me.png";
 import paris from "../../../public/images/zuhayr-paris.jpg";
 
-/** Who Zuhayr is away from work, with two prints. */
+/** Who does the work, with two small prints. */
 const About = () => (
   <section data-only="casual" data-part="about" aria-labelledby="about-title" className="overflow-clip bg-ground">
     <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:items-center lg:py-32">
       <div className="lg:col-span-7">
-        <h2 id="about-title" className="max-w-[12ch] text-h2">
-          When I’m not at the desk
+        <h2 id="about-title" className="max-w-[14ch] text-h2">
+          Who you will be working with
         </h2>
-        <p className="mt-7 max-w-[32ch] text-lead">
-          I’m usually travelling. One of the three laptops comes with me, so I still answer.
+        <p className="mt-7 max-w-[36ch] text-lead">
+          I lead engineering at Starling MX and build products for clients. You speak directly with the person who does the research,
+          writes the code and answers for the result.
         </p>
-        <p className="mt-6 max-w-[48ch]">
-          I did my degree in Karachi, with a semester in Istanbul in the middle and a gold medal at the end. Then I went back for a
-          master’s. Now I live in Islamabad, and my clients are all over the world.
+        <p className="mt-6 max-w-[50ch]">
+          I studied computer science in Karachi, where I was the gold medallist, with a semester in Istanbul, and then completed a
+          master’s. I work from Islamabad for clients around the world, and when I travel I stay reachable.
         </p>
         <p className="mt-8">
           <SiteLink href="/about" className="link font-semibold">
-            The longer story, with a map
+            My background
           </SiteLink>
         </p>
       </div>

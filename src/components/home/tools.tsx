@@ -13,11 +13,11 @@ const Tools = () => (
           What I build with
         </h2>
         <p className="mt-7 max-w-[34ch] text-lead">
-          If I put a sticker on a laptop for every tool I use, it would look like this. Press one and I’ll tell you what it’s for.
+          I choose the tools for each project after comparing them. These are the ones I use most. Select one to see what I use it for.
         </p>
       </Lid>
       <p className="mt-12 max-w-[62ch] lg:mt-16">
-        I keep it all current. The site you’re on runs on {list.format(RUNS_ON.map(({ name, version }) => `${name} ${version}`))}
+        I follow new releases and keep my projects up to date. This site runs on {list.format(RUNS_ON.map(({ name, version }) => `${name} ${version}`))}
         , and I last updated it on {day.format(new Date(UPDATED))}.
       </p>
     </div>

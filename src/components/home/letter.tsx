@@ -5,26 +5,26 @@ const Letter = ({ audience }: { audience: Audience }) => (
   <section data-only="casual" data-part="process" aria-labelledby="letter-title" className="overflow-clip bg-strong text-white">
     <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:items-center lg:py-32">
       <h2 id="letter-title" className="max-w-[12ch] text-h2 lg:col-span-5">
-        What it’s like to work with me
+        How I work with clients
       </h2>
       <div className="grid gap-5 bg-white px-[clamp(1.5rem,4.4vw,4.5rem)] py-[clamp(2rem,4.6vw,4.75rem)] text-lead text-ink lg:col-span-7 lg:-rotate-1">
         <p>
-          I’m at my laptop most of the day, so{" "}
-          {audience === "upwork" ? "your messages on Upwork don’t" : "messages don’t"} sit for days.
+          After our first call I research the problem and the tools that fit. Then I write down what is included, what is left
+          out and when each part is due. I start once we have agreed on it, and I keep to it.
         </p>
         <p>
-          After our first call I write down what’s included, what’s left out and when each part is due. I start once
-          we’ve both agreed to it.
+          You get an early version to try, and then each new part as it is finished. If something will take longer or cost more,
+          I tell you as soon as I know.
         </p>
         <p>
-          You get something to click through early, and then each new part as I finish it. If something is going to take
-          longer or cost more, I tell you as soon as I know.
+          I reply to {audience === "upwork" ? "messages on Upwork" : "messages"} promptly, usually the same day. If I make a mistake, I tell you
+          and put it right.
         </p>
         <p>
-          When it’s live, the code and the documentation are yours. If something breaks in the first 30 days, I fix it
-          for free. After that I can stay on with a monthly retainer.
+          At launch, the code and the documentation are yours. For the first 30 days I fix bugs in my work at no charge. After
+          that I can stay on with a monthly retainer.
         </p>
-        <p className="mt-2 font-display text-h3 tracking-tight">Zuhayr</p>
+        <p className="mt-2 font-display text-h3 tracking-tight">Zuhayr Tariq</p>
       </div>
     </div>
   </section>

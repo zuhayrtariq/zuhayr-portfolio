@@ -2,17 +2,17 @@ import Stages from "./stages";
 
 const STAGES = [
   {
-    name: "We agree on the scope",
-    says: "After our first call I write down what’s included, what’s left out and when each part is due. I start once we’ve both agreed to it.",
+    name: "Research and scope",
+    says: "After our first call I research the problem and the tools that fit. Then I write down what is included, what is left out and when each part is due, and we agree on it.",
   },
-  { name: "You see a first version", says: "You get something to click through early, before the rest is built." },
+  { name: "First version", says: "You get an early version to try before the rest is built, while changes are still cheap to make." },
   {
-    name: "You get it part by part",
-    says: "I send you each new part as I finish it. If something is going to take longer or cost more, I tell you as soon as I know.",
+    name: "Delivery in parts",
+    says: "You get each new part as it is finished. If something will take longer or cost more, I tell you as soon as I know.",
   },
   {
-    name: "It goes live",
-    says: "The code and the documentation are yours. If something breaks in the first 30 days, I fix it for free. After that I can stay on with a monthly retainer.",
+    name: "Launch and support",
+    says: "The code and the documentation are yours. For 30 days after launch I fix bugs in my work at no charge. After that I can stay on with a monthly retainer.",
   },
 ];
 

@@ -11,6 +11,21 @@ const CALL_PRICES = list.format(CALLS.map(({ minutes, name }) => `$${priceOf(min
 /** The questions clients ask before a first call. The chat answers with them, and llms.txt repeats them. */
 export const FAQ = [
   {
+    question: "Why should I hire you?",
+    answer:
+      "You get the research, the plan and the finished product from one person who takes responsibility for it. I learn a business quickly, deliver on the dates we agree, keep to what I promised, and if I make a mistake I say so and correct it. On Upwork I have a 100% Job Success Score and 13 reviews that average 5.0.",
+  },
+  {
+    question: "What do you do best?",
+    answer:
+      "Three things. I build complete products, from the screens to the database, payments and hosting. I add AI features that answer from a company’s own data at a cost that makes sense. And I build tools that solve a business problem, such as the dashboard that took missed contract deadlines from about 20% to nearly zero.",
+  },
+  {
+    question: "How do you research a project?",
+    answer:
+      "After our first call I look at how others have solved the same problem, read the documentation of the tools that fit, and compare what each would cost to run. You get a recommendation with the reasons for it, and then we agree on the scope.",
+  },
+  {
     question: "What do you build?",
     answer:
       "Web apps, mobile apps, and the APIs, databases, payments and sign-in behind them. I also add AI features to products, such as assistants, document search and voice calls. Most of my work is in TypeScript, with Next.js, React, React Native and Node.js.",
@@ -21,7 +36,7 @@ export const FAQ = [
   },
   {
     question: CALL_QUESTION,
-    answer: `Yes. It’s ${CALL_PRICES}. Pick a time under “Book an hour with me” on the home page, and I’ll write back to confirm it and tell you how to pay.`,
+    answer: `Yes. It’s ${CALL_PRICES}. Pick a time under “Book a consultation” on the home page, and I’ll write back to confirm it and tell you how to pay.`,
   },
   {
     question: "What do you charge?",
@@ -30,12 +45,17 @@ export const FAQ = [
   {
     question: "How does a project run?",
     answer:
-      "We start with a call. Then I write down what is included, what is left out and when each part is due, and we agree on it. You get something to click through early, then new parts as they are finished. At the end I put it live and hand over the code and the documentation.",
+      "We start with a call. I then research the problem and the tools that fit, and write down what is included, what is left out and when each part is due. Once we agree on that, you get an early version to try, then each new part as it is finished. At the end I put it live and hand over the code and the documentation.",
+  },
+  {
+    question: "Do you deliver on time?",
+    answer:
+      "Yes. Each part has a date that we agree on before I start, and if a date is at risk I tell you early. Clients mention it in their Upwork reviews: “Delivered on time” and “Deadlines were respected”.",
   },
   {
     question: "What happens if something breaks after launch?",
     answer:
-      "For 30 days after launch I fix bugs in what I built for free. After that I can stay on with a monthly retainer if you want me to.",
+      "For 30 days after launch I fix bugs in what I built at no charge. If a mistake was mine, I say so and explain what happened. After that I can stay on with a monthly retainer if you want me to.",
   },
   {
     question: "I have a prototype already. Can you finish it?",
@@ -45,12 +65,12 @@ export const FAQ = [
   {
     question: "How do you keep AI costs down?",
     answer:
-      "Three ways, mostly. The instructions that go with every question are stored, so the model rereads them for a fraction of the price. Easy questions go to a small model. The ones that everybody asks get an answer written by hand, which costs nothing. The home page has a sample bill where you can switch each of them on and see what it saves.",
+      "In three ways. The instructions that go with every question are stored, so the model rereads them for a fraction of the price. Simple questions go to a smaller model. The most common ones get an answer written in advance, which costs nothing. The home page has a sample bill that shows what each of these saves.",
   },
   {
     question: "Do you write code with AI?",
     answer:
-      "Yes, with Claude Code and Cursor, every day. They make me faster, and I read, test and understand every change before it ships.",
+      "Yes, with Claude Code and Cursor, every day. They make me faster. I read, test and understand every change before it goes live, and I am responsible for all of it.",
   },
   {
     question: "How can I check your track record?",
@@ -68,7 +88,7 @@ export const FAQ = [
 const ON_UPWORK: Record<string, string> = {
   [HIRE_QUESTION]:
     "Reply to my proposal, or message me from my Upwork profile. Upwork asks clients and freelancers to keep the conversation there until a contract starts, so that is also where we book a call.",
-  [CALL_QUESTION]: `Yes. It’s ${CALL_PRICES}, paid through Upwork. Pick a time under “Book an hour with me” on the home page. It writes a message that you can send me on Upwork.`,
+  [CALL_QUESTION]: `Yes. It’s ${CALL_PRICES}, paid through Upwork. Pick a time under “Book a consultation” on the home page. It writes a message that you can send me on Upwork.`,
 };
 
 /** The same answers for one audience. */

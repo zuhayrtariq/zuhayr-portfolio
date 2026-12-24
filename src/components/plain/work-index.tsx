@@ -8,7 +8,7 @@ import Missed from "./missed";
 import styles from "./work-index.module.css";
 
 /** What the list needs. The rest stays on the server, because the Upwork copy may not hold a link to the code. */
-type ListedProject = Pick<PagedProject, "slug" | "title" | "kind" | "role" | "image" | "summary" | "tools">;
+type ListedProject = Pick<PagedProject, "slug" | "title" | "kind" | "role" | "image" | "summary" | "skills" | "tools">;
 
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
@@ -17,7 +17,7 @@ const WorkIndex = ({ projects }: { projects: ListedProject[] }) => {
   const [shown, setShown] = useState(0);
   return (
     <ul className={styles.index}>
-      {projects.map(({ slug, title, kind, role, image, summary, tools }, index) => (
+      {projects.map(({ slug, title, kind, role, image, summary, skills, tools }, index) => (
         <li key={slug} data-shown={index === shown || undefined}>
           <SiteLink href={`/work/${slug}`} onPointerEnter={() => setShown(index)} onFocus={() => setShown(index)} className={styles.name}>
             <span className={styles.title}>{title}</span>
@@ -32,7 +32,10 @@ const WorkIndex = ({ projects }: { projects: ListedProject[] }) => {
               </div>
             )}
             <p className="mt-5 max-w-[64ch]">{summary}</p>
-            <p className="mt-2 text-small text-muted">
+            <p className="mt-3 max-w-[64ch]">
+              <strong className="font-semibold">Skills it called for.</strong> {skills}
+            </p>
+            <p className="mt-3 text-small text-muted">
               {role && `${role}. `}Made with {list.format(tools)}.
             </p>
           </div>
