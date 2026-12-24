@@ -23,6 +23,7 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | `personal.ts` | What the chat says about Zuhayr as a person. |
 | `strengths.ts` | Why to hire Zuhayr, and what they do best. The home page, the About page, the chat and `llms.txt` use it. |
 | `faq.ts` | The questions clients ask, for the chat and `llms.txt`. |
+| `tour.ts` | What is said in each part of the 3D tour, and on the cards of the things in the room. |
 | `focus.ts` | The `/upwork/...` home pages made for one kind of job. |
 | `call.ts` | The hourly rate and how long a paid call can be. |
 | `stickers.ts` | The tools on the laptop lid, and the day the site's packages were last updated. |
@@ -38,6 +39,10 @@ The site has a casual look and a professional one, and visitors can switch. `?lo
 
 `/upwork` is the same site for clients who come from an Upwork proposal. Upwork doesn't allow contact outside it before a contract starts, so nothing there shows an email address, a phone number, a social link or a form that asks for either. Booking a call there writes a message to send on Upwork.
 
+## The 3D tour
+
+`/room` is a page of its own, where a visitor walks through Zuhayr's room. Its words are in `src/constants/tour.ts`, the page is in `src/components/room` and the 3D is in `src/lib/room`. The model, the light, the people and the sounds are ready-made files in `public/room`. [scripts/room](scripts/room/README.md) says how to make them again, and [DESIGN.md](DESIGN.md#the-tour) explains the idea.
+
 ## Scripts
 
 | Command | What it does |
@@ -45,6 +50,7 @@ The site has a casual look and a professional one, and visitors can switch. `?lo
 | `npm run looks` | Writes `src/themes/looks.css` from the two theme files. Run it after changing one of them. Add `-- --check` to see whether it is up to date. |
 | `npm run check` | Opens every page of a running build at laptop and phone size and in both looks, and reports broken links, errors, sideways scrolling and any contact detail on an Upwork page. |
 | `npm run bake` | Draws the 3D stills in `public/desk`: the room, its shadows, and a laptop for every product. Add `desk`, `floor`, `still`, `pile` or `products` to draw only those. |
+| `npm run stills` | Takes the pictures of the 3D tour in `public/room`, and its link preview. Add `still`, `evening`, `preview` or the name of a chapter, such as `cv`, to take only those. |
 | `npm run images` | Draws the icons and the link preview again. |
 | `npm run film film.mp4` | Films the room, screen by screen, until the lights go off. Needs ffmpeg. |
 | `npm run cv` | Builds `public/cv.pdf` from `scripts/cv.html`. |

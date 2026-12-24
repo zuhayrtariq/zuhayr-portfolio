@@ -13,6 +13,7 @@
     "images": "node scripts/build-images.mjs",
     "bake": "node scripts/bake-desk.mjs",
     "film": "node scripts/film.mjs",
+    "stills": "node scripts/room/stills.mjs",
     "looks": "astryx theme build --family src/themes/casual.mjs src/themes/professional.mjs --family-key looks"
   },
   "engines": {

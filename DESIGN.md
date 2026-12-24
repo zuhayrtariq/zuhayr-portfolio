@@ -31,7 +31,7 @@ How it works:
 - `src/components/site/look.tsx` is the switch. It also has `useLook`, for the parts that a script draws.
 - `src/components/plain` has the sections that only the professional look uses. `data-only` keeps a part to one look, and `data-part` names what it is about. When somebody switches in the middle of a page, the part with the same name in the other look takes its place, so they go on from there.
 - What a visitor fills in is shared: the bill, the call, the contact form and the chat. Tailwind has `professional:` and `casual:` for the classes that differ.
-- The room is casual only. `desk.tsx` doesn't fetch three.js in the professional look, and starts when somebody switches. `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D on the Lab page in both.
+- The room on the home page is casual only. `desk.tsx` doesn't fetch three.js in the professional look, and starts when somebody switches. `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D on the Lab page in both.
 
 Something new has to be looked at in both. Zuhayr's photos stay small in both: a print or a portrait, never a whole opening or half a section.
 
@@ -78,7 +78,7 @@ The professional look has one typeface for everything, **Anek Latin**, a little 
 
 ## The room
 
-Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are no model files.
+This is the room on the home page. The tour has one of its own, which the next chapter is about. Everything here is modelled in code with three.js, in `src/lib/desk`, and there are no model files.
 
 - `colours.ts` has the colour of everything, `parts.ts` makes the objects on the desk and `studio.ts` puts them there. `chair.ts` is the gaming chair, `room.ts` is the rest of the room, and `lights.ts` is the daylight, the two lamps and the dark. Units are decimetres.
 - `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
@@ -92,6 +92,34 @@ Things in the room answer to being pressed. `createDesk` and `createRoom` list t
 
 With reduced motion turned on, without JavaScript or without WebGL, the still stays and the five products are a list under it.
 
+## The tour
+
+`/room` is a page of its own. The home page keeps the room it has, and both looks lead from there to this one.
+
+A visitor in a blue jacket comes in through the door and explores the room without any help, for about seven minutes. Whoever opened the page only has to watch. Each part of the tour is about one thing that the visitor uses:
+
+| Part | What the visitor does |
+| --- | --- |
+| Welcome | They come in, look around and meet Zuhayr, who is at the desk |
+| My work | They sit down at the window with the travel laptop and try five products |
+| Why hire me | They take six books from the shelf, one after the other. Each is one strength, with its proof on the page |
+| My CV | They open it on the round table, where it becomes a world of folded paper. They jump in and walk from Karachi to Islamabad |
+| How I use Claude | They look over Zuhayr's shoulder at the two monitors: research and a plan, small steps, a review. Then the printer on the desk prints the AI bill |
+| What clients say | They read the framed reviews, and the wall chart with every contract |
+| Work with me | Zuhayr gets up and they shake hands. The card has the button to get in touch, and both wave goodbye |
+
+- **The words.** `src/constants/tour.ts` has all of them, and takes its facts from the other files in that folder. Each text stays for as long as it takes to read it. One can stop, go back, go on, or choose a part from the strip below.
+- **The people.** Both are cartoons, modelled for this page. Zuhayr's figure sits in the chair from the photo. They walk, sit, reach and turn pages by working out where a hand or a foot has to be, so every step lands on the floor and every hand is on what it holds.
+- **The light.** Each of the ten lights in the room was worked out on its own in Blender. The page adds them up again, each as strong and in the colour that the hour asks for (`hours.ts`). The tour starts in the afternoon and ends at night, and the lamps come on as it gets dark. The window shows the Margalla Hills, the Faisal Mosque and the lights of Islamabad.
+- **The music.** Three pieces were written for this page, each on a raga for its time of the day, and the page plays them note by note (`music.ts`). Every part of the tour has its own mix of the instruments, and inside the CV the bells take over. The needle goes down after somebody has pressed the button, never before, and the switch at the top turns all sound off.
+- **The camera.** It goes around things and not through them. If something is in the way, the next picture comes up through the old one instead. With reduced motion it always does that.
+- **Looking around.** Anybody can take over and walk the visitor around: with the arrow keys, by pressing the floor, or by choosing one of the names in the room. The time of day has a slider. The names are buttons in the page, so all of it works with the keyboard, and a screen reader can read them out.
+- **Two looks.** The room is the same in both. The ground behind it, the type and the card belong to the look, as everywhere else.
+- **Without 3D.** The server sends a picture of the room, and under it the whole tour in pictures and words. A search engine, a browser without WebGL and somebody who would rather read all get the same content. With reduced motion or a data saver turned on, nothing of the 3D is fetched until somebody presses the button.
+- **Speed.** Phones start with a simpler picture (`TIERS` in `stage.ts`). If a device can't keep up, the page gives up picture points and effects step by step until it can.
+
+`acts.ts` has what happens in each part and `director.ts` runs it. Units are metres here, unlike on the home page. [scripts/room](scripts/room/README.md) says how the model, the light and the sounds are made. After a change to how the room looks, `npm run stills` takes the pictures again.
+
 ## The chat
 
 `/api/chat` answers from the facts in `src/constants` and nothing else. It tries Claude, then OpenAI, and if neither has a key or an answer, it picks the closest answer that is already written on the site. The suggested questions never call a model. The panel says that an AI writes the answers.
@@ -102,10 +130,11 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, why to hire Zuhayr, smaller projects, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, why to hire Zuhayr, more work, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
+| `/` | Casual: the room, why to hire Zuhayr, smaller projects, the way into the tour, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, why to hire Zuhayr, more work, the way into the tour, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, the skills it called for, and its whole front page, which opens at its real size when it is pressed |
 | `/about` | What Zuhayr does best, beside the products that show it. Casual: their background, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
+| `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 
 The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
@@ -129,6 +158,7 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
+- In the 3D tour the clock on the wall shows the time in Islamabad, the tea on the side table steams, and pressing the record player twice plays the next piece. The lamps and the sign can be switched on and off, and the globe turns.
 - The four laptops above the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
@@ -156,6 +186,11 @@ For the two looks:
 - [Hallmark](https://github.com/Nutlope/hallmark) for choosing typefaces that aren't on every other site, for the rule that two sections in a row are never built the same way, and its `sloplint` for the code.
 - [Hairline](https://github.com/lucasmarkes/hairline) for the four laptops. The figure was drawn and checked with its skill, and `src/lib/hairline.ts` has the part of its core that the site needs, with its licence.
 - [21st.dev](https://21st.dev) for two ideas, both built here from nothing: pictures that open up side by side, after its image accordions, and a picture that zooms from where it was pressed, after Zoomable Image by Fuma Nama.
+
+For the 3D tour:
+
+- [Blender](https://www.blender.org), through its Python module, for the model of the room and the light in it.
+- [Fluid (R3)](https://packages.debian.org/fluid-soundfont-gm) by Frank Wen (MIT) for single notes of the piano, the dulcimer, the flute, the strings and the bass. `public/room/CREDITS.txt` has its notice. The music and everything else that can be heard was made for the page.
 
 For the rest:
 
