@@ -52,9 +52,9 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
           <a href="#contact" className="button">
             {HIRE_LABEL[audience]}
           </a>
-          <a href="#ask" className="link py-3 font-semibold">
-            Ask a question
-          </a>
+          <SiteLink href="/room" className="link py-3 font-semibold">
+            Take the 3D tour
+          </SiteLink>
         </p>
       </Desk>
       <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>

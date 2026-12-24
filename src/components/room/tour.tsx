@@ -12,7 +12,7 @@ import styles from "./tour.module.css";
 
 /** Where the middle of the room is before the tour starts, from -1 to 1 in the window. It is --x and --y in tour.module.css, and the two must agree. */
 const RESTING = { wide: { x: 0.37, y: -0.06 }, narrow: { x: 0, y: -0.47 } };
-const NARROW = "(max-width: 899px), (max-aspect-ratio: 11 / 10)";
+const NARROW = "(max-aspect-ratio: 11 / 10), (max-width: 899px) and (min-height: 501px)";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -116,7 +116,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   return (
     <section aria-label="My room in 3D" className={styles.tour} data-live={room ? "" : undefined} data-inside={inside ? "" : undefined}>
       <div aria-hidden="true" className={styles.still}>
-        <Image src={still} alt="" priority sizes="(max-width: 899px) 110vw, 100vw" />
+        <Image src={still} alt="" priority sizes="(max-aspect-ratio: 1 / 1) 100vw, 90vw" />
       </div>
       <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
       {inside ? (

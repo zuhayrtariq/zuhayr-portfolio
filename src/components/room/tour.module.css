@@ -10,9 +10,10 @@
   --bar-text: var(--color-white);
   --stroke: var(--color-ground);
   --strip: 3.75rem;
+  --least: 34rem;
   position: relative;
   height: 100svh;
-  min-height: 34rem;
+  min-height: var(--least);
   overflow: clip;
   background: var(--color-second);
 }
@@ -37,8 +38,16 @@
   top: var(--y);
   width: auto;
   max-width: none;
-  height: min(100svh, 71vw);
+  height: min(max(100svh, var(--least)), 67.5vw);
   translate: -50% -50%;
+}
+
+/* On a tall window the 3D opens closer to the room: see `waiting` in experience.ts. */
+@media (max-aspect-ratio: 1 / 1) {
+  .still img {
+    height: 94.5vw;
+    translate: -50% calc(-50% - 4vw);
+  }
 }
 
 .canvas {
@@ -71,6 +80,11 @@
 
 .words h1 {
   font-size: min(var(--text-h1), 13svh);
+}
+
+.words h1 + p {
+  max-width: min(30ch, 30.5vw);
+  font-size: min(var(--text-lead), 1.95vw);
 }
 
 .words :is(a, button) {
@@ -534,7 +548,7 @@
 /* ------------------------------------------------------------------ small windows */
 
 /* The words above, and the room under them. */
-@media (max-width: 899px), (max-aspect-ratio: 11 / 10) {
+@media (max-aspect-ratio: 11 / 10), (max-width: 899px) and (min-height: 501px) {
   .tour {
     --x: 50%;
     --y: 73.5%;
@@ -547,6 +561,11 @@
 
   .words > div {
     max-width: 40rem;
+  }
+
+  .words h1 + p {
+    max-width: 30ch;
+    font-size: var(--text-lead);
   }
 
   .start {
@@ -602,7 +621,46 @@
 @media (max-height: 500px) and (min-aspect-ratio: 11 / 10) {
   .tour {
     --strip: 2.75rem;
-    min-height: 0;
+    --least: 0rem;
+  }
+
+  .words {
+    align-content: start;
+    padding-block: 4.25rem 0;
+  }
+
+  .words h1 {
+    font-size: 2.125rem;
+  }
+
+  .words > div {
+    max-width: 46vw;
+  }
+
+  .words h1 + p {
+    max-width: 36vw;
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .start {
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    margin-top: 0.875rem;
+  }
+
+  .enter {
+    min-width: 11rem;
+    padding-inline: 0.75rem;
+  }
+
+  .others {
+    flex-wrap: nowrap;
+    gap: 1.125rem;
+    margin-top: 0.125rem;
+    font-size: 1rem;
+    white-space: nowrap;
   }
 
   .panel {

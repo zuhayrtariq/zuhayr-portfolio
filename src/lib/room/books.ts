@@ -90,18 +90,18 @@ const PICTURES: ((pen: Pen, w: number, h: number, fonts: Fonts) => void)[] = [
     pen.fillStyle = "#ff9b8f";
     pen.fillRect(w * 0.18, h * 0.384, w * 0.66, h * 0.008);
   },
-  // Hours: a sun and a moon over the same desk.
+  // Hours: the number, and half a sun beside half a moon.
   (pen, w, h, fonts) => {
     pen.fillStyle = INK.marigold;
     pen.beginPath();
-    pen.arc(w * 0.5, h * 0.4, w * 0.36, Math.PI / 2, Math.PI * 1.5);
+    pen.arc(w * 0.5, h * 0.62, w * 0.34, Math.PI / 2, Math.PI * 1.5);
     pen.fill();
     pen.fillStyle = INK.maroon;
     pen.beginPath();
-    pen.arc(w * 0.5, h * 0.4, w * 0.36, -Math.PI / 2, Math.PI / 2);
+    pen.arc(w * 0.5, h * 0.62, w * 0.34, -Math.PI / 2, Math.PI / 2);
     pen.fill();
     pen.fillStyle = INK.paper;
-    for (const [x, y] of [[0.6, 0.27], [0.7, 0.36], [0.62, 0.48], [0.74, 0.47]]) {
+    for (const [x, y] of [[0.6, 0.5], [0.69, 0.58], [0.61, 0.7], [0.73, 0.69]]) {
       pen.beginPath();
       pen.arc(w * x, h * y, w * 0.013, 0, 7);
       pen.fill();
@@ -109,9 +109,9 @@ const PICTURES: ((pen: Pen, w: number, h: number, fonts: Fonts) => void)[] = [
     pen.fillStyle = INK.maroon;
     pen.textAlign = "center";
     pen.font = `${w * 0.23}px ${fonts.poster}`;
-    pen.fillText("2,400+", w * 0.5, h * 0.79);
+    pen.fillText("2,400+", w * 0.5, h * 0.2);
     pen.font = `700 ${w * 0.085}px ${fonts.text}`;
-    pen.fillText("hours since April 2025", w * 0.5, h * 0.86);
+    pen.fillText("hours since April 2025", w * 0.5, h * 0.27);
     pen.textAlign = "left";
   },
 ];

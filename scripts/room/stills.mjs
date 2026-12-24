@@ -86,7 +86,7 @@ if (wants("evening")) {
   await start();
   // For the home page. There is a card over the lower left of it.
   await page.evaluate(() => window.stand({ hour: 0.4, pendant: 0.35, stand: 0.85, desk: 0.7, sign: 0.85, screens: 0.8 }, { x: -1.75, z: -0.35, looks: [-0.55, 1.35, -1] }));
-  await page.evaluate(() => window.look({ eye: [2.4, 1.6, 2.2], at: [-1.6, 0.9, -0.6], fov: 41, haze: 0.5 }));
+  await page.evaluate(() => window.look({ eye: [2.4, 1.6, 2.2], at: [-1.42, 0.92, -0.72], fov: 43.5, haze: 0.5 }));
   await sharp(await picture(2000, 1100, 1.25)).removeAlpha().resize(2000, 1100, { kernel: "lanczos3" }).webp({ quality: 80, effort: 6 }).toFile("public/room/evening.webp");
   await said("evening");
 }
