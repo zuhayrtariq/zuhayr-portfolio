@@ -1,8 +1,9 @@
 import { BufferAttribute, Color, DoubleSide, Group, Mesh, ShaderMaterial, Vector3, type BufferGeometry, type IUniform } from "three";
-import type { BoneNote } from "./figure";
-import { common, shine, sunlight } from "./glsl";
+import type { BoneNote } from "./bones";
+import { around, common, keyLight, shine, sunlight } from "./glsl";
+import { PAPER_SHADOWS, SHADOWS } from "./layers";
 import type { Cube, Lighting } from "./lighting";
-import { keyLight, PAPER_SHADOWS, type KeyLight } from "./paper";
+import type { KeyLight } from "./paper";
 import type { Pack } from "./pack";
 import type { Person } from "./person";
 
@@ -95,25 +96,13 @@ const fragment = /* glsl */ `
   varying vec3 vTint;
   varying vec3 vStuff;
   varying float vShade;
-  uniform vec3 uCube[18];
-  uniform vec3 uHeights;
   uniform float uFade;
   ${common}
   ${sunlight}
   ${shine}
   ${keyLight}
   uniform float uPaper;
-
-  vec3 sides(vec3 n, int at) {
-    vec3 s = n * n;
-    return s.x * (n.x > 0.0 ? uCube[at] : uCube[at + 1]) + s.y * (n.y > 0.0 ? uCube[at + 2] : uCube[at + 3]) + s.z * (n.z > 0.0 ? uCube[at + 4] : uCube[at + 5]);
-  }
-  /** The light from one side, at the height of this point: from the feet, the waist and the head. */
-  vec3 aroundHere(vec3 n) {
-    float low = clamp((vPlace.y - uHeights.x) / max(uHeights.y - uHeights.x, 0.01), 0.0, 1.0);
-    float high = clamp((vPlace.y - uHeights.y) / max(uHeights.z - uHeights.y, 0.01), 0.0, 1.0);
-    return mix(mix(sides(n, 0), sides(n, 6), low), sides(n, 12), high);
-  }
+  ${around}
 
   void main() {
     if (uFade < 1.0 && dapple(gl_FragCoord.xy) > uFade) discard;
@@ -179,9 +168,6 @@ const colour = (geometry: BufferGeometry, which: Uint8Array | Uint16Array, entri
 };
 
 const [hipsAt, headAt, footAt, ballAt] = Array.from({ length: 4 }, () => new Vector3());
-
-/** The layer of what throws the shadows that change with every picture. */
-export const SHADOWS = 3;
 
 /** The meshes of a person, which follow their bones. */
 export class PersonView {

@@ -91,7 +91,7 @@ const blend = (a: Pose, b: Pose, t: number, out: Pose) => {
   out.haze = mix(a.haze, b.haze, t);
 };
 
-const inside = ({ x, z, r, low, high }: Solid, p: Vector3) => p.y > low && p.y < high && Math.hypot(p.x - x, p.z - z) < r;
+export const inside = ({ x, z, r, low, high }: Solid, p: Vector3) => p.y > low && p.y < high && Math.hypot(p.x - x, p.z - z) < r;
 
 /** How far one may go with the free camera. */
 const NEAR = 1.8;
@@ -128,6 +128,8 @@ export class Rig {
   /** What stands in the room at the moment. */
   solids: () => Solid[] = () => [];
   private readonly test = pose();
+  /** How much of the sides the free camera may lose on a narrow screen, so that a single thing is large enough there. */
+  near = 0;
   /** Whether the walls hold the camera, from 0 to 1: they step aside for the free camera. */
   private walls = 1;
 
@@ -266,7 +268,7 @@ export class Rig {
       now.fov += (30 - now.fov) * catchUp(dt, 0.3);
       now.blur += -now.blur * catchUp(dt, 0.3);
       now.back += (0.5 - now.back) * catchUp(dt, 0.3);
-      now.crop -= now.crop * catchUp(dt, 0.3);
+      now.crop += (this.near - now.crop) * catchUp(dt, 0.3);
       now.hand = 0;
       now.haze += (1 - now.haze) * catchUp(dt, 0.3);
     } else {

@@ -1,33 +1,37 @@
 import { BoxGeometry, Mesh, Quaternion, Vector3, type WebGLRenderer } from "three";
 import { timeThere } from "@/lib/islamabad";
 import { Books, dyed } from "./books";
-import { Rig, type Shot, type Solid } from "./camera";
+import { Cat } from "./cat";
+import { inside, type Orbit, Rig, type Shot, type Solid } from "./camera";
 import { Cut, Take } from "./clock";
 import { PaperCV, TINY } from "./cv";
+import { CatView, type CatAbout } from "./fur";
 import { LAMPS, type LampName } from "./hours";
 import { LIFE, type Living } from "./life";
 import { canvasTexture, type Files, type Interior } from "./interior";
 import type { Pack } from "./pack";
 import { cubeUniform, surfaceMaterial } from "./surface";
-import { clamp, ease, mix, Spring } from "./numbers";
+import { clamp, ease, mix, smooth, Spring } from "./numbers";
 import { Floor, type Spot } from "./path";
 import type { Fonts } from "./pen";
 import { PersonView } from "./people";
 import { Person, type HandGoal, type Seat } from "./person";
 import { drawPrints } from "./prints";
+import { Prowl, PROWLS, type Prowling, type Whereabouts } from "./prowl";
 import { Receipt } from "./receipt";
 import { Screens } from "./shows";
 import { Stage, type Tier } from "./stage";
 import type { PeopleAbout } from "./people";
 
 /** The sounds that things in the room make. The page plays them, if the visitor wants to hear anything. */
-export type Noise = "step" | "tap" | "door" | "switch" | "book" | "page" | "paper" | "pop" | "laptop" | "keys" | "print" | "hop" | "sit" | "roll" | "needle" | "spin" | "clasp";
+export type Noise = "step" | "tap" | "door" | "switch" | "book" | "page" | "paper" | "pop" | "laptop" | "keys" | "print" | "hop" | "sit" | "roll" | "needle" | "spin" | "clasp" | "land" | "meow";
 export type Play = (noise: Noise, at?: Vector3, strength?: number) => void;
 
 export interface Loaded {
   files: Files;
   guest: Pack<PeopleAbout>;
   host: Pack<PeopleAbout>;
+  cat: Pack<CatAbout>;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -68,7 +72,10 @@ export class World {
   readonly rig: Rig;
   readonly guest: Person;
   readonly host: Person;
-  readonly views: { guest: PersonView; host: PersonView };
+  /** Muezza, and where she is. */
+  readonly cat: Cat;
+  perch: Whereabouts = null;
+  readonly views: { guest: PersonView; host: PersonView; cat: CatView };
   readonly cv: PaperCV;
   readonly books: Books;
   readonly receipt: Receipt;
@@ -102,8 +109,10 @@ export class World {
   private clockAt = -1;
   private living: Living = "scene";
   private life = new Take();
+  private prowling: Prowling = "scene";
+  private prowl = new Take();
 
-  constructor(renderer: WebGLRenderer, { files, guest, host }: Loaded, tier: Tier, fonts: Fonts, first: Shot) {
+  constructor(renderer: WebGLRenderer, { files, guest, host, cat }: Loaded, tier: Tier, fonts: Fonts, first: Shot) {
     const { about } = files.pack;
     const prints = canvasTexture(drawPrints(about, fonts));
     prints.flipY = false;
@@ -113,9 +122,14 @@ export class World {
     this.floor = new Floor(files.pack);
     this.guest = new Person(guest.about.bones, 1, { out: 0.23, turn: 0.02 });
     this.host = new Person(host.about.bones, 2);
-    this.views = { guest: new PersonView(guest, this.guest, lighting, stage.key, tier.taps), host: new PersonView(host, this.host, lighting, stage.key, tier.taps) };
-    stage.add(this.views.guest);
-    stage.add(this.views.host);
+    this.cat = new Cat(cat.about.bones, cat.about.gape);
+    this.cat.onLand = (hard) => this.play("land", new Vector3(this.cat.x, this.cat.ground, this.cat.z), hard);
+    this.views = {
+      guest: new PersonView(guest, this.guest, lighting, stage.key, tier.taps),
+      host: new PersonView(host, this.host, lighting, stage.key, tier.taps),
+      cat: new CatView(cat, this.cat, { uniforms: { ...lighting.uniforms, ...stage.key.uniforms }, cubeAt: (x, y, z, out) => lighting.cubeAt(x, y, z, out) }, { taps: Math.min(tier.taps, 6), layers: tier.layers, locks: tier.locks, near: 460, smooth: stage.film.look.smooth > 0 }),
+    };
+    for (const view of Object.values(this.views)) stage.add(view);
     this.seats = { chair: { x: chair.x, z: chair.z, high: 0.47, facing: Math.PI, feet: 0.4, back: 0.1 }, window: { x: -2.62, z: -0.16, high: 0.465, facing: Math.PI / 2, feet: 0.42 } };
     this.host.sitNow(this.seats.chair);
     this.guest.stand({ x: 2.24, z: -3.25, facing: 0 });
@@ -136,10 +150,15 @@ export class World {
 
   /** What the camera has to go around. */
   private solids(): Solid[] {
-    const { guest, host, seats } = this;
-    const tall = (person: Person) => 1.78 - 0.38 * person.seated;
+    const { guest, host } = this;
+    const body = (person: Person) => ({ x: person.x, z: person.z, r: 0.27, low: 0, high: 1.78 - 0.38 * person.seated });
+    return [...this.furniture(), body(host), ...(this.inPaper ? [] : [body(guest)])];
+  }
+
+  private furniture(): Solid[] {
+    const { chair } = this.seats;
     return [
-      { x: seats.chair.x, z: seats.chair.z, r: 0.46, low: 0, high: 1.4 },
+      { x: chair.x, z: chair.z, r: 0.46, low: 0, high: 1.4 },
       { x: 0.93, z: -2.1, r: 0.28, low: 0, high: 1.8 },
       { x: 1.22, z: 0.98, r: 0.32, low: 1.66, high: 2.9 },
       { x: 1.22, z: 0.98, r: 0.56, low: 0.55, high: 0.95 },
@@ -148,9 +167,17 @@ export class World {
       { x: -2.58, z: 2.02, r: 0.55, low: 0, high: 1.5 },
       { x: -2.62, z: -2.16, r: 0.5, low: 0, high: 1.5 },
       { x: 3, z: -0.5, r: 0.5, low: 1.3, high: 1.85 },
-      { x: host.x, z: host.z, r: 0.27, low: 0, high: tall(host) },
-      ...(this.inPaper ? [] : [{ x: guest.x, z: guest.z, r: 0.27, low: 0, high: tall(guest) }]),
     ];
+  }
+
+  /** Whether furniture stands between a place and the free camera, when it looks from this side. */
+  hidden(place: Vector3, { yaw, pitch, far }: Orbit) {
+    const furniture = this.furniture();
+    for (let i = 2; i <= 24; i++) {
+      toward.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar((far * i) / 24).add(place);
+      if (furniture.some((solid) => inside(solid, toward))) return true;
+    }
+    return false;
   }
 
   /** The hands of the clock on the wall. It shows the time in Islamabad. */
@@ -180,6 +207,42 @@ export class World {
     });
   }
 
+  /** Tells Muezza what to do with herself. */
+  catDoes(what: Prowling) {
+    if (what === this.prowling) return;
+    this.prowl.end();
+    this.prowling = what;
+    const take = (this.prowl = new Take());
+    PROWLS[what](take, this, new Prowl(take, this)).catch((why: unknown) => {
+      if (!(why instanceof Cut)) throw why;
+    });
+  }
+
+  /** How free Muezza's way is: nobody has to climb over her. */
+  private wayOf() {
+    const { cat, guest, host } = this;
+    if (!cat.walking || this.perch) return 1;
+    const [sin, cos] = [Math.sin(cat.facing), Math.cos(cat.facing)];
+    let free = 1;
+    for (const person of this.inPaper ? [host] : [guest, host]) {
+      if (person.speed < 0.2) continue;
+      const [x, z] = [person.x - cat.x, person.z - cat.z];
+      const ahead = x * sin + z * cos;
+      if (ahead < 0 && Math.hypot(x, z) < 0.95) free = Math.max(free, 1.45);
+      else if (ahead > 0) free = Math.min(free, smooth(0.36, 0.6, Math.hypot(x - sin * 0.24, z - cos * 0.24)));
+    }
+    return free;
+  }
+
+  /** Zuhayr's lap, while they sit: where she can lie across it, and how high it is. */
+  lapAt() {
+    const { host } = this;
+    const { place, at } = host.figure;
+    const [hips, knees] = [lapFrom.copy(place[at.thighL]).add(place[at.thighR]).multiplyScalar(0.5), lapTo.copy(place[at.shinL]).add(place[at.shinR]).multiplyScalar(0.5)];
+    hips.lerp(knees, 0.56);
+    return { x: hips.x, z: hips.z, ground: hips.y + 0.082, facing: host.facing - Math.PI / 2 };
+  }
+
   /** The light at once, without waiting. */
   setMood(mood: Partial<Record<"hour" | LampName, number>>) {
     for (const [name, value] of Object.entries(mood)) this.mood[name as "hour"].set(value);
@@ -192,6 +255,11 @@ export class World {
   /** Where the middle of the chapter that the camera follows is, in the room. */
   paperPlace(x: number, y: number, z: number, out = new Vector3()) {
     return out.set(x, y, z).multiplyScalar(TINY).add(this.table);
+  }
+
+  /** The other way round: where a place in the room is for somebody inside the paper world. */
+  onPaper(at: Vector3) {
+    return at.sub(this.table).divideScalar(TINY);
   }
 
   /** Where the visitor's feet are in the room, however small they are. */
@@ -224,6 +292,17 @@ export class World {
     this.life.step(dt);
     guest.step(dt);
     host.step(dt);
+    this.prowl.step(dt);
+    if (this.perch === "lap") {
+      const { cat } = this;
+      const lap = this.lapAt();
+      // Before she lies down there and before she jumps off, she turns by herself.
+      cat.carry(cat.pose === "stand" ? { ...lap, facing: cat.facing } : lap);
+    }
+    this.cat.dark = 0.35 + 0.65 * smooth(0.1, 0.5, hour.value);
+    this.cat.free = this.wayOf();
+    this.views.cat.calm = smooth(0.12, 0.42, hour.value);
+    this.cat.step(dt);
     this.placeGuest();
     this.moveThings(dt);
 
@@ -231,7 +310,7 @@ export class World {
     this.lightPaper();
     this.carry();
     this.books.light();
-    this.receipt.update();
+    this.receipt.update(dt);
     this.screens.step(dt);
     if (this.inPaper) this.pan.goal = guest.x;
     this.pan.step(dt);
@@ -368,6 +447,7 @@ export class World {
 
   dispose() {
     this.life.end();
+    this.prowl.end();
     this.stage.dispose();
   }
 }
@@ -380,3 +460,6 @@ const tip = new Quaternion();
 const lapAt = new Vector3();
 const lidMiddle = new Vector3();
 const globeAxis = new Vector3();
+const lapFrom = new Vector3();
+const lapTo = new Vector3();
+const toward = new Vector3();

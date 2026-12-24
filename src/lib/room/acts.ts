@@ -6,6 +6,7 @@ import { TINY } from "./cv";
 import { clamp, ease, mix } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal, Seat } from "./person";
+import { MEETING, stroking, type Prowling } from "./prowl";
 import { BILL, BILLS } from "./receipt";
 import { SESSION } from "./screens";
 import { JUMP, type World } from "./world";
@@ -44,9 +45,10 @@ export class Cast {
     const { prop, guest } = w;
     const holds = { laptop: prop.lap > 0 || prop.lid > 0, book: prop.out > 0, paper: w.inPaper || prop.small > 0 };
     guest.lean(0);
-    guest.crouch(0);
+    guest.crouch(0, guest.low > 0.5 ? 0.8 : 0.4);
     guest.tilt(0);
     guest.face.smile.goal = 0.35;
+    if (guest.low > 0.5) await this.t.until(() => guest.low < 0.35);
     if (!keep || !holds[keep]) {
       if (!holds.laptop && !holds.book) this.free();
       await this.comeIn();
@@ -83,11 +85,14 @@ export class Cast {
   }
 
   async go(spot: Spot, facing: number, pace = 1) {
-    const { guest, host, floor, inPaper } = this.w;
+    const { guest, host, cat, floor, inPaper, perch } = this.w;
     if (inPaper) return this.t.for(guest.walk([spot], facing, pace));
     if (Math.hypot(spot.x - guest.x, spot.z - guest.z) < 0.08 && !guest.seated && !guest.busy) return this.t.for(guest.turnTo(facing));
     if (guest.seated) await this.t.for(guest.rise(0.95));
-    const way = floor.way({ x: guest.x, z: guest.z }, spot, [{ x: host.x, z: host.z, r: 0.42 }]);
+    // Around Zuhayr, and around Muezza if she sits on the floor.
+    const others = [{ x: host.x, z: host.z, r: 0.42 }];
+    if (!perch && !cat.walking && !cat.flying && Math.hypot(cat.x - spot.x, cat.z - spot.z) > 0.42) others.push({ x: cat.x, z: cat.z, r: 0.3 });
+    const way = floor.way({ x: guest.x, z: guest.z }, spot, others);
     await this.t.for(guest.walk(way, facing, pace));
   }
 
@@ -294,6 +299,86 @@ export class Cast {
     await t.for(guest.walk([place], Math.PI * 0.86, 1.1));
   }
 
+  // ------------------------------------------------ Muezza
+
+  /** Goes down to Muezza, or bends over her if she lies higher up, and strokes her until something else happens. */
+  async pet(seconds: number, stay = true) {
+    const { t, w } = this;
+    const { guest, cat } = w;
+    const stop = () => {
+      cat.purring = false;
+      cat.pleased.goal = 0;
+      guest.look(null);
+      guest.release("R", 0.6);
+      guest.relax("R");
+      guest.lean(0);
+      guest.crouch(0, 0.9);
+    };
+    t.last(stop);
+    guest.look(() => cat.eyesAt());
+    if (!guest.seated) {
+      const low = clamp((0.9 - cat.ground) / 0.9);
+      guest.crouch(2.05 * low, 0.9);
+      guest.lean(mix(0.3, 0.46, low));
+    }
+    guest.grip("R", 0.14, 0.25);
+    await t.wait(0.35);
+    // On Zuhayr's lap their hand lies on her back already.
+    await t.for(guest.hand("R", stroking(cat, guest, { last: w.perch === "lap" ? 0.6 : 1 }), 0.9, 0.08));
+    cat.purring = true;
+    cat.pleased.goal = 1;
+    await t.wait(seconds);
+    if (stay) return;
+    stop();
+    guest.look(() => cat.eyesAt());
+    await t.until(() => guest.low < 0.1);
+  }
+
+  /** Inside the paper CV Muezza is a giant. She puts her head over its edge, and the small visitor reaches up to stroke her chin. */
+  async meetGiant(closer: () => void) {
+    const { t, w } = this;
+    const { guest, cat } = w;
+    t.last(() => {
+      cat.purring = false;
+      cat.pleased.goal = 0;
+      guest.look(null);
+      guest.release("R", 0.5);
+      guest.relax("R");
+    });
+    w.catDoes("giant");
+    await t.until(() => cat.pose === "sniff");
+    closer();
+    guest.look(() => w.onPaper(cat.eyesAt()));
+    await t.for(guest.turnTo(Math.PI));
+    await t.until(() => cat.pose === "sniff" && !cat.busy);
+    guest.face.smile.goal = 1;
+    await t.wait(0.5);
+    const chin = (): HandGoal => {
+      const place = w.onPaper(cat.chinAt(new Vector3()));
+      place.x += 0.1 * Math.sin((guest.time - start) * 3.4);
+      return { at: place, along: at(-0.1, 0.85, -0.5).normalize(), back: at(0.1, -0.5, -0.85).normalize(), elbow: at(-0.6, -0.7, 0.4) };
+    };
+    const start = guest.time;
+    guest.grip("R", 0.15, 0.2);
+    await t.for(guest.hand("R", chin, 0.8));
+    cat.purring = true;
+    cat.pleased.goal = 0.8;
+    await t.wait(3.2);
+  }
+
+  /** Zuhayr's left hand strokes Muezza for as long as this scene goes on and she lies on their lap. It only lies on her back while somebody else strokes her. */
+  async cuddle(still = false) {
+    const { t, w } = this;
+    const { host, cat } = w;
+    await t.until(() => w.perch === "lap" && !cat.busy);
+    host.grip("L", 0.16, 0.2);
+    t.last(() => {
+      host.release("L");
+      host.relax("L");
+    });
+    await t.for(host.hand("L", stroking(cat, host, { slow: 2.8, first: still ? 1 : 0.42, behind: true }), 0.9));
+  }
+
   // ------------------------------------------------ manners
 
   /** Waves with the right hand. */
@@ -336,14 +421,15 @@ export class Cast {
         elbow: place(sign * 0.55, -0.85, -0.25),
       };
     };
-    person.grip("L", [0.12, 0.2, 0.26, 0.3], 0.15);
-    person.grip("R", [0.12, 0.2, 0.26, 0.3], 0.15);
-    void person.hand("R", goal("R"), 0.7).catch(() => {});
-    await t.wait(0.5);
-    void person.hand("L", goal("L"), 0.8).catch(() => {});
-    await t.wait(Math.max(0.2, seconds - 1));
-    person.release("L", 0.8);
-    person.release("R", 0.7);
+    // With Muezza on their lap, one hand stays on her.
+    const hands = who === "host" && w.perch === "lap" ? (["R"] as const) : (["R", "L"] as const);
+    for (const side of hands) {
+      person.grip(side, [0.12, 0.2, 0.26, 0.3], 0.15);
+      void person.hand(side, goal(side), side === "R" ? 0.7 : 0.8).catch(() => {});
+      await t.wait(0.5);
+    }
+    await t.wait(Math.max(0.2, seconds - hands.length * 0.5));
+    for (const side of hands) person.release(side, side === "R" ? 0.7 : 0.8);
   }
 }
 
@@ -353,20 +439,31 @@ const eyesOf = (w: World, who: "guest" | "host") => () => {
   return figure.spot("head", 0, 1.53, 0.05, new Vector3());
 };
 
+/** A place counted from Zuhayr's lap. The camera waits for Muezza there. */
+const onLap = (w: World, x: number, y: number, z: number) => () => {
+  const lap = w.lapAt();
+  return at(lap.x + x, lap.ground + y, lap.z + z);
+};
+
 const lampsOff = { pendant: 0, stand: 0, desk: 0, sign: 0 };
 
 // ------------------------------------------------------------------------------------------------ the scenes
 
+/** The visitor inside the door, low enough to see who comes to meet them, and then the two of them from the side. */
+const COMING: Shot = { eye: at(-0.95, 0.95, 1.42), at: at(0.9, 0.8, -0.55), fov: 42, blur: 0.02, back: 0.5 };
+const PETTING: Shot = { eye: at(0.55, 0.52, 1.0), at: at(0.86, 0.48, -0.6), fov: 41, blur: 0.02, back: 0.12, crop: 0.3, haze: 0.6 };
+
 const welcome: Act[] = [
   async (t, w) => {
     const c = new Cast(t, w);
-    const { guest, rig } = w;
+    const { guest, cat, rig } = w;
     w.toMood({ hour: 0.05, ...lampsOff, screens: 0.4 });
     w.screens.still("review");
     w.hostDoes("work");
     const outside = guest.z < -2.4;
     if (!outside) await c.ready();
     void rig.go({ eye: at(-0.35, 1.5, 1.35), at: at(2.02, 1.12, -2.3), fov: 38, blur: 0.02, back: 0.5 }, 3.4).catch(() => {});
+    w.catDoes("greet");
     if (outside) {
       guest.stand({ x: 2.24, z: -3.02, facing: 0 });
       await t.wait(1.9);
@@ -382,33 +479,40 @@ const welcome: Act[] = [
       const door = quiet(c.to("door", 1, 1.5));
       await t.wait(0.65);
       guest.release("L", 0.7);
-      const walk = quiet(guest.walk([{ x: 2.26, z: -2.2 }, { x: 2.0, z: -1.45 }, { x: 1.25, z: -0.5 }], -1.15, 0.95));
+      const walk = quiet(guest.walk([{ x: 2.26, z: -2.2 }, { x: 2.0, z: -1.45 }, MEETING.spot], MEETING.facing, 0.95));
       await door;
       await t.wait(0.7);
-      void rig.go({ eye: at(-1.05, 1.42, 1.15), at: at(1.0, 1.1, -0.85), fov: 40, blur: 0.02, back: 0.5 }, 3).catch(() => {});
+      void rig.go(COMING, 3).catch(() => {});
       void c.to("door", 0, 1.7).then(
         () => w.play("clasp", at(2.2, 1, -2.5)),
         () => {},
       );
       await t.for(walk);
-    } else await c.go({ x: 1.25, z: -0.5 }, -1.15);
-    // Looks around the room.
+    } else {
+      void rig.go(COMING, 3).catch(() => {});
+      await c.go(MEETING.spot, MEETING.facing);
+    }
+    // Looks around the room, until Muezza is there.
     guest.face.smile.goal = 0.7;
-    guest.look(at(2.8, 1.5, -0.5));
-    await t.wait(1.1);
     guest.look(at(-3, 1.3, -0.3));
-    await t.wait(1.2);
-    guest.look(eyesOf(w, "host"));
-    await t.wait(0.4);
+    await t.wait(0.9);
+    guest.look(() => cat.eyesAt());
+    await t.until(() => cat.pose === "sit" && !cat.busy);
+    guest.face.smile.goal = 1;
+    void rig.go(PETTING, 2.6).catch(() => {});
+    await c.pet(4.6);
   },
   async (t, w) => {
     const c = new Cast(t, w);
     const { guest, host, rig } = w;
     w.toMood({ hour: 0.06, ...lampsOff, screens: 0.4 });
     await c.ready();
-    void rig.go({ eye: at(0.98, 1.42, 1.95), at: at(0.12, 1.08, -0.85), fov: 32, blur: 0.02, back: 0.6 }, 2.8).catch(() => {});
+    void rig.go({ eye: at(0.98, 1.3, 1.95), at: at(0.1, 0.88, -0.85), fov: 36, blur: 0.02, back: 0.6 }, 2.8).catch(() => {});
     w.hostDoes("listen");
+    w.catDoes("lap");
     guest.look(eyesOf(w, "host"));
+    // She goes ahead.
+    if (!w.perch) await t.wait(1.1);
     await c.go({ x: 0.72, z: -0.66 }, Math.atan2(-0.5 - 0.72, -0.96 + 0.66));
     await t.until(() => Boolean(host.seated) && w.prop.near < 0.05 && !host.busy);
     host.say(6.5);
@@ -424,8 +528,10 @@ const welcome: Act[] = [
     const { guest, rig } = w;
     w.toMood({ hour: 0.08, ...lampsOff, screens: 0.4 });
     await c.ready();
-    void rig.go({ eye: at(0.95, 1.36, 0.42), at: at(-0.42, 1.06, -0.98), fov: 31, blur: 0.035, back: 0.6 }, 2.6).catch(() => {});
+    void rig.go({ eye: at(0.95, 1.36, 0.42), at: at(-0.42, 1.02, -0.98), fov: 31, blur: 0.035, back: 0.6 }, 2.6).catch(() => {});
     w.hostDoes("listen");
+    w.catDoes("lap");
+    quiet(c.cuddle());
     guest.look(eyesOf(w, "host"));
     const walk = quiet(c.go({ x: 0.84, z: -0.78 }, Math.atan2(-0.5 - 0.84, -0.96 + 0.78)));
     await t.wait(0.8);
@@ -435,10 +541,28 @@ const welcome: Act[] = [
     await t.wait(1.2);
     guest.look(eyesOf(w, "host"));
   },
+  async (t, w) => {
+    const c = new Cast(t, w);
+    const { guest, host, cat, rig } = w;
+    w.toMood({ hour: 0.09, ...lampsOff, screens: 0.4 });
+    await c.ready();
+    void rig.go({ eye: onLap(w, 0.66, 0.55, 1.16), at: onLap(w, 0.06, 0.31, 0.08), fov: 34, blur: 0.02, back: 0.6 }, 3).catch(() => {});
+    w.hostDoes("listen");
+    w.catDoes("lap");
+    quiet(c.cuddle(true));
+    guest.look(() => cat.eyesAt());
+    host.look(() => cat.eyesAt());
+    await t.until(() => w.perch === "lap" && !cat.busy);
+    const lap = w.lapAt();
+    await c.go({ x: lap.x + 0.6, z: lap.z + 0.2 }, Math.atan2(-0.6, -0.2));
+    guest.face.smile.goal = 1;
+    host.face.smile.goal = 1;
+    await c.pet(5);
+  },
 ];
 
 /** The window seat, with the visitor on it. */
-const SEAT: Shot = { eye: at(-0.62, 1.42, 1.28), at: at(-2.45, 0.92, -0.28), fov: 37, blur: 0.02, back: 0.6, haze: 0.4 };
+const SEAT: Shot = { eye: at(-0.62, 1.42, 1.28), at: at(-2.45, 0.9, -0.14), fov: 38, blur: 0.02, back: 0.6, haze: 0.4 };
 
 /** Five ways to look at the screen of the laptop, one for each product: where the camera is from the lid, and how much of the world it takes in. */
 const ANGLES = [
@@ -448,6 +572,9 @@ const ANGLES = [
   { eye: at(-0.62, 0.78, -0.3), fov: 25 },
   { eye: at(-0.48, 0.5, 0.36), fov: 26 },
 ];
+
+/** Past the visitor, at the screen and at Muezza, who looks at it as well. */
+const withHer = (w: World): Shot => ({ eye: () => w.lidAt().add(at(-0.42, 0.5, -0.52)), at: () => w.lidAt().add(at(-0.1, 0.03, 0.15)), fov: 39, blur: 0.012, back: 0.75, crop: 0.2, hand: 0.5, haze: 0.4 });
 
 /** Over the visitor's shoulder, at the screen of the laptop. */
 const screen = (w: World, index: number): Shot => {
@@ -462,6 +589,7 @@ const product =
     const { rig, screens, guest } = w;
     w.toMood({ hour: 0.12 + index * 0.025, ...lampsOff, screens: 0.5 });
     w.hostDoes("work");
+    w.catDoes("beside");
     if (w.prop.lap < 1) void rig.go(SEAT, 2.6).catch(() => {});
     await c.ready("laptop");
     await c.takeLaptop();
@@ -470,6 +598,12 @@ const product =
     w.play("tap", w.lidAt());
     screens.open(index);
     guest.look(() => w.lidAt());
+    if (index === 4) {
+      // There are animals on this page, and Muezza comes to see them.
+      w.catDoes("screen");
+      await t.wait(1.2);
+      void rig.go(withHer(w), 2.6).catch(() => {});
+    }
     await t.wait(1.5);
     // Reads the page from top to bottom, a piece at a time.
     for (const goal of [0.16, 0.34, 0.52, 0.72, 0.9]) {
@@ -487,6 +621,7 @@ const products: Act[] = [
     const { rig, screens, guest } = w;
     w.toMood({ hour: 0.12, ...lampsOff, screens: 0.5 });
     w.hostDoes("work");
+    w.catDoes("beside");
     screens.fetch();
     void rig.go(SEAT, 3).catch(() => {});
     await c.ready("laptop");
@@ -506,6 +641,7 @@ const why: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
   const { rig, prop } = w;
   w.toMood({ hour: 0.2 + index * 0.016, pendant: 0.35, stand: 0.6, desk: 0, sign: 0.4, screens: 0.6 });
   w.hostDoes("work");
+  w.catDoes("music");
   // From the side while the book is taken, and over the shoulder when it is open.
   void rig.go({ eye: at(1.42, 1.62, -1.72), at: at(2.42, 1.36, -0.5), fov: 40, blur: 0.02, back: 0.6 }, 2.4).catch(() => {});
   await c.ready("book");
@@ -513,7 +649,7 @@ const why: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
   await t.until(() => prop.book === index && prop.out > 0.55);
   const { root } = w.books.volumes[index];
   const pages = () => root.localToWorld(at(0.06, 0.16, 0));
-  void rig.go({ eye: () => pages().add(at(-0.44, 0.78, 0.33)), at: () => pages().add(at(0, 0, 0.02)), fov: 27, blur: 0.015, back: 0.75, crop: 0.32, hand: 0.6 }, 2).catch(() => {});
+  void rig.go({ eye: () => pages().add(at(-0.44, 0.78, 0.33)), at: () => pages().add(at(0.02, -0.02, 0.055)), fov: 29, blur: 0.015, back: 0.75, crop: 0.32, hand: 0.6 }, 2).catch(() => {});
   await taking;
   await t.wait(2.4);
 });
@@ -529,11 +665,18 @@ const inPaper = (w: World, dx = 0.1, near = 0): Shot => ({
   hand: 0.35,
 });
 
+/** A little further away and higher, for the moment when Muezza puts her head over the edge of the paper. */
+const withGiant = (w: World): Shot => ({ eye: () => w.paperPlace(w.pan.value - 0.6, 2.9, 10.7), at: () => w.paperPlace(w.pan.value + 0.1, 2.1, -0.3), fov: 31, blur: 0.016, back: 0.8, crop: 0.5, hand: 0.35 });
+/** Higher still, to see her behind the whole of the last chapter, with the birds around her. */
+const overEdge = (w: World): Shot => ({ eye: () => w.paperPlace(w.pan.value - 1.5, 2.5, 11.4), at: () => w.paperPlace(w.pan.value - 1, 3.0, -0.3), fov: 38, blur: 0.012, back: 0.8, crop: 0.35, hand: 0.35 });
+
 const cv: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
   const c = new Cast(t, w);
-  const { rig, guest, cv: book } = w;
+  const { rig, guest, cat } = w;
   w.toMood({ hour: 0.4 + index * 0.03, pendant: 0.85, stand: 0.8, desk: 0.6, sign: 0.75, screens: 0.8 });
   w.hostDoes("work");
+  // In the middle chapters she would be in the way, so she goes back to the sun.
+  if (index < 5) w.catDoes(index < 2 ? "behind" : index < 4 ? "sun" : "beyond");
   if (!w.inPaper) {
     void rig.go({ eye: at(1.62, 1.5, 2.44), at: at(0.8, 0.98, 1.12), fov: 41, blur: 0.015, back: 0.6 }, 2.8).catch(() => {});
     await c.ready("paper");
@@ -542,11 +685,20 @@ const cv: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
     void rig.go(inPaper(w), 1.9).catch(() => {});
     await jump;
   } else void rig.go(inPaper(w), 1.6).catch(() => {});
+  if (index === 5) w.catDoes("birds");
   await c.chapter(index);
   guest.look(() => guest.figure.spot("head", 0.7, 1.6, 2, new Vector3()));
   await t.wait(1.2);
   guest.look(null);
-  void book;
+  if (index === 1) return c.meetGiant(() => void rig.go(withGiant(w), 2.2).catch(() => {}));
+  if (index === 5) {
+    // Behind the last chapter she tries to catch the birds, and the visitor waves to her.
+    void rig.go(overEdge(w), 2.6).catch(() => {});
+    await t.until(() => cat.pose === "peek" && !cat.busy);
+    guest.look(() => w.onPaper(cat.eyesAt()));
+    await t.for(guest.turnTo(Math.PI));
+    await c.wave("guest", 1.8);
+  }
   await t.wait(1.4);
 });
 
@@ -558,7 +710,9 @@ const claude: Act[] = [
     const { rig, guest, screens } = w;
     w.toMood({ hour: 0.88, pendant: 0.25, stand: 0.75, desk: 0.95, sign: 0.9, screens: 1 });
     w.hostDoes("work");
-    void rig.go({ eye: at(-1.72, 1.6, 0.85), at: at(-0.28, 1.02, -1.9), fov: 37, blur: 0.02, back: 0.6 }, 3).catch(() => {});
+    w.catDoes("desk");
+    // From behind the chair, where one also sees Muezza, who lies on the desk.
+    void rig.go({ eye: at(-0.68, 1.72, 0.86), at: at(-0.14, 0.98, -1.9), fov: 37, blur: 0.02, back: 0.6 }, 3).catch(() => {});
     screens.build(0, true);
     await c.ready();
     const walk = quiet(c.go(AT_DESK, -2.55, 1.1));
@@ -577,6 +731,7 @@ const claude: Act[] = [
     const { rig, guest, screens } = w;
     w.toMood({ hour: 0.9, pendant: 0.25, stand: 0.75, desk: 0.95, sign: 0.9, screens: 1 });
     w.hostDoes("work");
+    w.catDoes("desk");
     await c.ready();
     void rig.go({ eye: at(-1.02, 1.68, -0.52), at: at(-0.6, 1.07, -2.16), fov: 33, blur: 0.012, back: 0.55 }, 2.6).catch(() => {});
     screens.session("build");
@@ -594,6 +749,7 @@ const claude: Act[] = [
     const { rig, guest, screens } = w;
     w.toMood({ hour: 0.92, pendant: 0.25, stand: 0.75, desk: 0.95, sign: 0.9, screens: 1 });
     w.hostDoes("work");
+    w.catDoes("desk");
     await c.ready();
     screens.build(1);
     void rig.go({ eye: at(-1.62, 1.36, -1.3), at: at(-0.42, 1.08, -1.52), fov: 38, blur: 0.03, back: 0.5 }, 3).catch(() => {});
@@ -611,25 +767,26 @@ const claude: Act[] = [
     const { rig, guest, receipt, screens } = w;
     w.toMood({ hour: 0.94, pendant: 0.25, stand: 0.75, desk: 1, sign: 0.9, screens: 0.9 });
     w.hostDoes("work");
+    w.catDoes("desk");
     await c.ready();
     screens.bills(0);
-    // Close to the first bill, and further away for the others, so that all four can be compared.
-    const paper = () => receipt.slot.clone().add(at(-0.06, 0.055, 0.02));
-    void rig.go({ eye: () => paper().add(at(0.1, 0.12, 0.5)), at: paper, fov: 27, blur: 0.008, back: 0.6, hand: 0.5 }, 2.6).catch(() => {});
+    // Close to the first bill, which Muezza inspects, and further away for the others, so that all four can be compared.
+    const from = (x: number, y: number, z: number) => receipt.slot.clone().add(at(x, y, z));
+    void rig.go({ eye: from(-0.23, 0.18, 0.43), at: from(0.06, 0.1, 0), fov: 47, blur: 0.008, back: 0, crop: 0.25, hand: 0.5 }, 2.6).catch(() => {});
     const walk = quiet(c.go({ x: 0.42, z: -1.12 }, -2.6));
     receipt.out = Math.min(receipt.out, 0.002);
     await t.wait(1.6);
-    guest.look(paper);
+    guest.look(from(0, 0.055, 0.02));
     for (let i = 0; i < BILLS.length; i++) {
       w.play("print", receipt.slot);
-      const from = receipt.out;
+      const { out } = receipt;
       await t.move(1.5, (v) => {
-        receipt.out = mix(from, (i + 1) * BILL, v);
+        receipt.out = mix(out, (i + 1) * BILL, v);
         screens.bills(i + v);
       }, (v) => v);
       if (i === 0) {
         await t.wait(1.3);
-        void rig.go({ eye: receipt.slot.clone().add(at(0.02, 0.36, 1.02)), at: receipt.slot.clone().add(at(-0.13, 0.2, 0)), fov: 28, blur: 0.008, back: 0.6, hand: 0.5 }, 2.4).catch(() => {});
+        void rig.go({ eye: from(0.04, 0.36, 1.02), at: from(-0.07, 0.2, 0), fov: 28, blur: 0.008, back: 0.6, crop: -0.2, hand: 0.5 }, 2.4).catch(() => {});
         await t.wait(0.7);
       } else await t.wait(1.1);
     }
@@ -642,12 +799,13 @@ const EVENING = { pendant: 0.8, stand: 0.9, desk: 0.5, sign: 0.8, screens: 0.7 }
 
 /** Goes to a picture on the front wall and reads it: where the visitor stands, where the picture hangs, and the camera. */
 const readWall =
-  (spot: Spot, picture: Vector3, shot: Shot, hour: number, first?: Shot): Act =>
+  (spot: Spot, picture: Vector3, shot: Shot, hour: number, first?: Shot, cat: Prowling = "sleep"): Act =>
   async (t, w) => {
     const c = new Cast(t, w);
     const { rig, guest } = w;
     w.toMood({ hour, ...EVENING });
     w.hostDoes("work");
+    w.catDoes(cat);
     void rig.go(first ?? shot, 2.8).catch(() => {});
     await c.ready();
     await c.go(spot, Math.atan2(picture.x - spot.x, picture.z - spot.z));
@@ -658,16 +816,17 @@ const readWall =
 
 const clients: Act[] = [
   readWall({ x: 1.32, z: 1.8 }, at(2.2, 1.7, 2.46), { eye: at(1.78, 1.58, 0.3), at: at(1.98, 1.63, 2.48), fov: 35, blur: 0.012, back: 0.85 }, 0.86, {
-    eye: at(0.2, 1.52, -1.3),
-    at: at(1.02, 1.36, 2.4),
-    fov: 42,
+    // Muezza sleeps on the bench under them.
+    eye: at(-0.45, 1, 0.7),
+    at: at(0.5, 0.9, 2.4),
+    fov: 46,
     blur: 0.012,
-    back: 0.6,
-    crop: 0.4,
+    back: 0.5,
+    crop: 0.3,
   }),
   readWall({ x: 0.45, z: 1.7 }, at(1.24, 1.84, 2.46), { eye: at(0.35, 1.62, 0.3), at: at(1.06, 1.76, 2.48), fov: 32, blur: 0.012, back: 0.85 }, 0.86),
   readWall({ x: -0.55, z: 1.72 }, at(0.2, 1.84, 2.46), { eye: at(-0.7, 1.62, 0.3), at: at(0.04, 1.76, 2.48), fov: 32, blur: 0.012, back: 0.85 }, 0.87),
-  readWall({ x: -0.62, z: 1.62 }, at(0.3, 1.26, 2.46), { eye: at(0, 1.42, -0.4), at: at(0.18, 1.3, 2.48), fov: 34, blur: 0.012, back: 0.85 }, 0.88),
+  readWall({ x: -0.62, z: 1.62 }, at(0.3, 1.26, 2.46), { eye: at(0, 1.42, -0.4), at: at(0.18, 1.2, 2.48), fov: 36, blur: 0.012, back: 0.85 }, 0.88, undefined, "wake"),
 ];
 
 /** Where the two of them meet at the end. */
@@ -678,10 +837,11 @@ const contact: Act[] = [
     const c = new Cast(t, w);
     const { rig, guest, host } = w;
     w.toMood({ hour: 0.96, pendant: 0.9, stand: 1, desk: 0.8, sign: 1, screens: 0.8 });
-    void rig.go({ eye: at(1.06, 1.42, 2.25), at: at(-0.42, 1.12, 0.42), fov: 34, blur: 0.02, back: 0.6 }, 3).catch(() => {});
+    void rig.go({ eye: at(1.06, 1.42, 2.25), at: at(-0.42, 0.88, 0.42), fov: 47, blur: 0.02, back: 0.6 }, 3).catch(() => {});
     await c.ready();
     const way = Math.atan2(MEET.host.x - MEET.guest.x, MEET.host.z - MEET.guest.z);
     w.hostDoes("scene");
+    w.catDoes("together");
     const walk = quiet(guest.walk(w.floor.way({ x: guest.x, z: guest.z }, MEET.guest), way, 1.05));
     host.look(eyesOf(w, "guest"));
     guest.look(eyesOf(w, "host"));

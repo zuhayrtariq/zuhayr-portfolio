@@ -6,7 +6,7 @@ import type { Lighting } from "./lighting";
 import { ease, mix } from "./numbers";
 import { pictureOf } from "./paper";
 import { fit, grain, INK, lines, round, sheet, write, type Fonts, type Pen } from "./pen";
-import { SHADOWS } from "./people";
+import { SHADOWS } from "./layers";
 import { cubeUniform, surfaceMaterial } from "./surface";
 import type { RoomAbout } from "./types";
 

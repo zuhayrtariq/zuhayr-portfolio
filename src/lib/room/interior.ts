@@ -26,7 +26,7 @@ import { air } from "./air";
 import { common } from "./glsl";
 import type { Cube, Lighting } from "./lighting";
 import { outside } from "./outside";
-import { SHADOWS } from "./people";
+import { SHADOWS } from "./layers";
 import { cubeUniform, glassMaterial, paint, surfaceMaterial } from "./surface";
 import type { RoomPack, Triple } from "./types";
 

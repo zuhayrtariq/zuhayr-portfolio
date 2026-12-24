@@ -8,15 +8,15 @@ import { chromium } from "playwright-core";
 import sharp from "sharp";
 import { siteFonts } from "../fonts.mjs";
 
-/** The scene for each picture, and after how many seconds it is taken. */
+/** The scene for each picture, after how many seconds it is taken, and from where if not from the scene's own camera. */
 const SCENES = {
-  welcome: ["welcome", 0, 4.6],
-  work: ["work", 0, 13],
-  why: ["why", 0, 10],
-  cv: ["cv", 4, 15],
-  claude: ["claude", 1, 9],
-  clients: ["clients", 0, 5.6],
-  contact: ["contact", 0, 11],
+  welcome: { scene: ["welcome", 3, 25], look: { eye: [0.3, 1.16, 0.95], at: [-0.04, 1, -0.85], fov: 37 } },
+  work: { scene: ["work", 0, 13] },
+  why: { scene: ["why", 0, 10] },
+  cv: { scene: ["cv", 5, 26] },
+  claude: { scene: ["claude", 3, 15.5], look: { eye: [-0.1, 1.15, -0.94], at: [-0.22, 0.99, -1.96], fov: 28 } },
+  clients: { scene: ["clients", 0, 3.4] },
+  contact: { scene: ["contact", 0, 15] },
 };
 const parts = process.argv.slice(2);
 const wants = (part) => !parts.length || parts.includes(part);
@@ -74,10 +74,11 @@ if (wants("still")) {
   await said("still");
 }
 
-for (const [name, scene] of Object.entries(SCENES)) {
+for (const [name, { scene, look }] of Object.entries(SCENES)) {
   if (!wants(name)) continue;
   await start();
   await page.evaluate((scene) => window.scene(...scene), scene);
+  if (look) await page.evaluate((look) => window.look(look), look);
   await sharp(await picture(1200, 800, 1.5)).removeAlpha().resize(1200, 800, { kernel: "lanczos3" }).webp({ quality: 80, effort: 6 }).toFile(`public/room/${name}.webp`);
   await said(name);
 }
@@ -86,6 +87,7 @@ if (wants("evening")) {
   await start();
   // For the home page. There is a card over the lower left of it.
   await page.evaluate(() => window.stand({ hour: 0.4, pendant: 0.35, stand: 0.85, desk: 0.7, sign: 0.85, screens: 0.8 }, { x: -1.75, z: -0.35, looks: [-0.55, 1.35, -1] }));
+  await page.evaluate(() => window.seat({ perch: "table", x: 1.42, z: 0.84, ground: 0.76, looks: [2.4, 1.5, 2.2] }));
   await page.evaluate(() => window.look({ eye: [2.4, 1.6, 2.2], at: [-1.42, 0.92, -0.72], fov: 43.5, haze: 0.5 }));
   await sharp(await picture(2000, 1100, 1.25)).removeAlpha().resize(2000, 1100, { kernel: "lanczos3" }).webp({ quality: 80, effort: 6 }).toFile("public/room/evening.webp");
   await said("evening");
@@ -93,7 +95,8 @@ if (wants("evening")) {
 
 if (wants("preview")) {
   await start();
-  await page.evaluate(() => window.scene("welcome", 0, 4.7));
+  await page.evaluate(() => window.scene("welcome", 0, 3.5));
+  await page.evaluate(() => window.seat({ perch: "bench", x: 0.1, z: 2.24, ground: 0.46, looks: [8.4, 4.4, 9.6] }));
   await page.evaluate(() => window.look({ eye: [8.4, 5.4, 9.6], at: [0, 0.95, 0], fov: 27 }));
   const room = (await sharp(await picture(1200, 800, 1.5, "#f4a0b7")).png().toBuffer()).toString("base64");
   await page.evaluate(async (room) => {

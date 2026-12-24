@@ -78,6 +78,10 @@ export const tourFor = (audience: Audience): Stop[] => [
         title: "What I do best",
         text: "I take your product from research to launch: the screens, the API, the database, payments, sign-in and hosting. You deal with one person, who is responsible for all of it.",
       },
+      {
+        title: "This is Muezza",
+        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you look around by yourself, press her name to stroke her.",
+      },
     ],
   },
   {
@@ -168,6 +172,7 @@ export const THINGS = {
   table: { name: "My CV", stop: "cv", title: "", text: "" },
   frames: { name: "What clients say", stop: "clients", title: "", text: "" },
   chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. If you want to know something about my work, ask me here." },
+  cat: { name: "Muezza", title: "Muezza", text: "This is my Persian cat, modelled on photos of her. She walks around the room as she likes, and she stays when somebody strokes her." },
   desk: { name: "My desk", title: "My desk", text: "I work on a Mac mini with two monitors, and on three laptops. One of them travels with me." },
   receipt: { name: "The AI bill", stop: "claude", title: "", text: "" },
   window: { name: "Window", title: "The view", text: "The hills and the mosque are the Margalla Hills and the Faisal Mosque in Islamabad, the city I live in. Change the time of day below to see the light move through the room." },

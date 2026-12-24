@@ -3,30 +3,41 @@ import type { ThingId } from "@/constants/tour";
 import type { Cast } from "./acts";
 import type { Take } from "./clock";
 import type { Wall } from "./interior";
+import { wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal } from "./person";
+import { besideHer } from "./prowl";
 import type { World } from "./world";
 
 const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const box = (low: Vector3, high: Vector3) => new Box3(low, high);
 
+/** Something about a thing that stays as it is, or that has to be asked for because the thing moves. */
+type Now<T extends object> = T | ((w: World) => T);
+export const now = <T extends object>(value: Now<T>, w: World): T => (typeof value === "function" ? value(w) : value);
+
+type View = [yaw: number, pitch: number, far: number];
+
 /** Something in the room that has a name and can be pressed. */
 export interface Thing {
   /** Where its name hangs. */
-  mark: Vector3 | ((w: World) => Vector3);
+  mark: Now<Vector3>;
   /** What can be pressed. */
-  box: Box3;
+  box: Now<Box3>;
   /** The wall that it hangs on. It cannot be seen while that wall is hidden. */
   wall?: Wall;
   /** Where the visitor stands to look at it, and what they look at. */
-  spot: Spot;
-  look: Vector3;
+  spot: Now<Spot>;
+  look: Now<Vector3>;
   /** Where the camera goes: around it, above it, and how far away. */
-  view: [yaw: number, pitch: number, far: number];
+  view: Now<View>;
 }
 
 const HALF = Math.PI / 2;
 const DESK = at(-0.62, 1.05, -2.1);
+
+/** From where one sees Muezza and whoever strokes her, for each of her places. On the floor the camera comes from beside them. */
+const HER: Record<string, View> = { window: [2.15, 0.28, 2.6], music: [-2.3, 0.3, 2.6], desk: [1.2, 0.3, 2.8], bench: [2.5, 0.22, 3], table: [0.6, 0.36, 3.2], lap: [0.75, 0.24, 3] };
 
 export const PLACES: Record<ThingId, Thing> = {
   laptop: { mark: at(-2, 0.86, 0.33), box: box(at(-2.2, 0.42, 0.08), at(-1.72, 0.76, 0.6)), spot: { x: -1.55, z: 0.2 }, look: at(-2, 0.6, 0.33), view: [0.9, 0.35, 4] },
@@ -44,6 +55,24 @@ export const PLACES: Record<ThingId, Thing> = {
   globe: { mark: at(2.86, 1.98, -0.06), box: box(at(2.7, 1.42, -0.24), at(3, 1.84, 0.1)), wall: "right", spot: { x: 2.2, z: -0.1 }, look: at(2.86, 1.62, -0.08), view: [-1.05, 0.2, 3.2] },
   clock: { mark: at(1.86, 2.52, -2.42), box: box(at(2.02, 2.32, -2.52), at(2.38, 2.68, -2.4)), wall: "back", spot: { x: 1.92, z: -1.36 }, look: at(2.2, 2.5, -2.46), view: [0.2, 0.05, 3.2] },
   sign: { mark: at(-0.62, 2.72, -2.42), box: box(at(-1.5, 2, -2.52), at(0.3, 2.68, -2.36)), wall: "back", spot: { x: 0.3, z: -0.4 }, look: at(-0.62, 2.3, -2.46), view: [0.08, 0.08, 4.4] },
+  cat: {
+    mark: ({ cat }) => cat.eyesAt().add(at(0, 0.2, 0)),
+    box: ({ cat: { x, z, ground } }) => box(at(x - 0.24, ground, z - 0.24), at(x + 0.24, ground + 0.4, z + 0.24)),
+    spot: besideHer,
+    look: ({ cat }) => cat.eyesAt(),
+    view: (w) => {
+      const { perch, rig, cat } = w;
+      if (perch) return HER[perch];
+      // From beside the two of them, where no furniture hides them.
+      const person = besideHer(w);
+      const way = Math.atan2(person.x - cat.x, person.z - cat.z);
+      const both = [at(cat.x, 0.2, cat.z), at(cat.x, 0.45, cat.z), at(person.x, 0.75, person.z)];
+      const free = (yaw: number) => !both.some((place) => w.hidden(place, { yaw, pitch: 0.24, far: 3 }));
+      const far = (yaw: number) => Math.abs(wrap(rig.heading - yaw));
+      const sides = [1.2, -1.2, 0.7, -0.7, 1.8, -1.8].map((turn) => way + turn).sort((a, b) => far(a) - far(b));
+      return [sides.find(free) ?? sides[0], 0.24, 3];
+    },
+  },
   lamp: { mark: at(0.93, 1.92, -2.1), box: box(at(0.68, 1.1, -2.36), at(1.18, 1.82, -1.84)), spot: { x: 0.98, z: -1.5 }, look: at(0.93, 1.4, -2.1), view: [0.5, 0.26, 3.6] },
 };
 
@@ -53,11 +82,12 @@ const ray = new Ray();
 const hit = new Vector3();
 
 /** The first thing that a line of sight meets, and how far away it is. */
-export const pressed = (from: Vector3, way: Vector3, hidden: (wall: Wall) => boolean): { id: ThingId; far: number } | null => {
+export const pressed = (from: Vector3, way: Vector3, w: World, hidden: (wall: Wall) => boolean): { id: ThingId; far: number } | null => {
   ray.set(from, way);
   let best: { id: ThingId; far: number } | null = null;
   for (const id of THING_IDS) {
-    const { box: own, wall } = PLACES[id];
+    const { box: whole, wall } = PLACES[id];
+    const own = now(whole, w);
     if ((wall && hidden(wall)) || !ray.intersectBox(own, hit)) continue;
     // A small thing that stands in front of a large one, or on it, comes first.
     const size = own.min.distanceTo(own.max);
@@ -65,6 +95,16 @@ export const pressed = (from: Vector3, way: Vector3, hidden: (wall: Wall) => boo
     if (!best || far < best.far) best = { id, far };
   }
   return best;
+};
+
+/** What has to happen before the visitor can go to something. */
+export const BEFORE: Partial<Record<ThingId, (t: Take, w: World) => Promise<void>>> = {
+  // She stops when she sees that somebody wants to come to her.
+  cat: async (t, w) => {
+    w.catDoes("wait");
+    await t.wait(0.1);
+    await t.until(() => !w.cat.busy);
+  },
 };
 
 /** What happens in the room when the visitor has come to something. The first time they only look at some of them. */
@@ -103,6 +143,7 @@ export const USE: Partial<Record<ThingId, (t: Take, w: World, c: Cast, again: bo
     guest.release("R");
     guest.relax("R");
   },
+  cat: (_, __, c) => c.pet(6.5, false),
   lamp: async (t, w) => {
     const { guest } = w;
     guest.grip("R", 0.75, 0.6);

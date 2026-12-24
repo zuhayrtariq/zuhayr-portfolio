@@ -22,34 +22,9 @@ import {
   type WebGLRenderer,
   type Scene,
 } from "three";
-import { common } from "./glsl";
+import { common, keyLight } from "./glsl";
+import { PAPER_SHADOWS } from "./layers";
 import type { Lighting } from "./lighting";
-
-/** The layer of what throws a shadow in the light of the lamp over the paper. */
-export const PAPER_SHADOWS = 5;
-
-/** How the lamp over the table lights paper, and what stands on it. People use the same lines. */
-export const keyLight = /* glsl */ `
-  uniform vec3 uKeyWay;
-  uniform vec3 uKey;
-  uniform highp sampler2DShadow uKeyShade;
-  uniform mat4 uKeyMatrix;
-  uniform float uKeyTexel;
-  float keyReaches(vec3 p, vec3 n) {
-    vec4 s = uKeyMatrix * vec4(p + n * 0.0006, 1.0);
-    vec3 at = s.xyz * 0.5 + 0.5;
-    if (any(lessThan(at.xy, vec2(0.0))) || any(greaterThan(at.xy, vec2(1.0)))) return 1.0;
-    at.z -= 0.0009;
-    float turn = dapple(gl_FragCoord.xy) * 6.2831853;
-    float light = 0.0;
-    for (int i = 0; i < 10; i++) {
-      float a = float(i) * 2.399963 + turn;
-      vec2 o = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 10.0) * uKeyTexel * 4.2;
-      light += texture(uKeyShade, vec3(at.xy + o, at.z));
-    }
-    return light / 10.0;
-  }
-`;
 
 /** One strong lamp near the camera, with sharp shadows on a small stage. */
 export class KeyLight {

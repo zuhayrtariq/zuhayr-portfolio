@@ -99,7 +99,7 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
   const last = stop === stops.length - 1 && beat === stops[stop].beats.length - 1;
 
   /** What pressing a thing a second time does. */
-  const again = card && { player: on ? "Play the next piece" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe" }[card as string];
+  const again = card && { player: on ? "Play the next piece" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", cat: "Stroke Muezza" }[card as string];
 
   return (
     <div ref={root} className={styles.inside} data-pointed={free && pointed ? "" : undefined} data-free={free ? "" : undefined}>
