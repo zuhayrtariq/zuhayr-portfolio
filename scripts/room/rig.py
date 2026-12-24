@@ -195,10 +195,9 @@ def main(which, path):
             for key in ("shut", "smile", "open"):
                 more[key] = (np.concatenate([i["mesh"].values.get(key, np.zeros_like(i["mesh"].places)) for i in items]), "u8", -0.02, 0.02)
             more["part"] = (np.concatenate([np.full(len(i["mesh"].places), FACE[i["name"]]) for i in items]), "u8")
-            # The skin and the eyes have a colour of their own at every point, and the skin says where stubble grows.
+            # The skin and the eyes have a colour of their own at every point.
             plain = lambda i: np.tile(heads.rgb(people.PALETTE[which][i["color"]]), (len(i["mesh"].places), 1))
             more["dye"] = (np.concatenate([i["mesh"].values.get("dye", plain(i)) for i in items]), "u8", 0, 1)
-            more["mark"] = (np.concatenate([i["mesh"].values.get("mark", np.zeros(len(i["mesh"].places))) for i in items]), "u8", 0, 1)
         if kind == "hair":
             more["flow"] = (np.concatenate([i["mesh"].values["flow"] for i in items]), "u8", -1, 1)
             more["strand"] = (np.concatenate([i["mesh"].values["strand"] for i in items]), "u16", -0.03, 1.0)

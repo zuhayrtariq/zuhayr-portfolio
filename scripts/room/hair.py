@@ -44,7 +44,7 @@ def grows(place):
 #: The host's hair is parted a little to his right of the middle, and falls to both sides from there.
 PART = -0.008
 #: How long one wave of his hair is.
-WAVE = 0.082
+WAVE = 0.064
 #: Where his hair is thickest it has its own middle, a little above and behind the middle of the skull.
 MOP = MIDDLE + np.array([0, 0.004, -0.004])
 
@@ -61,8 +61,8 @@ def brow_of_hair(x):
 
 def ends(x, z):
     """The height at which the hair ends: over the ear lobes at the sides, lower at the back of the neck, and above the brows in front, where it comes down only beside the eyes."""
-    behind = 1.446 + 0.044 * step(-0.075, -0.005, z)
-    before = 1.576 - 0.05 * step(0.046, 0.084, np.abs(x))
+    behind = 1.448 + 0.044 * step(-0.075, -0.005, z)
+    before = 1.588 - 0.042 * step(0.046, 0.084, np.abs(x))
     return behind + (before - behind) * step(0.03, 0.055, z)
 
 
@@ -85,7 +85,7 @@ def lies(foot, side, chance):
     return way / (np.linalg.norm(way) + 1e-9), out
 
 
-def wave(root, long, thick, swing, turns, phase, lift=0.0, hook=0.012, chance=(0, 0, 0), steps=18):
+def wave(root, long, thick, swing, turns, phase, lift=0.0, hook=0.012, chance=(0, 0, 0), steps=18, deep=0.75):
     """One lock of wavy hair. It leaves the scalp at `root`, comes up to the surface of the hair, and lies the way the hair lies, swinging from side to side `turns` times. Its end stands off by `hook`.
 
     Comes back as the places along it, how thick it is at each, and the direction across it at each, in which it is widest."""
@@ -102,7 +102,7 @@ def wave(root, long, thick, swing, turns, phase, lift=0.0, hook=0.012, chance=(0
         across = np.cross(way, out)
         angle = phase + turns * math.tau * t**1.1
         reach = swing * min(1.0, t * 3) * (0.75 + 0.5 * t)
-        places.append(foot + out * tall + across * math.cos(angle) * reach + out * math.sin(angle) * reach * 0.4)
+        places.append(foot + out * tall + across * math.cos(angle) * reach + out * math.sin(angle) * reach * deep)
         radii.append(thick * (0.6 + 0.4 * float(step(0.0, 0.3, t))) * (1 - 0.7 * float(step(0.5, 1.0, t)) ** 1.5))
         foot = on_scalp(foot + way * long / steps / (1 + tall / 0.11) - MIDDLE)
     return carried(np.array(places), radii, away(on_scalp(np.asarray(root, float) - MIDDLE)))
@@ -186,7 +186,7 @@ def host_locks():
     """Loose, tousled waves: parted on top, they fall to both sides, cover the tops of the ears and reach the nape. Thin ones stand off them, and curls fall on the forehead."""
     chance = np.random.default_rng(11)
     locks = []
-    for root in scattered(200):
+    for root in scattered(165):
         uy = (root[1] - MIDDLE[1]) / SKULL[1]
         top = float(step(0.25, 0.8, uy))
         # Hair that grows low on the head is cut shorter, so that it ends with the rest.
@@ -196,12 +196,12 @@ def host_locks():
         # Locks that lie side by side wave together: where each is in its wave depends on how far it has come from the parting.
         far = MIDDLE[1] + SKULL[1] - root[1] + 0.35 * abs(root[0] - PART)
         side = 1.0 if root[0] > PART else -1.0
-        locks.append(wave(root, long, 0.012 * chance.uniform(0.8, 1.18), 0.0095 * chance.uniform(0.75, 1.25), side * long / WAVE, math.tau * far / WAVE + chance.normal(0, 0.45), lift=chance.uniform(-0.003, 0.003), hook=chance.uniform(0.004, 0.012), chance=chance.normal(0, 0.12, 3)))
+        locks.append(wave(root, long, 0.0148 * chance.uniform(0.8, 1.18), 0.0118 * chance.uniform(0.75, 1.25), side * long / WAVE, math.tau * far / WAVE + chance.normal(0, 0.9), lift=chance.uniform(-0.004, 0.006), hook=chance.uniform(0.004, 0.014), chance=chance.normal(0, 0.12, 3)))
     for root in scattered(36, 1.7):
         long = min(0.085, 0.03 + 1.25 * (root[1] - ends(root[0], root[2]))) * chance.uniform(0.8, 1.2)
         if long < 0.05 or root[1] < MIDDLE[1] - 0.02:
             continue
-        locks.append(wave(root, long, 0.0055 * chance.uniform(0.8, 1.25), 0.011 * chance.uniform(0.7, 1.3), chance.uniform(1.2, 1.9) * chance.choice([-1, 1]), chance.uniform(0, math.tau), lift=chance.uniform(0.001, 0.007), hook=chance.uniform(0.005, 0.014), chance=chance.normal(0, 0.3, 3)))
+        locks.append(wave(root, long, 0.0075 * chance.uniform(0.8, 1.25), 0.011 * chance.uniform(0.7, 1.3), chance.uniform(1.2, 1.9) * chance.choice([-1, 1]), chance.uniform(0, math.tau), deep=0.4, lift=chance.uniform(0.001, 0.007), hook=chance.uniform(0.005, 0.014), chance=chance.normal(0, 0.3, 3)))
     # Along the forehead grows a row of locks that go to the side like a curtain, and hide where the hair begins.
     for x in np.linspace(-0.074, 0.074, 12):
         y = float(brow_of_hair(x)) + 0.005
@@ -211,7 +211,7 @@ def host_locks():
     # A few stand up from the top of his head.
     for root in scattered(70, 0.6):
         if root[1] > MIDDLE[1] + 0.07:
-            locks.append(wave(root, chance.uniform(0.06, 0.09), 0.006 * chance.uniform(0.8, 1.25), 0.012 * chance.uniform(0.7, 1.3), chance.uniform(1.2, 1.8) * chance.choice([-1, 1]), chance.uniform(0, math.tau), lift=chance.uniform(0.002, 0.008), hook=chance.uniform(0.005, 0.013), chance=chance.normal(0, 0.3, 3)))
+            locks.append(wave(root, chance.uniform(0.06, 0.09), 0.0085 * chance.uniform(0.8, 1.25), 0.012 * chance.uniform(0.7, 1.3), chance.uniform(1.2, 1.8) * chance.choice([-1, 1]), chance.uniform(0, math.tau), deep=0.35, lift=chance.uniform(0.0, 0.005), hook=chance.uniform(0.005, 0.013), chance=chance.normal(0, 0.3, 3)))
     # The curl that falls on his forehead, on his right, and smaller ones that hang over it beside that one and at both temples.
     locks.append(through([(-0.012, 1.628, 0.094), (-0.018, 1.645, 0.112), (-0.032, 1.632, 0.121), (-0.043, 1.608, 0.117), (-0.041, 1.59, 0.112), (-0.031, 1.583, 0.112), (-0.024, 1.589, 0.114)], 0.0098, flat=(0.5, 0.2, 0.84)))
     locks.append(through([(0.008, 1.624, 0.096), (0.013, 1.639, 0.112), (0.024, 1.629, 0.12), (0.031, 1.609, 0.117), (0.029, 1.596, 0.113), (0.022, 1.593, 0.113)], 0.0082, flat=(-0.4, 0.2, 0.9)))
@@ -230,7 +230,7 @@ def hairline(p):
     return np.minimum(np.minimum(front, burn), back)
 
 
-def mop(p, less=0.003):
+def mop(p, less=0.006):
     """The body of the host's hair, under its locks: it keeps the scalp from showing between them."""
     x, y, z = (p[i] - MOP[i] for i in range(3))
     far = np.sqrt((x / SKULL[0]) ** 2 + (y / SKULL[1]) ** 2 + (z / SKULL[2]) ** 2) + 1e-6
@@ -248,7 +248,9 @@ def mop(p, less=0.003):
 
 def host_hair(p, locks):
     """The field of the host's hair: the locks on the body of the hair."""
-    return melt(tresses(p, locks, 0.006, room=0.016), mop(p), 0.012)
+    d = melt(tresses(p, locks, 0.0035, room=0.016), mop(p), 0.006)
+    # No curl comes out of the cheek in front of the ear.
+    return carve(d, np.maximum(p[1] - 1.49 - 0.6 * (p[2] - 0.004), 0.004 - p[2]), 0.008)
 
 
 def runs(mesh, locks, plain=(0.0, -1.0, 0.0)):

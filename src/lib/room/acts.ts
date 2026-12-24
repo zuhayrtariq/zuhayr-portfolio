@@ -558,7 +558,7 @@ const welcome: Act[] = [
     await c.go({ x: lap.x + 0.6, z: lap.z + 0.2 }, Math.atan2(-0.6, -0.2));
     guest.face.smile.goal = 1;
     host.face.smile.goal = 1;
-    host.face.brow.goal = 0.6;
+    host.face.brow.goal = 1;
     t.last(() => (host.face.brow.goal = 0));
     await c.pet(5);
   },

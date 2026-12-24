@@ -14,7 +14,7 @@ export interface PeopleAbout {
 
 /** What a part of a person is made of: how rough it is, how much it scatters light like skin, and how much it shines like cloth. */
 const STUFF: Record<string, [rough: number, skin: number, cloth: number]> = {
-  skin: [0.52, 1, 0],
+  skin: [0.78, 1, 0],
   hair: [0.6, 0, 0.3],
   knit: [0.95, 0, 1],
   under: [0.95, 0, 0.8],
@@ -62,10 +62,8 @@ const vertex = /* glsl */ `
     attribute vec3 smile;
     attribute vec3 wide;
     attribute float part;
-    attribute float mark;
     uniform vec4 uFace;
     uniform vec2 uLook;
-    varying float vMark;
   #endif
   #ifdef HAIR
     attribute vec3 flow;
@@ -83,9 +81,9 @@ const vertex = /* glsl */ `
       if (part > 0.5 && part < 2.5) place.y += uFace.w * (0.006 - 0.0045 * smoothstep(0.012, 0.05, abs(position.x)));
       // The eyes turn to what they look at. The edge of each ball stays where it is, so that no gap opens beside it, and so does the light it mirrors.
       if (part < 0.5 && tint.b < 0.98) {
-        vec3 eye = vec3(sign(position.x) * 0.0408, 1.531, 0.0694);
+        vec3 eye = vec3(sign(position.x) * 0.039, 1.528, 0.0625);
         vec3 q = position - eye;
-        vec2 turn = uLook * smoothstep(0.0025, 0.0145, q.z);
+        vec2 turn = uLook * smoothstep(0.0035, 0.0195, q.z);
         vec2 c = cos(turn), s = sin(turn);
         q.yz = vec2(c.y * q.y - s.y * q.z, s.y * q.y + c.y * q.z);
         q.xz = vec2(c.x * q.x + s.x * q.z, c.x * q.z - s.x * q.x);
@@ -102,9 +100,6 @@ const vertex = /* glsl */ `
     vPlace = world.xyz * vec3(1.0, uFlip, 1.0);
     vNormal = mat3(modelMatrix) * (vec4(away, 0.0) * m) * vec3(1.0, uFlip, 1.0);
     vRest = position;
-    #ifdef FACE
-      vMark = mark;
-    #endif
     #ifdef HAIR
       vStrand = strand;
       vFlow = mat3(modelMatrix) * (vec4(flow, 0.0) * m) * vec3(1.0, uFlip, 1.0);
@@ -130,10 +125,6 @@ const fragment = /* glsl */ `
   varying vec3 vStuff;
   varying float vShade;
   uniform float uFade;
-  #ifdef FACE
-    varying float vMark;
-    uniform vec3 uStubble;
-  #endif
   #ifdef HAIR
     varying vec3 vFlow;
     varying vec3 vStrand;
@@ -170,14 +161,6 @@ const fragment = /* glsl */ `
     }
   #endif
 
-  /** A short hair in most of the small cells of a grid. */
-  float bristles(vec3 p) {
-    vec3 cell = floor(p);
-    float h = lump(cell);
-    vec3 middle = 0.5 + (vec3(h, fract(h * 57.31), fract(h * 113.7)) - 0.5) * 0.5;
-    return smoothstep(0.44, 0.24, length(fract(p) - middle)) * step(0.15, h);
-  }
-
   void main() {
     if (uFade < 1.0 && dapple(gl_FragCoord.xy) > uFade) discard;
     vec3 n = normalize(vNormal);
@@ -186,31 +169,22 @@ const fragment = /* glsl */ `
     float skin = vStuff.y;
     float cloth = vStuff.z;
     vec3 base = vTint;
-    #ifdef FACE
-      if (vMark > 0.004) {
-        // Stubble: from far away a cool shadow in the skin, and from close by single hairs.
-        vec3 q = vRest * 1150.0;
-        float close = clamp(1.6 - length(fwidth(q)) * 1.1, 0.0, 1.0);
-        vec3 shadow = mix(base * 0.68, vec3(luma(base) * 0.62), 0.4);
-        base = mix(base, shadow, vMark * (1.0 - 0.4 * close));
-        base = mix(base, uStubble, vMark * 0.8 * bristles(q) * close);
-      }
-    #endif
     #ifdef HAIR
       // Single hairs: lines that keep their place across a lock and change slowly along it. Every lock is a little lighter or darker than the next.
-      // A triangle that lies between two locks has numbers from both, which run wild across it: it shows the middle shade instead.
+      // A triangle that lies between two locks has numbers from both, which run wild across it, and where a lock comes out of the head it is seen from its end: both show the middle shade instead.
       float wild = length(fwidth(vStrand.xy)) / max(length(fwidth(vRest)), 1e-6);
-      float calm = 1.0 - smoothstep(1.5, 2.6, wild);
+      float onward = length(fwidth(vStrand.z)) / max(length(fwidth(vRest)), 1e-6);
+      float calm = (1.0 - smoothstep(1.2, 1.8, wild)) * smoothstep(0.25, 0.6, onward);
       float fine = mix(0.5, grain(vec3(vStrand.xy * 1500.0, vStrand.z * 30.0)), clamp(1.8 - length(fwidth(vStrand.xy * 1500.0)), 0.0, 1.0) * calm);
       float lock_ = mix(0.5, grain(vec3(vStrand.xy * 420.0, vStrand.z * 12.0)), clamp(1.8 - length(fwidth(vStrand.xy * 420.0)), 0.0, 1.0) * calm);
       float streak = mix(0.5, grain(vec3(vStrand.xy * 150.0, vStrand.z * 5.0)), clamp(1.8 - length(fwidth(vStrand.xy * 150.0)), 0.0, 1.0) * calm);
       float tone = mix(0.5, lump(floor(vec3(vStrand.xy / ${CORNERS} + 0.5, 0.0))), calm);
-      base *= 0.42 + 0.4 * lock_ + 0.45 * (fine - 0.5) + 0.4 * streak + 0.3 * tone;
+      base *= 0.6 + 0.24 * lock_ + 0.24 * (fine - 0.5) + 0.12 * streak + 0.24 * tone;
       vec3 along = normalize(vFlow);
       vec3 flat_ = n;
       // Light falls on a hair from all around it, so it is shaded as if it were turned towards whoever looks.
       vec3 round_ = cross(cross(along, v), along);
-      n = normalize(mix(n, normalize(round_ + along * ((lock_ - 0.5) * 0.5 + (fine - 0.5) * 0.22)), 0.62));
+      n = normalize(mix(n, normalize(round_ + along * ((lock_ - 0.5) * 0.22 + (fine - 0.5) * 0.14)), 0.62));
     #endif
     // Creases are dark, but what bounces between them has their own colour.
     vec3 deep_ = vec3(vShade) / (vShade + (1.0 - vShade) * (1.0 - base * 0.75) + 1e-4);
@@ -239,10 +213,10 @@ const fragment = /* glsl */ `
       // Hair shines in bands that lie across it. One is narrow and pale, the other is wide, has the colour of the hair, and sits a little further along. Both wander from lock to lock.
       vec3 above = normalize(vec3(0.0, 0.9, 0.0) + v * 0.45);
       vec3 glow = aroundHere(vec3(0.0, 1.0, 0.0)) * smoothstep(-0.25, 0.45, dot(flat_, above));
-      vec3 sheen = glow * (band(along, flat_, v, above, -0.1 + (lock_ - 0.5) * 0.5, 50.0) * 0.1 * vec3(1.0, 0.94, 0.86) + band(along, flat_, v, above, 0.14 + (streak - 0.5) * 0.5 + (fine - 0.5) * 0.3, 12.0) * 0.42 * (base * 3.0 + vec3(0.1, 0.07, 0.05)));
-      if (uSun.r > 0.001) sheen += sun * (band(along, flat_, v, -uWay, -0.1 + (lock_ - 0.5) * 0.5, 50.0) * 0.14 + band(along, flat_, v, -uWay, 0.14 + (streak - 0.5) * 0.5, 12.0) * 0.36 * (base * 3.0 + vec3(0.1, 0.07, 0.05)));
+      vec3 sheen = glow * (band(along, flat_, v, above, -0.1 + (lock_ - 0.5) * 0.24, 50.0) * 0.1 * vec3(1.0, 0.94, 0.86) + band(along, flat_, v, above, 0.14 + (streak - 0.5) * 0.22 + (fine - 0.5) * 0.3, 12.0) * 0.28 * (base * 3.0 + vec3(0.04, 0.028, 0.02)));
+      if (uSun.r > 0.001) sheen += sun * (band(along, flat_, v, -uWay, -0.1 + (lock_ - 0.5) * 0.24, 50.0) * 0.14 + band(along, flat_, v, -uWay, 0.14 + (streak - 0.5) * 0.22, 12.0) * 0.36 * (base * 3.0 + vec3(0.04, 0.028, 0.02)));
       color += sheen * smoothstep(0.05, 0.5, vShade) * (0.5 + lock_);
-      color += shineOn(vPlace, flat_, v, base, 0.8, 0.0, light) * 0.6 * smoothstep(0.05, 0.5, vShade);
+      color += shineOn(vPlace, flat_, v, base, 0.8, 0.0, light) * 0.25 * smoothstep(0.05, 0.5, vShade);
     #else
       color += shineOn(vPlace, n, v, base, rough, 0.0, light) * mix(1.0, 0.35, cloth) * smoothstep(0.1, 0.6, vShade);
     #endif
@@ -289,7 +263,7 @@ export class PersonView {
   fade = 1;
   /** Whether they are inside the paper world, where its own lamp shines on them. */
   paper = 0;
-  private readonly own: { uBones: { value: Float32Array }; uFace: { value: number[] }; uLook: { value: number[] }; uCube: { value: Vector3[] }; uHeights: { value: Vector3 }; uFade: { value: number }; uPaper: { value: number }; uStubble: { value: Color } };
+  private readonly own: { uBones: { value: Float32Array }; uFace: { value: number[] }; uLook: { value: number[] }; uCube: { value: Vector3[] }; uHeights: { value: Vector3 }; uFade: { value: number }; uPaper: { value: number } };
   private readonly cube: Cube = new Float32Array(18);
 
   constructor(
@@ -307,7 +281,6 @@ export class PersonView {
       uHeights: { value: new Vector3(0.15, 0.9, 1.5) },
       uFade: { value: 1 },
       uPaper: { value: 0 },
-      uStubble: { value: new Color(pack.about.colours.hair).lerp(new Color(pack.about.colours.skin), 0.22) },
     };
     const uniforms = { ...lighting.uniforms, ...key.uniforms, ...this.own };
     const shadow = shadowMaterial(uniforms);
@@ -318,7 +291,7 @@ export class PersonView {
       geometry.setAttribute("weight", new BufferAttribute(pack.whole(`${name}/weight`), 4, true));
       geometry.setAttribute("shade", pack.attribute(`${name}/light`));
       colour(geometry, pack.whole(`${name}/color`), palette(pack.about), pack.has(`${name}/dye`) ? pack.numbers(`${name}/dye`) : undefined);
-      if (name === "face") for (const [to, from] of [["shut", "shut"], ["smile", "smile"], ["wide", "open"], ["part", "part"], ["mark", "mark"]]) geometry.setAttribute(to, pack.attribute(`face/${from}`));
+      if (name === "face") for (const [to, from] of [["shut", "shut"], ["smile", "smile"], ["wide", "open"], ["part", "part"]]) geometry.setAttribute(to, pack.attribute(`face/${from}`));
       if (name === "hair") for (const key of ["flow", "strand"]) geometry.setAttribute(key, pack.attribute(`hair/${key}`));
       const mesh = new Mesh(geometry, peopleMaterial(uniforms, name, taps));
       mesh.frustumCulled = false;

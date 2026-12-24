@@ -1,6 +1,6 @@
 """The heads of the two people: the shape of a face, its eyes, brows and mouth, the colours of its skin, and how it moves.
 
-A head here is about a fifth larger than a real one, as in an animated film, which lets a face be read from across the room. Everything is for somebody who looks along +z. Where one side is enough, it is the left one, where x is positive."""
+A head here is about a fifth larger than a real one, with large eyes and soft shapes, as in an animated film: a face can be read from across the room, and it looks friendly at rest. More detail than this makes it look stern. Everything is for somebody who looks along +z. Where one side is enough, it is the left one, where x is positive."""
 
 import math
 
@@ -9,13 +9,13 @@ import numpy as np
 from clay import *
 
 #: The middle of the left eyeball, its radius, and how thick an eyelid is.
-EYE = np.array([0.0408, 1.531, 0.0694])
-BALL = 0.0192
-LID = 0.0024
+EYE = np.array([0.039, 1.528, 0.0625])
+BALL = 0.026
+LID = 0.0022
 #: From where to where the opening of the left eye runs, measured from the middle of the eye towards the temple.
-INNER, OUTER = -0.0228, 0.0222
+INNER, OUTER = -0.0205, 0.0208
 #: Half the width of the mouth.
-CORNER = 0.033
+CORNER = 0.029
 #: The hinge of the jaw, in front of the ear.
 HINGE = np.array([0.0, 1.498, -0.008])
 
@@ -27,17 +27,15 @@ PLAIN = {
     "cheek": 1.0,  # how far the cheekbones stand out
     "nose": 1.0,  # how wide the nose is
     "lips": 1.0,  # how full the lips are
-    "lids": (0.0076, 0.0084),  # how far the upper and the lower lid stand from the middle of the eye
-    "corners": (-0.0018, 0.0024),  # how high the inner and the outer corner of the eye are
-    "hood": 1.0,  # how much the fold above the eye hangs over it
+    "lids": (0.011, 0.0102),  # how far the upper and the lower lid stand from the middle of the eye
+    "corners": (-0.001, 0.0012),  # how high the inner and the outer corner of the eye are
     "ridge": 1.0,  # how heavy the bone of the brow is
     "neck": 1.0,  # how thick the neck is
     "ears": 28.0,  # how far the ears stand off the head, in degrees
     "shade": 1.0,  # how strongly light and shade are painted on the skin
-    "iris": ("#33200f", "#7b5a2b", "#a97a3a"),  # the rim of the iris, its body, and the ring around the pupil
-    "brows": {"thick": 0.0058, "inner": 1.5485, "arch": 0.0052, "tail": 0.004, "long": 0.056},
+    "iris": ("#1d0f08", "#5f3c1d", "#8d6130"),  # the rim of the iris, its body, and the ring around the pupil
+    "brows": {"thick": 0.0056, "inner": 1.557, "arch": 0.0055, "tail": 0.0045, "long": 0.05},
     "lash": 0.0014,  # how thick the line of the lashes is
-    "beard": 0.0,  # how much stubble there is
 }
 
 
@@ -72,7 +70,7 @@ def lid_edges(u, look):
 def lip_line(x):
     """How high and how far forward the lips meet at a place across the mouth."""
     t = np.clip(np.abs(x) / CORNER, 0, 1.3)
-    return 1.4518 + 0.002 * t**2, 0.1105 - 0.0213 * t**1.9
+    return 1.4545 + 0.0056 * t**2, 0.1098 - 0.0165 * t**2
 
 
 def lip_fields(p, look):
@@ -88,11 +86,11 @@ def lip_fields(p, look):
             radii.append(r)
         return rope(q, places, radii)
 
-    return lip(0.0062, 0.76, 1.8, 1, 0.35), lip(0.0078, 0.8, 1.7, -1, 0.5)
+    return lip(0.0056, 0.72, 2.4, 1, 0.45), lip(0.0072, 0.74, 2.4, -1, 0.5)
 
 
 def nostril(q, look):
-    return ball(q, (0.0072 * look["nose"], 1.4826, 0.1172), (0.0042, 0.0036, 0.0062))
+    return ball(q, (0.0072 * look["nose"], 1.4848, 0.1165), (0.0036, 0.0026, 0.005))
 
 
 def ear(q, wide=1.0, off=28.0):
@@ -120,18 +118,18 @@ def ear(q, wide=1.0, off=28.0):
 
 #: The face and the jaw as half ovals stacked from the chin to the forehead: the height, half the width, how far forward it reaches, and how far back it is widest. Under the ear that is the corner of the jaw.
 MASK = [
-    [1.396, 0.03, 0.09, 0.06],
-    [1.406, 0.041, 0.1015, 0.045],
-    [1.418, 0.0525, 0.104, 0.02],
-    [1.432, 0.0635, 0.1045, -0.004],
-    [1.446, 0.07, 0.105, -0.008],
-    [1.462, 0.0735, 0.106, -0.01],
-    [1.485, 0.0765, 0.1075, -0.012],
-    [1.51, 0.0785, 0.1085, -0.012],
+    [1.401, 0.026, 0.084, 0.05],
+    [1.409, 0.042, 0.097, 0.034],
+    [1.42, 0.055, 0.103, 0.014],
+    [1.434, 0.0655, 0.1055, -0.002],
+    [1.448, 0.0725, 0.1065, -0.007],
+    [1.464, 0.077, 0.1072, -0.01],
+    [1.485, 0.0795, 0.1078, -0.012],
+    [1.51, 0.0805, 0.1085, -0.012],
     [1.54, 0.0802, 0.107, -0.01],
-    [1.572, 0.081, 0.1055, -0.008],
-    [1.59, 0.081, 0.1, -0.008],
-    [1.612, 0.079, 0.086, -0.008],
+    [1.572, 0.081, 0.103, -0.008],
+    [1.59, 0.08, 0.094, -0.008],
+    [1.612, 0.076, 0.076, -0.008],
 ]
 
 
@@ -146,7 +144,7 @@ def mask(p, look):
     d = tube(p[1], p[0], p[2], table, 2.25)
     # Behind where it is widest there is nothing: the jaw ends in an edge that runs up to the ear.
     back = PchipInterpolator(rows[:, 0], rows[:, 3])(np.clip(p[1], rows[0, 0], rows[-1, 0])).astype(np.float32)
-    return both(d, back - 0.014 - p[2], 0.012)
+    return both(d, back - 0.02 - p[2], 0.03)
 
 
 def head(p, look):
@@ -155,42 +153,36 @@ def head(p, look):
     q = sided(p)
     nose = look["nose"]
     # The skull, the face in front of it, and the chin.
-    d = melt(ball(p, (0, 1.572, -0.008), (0.0965, 0.112, 0.117)), mask(p, look), 0.02)
-    d = melt(d, ball(p, (0, 1.4125, 0.0855), (0.027 * look["chin"], 0.0165, 0.0188)), 0.012)
-    d = melt(d, ball(q, (0.057 * look["wide"], 1.508, 0.066), (0.02 * look["cheek"], 0.014, 0.02)), 0.025)
+    d = melt(ball(p, (0, 1.572, -0.008), (0.0965, 0.112, 0.117)), mask(p, look), 0.028)
+    d = melt(d, ball(p, (0, 1.4185, 0.083), (0.024 * look["chin"], 0.0165, 0.0185)), 0.025)
+    d = melt(d, ball(q, (0.05 * look["wide"], 1.492, 0.068), (0.026 * look["cheek"], 0.021, 0.024)), 0.035)
     # The neck.
     thick = look["neck"]
-    neck = bone(p, (0, 1.26, -0.026), (0, 1.455, -0.016), 0.0645 * thick, 0.0585 * thick)
-    neck = melt(neck, ball(p, (0, 1.368, 0.036 * thick), (0.0125, 0.016, 0.0125)), 0.03)
-    d = melt(d, neck, 0.018)
+    neck = bone(p, (0, 1.26, -0.026), (0, 1.455, -0.012), 0.0645 * thick, 0.0585 * thick)
+    d = melt(d, neck, 0.03)
     # Hollows for the eyes, and the bone of the brow over them.
-    d = carve(d, ball(q, (EYE[0], 1.533, 0.112), (0.0288, 0.02, 0.0265)), 0.018)
+    d = carve(d, ball(q, (EYE[0], 1.53, 0.112), (0.028, 0.0215, 0.024)), 0.022)
     ridge = look["ridge"]
-    d = melt(d, bone(q, (0.0, 1.5545, 0.1005), (0.056, 1.557, 0.0865), 0.0088 * ridge, 0.0075 * ridge), 0.02)
-    # The eyeball lies under its lids, the fold above it hangs over the upper one, and the lids part.
+    d = melt(d, bone(q, (0.0, 1.557, 0.098), (0.052, 1.559, 0.085), 0.0085 * ridge, 0.0075 * ridge), 0.026)
+    # The eyeball lies under its lids, and the lids part.
     middle = np.sqrt((q[0] - EYE[0]) ** 2 + (q[1] - EYE[1]) ** 2 + (q[2] - EYE[2]) ** 2)
-    d = melt(d, middle - (BALL + LID), 0.008)
-    hood = look["hood"]
-    top = EYE[1] + look["lids"][0]
-    d = melt(d, rope(q, [(EYE[0] - 0.019, top + 0.0068, 0.0945), (EYE[0], top + 0.0082, 0.093), (EYE[0] + 0.019, top + 0.0062, 0.083)], [0.0044 * hood, 0.005 * hood, 0.0042 * hood]), 0.007)
+    d = melt(d, middle - (BALL + LID), 0.007)
     upper, lower, beyond = lid_edges(q[0] - EYE[0], look)
     v = q[1] - EYE[1]
     opening = np.maximum(v - upper, lower - v) + beyond
     opening = np.maximum(opening, np.maximum((BALL - 0.003) - middle, EYE[2] - q[2]))
-    d = carve(d, opening, 0.0012)
-    # The nose: its bridge, its tip, its wings and what stands between the nostrils.
-    snout = bone(p, (0, 1.54, 0.0985), (0, 1.502, 0.1235), 0.0072, 0.0088)
-    snout = melt(snout, ball(p, (0, 1.4965, 0.1268), (0.0098, 0.009, 0.01)), 0.008)
-    snout = melt(snout, ball(q, (0.0122 * nose, 1.4905, 0.1135), (0.0072 * nose, 0.0072, 0.0096)), 0.006)
-    snout = melt(snout, bone(p, (0, 1.4855, 0.1225), (0, 1.482, 0.11), 0.0042), 0.005)
-    d = melt(d, snout, 0.012)
-    d = carve(d, nostril(q, look), 0.002)
-    # The lips, the groove above them, and the dip between the lower one and the chin.
-    d = carve(d, bone(p, (0, 1.4795, 0.1125), (0, 1.4645, 0.1152), 0.003), 0.005)
+    d = carve(d, opening, 0.0016)
+    # The nose: its bridge, its tip and its wings, all of them soft.
+    snout = bone(p, (0, 1.545, 0.0985), (0, 1.504, 0.1205), 0.0076, 0.0105)
+    snout = melt(snout, ball(p, (0, 1.4985, 0.1225), (0.0128, 0.0112, 0.0115)), 0.01)
+    snout = melt(snout, ball(q, (0.0118 * nose, 1.4942, 0.112), (0.0082 * nose, 0.0076, 0.0098)), 0.009)
+    d = melt(d, snout, 0.016)
+    d = carve(d, nostril(q, look), 0.004)
+    # The lips, and the dip between the lower one and the chin.
     up, down = lip_fields(p, look)
-    d = melt(d, melt(up, down, 0.0008), 0.004)
-    d = carve(d, ball(p, (0, 1.4335, 0.1125), (0.016, 0.0062, 0.0085)), 0.008)
-    return melt(d, ear(q, look["wide"], look["ears"]), 0.008)
+    d = melt(d, melt(up, down, 0.0015), 0.009)
+    d = carve(d, ball(p, (0, 1.4365, 0.1155), (0.016, 0.006, 0.0085)), 0.012)
+    return melt(d, ear(q, look["wide"], look["ears"]), 0.01)
 
 
 def in_front(field, x, y, low=0.02, high=0.18):
@@ -242,7 +234,7 @@ def eyeballs(look):
     look = {**PLAIN, **look}
     rim, body, inner = (rgb(c) for c in look["iris"])
     white, black, pink = rgb("#fbf5ee"), rgb("#0c0807"), rgb("#c98474")
-    iris, pupil = 0.0104, 0.004
+    iris, pupil = 0.0128, 0.0064
     # Rings around the line of sight, close together where the colour changes.
     radii = [0, pupil * 0.5, pupil * 0.94, pupil * 1.08, iris * 0.56, iris * 0.76, iris * 0.9, iris * 0.985, iris * 1.05, iris * 1.2]
     angles = [math.asin(r / BALL) for r in radii] + [math.radians(a) for a in (48, 56, 64, 72, 82)]
@@ -261,7 +253,7 @@ def eyeballs(look):
                     t = (far - pupil) / (iris - pupil)
                     colour = blend(inner, body, min(1, t / 0.55)) if t < 0.55 else blend(body, rim, ((t - 0.55) / 0.45) ** 1.6)
                     # Fibres run outwards from the pupil.
-                    colour = colour * (1 + 0.1 * math.sin(b * 17 + sign) * math.sin(b * 5.3 + 1.2)) * (1 - 0.35 * max(0.0, (0.12 - t) / 0.12))
+                    colour = colour * (1 + 0.05 * math.sin(b * 17 + sign) * math.sin(b * 5.3 + 1.2)) * (1 - 0.35 * max(0.0, (0.12 - t) / 0.12))
                 else:
                     # The white is a little darker towards its edge, and pink in the corner by the nose.
                     t = min(1, (far - iris) / (BALL * 0.75 - iris))
@@ -277,15 +269,15 @@ def eyeballs(look):
             for k in range(columns):
                 j = (k + 1) % columns
                 a, b, c, d = i * columns + k, i * columns + j, (i + 1) * columns + j, (i + 1) * columns + k
-                faces += [(a, b, c), (a, c, d)] if i else [(a, b, c)]
+                faces += [(a, b, c), (a, c, d)] if i else [(a, c, d)]
         mesh = Mesh(np.array(places, np.float32), np.array(faces, np.int32), np.array(normals, np.float32))
         mesh.faces = mesh.faces[:, ::-1].copy()
         mesh.values["dye"] = np.array(colours, np.float32)
         parts.append(mesh)
         # A small light in each eye, on the same side in both, as from a window.
-        spot = np.array([EYE[0] * sign - 0.0037, EYE[1] + 0.0041, 0.0])
-        spot[2] = EYE[2] + math.sqrt((BALL + 0.00015) ** 2 - 0.0037**2 - 0.0041**2)
-        ring = [spot] + [spot + np.array([math.cos(a) * 0.0019, math.sin(a) * 0.0021, 0]) for a in np.linspace(0, math.tau, 10, endpoint=False)]
+        spot = np.array([EYE[0] * sign - 0.0046, EYE[1] + 0.0052, 0.0])
+        spot[2] = EYE[2] + math.sqrt((BALL + 0.00015) ** 2 - 0.0046**2 - 0.0052**2)
+        ring = [spot] + [spot + np.array([math.cos(a) * 0.0029, math.sin(a) * 0.0031, 0]) for a in np.linspace(0, math.tau, 10, endpoint=False)]
         glint = Mesh(np.array(ring, np.float32), np.array([(0, 1 + k, 1 + (k + 1) % 10) for k in range(10)], np.int32), np.tile(np.array([0, 0, 1], np.float32), (11, 1)))
         glint.values["dye"] = np.tile(np.array([1, 1, 1], np.float32), (11, 1))
         parts.append(glint)
@@ -316,13 +308,13 @@ def brows(field, look):
     parts = []
     for sign in (1, -1):
         places, radii = [], []
-        for i in range(15):
-            t = i / 14
-            x = 0.0115 + t * shape["long"]
-            y = shape["inner"] + shape["arch"] * math.sin(min(1.0, t / 0.72) * math.pi / 2) ** 1.2 - shape["tail"] * max(0.0, (t - 0.72) / 0.28) ** 1.6
+        for i in range(25):
+            t = (i / 24) ** 1.5
+            x = 0.0135 + t * shape["long"]
+            y = shape["inner"] + shape["arch"] * math.sin(min(1.0, t / 0.72) * math.pi / 2) ** 1.2 - shape["tail"] * max(0.0, (t - 0.5) / 0.5) ** 1.6
             places.append([x * sign, y, in_front(field, x * sign, y) + 0.0003])
-            radii.append(shape["thick"] * 0.82 * (0.48 + 0.52 * math.sin(math.pi * min(1, t * 1.4 + 0.06)) ** 0.8) * (1 - 0.75 * t**2.4))
-        parts.append(ribbon(places, radii, 0.26, around=10))
+            radii.append(shape["thick"] * 0.82 * (0.04 + 0.96 * math.sqrt(1 - (1 - min(1, t / 0.12)) ** 2)) * (1 - 0.75 * t**2.4))
+        parts.append(ribbon(places, radii, 0.34, around=12))
     return parts
 
 
@@ -333,7 +325,7 @@ def mouth(field):
         x = t * CORNER * 0.94
         y, _ = lip_line(x)
         places.append([x, float(y), in_front(field, x, float(y)) + 0.0003])
-        radii.append(0.00085 * max(0.0, 1 - (abs(t) / 0.84) ** 2.2) + 0.00006)
+        radii.append(0.00095 * max(0.0, 1 - (abs(t) / 0.98) ** 1.5) + 0.00005)
     # No row of points lies on the line itself, so that each belongs clearly to the upper lip or to the lower one.
     mesh = ribbon(places, radii, 0.5, around=12, turn=0.5)
     mesh.values["below"] = np.sign(np.array(lip_line(mesh.places[:, 0])[0]) - mesh.places[:, 1])
@@ -341,30 +333,6 @@ def mouth(field):
 
 
 # ---------------------------------------------------------------- the colours of the skin
-
-
-def beard(places, look):
-    """How much stubble grows at each point, from 0 to 1: above the lip, on the chin, along the jaw and under it."""
-    look = {**PLAIN, **look}
-    count = len(places)
-    if not look["beard"]:
-        return np.zeros(count, np.float32)
-    p = (places[:, 0], places[:, 1], places[:, 2])
-    x, y, z = sided(p)
-    line, _ = lip_line(x)
-    wide = look["wide"]
-    above = step(line + 0.0042, line + 0.0075, y) * step(1.4865, 1.4775, y + 0.25 * x) * step(0.041, 0.031, x) * step(0.07, 0.085, z)
-    above = above * (1 - 0.3 * np.exp(-((x / 0.0035) ** 2)))
-    chin = np.exp(-((x / 0.034) ** 2 + ((y - 1.414) / 0.022) ** 2)) * step(0.045, 0.07, z) * step(line - 0.006, line - 0.0105, y) * 1.25
-    # Beside the corners of the mouth the two meet.
-    beside = np.exp(-(((x - 0.036) / 0.008) ** 2)) * step(1.474, 1.462, y) * step(1.412, 1.43, y) * step(0.06, 0.08, z) * 0.7
-    corner = (0.0535 * look["jaw"] * wide, 1.4405, 0.004)
-    edge = bone((x, y, z), (0.017 * look["chin"], 1.4105, 0.0775), corner, 0.0)
-    jaw = step(0.04, 0.016, edge) * step(1.482, 1.452, y - 0.2 * (z - 0.03))
-    side = step(0.03, 0.014, bone((x, y, z), corner, (0.0745 * wide, 1.515, 0.012), 0.0)) * step(1.53, 1.5, y) * 0.8
-    under = step(1.41, 1.398, y) * step(1.36, 1.385, y + 0.18 * z) * step(-0.02, 0.02, z) * 0.85
-    total = np.maximum.reduce([above, np.clip(chin, 0, 1), beside, jaw, side, under])
-    return np.clip(total * look["beard"], 0, 1).astype(np.float32)
 
 
 def skin(places, look, colours):
@@ -395,27 +363,27 @@ def skin(places, look, colours):
     tone = blend(tone, np.minimum(tone * 1.09, 1), np.clip(bright, 0, 1))
     # Under each brow the skin is darker, as short hairs grow all around it.
     shape = look["brows"]
-    t = np.clip((x - 0.0115) / shape["long"], -0.2, 1.2)
-    line = shape["inner"] + shape["arch"] * np.sin(np.clip(t / 0.72, 0, 1) * np.pi / 2) ** 1.2 - shape["tail"] * np.clip((t - 0.72) / 0.28, 0, 1) ** 1.6
+    t = np.clip((x - 0.0135) / shape["long"], -0.2, 1.2)
+    line = shape["inner"] + shape["arch"] * np.sin(np.clip(t / 0.72, 0, 1) * np.pi / 2) ** 1.2 - shape["tail"] * np.clip((t - 0.5) / 0.5, 0, 1) ** 1.6
     wide = shape["thick"] * (1 - 0.6 * np.clip(t, 0, 1) ** 2.4) * 1.5
     under = step(1.0, 0.35, np.abs(y - line) / np.maximum(wide, 1e-4)) * step(-0.08, 0.02, t) * step(1.1, 0.96, t) * step(0.07, 0.085, z)
-    tone = blend(tone, rgb(colours["brow"]) * 0.7 + tone * 0.3, under * 0.8)
+    tone = blend(tone, rgb(colours["brow"]) * 0.4 + tone * 0.6, under * 0.5)
     # The edge of the upper lid is dark, as lashes grow from it.
     upper, lower, beyond = lid_edges(x - EYE[0], look)
     far = np.sqrt((x - EYE[0]) ** 2 + (y - EYE[1]) ** 2 + (z - EYE[2]) ** 2)
     near = step(BALL + LID + 0.0035, BALL + LID + 0.001, far) * step(0.003, 0.0, beyond)
-    tone = blend(tone, base * np.array([0.34, 0.24, 0.22]), near * step(0.0022, 0.0004, np.abs(y - EYE[1] - upper)) * 0.85)
-    tone = blend(tone, base * np.array([0.72, 0.6, 0.58]), near * step(0.0018, 0.0002, np.abs(y - EYE[1] - lower)) * 0.5)
-    tone = blend(tone, base * np.array([0.38, 0.22, 0.2]), step(0.0012, -0.0008, nostril((x, y, z), look)) * 0.8)
+    tone = blend(tone, base * np.array([0.34, 0.24, 0.22]), near * step(0.0022, 0.0004, np.abs(y - EYE[1] - upper)) * 0.35)
+    tone = blend(tone, base * np.array([0.72, 0.6, 0.58]), near * step(0.0018, 0.0002, np.abs(y - EYE[1] - lower)) * 0.25)
+    tone = blend(tone, base * np.array([0.38, 0.22, 0.2]), step(0.0012, -0.0008, nostril((x, y, z), look)) * 0.45)
     up, down = lip_fields(p, look)
-    tone = blend(tone, rgb(colours["lip"]), step(0.0016, -0.0006, np.minimum(up, down)) * 0.92)
+    tone = blend(tone, rgb(colours["lip"]), step(0.0024, -0.0008, np.minimum(up, down)) * 0.7)
     return np.clip(tone, 0, 1).astype(np.float32)
 
 
 # ---------------------------------------------------------------- how a face moves
 
 
-def blink(places, look):
+def blink(places, look, over=0.0):
     """How far each point goes when the eyes shut: the upper lid comes down over the eye to the lower one."""
     look = {**PLAIN, **look}
     sign = np.where(places[:, 0] >= 0, 1.0, -1.0)
@@ -427,7 +395,7 @@ def blink(places, look):
     share = np.clip((fold - v) / (fold - upper), 0, 1) ** 1.3
     share = share * (v > (upper + lower) / 2) * step(0.004, 0.0, beyond) * step(BALL + 0.012, BALL + 0.006, far) * (w > 0)
     down = -share * (upper - lower + 0.0003)
-    forward = np.sqrt(np.maximum(far**2 - u**2 - (v + down) ** 2, 1e-8)) - w
+    forward = np.sqrt(np.maximum((far + over) ** 2 - u**2 - (v + down) ** 2, 1e-8)) - w
     move = np.zeros_like(places)
     move[:, 1] = down
     move[:, 2] = np.where(share > 0, forward, 0)
@@ -443,8 +411,8 @@ def smile(places, normals):
     along = np.where(t <= 1, t**1.7, np.exp(-(((t - 1) / 0.5) ** 2)))
     near = np.exp(-(((y - line) / 0.017) ** 2)) * step(0.035, 0.07, z)
     move = np.zeros_like(places)
-    move[:, 0] = sign * 0.0058 * along * near
-    move[:, 1] = (0.0066 * along - 0.0006) * near
+    move[:, 0] = sign * 0.0046 * along * near
+    move[:, 1] = (0.0052 * along - 0.0006) * near
     cheek = np.exp(-(((x - 0.05) / 0.022) ** 2 + ((y - 1.492) / 0.02) ** 2)) * step(0.04, 0.07, z)
     move[:, 1] += 0.0026 * cheek
     # Points stay on the skin: what would leave it is taken away again.

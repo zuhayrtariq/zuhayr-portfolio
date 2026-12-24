@@ -791,7 +791,7 @@ export class Person {
     const since = time - this.blinkAt;
     const blink = since > 0 && since < 0.17 ? Math.sin((since / 0.17) * Math.PI) ** 0.6 : 0;
     // The upper lids come down with the eyes.
-    face.shut = Math.max(blink, clamp(face.down / 0.42) * 0.4);
+    face.shut = Math.max(blink, clamp(face.down / 0.42) * 0.24);
     face.smile.step(dt);
     face.brow.step(dt);
     const talking = this.talkUntil > time;

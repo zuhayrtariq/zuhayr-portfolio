@@ -426,45 +426,39 @@ def glasses(field):
 # ---------------------------------------------------------------- the two of them
 
 PALETTE = {
-    "host": {"skin": "#dfb391", "hair": "#1c1513", "knit": "#3b2620", "under": "#d8c3a0", "cloth": "#f1e8d8", "leather": "#5a2f22", "sole": "#f4ead8", "lace": "#e8dcc6", "zip": "#c9c6c2", "brow": "#2a1a14", "eye": "#f4ece2", "mouth": "#3a1412", "lash": "#1a0f0c"},
+    "host": {"skin": "#e6bd9b", "hair": "#1c1513", "knit": "#3b2620", "under": "#d8c3a0", "cloth": "#f1e8d8", "leather": "#5a2f22", "sole": "#f4ead8", "lace": "#e8dcc6", "zip": "#c9c6c2", "brow": "#2a1a14", "eye": "#f4ece2", "mouth": "#3a1412", "lash": "#1a0f0c"},
     "guest": {"skin": "#9c613f", "hair": "#241512", "jacket": "#2b4fb8", "under": "#fbf0da", "cloth": "#46263a", "leather": "#fff8ec", "sole": "#f7b027", "lace": "#fff8ec", "tie": "#f7b027", "frame": "#e0b04a", "brow": "#1f1210", "eye": "#ece2d6", "mouth": "#33110f", "button": "#fbf0da", "lash": "#150c0a"},
 }
 
 #: What is mixed into the skin of each face: the colour that the cheeks multiply it by, and the colour of the lips.
 TINTS = {
-    "host": {"flush": "#ffd9cf", "lip": "#b3655c"},
-    "guest": {"flush": "#ffd2c4", "lip": "#8f4640"},
+    "host": {"flush": "#ffd9cf", "lip": "#cf8274"},
+    "guest": {"flush": "#ffd2c4", "lip": "#94493f"},
 }
 
 #: How each face differs from the plain one in heads.py.
 LOOKS = {
     "host": {
-        "wide": 1.06,
-        "jaw": 1.05,
-        "chin": 1.06,
-        "neck": 1.1,
-        "lids": (0.0072, 0.0082),
-        "beard": 0.8,
-        "iris": ("#2e1d0f", "#7d5a2c", "#a37a3c"),
-        "brows": {"thick": 0.0068, "inner": 1.5515, "arch": 0.0022, "tail": 0.0046, "long": 0.059},
+        "wide": 1.03,
+        "neck": 0.98,
+        "nose": 1.06,
+        "ridge": 0.7,
+        "shade": 0.15,
+        "iris": ("#22130a", "#6d4a24", "#9a7038"),
+        "brows": {"thick": 0.0074, "inner": 1.5585, "arch": 0.0042, "tail": 0.0085, "long": 0.052},
     },
     "guest": {
-        "wide": 0.975,
-        "jaw": 0.86,
-        "chin": 0.8,
-        "cheek": 1.12,
-        "lips": 1.18,
-        "nose": 0.88,
-        "lids": (0.0096, 0.0092),
-        "corners": (-0.0008, 0.0028),
-        "hood": 0.55,
-        "ridge": 0.45,
-        "neck": 0.86,
+        "wide": 0.99,
+        "lips": 1.05,
+        "nose": 0.92,
+        "corners": (-0.001, 0.0022),
+        "ridge": 0.4,
+        "neck": 0.84,
         "ears": 17.0,
-        "shade": 0.6,
+        "shade": 0.1,
         "iris": ("#1c100a", "#55331a", "#7a4f28"),
-        "brows": {"thick": 0.0036, "inner": 1.5575, "arch": 0.0078, "tail": 0.005, "long": 0.053},
-        "lash": 0.0023,
+        "brows": {"thick": 0.0044, "inner": 1.5615, "arch": 0.0058, "tail": 0.0105, "long": 0.047},
+        "lash": 0.0017,
     },
 }
 
@@ -530,7 +524,7 @@ def sculpt(which):
     for name, field, (low, high), fine, target, color, *more in [*parts, *SHOES]:
         if name == "head":
             mesh, space, values = halves(low, high, fine, field, target)
-            mesh.values.update(light=creases(space, values, mesh, True), dye=heads.skin(mesh.places, look, colours), mark=heads.beard(mesh.places, look))
+            mesh.values.update(light=1 - (1 - creases(space, values, mesh, True)) * 0.55, dye=heads.skin(mesh.places, look, colours))
         else:
             space = Space(low, high, fine)
             values = field(space.points)
@@ -550,7 +544,7 @@ def sculpt(which):
     seen += [("mouth", "mouth", heads.mouth(face))]
     for name, _, mesh in [*out, *seen]:
         if name == "head" or name == "lash":
-            mesh.values["shut"] = heads.blink(mesh.places, look)
+            mesh.values["shut"] = heads.blink(mesh.places, look, 0.0012 if name == "lash" else 0.0)
         if name == "head" or name == "mouth":
             mesh.values["smile"] = heads.smile(mesh.places, mesh.normals)
             mesh.values["open"] = heads.gape(mesh.places, mesh.values.get("below"))
