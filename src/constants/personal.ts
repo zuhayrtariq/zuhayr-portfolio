@@ -37,7 +37,7 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "What is your setup?",
     asked: /\b(three|3|how many)\b.*\blaptops?\b|\b(your|real|on (your|the)) (desk|setup|set-up|monitors?|keyboard|chair|room)\b|\bmac mini\b|\bchair\b/i,
     answer:
-      "A Mac mini, two monitors and three laptops, one of which travels with me. The room on the casual home page shows that desk in 3D, with my own chair modelled from a photo.",
+      "A Mac mini, two monitors and three laptops, one of which travels with me. The room on the casual home page shows that desk in 3D, with my own chair modelled from a photo. The 3D tour goes through the whole room.",
   },
   {
     question: "What are the stickers on the suitcase?",
@@ -59,7 +59,12 @@ export const PERSONAL: PersonalAnswer[] = [
   {
     question: "What is this site built with?",
     asked: /\b(who|how|what).*(made|built|designed?|build|make|made with|built with) (this|your) (site|website|portfolio)|\b(this|your) (site|website|portfolio)\b.*\b(made|built|run|runs|use|uses|stack)\b/i,
-    answer: "I built it with Next.js, React, TypeScript and three.js, using Claude Code, and it is hosted on Vercel. The 3D room on the home page is modelled in code.",
+    answer: "I built it with Next.js, React, TypeScript and three.js, using Claude Code, and it is hosted on Vercel. The 3D room on the home page is modelled in code, and the one in the 3D tour in Blender.",
+  },
+  {
+    question: "Where does the music in the 3D tour come from?",
+    asked: /\b(music|song|soundtrack|melody|sounds?)\b/i,
+    answer: "It was written for this site with Claude Code, in three pieces that follow the time of day in the room. Your browser plays it live, from recordings of single notes.",
   },
   {
     question: "What is the difference between Casual and Professional?",

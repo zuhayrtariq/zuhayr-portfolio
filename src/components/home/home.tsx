@@ -21,6 +21,7 @@ import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
 import LabTeaser from "./lab-teaser";
 import Letter from "./letter";
+import RoomTeaser from "./room-teaser";
 import Tools from "./tools";
 import Why from "./why";
 
@@ -96,6 +97,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </div>
       </section>
       <MoreWork projects={others} />
+      <RoomTeaser />
 
       <Contracts />
       <Clients />

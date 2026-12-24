@@ -439,7 +439,7 @@ const welcome: Act[] = [
 ];
 
 /** The window seat, with the visitor on it. */
-const SEAT: Shot = { eye: at(-0.62, 1.42, 1.28), at: at(-2.45, 0.92, -0.28), fov: 37, blur: 0.02, back: 0.6 };
+const SEAT: Shot = { eye: at(-0.62, 1.42, 1.28), at: at(-2.45, 0.92, -0.28), fov: 37, blur: 0.02, back: 0.6, haze: 0.4 };
 
 /** Over the visitor's shoulder, at the screen of the laptop. */
 const screen = (w: World): Shot => ({ eye: () => w.lidAt().add(at(-0.54, 0.56, -0.52)), at: () => w.lidAt().add(at(-0.02, -0.035, 0.0)), fov: 23, blur: 0.012, back: 0.75, crop: 0.1, hand: 0.5, haze: 0.4 });
@@ -647,11 +647,12 @@ const readWall =
 
 const clients: Act[] = [
   readWall({ x: 1.32, z: 1.8 }, at(2.2, 1.7, 2.46), { eye: at(1.78, 1.58, 0.3), at: at(1.98, 1.63, 2.48), fov: 35, blur: 0.012, back: 0.85 }, 0.86, {
-    eye: at(-0.6, 1.15, -1.2),
-    at: at(0.85, 1.48, 2.4),
+    eye: at(0.2, 1.52, -1.3),
+    at: at(1.02, 1.36, 2.4),
     fov: 42,
     blur: 0.012,
     back: 0.6,
+    crop: 0.4,
   }),
   readWall({ x: 0.45, z: 1.7 }, at(1.24, 1.84, 2.46), { eye: at(0.35, 1.62, 0.3), at: at(1.06, 1.76, 2.48), fov: 32, blur: 0.012, back: 0.85 }, 0.86),
   readWall({ x: -0.55, z: 1.72 }, at(0.2, 1.84, 2.46), { eye: at(-0.7, 1.62, 0.3), at: at(0.04, 1.76, 2.48), fov: 32, blur: 0.012, back: 0.85 }, 0.87),

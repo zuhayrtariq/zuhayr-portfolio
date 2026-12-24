@@ -24,6 +24,7 @@ import { BALLS, SPOTS } from "./glsl";
 import { FIRST_LOOK, type Look } from "@/constants/looks";
 import { LAMPS, lampColour, LIGHTS, skyAt, type LampName, type LightName, type Sky } from "./hours";
 import { clamp } from "./numbers";
+import { lightFor } from "./tones";
 import type { RoomPack } from "./types";
 
 /** Six colours: the light that arrives from the right, the left, above, below, the front and the back. */
@@ -166,9 +167,9 @@ export class Lighting {
     vector(sign, lampColour.sign, 0.25 * this.lamps.sign);
     u.uGlow.value.set(this.lamps.pendant, this.lamps.stand, this.lamps.desk, this.lamps.sign);
     const day = 1 - clamp((this.hour - 0.3) / 0.5);
-    u.uCut.value.set("#fff0d2").multiplyScalar(0.09 + 0.83 * day);
+    u.uCut.value.set("#fff0d2").multiplyScalar(0.09 + 0.7 * day);
     // The picture is exposed and printed at the end, so the colour of the page has to be put in the other way round.
-    u.uPage.value.copy(sky.ground).multiplyScalar(1 / sky.exposure);
+    lightFor(sky.ground, u.uPage.value).multiplyScalar(1 / sky.exposure);
     this.cubeAt(0, 1.0, 0, room);
     u.uRoom.value.forEach((side, i) => side.fromArray(room, i * 3));
     this.stale = true;

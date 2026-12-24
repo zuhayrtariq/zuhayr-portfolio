@@ -11,12 +11,12 @@ import work from "../../../public/room/work.webp";
 
 /** One picture for each part of the tour. scripts/room/stills.mjs takes them from the 3D. */
 const PICTURES: Record<Stop["id"], { image: StaticImageData; alt: string }> = {
-  welcome: { image: welcome, alt: "A visitor in a blue jacket comes through the door of a small room with a desk, two monitors and a window." },
+  welcome: { image: welcome, alt: "A visitor in a blue jacket comes in through a pink door. The room has orange and green walls, a floor lamp and a record player." },
   work: { image: work, alt: "The visitor sits at the window with a laptop on their lap." },
-  why: { image: why, alt: "The visitor reads a book from a shelf with five books. Each book is about one strength." },
-  cv: { image: cv, alt: "The visitor, now very small, walks past towers made of paper on a round table." },
-  claude: { image: claude, alt: "Zuhayr works at two monitors at night, with Claude Code open on them, and the visitor watches." },
-  clients: { image: clients, alt: "The visitor looks at framed reviews on the wall." },
+  why: { image: why, alt: "The visitor reads a book with the title I research before I build. It is one of six, and each is about one strength." },
+  cv: { image: cv, alt: "The visitor, now very small, stands between towers and signs made of paper. One sign says Top Rated Plus, 100% Job Success." },
+  claude: { image: claude, alt: "Over Zuhayr’s shoulder: two monitors at night, with Claude Code on one and the dashboard that it is changing on the other." },
+  clients: { image: clients, alt: "The visitor looks at a wall with framed client reviews and a chart of the contracts since April 2025." },
   contact: { image: contact, alt: "The visitor and Zuhayr shake hands." },
 };
 

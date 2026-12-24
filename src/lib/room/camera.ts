@@ -97,6 +97,9 @@ const inside = ({ x, z, r, low, high }: Solid, p: Vector3) => p.y > low && p.y <
 const NEAR = 1.8;
 const FAR = 13;
 
+/** The free part of the room: how far the camera may step back in it on a narrow screen. Behind that are the desk and the walls. */
+const FLOOR = { low: new Vector3(-2.45, 0.1, -1.3), high: new Vector3(2.45, 2.75, 2.3) };
+
 /** Moves the camera from shot to shot, and lets the visitor look around. */
 export class Rig {
   /** Whether the visitor steers the camera. */
@@ -125,6 +128,8 @@ export class Rig {
   /** What stands in the room at the moment. */
   solids: () => Solid[] = () => [];
   private readonly test = pose();
+  /** Whether the walls hold the camera, from 0 to 1: they step aside for the free camera. */
+  private walls = 1;
 
   constructor(
     private readonly camera: PerspectiveCamera,
@@ -161,9 +166,24 @@ export class Rig {
     return new Promise((done) => (this.done = done));
   }
 
-  /** How much more has to fit into the height of a narrow screen, so that it shows nearly as much from side to side as a wide one. */
-  private narrow({ crop }: Pose) {
-    return Math.max(1, (1.5 * (1 - crop)) / this.camera.aspect) ** 0.92;
+  /**
+   * A narrow screen shows nearly as much from side to side as a wide one. The camera does this partly from further
+   * back, and partly it sees wider: by how much each.
+   */
+  private narrow({ eye, at, back, crop }: Pose) {
+    const more = Math.max(1, (1.5 * (1 - crop)) / this.camera.aspect) ** 0.92;
+    const wish = more ** back;
+    let room = wish;
+    let outside = 0;
+    for (const axis of AXES) {
+      const way = eye[axis] - at[axis];
+      if (Math.abs(way) < 0.01) continue;
+      const edge = way > 0 ? FLOOR.high[axis] : FLOOR.low[axis];
+      room = Math.min(room, Math.max(1, (edge - at[axis]) / way));
+      outside = Math.max(outside, (eye[axis] - edge) * Math.sign(way));
+    }
+    const away = mix(wish, room, this.walls * (1 - smooth(0.6, 2, outside)));
+    return { away, wider: more / away };
   }
 
   /** Whether the way to the next shot goes through something. What the camera stands in at either end does not count. */
@@ -171,7 +191,7 @@ export class Rig {
     const { from, to, test } = this;
     const place = (t: number) => {
       blend(from, to, t, test);
-      return v2.copy(test.eye).sub(test.at).multiplyScalar(this.narrow(test) ** test.back).add(test.at);
+      return v2.copy(test.eye).sub(test.at).multiplyScalar(this.narrow(test).away).add(test.at);
     };
     const ways = this.solids().filter((solid) => !inside(solid, place(0)) && !inside(solid, place(1)));
     for (let i = 1; i < 32 && ways.length; i++) {
@@ -271,10 +291,8 @@ export class Rig {
 
   private apply(time: number, dt: number) {
     const { now, camera, look, film, frame } = this;
-    // On a narrow screen the camera is partly further back, and partly it sees wider.
-    const narrow = this.narrow(now);
-    const away = narrow ** now.back;
-    const wider = narrow ** (1 - now.back);
+    this.walls += ((this.free ? 0 : 1) - this.walls) * catchUp(dt, 0.3);
+    const { away, wider } = this.narrow(now);
     const way = v0.copy(now.eye).sub(now.at);
     const far = way.length() * away;
     const hand = this.still ? 0 : now.hand;
@@ -298,6 +316,7 @@ export class Rig {
   }
 }
 
+const AXES = ["x", "y", "z"] as const;
 const v0 = new Vector3();
 const v1 = new Vector3();
 const v2 = new Vector3();

@@ -23,6 +23,7 @@ import {
 } from "three";
 import { common, sunlight } from "./glsl";
 import type { Lighting } from "./lighting";
+import { tones } from "./tones";
 
 const vertex = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const LEVELS = 5;
@@ -50,6 +51,8 @@ export class Film {
   fade = 1;
   /** What is still drawn when the graphics card is slow. */
   full = { mirror: true, lens: true, shafts: true };
+  /** Leaves out the grain and the darker corners, for a picture that stands on a page. */
+  clean = false;
   /** How much of the picture that was kept still lies over the new one. */
   held = 0;
   private readonly kept = [0, 1].map(() => new WebGLRenderTarget(4, 4, { depthBuffer: false }));
@@ -230,25 +233,12 @@ export class Film {
           uniform float uTime;
           uniform float uFade;
           uniform vec3 uPage;
-          uniform float uWarm;
           uniform vec2 uView;
           uniform sampler2D uBefore;
           uniform float uHeld;
+          uniform float uLived;
           ${common}
-          /** Bright colours keep their hue until they are close to white. */
-          vec3 film(vec3 c) {
-            c = max(c, 0.0);
-            float peak = max(c.r, max(c.g, c.b));
-            const float start = 0.62;
-            if (peak > start) {
-              float d = 1.0 - start;
-              float next = 1.0 - d * d / (peak + d - start);
-              c *= next / peak;
-              float g = 1.0 - 1.0 / (0.16 * (peak - next) + 1.0);
-              c = mix(c, vec3(next), g);
-            }
-            return c;
-          }
+          ${tones}
           void main() {
             vec3 c = texture2D(uPicture, vUv).rgb;
             if (uLens > 0.001) {
@@ -258,26 +248,22 @@ export class Film {
             c += texture2D(uBeams, vUv).rgb * uHaze;
             c += texture2D(uGlowing, vUv).rgb * uGlowPower;
             vec2 from = (vUv - 0.5) * vec2(min(uView.x / uView.y, 1.6), 1.0);
-            c *= 1.0 - 0.22 * smoothstep(0.3, 1.3, dot(from, from) * 2.4);
+            c *= 1.0 - 0.22 * uLived * smoothstep(0.3, 1.3, dot(from, from) * 2.4);
             c *= uExposure;
-            c = film(c);
-            // A little more contrast in the middle, warmer lights and cooler darks.
+            c = tones(c);
             float l = luma(c);
-            c = mix(c, c * c * (3.0 - 2.0 * c), 0.22);
-            c = mix(vec3(luma(c)), c, 1.07);
-            c += (vec3(0.012, 0.004, -0.010) * smoothstep(0.35, 0.9, l) + vec3(0.002, 0.0, 0.010) * (1.0 - smoothstep(0.0, 0.35, l))) * uWarm;
             c = mix(uPage, c, uFade);
             c = max(c, 0.0);
             c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
             float grain = hash(gl_FragCoord.xy + fract(uTime) * 311.0) - 0.5;
-            c += grain * (0.022 * (1.0 - 0.6 * l) + 1.0 / 255.0) * uFade;
+            c += grain * (0.022 * uLived * (1.0 - 0.6 * l) + 1.0 / 255.0) * uFade;
             if (uHeld > 0.001) c = mix(c, texture2D(uBefore, vUv).rgb, uHeld);
             gl_FragColor = vec4(c, 1.0);
           }
         `,
         {
           uPicture: any(), uBeams: any(), uHaze: { value: 1 }, uGlowing: any(), uSoft: any(), uLens: { value: 0 }, uGlowPower: { value: 0.1 }, uExposure: { value: 1 }, uTime: lighting.uniforms.uTime,
-          uFade: { value: 1 }, uPage: { value: new Vector3() }, uWarm: { value: 1 }, uView: texel(), uFlip: lighting.uniforms.uFlip, uBefore: any(), uHeld: { value: 0 },
+          uFade: { value: 1 }, uPage: { value: new Vector3() }, uView: texel(), uFlip: lighting.uniforms.uFlip, uBefore: any(), uHeld: { value: 0 }, uLived: { value: 1 },
         },
       ),
       dark: pass("void main() { gl_FragColor = vec4(0.0); }", {}),
@@ -379,6 +365,7 @@ export class Film {
     u.uLens.value = lens ? 1 : 0;
     u.uExposure.value = lighting.sky.exposure;
     u.uFade.value = this.fade;
+    u.uLived.value = this.clean ? 0 : 1;
     u.uHeld.value = this.held * this.held * (3 - 2 * this.held);
     u.uPage.value.set(lighting.sky.ground.r, lighting.sky.ground.g, lighting.sky.ground.b);
     u.uView.value.set(this.wide, this.high);

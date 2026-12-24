@@ -385,8 +385,8 @@ export class Interior {
   light() {
     this.root.updateMatrixWorld();
     for (const [name, { mesh, cube }] of Object.entries(this.movers)) {
-      mesh.geometry.boundingBox ?? mesh.geometry.computeBoundingBox();
-      mesh.geometry.boundingBox?.getCenter(middle).applyMatrix4(mesh.matrixWorld);
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      mesh.geometry.boundingBox!.getCenter(middle).applyMatrix4(mesh.matrixWorld);
       this.lighting.cubeAt(middle.x, middle.y, middle.z, this.cube, name === "pendant" ? "pendant" : undefined);
       cube.value.forEach((side, i) => side.fromArray(this.cube, i * 3));
     }

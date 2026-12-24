@@ -101,10 +101,10 @@ const MOMENTS: Moment[] = [
 
 /** How strong each lamp is when it is on, and in what colour. */
 const LAMP_LIGHT: Record<LampName, [number, string]> = {
-  pendant: [1.7, "#ffcb8c"],
+  pendant: [2.8, "#ffcb8c"],
   stand: [1.3, "#ffc08a"],
   desk: [3.2, "#ffd3a0"],
-  screens: [1.5, "#dfe6ff"],
+  screens: [1.9, "#dfe6ff"],
   sign: [0.85, "#ff4a38"],
   hall: [1.2, "#ffdcae"],
 };
