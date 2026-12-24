@@ -16,7 +16,7 @@ const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const HALF = Math.PI / 2;
 
 /** The room from outside, with two of its walls taken away. */
-export const WHOLE: Shot = { eye: at(8.4, 5.4, 9.6), at: at(0, 0.95, 0), fov: 24, back: 1, hand: 0.6 };
+export const WHOLE: Shot = { eye: at(8.4, 5.4, 9.6), at: at(0, 0.95, 0), fov: 24, back: 1, crop: 0, hand: 0.6 };
 
 /** Where the visitor stands to reach every book on the shelf. */
 const AT_SHELF: Spot = { x: 2.2, z: -0.62 };
@@ -442,7 +442,7 @@ const welcome: Act[] = [
 const SEAT: Shot = { eye: at(-0.62, 1.42, 1.28), at: at(-2.45, 0.92, -0.28), fov: 37, blur: 0.02, back: 0.6 };
 
 /** Over the visitor's shoulder, at the screen of the laptop. */
-const screen = (w: World): Shot => ({ eye: () => w.lidAt().add(at(-0.54, 0.56, -0.52)), at: () => w.lidAt().add(at(-0.02, -0.035, 0.0)), fov: 23, blur: 0.012, back: 0.75, hand: 0.5, haze: 0.4 });
+const screen = (w: World): Shot => ({ eye: () => w.lidAt().add(at(-0.54, 0.56, -0.52)), at: () => w.lidAt().add(at(-0.02, -0.035, 0.0)), fov: 23, blur: 0.012, back: 0.75, crop: 0.1, hand: 0.5, haze: 0.4 });
 
 const product =
   (index: number): Act =>
@@ -502,7 +502,7 @@ const why: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
   await t.until(() => prop.book === index && prop.out > 0.55);
   const { root } = w.books.volumes[index];
   const pages = () => root.localToWorld(at(0.06, 0.16, 0));
-  void rig.go({ eye: () => pages().add(at(-0.44, 0.78, 0.33)), at: () => pages().add(at(0, 0, 0.02)), fov: 27, blur: 0.015, back: 0.75, hand: 0.6 }, 2).catch(() => {});
+  void rig.go({ eye: () => pages().add(at(-0.44, 0.78, 0.33)), at: () => pages().add(at(0, 0, 0.02)), fov: 27, blur: 0.015, back: 0.75, crop: 0.32, hand: 0.6 }, 2).catch(() => {});
   await taking;
   await t.wait(2.4);
 });
@@ -514,6 +514,7 @@ const inPaper = (w: World, dx = 0.1, near = 0): Shot => ({
   fov: 27,
   blur: 0.045 * 0.9,
   back: 0.8,
+  crop: 0.42,
   hand: 0.35,
 });
 
@@ -555,7 +556,7 @@ const claude: Act[] = [
     await walk;
     guest.look(at(-0.95, 1.12, -2.15));
     guest.lean(0.08);
-    void rig.go({ eye: at(0.12, 1.42, -0.98), at: at(-0.83, 1.09, -2.16), fov: 32, blur: 0.012, back: 0.6 }, 2.8).catch(() => {});
+    void rig.go({ eye: at(0.12, 1.42, -0.98), at: at(-0.83, 1.09, -2.16), fov: 32, blur: 0.012, back: 0.1, crop: 0.38 }, 2.8).catch(() => {});
     await t.wait(SESSION.research.long - 2.4);
     screens.session("plan");
     await t.wait(SESSION.plan.long + 0.5);
@@ -590,7 +591,7 @@ const claude: Act[] = [
     guest.look(at(-0.95, 1.12, -2.15));
     guest.lean(0.1);
     await t.wait(3.4);
-    void rig.go({ eye: at(-0.18, 1.4, -1.02), at: at(-0.92, 1.1, -2.16), fov: 30, blur: 0.012, back: 0.6 }, 2.6).catch(() => {});
+    void rig.go({ eye: at(0.04, 1.4, -1), at: at(-0.9, 1.1, -2.16), fov: 29, blur: 0.012, back: 0.1, crop: 0.38 }, 2.6).catch(() => {});
     await t.wait(3.4);
     guest.look(eyesOf(w, "host"));
   },

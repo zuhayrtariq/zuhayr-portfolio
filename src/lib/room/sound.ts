@@ -120,13 +120,16 @@ export class Sound {
     return this.bank;
   }
 
-  /** Switches everything on or off. It has to be called by something that the visitor does, or the browser keeps quiet. */
-  turn(on: boolean) {
+  /**
+   * Switches everything on or off. It has to be called by something that the visitor does, or the browser keeps quiet.
+   * A context that was made when they pressed something earlier can be given instead.
+   */
+  turn(on: boolean, made?: AudioContext) {
     const { world, state } = this;
     state.set({ on });
     world.music = on;
     if (on && !this.context) {
-      this.context = new AudioContext();
+      this.context = made ?? new AudioContext();
       const { into, out } = master(this.context);
       this.out = out;
       out.gain.value = 0;

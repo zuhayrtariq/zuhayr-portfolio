@@ -28,6 +28,9 @@ export const QUESTIONS = 50_000;
 const none: Savings = { remember: false, small: false, written: false };
 const all: Savings = { remember: true, small: true, written: true };
 
+/** A small number at the start of a sentence is written out. */
+const word = (count: number) => ["No", "One", "Two", "Three", "Four", "Five"][count] ?? String(count);
+
 const longest = CLIENTS.find(({ contracts }) => contracts.some(({ start, end }) => start.startsWith("2025-08") && !end));
 
 const work = (title: string, slug: string, text: string): Beat => ({ title, text, link: { name: `Read about ${title}`, href: `/work/${slug}` } });
@@ -53,6 +56,9 @@ const contact: Record<Audience, Beat> = {
     link: { name: HIRE_LABEL.upwork, href: SITE.upwork },
   },
 };
+
+/** How long somebody needs for a text while there is also something to look at, in seconds. */
+export const readingTime = ({ title, text, quote }: Beat) => 2 + (title.length + text.length + (quote ? quote.text.length : 0)) / 16.5;
 
 /** The whole tour, in the order in which the visitor takes it. */
 export const tourFor = (audience: Audience): Stop[] => [
@@ -131,7 +137,7 @@ export const tourFor = (audience: Audience): Stop[] => [
       { title: "I review every change", text: "I read, test and understand every change before it goes live. The tools make me faster, and I am responsible for all of the result." },
       {
         title: "I plan what AI will cost you",
-        text: `This receipt is for an assistant that answers ${QUESTIONS.toLocaleString("en-US")} questions a month. ${SAVINGS.length} decisions bring its bill down from ${about(billFor(QUESTIONS, none).total)} to about ${about(billFor(QUESTIONS, all).total)}: storing the instructions, sending simple questions to a smaller model, and writing the common answers in advance.`,
+        text: `This receipt is for an assistant that answers ${QUESTIONS.toLocaleString("en-US")} questions a month. ${word(SAVINGS.length)} decisions bring its bill down from ${about(billFor(QUESTIONS, none).total)} to about ${about(billFor(QUESTIONS, all).total)}: storing the instructions, sending simple questions to a smaller model, and writing the common answers in advance.`,
         link: { name: "Try the sample bill", href: "/#ai-bill" },
       },
     ],

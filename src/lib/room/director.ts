@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { THINGS, type Beat, type Stop, type StopId, type ThingId } from "@/constants/tour";
+import { readingTime, THINGS, type Stop, type StopId, type ThingId } from "@/constants/tour";
 import { ACTS, Cast } from "./acts";
 import type { Orbit } from "./camera";
 import { Cut, Take } from "./clock";
@@ -23,6 +23,9 @@ export interface Scene {
   card: ThingId | null;
   /** The time of day while walking around: 0 is the afternoon, 1 the night. */
   hour: number;
+  /** Whether the lamps and the sign on the wall are on while walking around. */
+  lamps: boolean;
+  sign: boolean;
 }
 
 /** Holds what the page draws, and tells it when that has changed. */
@@ -41,10 +44,7 @@ export class Store<T extends object> {
   }
 }
 
-export const FIRST: Scene = { mode: "tour", stop: 0, beat: 0, playing: true, over: false, card: null, hour: 0.1 };
-
-/** How long somebody needs for a text while there is also something to look at, in seconds. */
-export const readingTime = ({ title, text, quote }: Beat) => 2 + (title.length + text.length + (quote ? quote.text.length : 0)) / 16.5;
+export const FIRST: Scene = { mode: "tour", stop: 0, beat: 0, playing: true, over: false, card: null, hour: 0.1, lamps: false, sign: false };
 
 /** The lamps that people switch on themselves when it gets dark. */
 const lampsAt = (hour: number, on: boolean | null) => {
@@ -54,7 +54,7 @@ const lampsAt = (hour: number, on: boolean | null) => {
 };
 
 /** The view of the whole room that walking around starts with. */
-const WIDE: Orbit = { yaw: 0.7, pitch: 0.46, far: 9.4 };
+const WIDE: Orbit = { yaw: 0.7, pitch: 0.46, far: 10.4 };
 const MIDDLE = new Vector3(0, 0.9, 0);
 
 /** Runs the tour, and lets the visitor walk around in the room. */
@@ -190,7 +190,9 @@ export class Director {
 
   private light() {
     const { hour } = this.scene.get();
-    this.world.toMood({ hour, ...lampsAt(hour, this.lamps), sign: this.sign === null ? 0.95 * smooth(0.2, 0.5, hour) : Number(this.sign) });
+    const mood = { hour, ...lampsAt(hour, this.lamps), sign: this.sign === null ? 0.95 * smooth(0.2, 0.5, hour) : Number(this.sign) };
+    this.world.toMood(mood);
+    this.scene.set({ lamps: mood.stand > 0.3, sign: mood.sign > 0.3 });
   }
 
   /** Closes the text about a thing and shows the whole room again. */
@@ -227,8 +229,8 @@ export class Director {
         guest.look(typeof mark === "function" ? () => world.host.figure.spot("head", 0, 1.53, 0.05, new Vector3()) : look);
         await USE[id]?.(t, world, c, again);
         world.handOnNeedle = false;
-        if (again && id === "lamp") this.lamps = !(this.lamps ?? world.mood.stand.goal > 0.3);
-        if (again && id === "sign") this.sign = !(this.sign ?? world.mood.sign.goal > 0.3);
+        if (again && id === "lamp") this.lamps = !scene.get().lamps;
+        if (again && id === "sign") this.sign = !scene.get().sign;
         this.light();
       },
       () => (this.ready = true),
@@ -237,6 +239,21 @@ export class Director {
 
   /** Whether a wall is taken away because the camera is behind it. */
   readonly hidden = (wall: Wall) => !this.world.stage.interior.group(wall).visible;
+
+  /** Where the name of a thing hangs in the picture, from 0 to 1, or nothing while it cannot be seen. */
+  mark(id: ThingId): { x: number; y: number } | null {
+    const { mark, wall } = PLACES[id];
+    if (wall && this.hidden(wall)) return null;
+    const { x, y, z } = this.world.stage.onScreen(typeof mark === "function" ? mark(this.world) : mark, this.eyes);
+    return z < 1 && x > 0 && x < 1 && y > 0 && y < 1 ? { x, y: 1 - y } : null;
+  }
+
+  /** Turns the room until a thing can be seen, for somebody who goes from name to name with the keyboard. */
+  turnTo(id: ThingId) {
+    if (this.mark(id)) return;
+    const [yaw, pitch] = PLACES[id].view;
+    this.world.rig.face({ yaw, pitch: Math.max(pitch, 0.3), far: 7 });
+  }
 
   /** What is under a point of the picture, given from -1 to 1. */
   at(x: number, y: number): { thing: ThingId } | { floor: Spot } | null {

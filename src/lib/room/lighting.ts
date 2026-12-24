@@ -21,6 +21,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { BALLS, SPOTS } from "./glsl";
+import { FIRST_LOOK, type Look } from "@/constants/looks";
 import { LAMPS, lampColour, LIGHTS, skyAt, type LampName, type LightName, type Sky } from "./hours";
 import { clamp } from "./numbers";
 import type { RoomPack } from "./types";
@@ -143,11 +144,14 @@ export class Lighting {
     this.set({});
   }
 
+  /** The look of the site, which decides the colour behind the room. */
+  look: Look = FIRST_LOOK;
+
   /** Changes the hour or a lamp. */
   set({ hour, ...lamps }: { hour?: number } & Partial<Record<LampName, number>>) {
     if (hour !== undefined) this.hour = clamp(hour);
     for (const name of LAMPS) if (lamps[name] !== undefined) this.lamps[name] = lamps[name];
-    const sky = skyAt(this.hour, this.lamps);
+    const sky = skyAt(this.hour, this.lamps, this.look);
     this.sky = sky;
     LIGHTS.forEach((name, i) => this.weights[i].set(sky.weights[name].r, sky.weights[name].g, sky.weights[name].b));
     const u = this.uniforms;

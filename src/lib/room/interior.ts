@@ -313,7 +313,8 @@ export class Interior {
       geometry.setAttribute("shade", pack.attribute(`${name}/shade`));
       paint(geometry, pack.whole(`${name}/tone`), about.palette);
       geometry.applyMatrix4(new Matrix4().makeTranslation(-at[0], -at[1], -at[2]));
-      this.mover(name, geometry, at, name === "door" ? "door" : name === "pendant" ? "pendant" : "core");
+      // The globe stands on a shelf, and goes with its wall.
+      this.mover(name, geometry, at, { door: "door", pendant: "pendant", globe: "right" }[name] ?? "core");
     }
 
     // ------------------------------------------------ screens
@@ -426,7 +427,7 @@ const groundMaterial = (uniforms: Record<string, IUniform>) =>
         vec2 q = abs(vPlace.xz) - vec2(2.95, 2.45);
         float far = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
         float shade = 0.42 * exp(-max(far, 0.0) * 2.4) + 0.16 * exp(-max(far, 0.0) * 0.75);
-        gl_FragColor = vec4(uPage * (1.0 - shade * (far > 0.0 ? 1.0 : 1.0)), 1.0);
+        gl_FragColor = vec4(uPage * (1.0 - shade), 1.0);
       }
     `,
   });

@@ -60,6 +60,12 @@ export const PAGES = {
       "Small tools and experiments by Zuhayr Tariq. Turn a screenshot into a product picture on a 3D desk, or try an experiment with balance, drawn in three.js.",
     path: "/lab",
   },
+  room: {
+    title: "A tour of my room in 3D",
+    description:
+      "Walk through the room Zuhayr Tariq works in. A visitor looks at five live products, a CV built from paper, client reviews and how Zuhayr uses Claude, with music that follows the time of day.",
+    path: "/room",
+  },
 } satisfies Record<string, PageMetadata>;
 
 /** Metadata for one project's page. `hasOwnImage` is true where the route draws its own link preview. */

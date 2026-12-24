@@ -1,4 +1,5 @@
 import { Color, Vector3 } from "three";
+import { FIRST_LOOK, type Look } from "@/constants/looks";
 import { clamp, mix } from "./numbers";
 
 /** The lights that scripts/room/bake.py works out, each on its own. */
@@ -25,8 +26,8 @@ interface Moment {
   /** How many of the lights of the city are on. */
   city: number;
   stars: number;
-  /** The colour behind the room. */
-  ground: string;
+  /** The colour behind the room, in the casual and in the professional look. */
+  ground: Record<Look, string>;
   exposure: number;
 }
 
@@ -41,7 +42,7 @@ const MOMENTS: Moment[] = [
     hills: ["#7f9fae", "#3f6e58"],
     city: 0,
     stars: 0,
-    ground: "#f4a0b7",
+    ground: { casual: "#f4a0b7", professional: "#e3e7e4" },
     exposure: 1.0,
   },
   {
@@ -54,7 +55,7 @@ const MOMENTS: Moment[] = [
     hills: ["#a86f78", "#5a4a52"],
     city: 0.1,
     stars: 0,
-    ground: "#ef8f7c",
+    ground: { casual: "#ef8f7c", professional: "#ecd3bf" },
     exposure: 1.05,
   },
   {
@@ -67,7 +68,7 @@ const MOMENTS: Moment[] = [
     hills: ["#6c5079", "#3a3150"],
     city: 0.55,
     stars: 0.15,
-    ground: "#a8506b",
+    ground: { casual: "#a8506b", professional: "#a07a80" },
     exposure: 1.15,
   },
   {
@@ -80,7 +81,7 @@ const MOMENTS: Moment[] = [
     hills: ["#2f3568", "#1b2146"],
     city: 1,
     stars: 0.7,
-    ground: "#4a1a3c",
+    ground: { casual: "#4a1a3c", professional: "#451c2e" },
     exposure: 1.2,
   },
   {
@@ -93,7 +94,7 @@ const MOMENTS: Moment[] = [
     hills: ["#121a3d", "#0b1029"],
     city: 1,
     stars: 1,
-    ground: "#270812",
+    ground: { casual: "#270812", professional: "#260a14" },
     exposure: 1.2,
   },
 ];
@@ -131,7 +132,7 @@ const tone = ([strength, color]: [number, string]) => new Color(color).multiplyS
 const between = (a: Color, b: Color, t: number) => a.clone().lerp(b, t);
 
 /** The light at one hour, with each lamp as bright as `lamps` says. */
-export const skyAt = (hour: number, lamps: Record<LampName, number>): Sky => {
+export const skyAt = (hour: number, lamps: Record<LampName, number>, look: Look = FIRST_LOOK): Sky => {
   const h = clamp(hour);
   let i = 1;
   while (i < MOMENTS.length - 1 && MOMENTS[i].at < h) i++;
@@ -154,7 +155,7 @@ export const skyAt = (hour: number, lamps: Record<LampName, number>): Sky => {
     hills: [0, 1].map((k) => between(new Color(a.hills[k]), new Color(b.hills[k]), t)) as Sky["hills"],
     city: mix(a.city, b.city, t),
     stars: mix(a.stars, b.stars, t),
-    ground: between(new Color(a.ground), new Color(b.ground), t),
+    ground: between(new Color(a.ground[look]), new Color(b.ground[look]), t),
     exposure: mix(a.exposure, b.exposure, t),
   };
 };

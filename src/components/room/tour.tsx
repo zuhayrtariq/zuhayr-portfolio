@@ -1,0 +1,161 @@
+"use client";
+
+import { useLook } from "@/components/site/look";
+import Rocker from "@/components/site/rocker";
+import type { Stop } from "@/constants/tour";
+import type { Experience } from "@/lib/room/experience";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import still from "../../../public/room/still.webp";
+import Inside, { type Way } from "./inside";
+import styles from "./tour.module.css";
+
+/** Where the middle of the room is before the tour starts, from -1 to 1 in the window. It is --x and --y in tour.module.css, and the two must agree. */
+const RESTING = { wide: { x: 0.37, y: -0.06 }, narrow: { x: 0, y: -0.47 } };
+const NARROW = "(max-width: 899px), (max-aspect-ratio: 11 / 10)";
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+/** Whether to wait with the download until somebody asks for the tour. */
+const waits = () => matchMedia(REDUCED).matches || Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+
+/**
+ * The room as a place to walk through: a visitor comes in, and Zuhayr shows them around. The words are on the page
+ * before the 3D is, and stay there where a browser cannot draw it.
+ */
+const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const opening = useRef<AbortController>(undefined);
+  const ears = useRef<AudioContext>(undefined);
+  const [room, setRoom] = useState<Experience>();
+  const [share, setShare] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [sound, setSound] = useState(true);
+  const [way, setWay] = useState<Way>();
+  const look = useLook();
+
+  /** Fetches the room and starts to draw it. */
+  const open = useCallback(async () => {
+    if (opening.current) return;
+    const control = (opening.current = new AbortController());
+    const { signal } = control;
+    try {
+      const [{ Experience }, { loadFonts, siteFonts }] = await Promise.all([import("@/lib/room/experience"), import("@/lib/room/pen")]);
+      const fonts = siteFonts();
+      await loadFonts(fonts);
+      signal.throwIfAborted();
+      const made = await Experience.open(canvas.current!, { base: "/room", stops, fonts, progress: setShare, signal });
+      signal.addEventListener("abort", () => made.dispose());
+      made.whenLost(() => {
+        control.abort();
+        opening.current = undefined;
+        setRoom(undefined);
+        setWay(undefined);
+        setFailed(true);
+      });
+      made.start();
+      setRoom(made);
+    } catch (why) {
+      if (signal.aborted) return;
+      console.error(why);
+      opening.current = undefined;
+      setWay(undefined);
+      setFailed(true);
+    }
+  }, [stops]);
+
+  useEffect(() => {
+    if (!waits()) void open();
+    return () => {
+      opening.current?.abort();
+      opening.current = undefined;
+    };
+  }, [open]);
+
+  useEffect(() => room?.wear(look), [room, look]);
+
+  // Until the tour starts, the room stands beside the words.
+  useEffect(() => {
+    if (!room || way) return;
+    const narrow = matchMedia(NARROW);
+    const place = () => {
+      const { x, y } = RESTING[narrow.matches ? "narrow" : "wide"];
+      room.frame(x, y, true);
+    };
+    place();
+    narrow.addEventListener("change", place);
+    return () => narrow.removeEventListener("change", place);
+  }, [room, way]);
+
+  // The recordings are fetched last, because the room can do without them.
+  useEffect(() => {
+    if (room && sound && !waits()) room.sound.fetch().catch(() => {});
+  }, [room, sound]);
+
+  /** A page may only make sounds after somebody has pressed something, so this cannot wait until the room is there. */
+  const listen = (on: boolean) => {
+    if (on) {
+      ears.current ??= new AudioContext();
+      void ears.current.resume();
+    } else {
+      void ears.current?.close();
+      ears.current = undefined;
+    }
+  };
+
+  const go = (next: Way) => {
+    listen(sound);
+    setFailed(false);
+    setWay(next);
+    void open();
+  };
+
+  const inside = room && way;
+  const loading = way && !room;
+
+  return (
+    <section aria-label="My room in 3D" className={styles.tour} data-live={room ? "" : undefined} data-inside={inside ? "" : undefined}>
+      <div aria-hidden="true" className={styles.still}>
+        <Image src={still} alt="" priority sizes="(max-width: 899px) 110vw, 100vw" />
+      </div>
+      <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
+      {inside ? (
+        <Inside room={room} way={way} stops={stops} ears={ears} />
+      ) : (
+        <div className={`${styles.words} shell`}>
+          <div>
+            {children}
+            <div className={styles.start}>
+              <button type="button" className={`button ${styles.enter}`} aria-disabled={loading ? true : undefined} style={{ "--share": loading ? share : 1 } as React.CSSProperties} onClick={() => !loading && go("tour")}>
+                {loading ? `Loading the room, ${Math.round(share * 100)}%` : "Start the tour"}
+              </button>
+              <Rocker
+                on={sound}
+                onSwitch={(on) => {
+                  setSound(on);
+                  if (loading) listen(on);
+                }}
+                className={styles.sound}
+              >
+                Sound
+              </Rocker>
+            </div>
+            <p className={styles.others}>
+              <button type="button" className="link py-2 font-semibold" disabled={Boolean(loading)} onClick={() => go("free")}>
+                Look around by yourself
+              </button>
+              <a href="#words" className="link py-2 font-semibold">
+                Read it instead
+              </a>
+            </p>
+            <p role="status" className={failed ? styles.failed : "sr-only"}>
+              {failed ? "The room could not be shown in 3D in this browser. The whole tour is written out below, with a picture of each part." : loading ? "Loading the room." : ""}
+            </p>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default Tour;

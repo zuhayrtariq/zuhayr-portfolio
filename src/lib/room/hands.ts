@@ -22,10 +22,8 @@ const taken = (target: EventTarget | null, code: string) => {
 
 /** What the visitor does with the mouse, with their fingers and with the keys. */
 export class Hands {
-  /** What the mouse points at. */
-  onPoint: (thing: ThingId | null) => void = () => {};
-  /** Called when the visitor presses a thing, so that the page can answer to it. */
-  onUse: (thing: ThingId) => void = (thing) => this.director.use(thing);
+  private onPoint: (thing: ThingId | null) => void = () => {};
+  private onUse: (thing: ThingId) => void = (thing) => this.director.use(thing);
   private readonly fingers = new Map<number, { x: number; y: number }>();
   private moved = 0;
   private apart = 0;
@@ -45,6 +43,12 @@ export class Hands {
     window.addEventListener("keydown", this.press, { signal });
     window.addEventListener("keyup", this.lift, { signal });
     window.addEventListener("blur", () => this.letGo(), { signal });
+  }
+
+  /** Tells the page what the mouse points at, and which thing the visitor presses. */
+  tell(point: (thing: ThingId | null) => void, use: (thing: ThingId) => void) {
+    this.onPoint = point;
+    this.onUse = use;
   }
 
   private place({ clientX, clientY }: { clientX: number; clientY: number }) {

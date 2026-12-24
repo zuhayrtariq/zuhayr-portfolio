@@ -16,6 +16,8 @@ export interface Shot {
   sharp?: Place;
   /** How far the camera steps back on a narrow screen, from 0 to 1. The rest is done with a wider view. */
   back?: number;
+  /** How much of the sides may be lost on a narrow screen, from 0 to 1. */
+  crop?: number;
   /** How much the hand that holds the camera moves. */
   hand?: number;
   /** How much of the sunbeams is seen. Less is better when the camera is in the middle of them. */
@@ -45,6 +47,7 @@ interface Pose {
   blur: number;
   sharp: number;
   back: number;
+  crop: number;
   hand: number;
   haze: number;
 }
@@ -58,12 +61,13 @@ const poseOf = (shot: Shot, out: Pose): Pose => {
   out.blur = shot.blur ?? 0;
   out.sharp = out.eye.distanceTo(of(shot.sharp ?? shot.at));
   out.back = shot.back ?? 0.6;
+  out.crop = shot.crop ?? 0.22;
   out.hand = shot.hand ?? 1;
   out.haze = shot.haze ?? 1;
   return out;
 };
 
-const pose = (): Pose => ({ eye: new Vector3(), at: new Vector3(), fov: 30, blur: 0, sharp: 3, back: 0.6, hand: 1, haze: 1 });
+const pose = (): Pose => ({ eye: new Vector3(), at: new Vector3(), fov: 30, blur: 0, sharp: 3, back: 0.6, crop: 0, hand: 1, haze: 1 });
 
 const smoother = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 
@@ -82,6 +86,7 @@ const blend = (a: Pose, b: Pose, t: number, out: Pose) => {
   out.blur = mix(a.blur, b.blur, t);
   out.sharp = Math.exp(mix(Math.log(a.sharp), Math.log(b.sharp), t));
   out.back = mix(a.back, b.back, t);
+  out.crop = mix(a.crop, b.crop, t);
   out.hand = mix(a.hand, b.hand, t);
   out.haze = mix(a.haze, b.haze, t);
 };
@@ -96,6 +101,8 @@ const FAR = 13;
 export class Rig {
   /** Whether the visitor steers the camera. */
   free = false;
+  /** Whether to show the next shot at once instead of flying there, for people who asked for less motion. */
+  still = false;
   /** What the free camera turns around. */
   readonly pivot = new Vector3(0, 0.9, 0);
   /** Where the middle of the picture goes, so that a panel does not cover it: from -1 to 1. */
@@ -146,17 +153,17 @@ export class Rig {
     this.t = 0;
     this.time = seconds;
     poseOf(shot, to);
-    if (this.blocked()) {
+    if (this.still || this.blocked()) {
       this.film.hold();
-      Object.assign(from, { ...to, eye: from.eye.copy(to.eye).sub(to.at).multiplyScalar(1.07).add(to.at), at: from.at.copy(to.at) });
+      Object.assign(from, { ...to, eye: from.eye.copy(to.eye).sub(to.at).multiplyScalar(this.still ? 1 : 1.07).add(to.at), at: from.at.copy(to.at) });
       Object.assign(now, { ...from, eye: now.eye.copy(from.eye), at: now.at.copy(from.at) });
     }
     return new Promise((done) => (this.done = done));
   }
 
-  /** How much further back the camera goes on a narrow screen. */
-  private away(back: number) {
-    return Math.max(1, 1.5 / this.camera.aspect) ** (0.92 * back);
+  /** How much more has to fit into the height of a narrow screen, so that it shows nearly as much from side to side as a wide one. */
+  private narrow({ crop }: Pose) {
+    return Math.max(1, (1.5 * (1 - crop)) / this.camera.aspect) ** 0.92;
   }
 
   /** Whether the way to the next shot goes through something. What the camera stands in at either end does not count. */
@@ -164,7 +171,7 @@ export class Rig {
     const { from, to, test } = this;
     const place = (t: number) => {
       blend(from, to, t, test);
-      return v2.copy(test.eye).sub(test.at).multiplyScalar(this.away(test.back)).add(test.at);
+      return v2.copy(test.eye).sub(test.at).multiplyScalar(this.narrow(test) ** test.back).add(test.at);
     };
     const ways = this.solids().filter((solid) => !inside(solid, place(0)) && !inside(solid, place(1)));
     for (let i = 1; i < 32 && ways.length; i++) {
@@ -239,6 +246,7 @@ export class Rig {
       now.fov += (30 - now.fov) * catchUp(dt, 0.3);
       now.blur += -now.blur * catchUp(dt, 0.3);
       now.back += (0.5 - now.back) * catchUp(dt, 0.3);
+      now.crop -= now.crop * catchUp(dt, 0.3);
       now.hand = 0;
       now.haze += (1 - now.haze) * catchUp(dt, 0.3);
     } else {
@@ -263,19 +271,20 @@ export class Rig {
 
   private apply(time: number, dt: number) {
     const { now, camera, look, film, frame } = this;
-    // A narrow screen shows as much from side to side as a wide one: partly from further back, partly with a wider view.
-    const narrow = Math.max(1, 1.5 / camera.aspect);
-    const away = this.away(now.back);
-    const wider = narrow ** (0.92 * (1 - now.back));
+    // On a narrow screen the camera is partly further back, and partly it sees wider.
+    const narrow = this.narrow(now);
+    const away = narrow ** now.back;
+    const wider = narrow ** (1 - now.back);
     const way = v0.copy(now.eye).sub(now.at);
     const far = way.length() * away;
-    const yaw = Math.atan2(way.x, way.z) + (this.free ? 0 : look.yaw.value) + drift(time * 0.21, 3) * 0.012 * now.hand;
-    const pitch = clamp(Math.asin(clamp((way.y * away) / far, -1, 1)) + (this.free ? 0 : look.pitch.value) + drift(time * 0.17, 8) * 0.008 * now.hand, -0.35, 1.45);
+    const hand = this.still ? 0 : now.hand;
+    const yaw = Math.atan2(way.x, way.z) + (this.free ? 0 : look.yaw.value) + drift(time * 0.21, 3) * 0.012 * hand;
+    const pitch = clamp(Math.asin(clamp((way.y * away) / far, -1, 1)) + (this.free ? 0 : look.pitch.value) + drift(time * 0.17, 8) * 0.008 * hand, -0.35, 1.45);
     camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(now.at);
     if (now.at.y > 0) camera.position.y = Math.max(camera.position.y, 0.05);
     camera.lookAt(now.at);
     camera.near = clamp(far * 0.04, 0.004, 0.1);
-    camera.far = 40;
+    camera.far = Math.max(40, far + 14);
     camera.fov = (2 * Math.atan(Math.tan((now.fov * Math.PI) / 360) * wider) * 180) / Math.PI;
     camera.updateProjectionMatrix();
     frame.x.step(dt);

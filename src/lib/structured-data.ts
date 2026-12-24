@@ -208,3 +208,21 @@ export const aboutSchema = {
     breadcrumbs({ name: "About", path: PAGES.about.path }),
   ],
 };
+
+export const roomSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${SITE.url}${PAGES.room.path}/#page`,
+      url: `${SITE.url}${PAGES.room.path}`,
+      name: `${PAGES.room.title} | ${SITE.name}`,
+      description: PAGES.room.description,
+      inLanguage: "en",
+      isPartOf: { "@id": WEBSITE_ID },
+      about: personRef,
+      author: personRef,
+    },
+    breadcrumbs({ name: PAGES.room.title, path: PAGES.room.path }),
+  ],
+};

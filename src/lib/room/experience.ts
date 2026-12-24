@@ -1,4 +1,5 @@
 import { Vector3, WebGLRenderer } from "three";
+import type { Look } from "@/constants/looks";
 import type { Stop } from "@/constants/tour";
 import { WHOLE } from "./acts";
 import type { Shot } from "./camera";
@@ -37,13 +38,14 @@ const tierFor = (): Tier => {
   return memory <= 3 || cores <= 4 ? TIERS.low : TIERS.middle;
 };
 
-/** The picture before anybody presses anything: the whole room, slowly turning. */
+/** The picture before anybody presses anything: the whole room, slowly turning. On a wide window it leaves space for the words beside it. */
 const waiting = (clock: () => number): Shot => ({
   ...WHOLE,
+  fov: innerWidth > innerHeight ? 33.5 : 26,
   eye: () => {
     const { eye } = WHOLE;
     if (typeof eye === "function") return eye();
-    const turn = Math.sin(clock() * 0.12) * 0.16;
+    const turn = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Math.sin(clock() * 0.12) * 0.16;
     return eye.clone().applyAxisAngle(UP, turn);
   },
 });
@@ -92,14 +94,13 @@ export class Experience {
   readonly hands: Hands;
   readonly sound: Sound;
   /** Called after every picture, for what the page lays over it. */
-  onPicture: () => void = () => {};
-  /** Called when the graphics card has given up. */
-  onLost: () => void = () => {};
+  private readonly watchers = new Set<() => void>();
+  private onLost: () => void = () => {};
   private readonly pace = new Pace();
-  private frame = 0;
+  private asked = 0;
   private last = 0;
   private started = false;
-  private readonly watch: ResizeObserver;
+  private readonly size: ResizeObserver;
 
   private constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -110,8 +111,8 @@ export class Experience {
     this.director = new Director(world, stops);
     this.sound = new Sound(base, world, this.director);
     this.hands = new Hands(canvas, this.director);
-    this.watch = new ResizeObserver(() => this.fit());
-    this.watch.observe(canvas);
+    this.size = new ResizeObserver(() => this.fit());
+    this.size.observe(canvas);
     this.fit();
     document.addEventListener("visibilitychange", this.wake);
     canvas.addEventListener("webglcontextlost", this.lost);
@@ -128,6 +129,7 @@ export class Experience {
     const world = new World(renderer, { files, guest, host }, tierFor(), fonts, waiting(() => time));
     const experience = new Experience(canvas, world, stops, base);
     world.hostDoes("work");
+    world.rig.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
       await world.stage.prepare();
       signal.throwIfAborted();
@@ -152,14 +154,14 @@ export class Experience {
   }
 
   private readonly wake = () => {
-    cancelAnimationFrame(this.frame);
+    cancelAnimationFrame(this.asked);
     if (!this.started || document.hidden) return;
     this.last = performance.now();
-    this.frame = requestAnimationFrame(this.draw);
+    this.asked = requestAnimationFrame(this.draw);
   };
 
   private readonly draw = (now: number) => {
-    this.frame = requestAnimationFrame(this.draw);
+    this.asked = requestAnimationFrame(this.draw);
     const seconds = Math.max(0, (now - this.last) / 1000);
     this.last = now;
     this.advance(Math.min(seconds, 0.12));
@@ -179,20 +181,47 @@ export class Experience {
 
   picture() {
     this.world.stage.draw();
-    this.onPicture();
+    for (const watcher of this.watchers) watcher();
+  }
+
+  /** Calls a function after every picture until the one that it gives back is called. */
+  watch(watcher: () => void) {
+    this.watchers.add(watcher);
+    return () => void this.watchers.delete(watcher);
+  }
+
+  /** Says what to do when the graphics card gives up. */
+  whenLost(then: () => void) {
+    this.onLost = then;
+  }
+
+  /** Puts the middle of the room somewhere else in the picture, from -1 to 1, so that nothing covers it. */
+  frame(x: number, y: number, now = false) {
+    const { frame } = this.world.rig;
+    for (const [spring, value] of [[frame.x, x], [frame.y, y]] as const) {
+      if (now) spring.set(value);
+      else spring.goal = value;
+    }
+  }
+
+  /** Puts the room into one of the two looks of the site. */
+  wear(look: Look) {
+    const { lighting } = this.world.stage;
+    lighting.look = look;
+    lighting.set({});
   }
 
   private readonly lost = (event: Event) => {
     event.preventDefault();
     this.started = false;
-    cancelAnimationFrame(this.frame);
+    cancelAnimationFrame(this.asked);
     this.onLost();
   };
 
   dispose() {
     this.started = false;
-    cancelAnimationFrame(this.frame);
-    this.watch.disconnect();
+    cancelAnimationFrame(this.asked);
+    this.size.disconnect();
     document.removeEventListener("visibilitychange", this.wake);
     this.canvas.removeEventListener("webglcontextlost", this.lost);
     this.hands.dispose();
