@@ -395,7 +395,7 @@ export const chapters = (fonts: Fonts): Chapter[] => [
   },
   // ------------------------------------------------------------ Karachi: oil and gas, and the second degree
   {
-    stand: 1.62,
+    stand: 2.52,
     back: (pen, w, h) => {
       fade(pen, w, h, "#7c2a3f", "#e2653d", "#fbc15f");
       disc(pen, w * 0.36, h * 0.62, w * 0.16, "#ffe3a1");

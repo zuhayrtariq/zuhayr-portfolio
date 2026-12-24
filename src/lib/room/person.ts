@@ -103,7 +103,7 @@ export class Person {
     { x: 0, z: 0, yaw: 0 },
   ];
   private walking: Walk | null = null;
-  private turning: { from: number; to: number; t: number; time: number; swings: Swing[]; done: () => void } | null = null;
+  private turning: { from: number; to: number; t: number; time: number; swings: Swing[]; seat?: Seat; done: () => void } | null = null;
   private sitting: { seat: Seat; t: number; way: 1 | -1; time: number; from: { x: number; z: number }; done: (() => void) | null } | null = null;
   private readonly arms: Record<Side, Arm>;
   private gaze: (() => Vector3 | null) | null = null;
@@ -120,11 +120,16 @@ export class Person {
   /** Called when a foot comes down. */
   onStep: ((side: Side, x: number, z: number, hard: number) => void) | null = null;
 
-  constructor(bones: BoneNote[], seed = 1) {
+  constructor(
+    bones: BoneNote[],
+    seed = 1,
+    /** How far the arms hang away from the body, and how far they turn inwards. Wide clothes need more room. */
+    private readonly arm = { out: 0.115, turn: 0.25 },
+  ) {
     this.figure = new Figure(bones);
     this.seed = seed;
     this.time = seed * 10;
-    const arm = (): Arm => ({
+    const limb = (): Arm => ({
       weight: 0,
       way: "free",
       goal: null,
@@ -136,7 +141,7 @@ export class Person {
       thumb: new Spring(0.2, 0.3),
       done: null,
     });
-    this.arms = { L: arm(), R: arm() };
+    this.arms = { L: limb(), R: limb() };
     this.stand({ x: 0, z: 0, facing: 0 });
     this.step(0);
   }
@@ -237,6 +242,39 @@ export class Person {
       }
       this.turning = { from: this.facing, to: this.facing + by, t: 0, time: pairs * 2 * 0.34, swings, done };
     });
+  }
+
+  /** Turns on a seat that turns, such as an office chair. The feet walk along. */
+  swivel(facing: number, time?: number): Promise<void> {
+    const seat = this.sitting?.seat;
+    if (!seat) return this.turnTo(facing);
+    this.halt();
+    const by = wrap(facing - seat.facing);
+    if (Math.abs(by) < 0.02) return Promise.resolve();
+    return new Promise((done) => {
+      const pairs = Math.max(1, Math.ceil(Math.abs(by) / 1.1));
+      const swings: Swing[] = [];
+      const at = this.feet.map((foot) => ({ ...foot }));
+      const lead = by > 0 ? 0 : 1;
+      for (let i = 0; i < pairs * 2; i++) {
+        const foot = i % 2 ? 1 - lead : lead;
+        const yaw = seat.facing + by * ease(Math.min(1, (Math.floor(i / 2) + 1) / pairs));
+        const place = this.before({ ...seat, facing: yaw });
+        const to = this.neutral(foot, place.x, place.z, yaw);
+        swings.push({ foot, from: at[foot], to, start: i + 0.05, end: i + 0.95 });
+        at[foot] = to;
+      }
+      this.turning = { from: seat.facing, to: seat.facing + by, t: 0, time: time ?? 0.5 + pairs * 0.62, swings, seat, done };
+    });
+  }
+
+  /** Rolls along on a chair with wheels, to where the seat is now. */
+  roll() {
+    const seat = this.sitting?.seat;
+    if (!seat || this.turning) return;
+    const place = this.before(seat);
+    Object.assign(this, place);
+    this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, place.x, place.z, seat.facing)));
   }
 
   /** Where they stand before they sit down on a seat. */
@@ -392,7 +430,11 @@ export class Person {
       turning.t = Math.min(1, turning.t + dt / turning.time);
       u = turning.t * count;
       swings = turning.swings;
-      this.facing = mix(turning.from, turning.to, ease(turning.t * 1.04));
+      this.facing = mix(turning.from, turning.to, ease(clamp(turning.t * 1.04)));
+      if (turning.seat) {
+        turning.seat.facing = this.facing;
+        Object.assign(this, this.before(turning.seat));
+      }
       for (const swing of swings) if (before < swing.end && u >= swing.end) this.onStep?.(swing.foot ? "R" : "L", swing.to.x, swing.to.z, 0.35);
       if (turning.t >= 1) {
         this.settleFeet(swings);
@@ -550,7 +592,7 @@ export class Person {
     if (free > 0) {
       const swing = -front * sign * 0.46;
       const quiet = drift(this.time * 0.8, this.seed + sign) * 0.02 * (1 - vigour);
-      figure.swing(side, 0.03 + swing + quiet - this.body.lean.value * 0.6, 0.115 + 0.012 * breath * (1 - vigour) + 0.03 * vigour, 0.2 + 0.2 * vigour + Math.max(0, swing) * 0.75, 0.25);
+      figure.swing(side, 0.03 + swing + quiet - this.body.lean.value * 0.6, this.arm.out + 0.012 * breath * (1 - vigour) + 0.03 * vigour, 0.2 + 0.2 * vigour + Math.max(0, swing) * 0.75, this.arm.turn);
       figure.hang2(hand, fore);
       // A hand at rest falls in line with the forearm, turned a little inwards.
       figure.turn[hand].copy(figure.turn[fore]).multiply(q0.setFromAxisAngle(v0.copy(figure.start[hand]).sub(figure.start[fore]).normalize(), sign * 0.28));

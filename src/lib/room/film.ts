@@ -44,6 +44,8 @@ export class Film {
   /** How far away things are sharp, how strongly the rest blurs, and how strong each effect is. */
   readonly focus = { at: 3, blur: 0 };
   glow = 1;
+  /** How much of the sunbeams in the air is seen. */
+  haze = 1;
   /** 1 is a full picture, 0 is the colour of the page. */
   fade = 1;
   private readonly beams = [colourTarget(), colourTarget()];
@@ -214,6 +216,7 @@ export class Film {
           varying vec2 vUv;
           uniform sampler2D uPicture;
           uniform sampler2D uBeams;
+          uniform float uHaze;
           uniform sampler2D uGlowing;
           uniform sampler2D uSoft;
           uniform float uLens;
@@ -245,7 +248,7 @@ export class Film {
               vec4 s = texture2D(uSoft, vUv);
               c = mix(c, s.rgb, smoothstep(0.04, 0.22, s.a) * uLens);
             }
-            c += texture2D(uBeams, vUv).rgb;
+            c += texture2D(uBeams, vUv).rgb * uHaze;
             c += texture2D(uGlowing, vUv).rgb * uGlowPower;
             vec2 from = (vUv - 0.5) * vec2(min(uView.x / uView.y, 1.6), 1.0);
             c *= 1.0 - 0.22 * smoothstep(0.3, 1.3, dot(from, from) * 2.4);
@@ -265,7 +268,7 @@ export class Film {
           }
         `,
         {
-          uPicture: any(), uBeams: any(), uGlowing: any(), uSoft: any(), uLens: { value: 0 }, uGlowPower: { value: 0.1 }, uExposure: { value: 1 }, uTime: lighting.uniforms.uTime,
+          uPicture: any(), uBeams: any(), uHaze: { value: 1 }, uGlowing: any(), uSoft: any(), uLens: { value: 0 }, uGlowPower: { value: 0.1 }, uExposure: { value: 1 }, uTime: lighting.uniforms.uTime,
           uFade: { value: 1 }, uPage: { value: new Vector3() }, uWarm: { value: 1 }, uView: texel(), uFlip: lighting.uniforms.uFlip,
         },
       ),
@@ -351,6 +354,7 @@ export class Film {
     const u = passes.print.uniforms;
     u.uPicture.value = picture.texture;
     u.uBeams.value = this.beams[0].texture;
+    u.uHaze.value = this.haze;
     u.uGlowing.value = this.look.bloom ? this.down[0].texture : this.beams[0].texture;
     u.uGlowPower.value = this.look.bloom ? 0.13 * this.glow : 0;
     u.uSoft.value = this.soft[0].texture;

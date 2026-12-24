@@ -92,7 +92,9 @@ export class Floor {
     const { wide, deep, room } = this;
     const [sx, sz] = this.square(from);
     const [ex, ez] = this.square(to);
-    const cost = new Float32Array(wide * deep).fill(Infinity);
+    // Doubles, because a rounded cost would look dearer than itself and be worked out again for ever.
+    const cost = new Float64Array(wide * deep).fill(Infinity);
+    const done = new Uint8Array(wide * deep);
     const back = new Int32Array(wide * deep).fill(-1);
     const heap: [number, number][] = [];
     const push = (value: number, i: number) => {
@@ -126,6 +128,8 @@ export class Floor {
     while (heap.length) {
       const [, i] = pop();
       if (i === end) break;
+      if (done[i]) continue;
+      done[i] = 1;
       const [x, z] = [i % wide, Math.floor(i / wide)];
       for (let dz = -1; dz <= 1; dz++)
         for (let dx = -1; dx <= 1; dx++) {

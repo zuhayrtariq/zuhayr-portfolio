@@ -153,7 +153,8 @@ export class Panel {
     const geometry = new BufferGeometry();
     const p = [new Vector3(...corner), new Vector3(...corner).add(r), new Vector3(...corner).add(r).add(u), new Vector3(...corner).add(u)];
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(p.flatMap((v) => v.addScaledVector(f, 0.0004).toArray())), 3));
-    geometry.setAttribute("uv", new BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
+    // The corner is the one at the top left, and "up" goes down from it, as the screens of the home page have it.
+    geometry.setAttribute("uv", new BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2));
     const facing = new Vector3().crossVectors(r, u).dot(f) > 0;
     geometry.setIndex(facing ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
     this.mesh = new Mesh(

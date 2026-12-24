@@ -18,6 +18,8 @@ export interface Shot {
   back?: number;
   /** How much the hand that holds the camera moves. */
   hand?: number;
+  /** How much of the sunbeams is seen. Less is better when the camera is in the middle of them. */
+  haze?: number;
 }
 
 interface Pose {
@@ -28,6 +30,7 @@ interface Pose {
   sharp: number;
   back: number;
   hand: number;
+  haze: number;
 }
 
 const of = (place: Place) => (place instanceof Vector3 ? place : place());
@@ -40,10 +43,11 @@ const poseOf = (shot: Shot, out: Pose): Pose => {
   out.sharp = out.eye.distanceTo(of(shot.sharp ?? shot.at));
   out.back = shot.back ?? 0.6;
   out.hand = shot.hand ?? 1;
+  out.haze = shot.haze ?? 1;
   return out;
 };
 
-const pose = (): Pose => ({ eye: new Vector3(), at: new Vector3(), fov: 30, blur: 0, sharp: 3, back: 0.6, hand: 1 });
+const pose = (): Pose => ({ eye: new Vector3(), at: new Vector3(), fov: 30, blur: 0, sharp: 3, back: 0.6, hand: 1, haze: 1 });
 
 const smoother = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 
@@ -63,6 +67,7 @@ const blend = (a: Pose, b: Pose, t: number, out: Pose) => {
   out.sharp = Math.exp(mix(Math.log(a.sharp), Math.log(b.sharp), t));
   out.back = mix(a.back, b.back, t);
   out.hand = mix(a.hand, b.hand, t);
+  out.haze = mix(a.haze, b.haze, t);
 };
 
 /** How far one may go with the free camera. */
@@ -176,6 +181,7 @@ export class Rig {
       now.blur += -now.blur * catchUp(dt, 0.3);
       now.back += (0.5 - now.back) * catchUp(dt, 0.3);
       now.hand = 0;
+      now.haze += (1 - now.haze) * catchUp(dt, 0.3);
     } else {
       poseOf(this.shot, this.to);
       if (this.t < 1) {
@@ -218,6 +224,7 @@ export class Rig {
     camera.projectionMatrix.elements[8] = -frame.x.value;
     camera.projectionMatrix.elements[9] = -frame.y.value;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    film.haze = now.haze;
     film.focus.at = now.sharp * away;
     film.focus.blur = now.blur * smooth(0, 0.02, now.blur) * away;
   }

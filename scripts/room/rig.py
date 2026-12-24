@@ -69,6 +69,16 @@ def bone_weights(space, field, bones):
     return p, weights / weights.sum(1, keepdims=True)
 
 
+def evened(light, faces, times):
+    """Takes the streaks out of the shade, which come from long triangles."""
+    a, b = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]).T
+    count = np.bincount(a, minlength=len(light)) + np.bincount(b, minlength=len(light))
+    for _ in range(times):
+        total = np.bincount(a, light[b], len(light)) + np.bincount(b, light[a], len(light))
+        light = np.where(count > 0, 0.5 * light + 0.5 * total / np.maximum(count, 1), light)
+    return light
+
+
 def shade(space, field, places, normals):
     """How open each point is to the light around it, from 0 to 1."""
     dark = np.zeros(len(places), np.float32)
@@ -98,7 +108,8 @@ def main(which, path):
             w[:, index["head"]] = 1
         elif name == "head":
             # The head turns as one, and the neck takes up the difference.
-            up = step(1.405, 1.455, p[:, 1] - np.clip(p[:, 2], -0.05, 0.08) * 0.35)
+            # The whole chin belongs to the head. Behind it the line runs under the jaw to the nape.
+            up = step(1.405, 1.455, p[:, 1] - np.clip(p[:, 2], -0.05, 0) * 0.35 + np.clip((p[:, 2] - 0.028) / 0.03, 0, 1) * 0.05)
             low = step(1.315, 1.36, p[:, 1])
             w[:] = 0
             w[:, index["head"]] = up
@@ -119,7 +130,7 @@ def main(which, path):
             w[:, barred] = 0
             # What hangs below the hips follows the legs only a little.
             legs = np.array([n.startswith("thigh") for n in names])
-            taken = w[:, legs] * 0.45
+            taken = w[:, legs] * 0.2
             w[:, legs] -= taken
             w[:, index["hips"]] += taken.sum(1)
             if name in ("collar", "lapels", "crewneck"):
@@ -130,7 +141,7 @@ def main(which, path):
         best /= np.maximum(best.sum(1, keepdims=True), 1e-6)
         whole8 = np.round(best * 255).astype(int)
         whole8[:, 0] += 255 - whole8.sum(1)
-        light = shade(space, field, p, mesh.normals)
+        light = evened(shade(space, field, p, mesh.normals), mesh.faces, 6 if name == "head" else 2)
         if name in ("eye", "glasses", "brow", "mouth", "zip", "button"):
             light[:] = 1
         kind = "face" if name in ("eye", "brow", "mouth") else "body"

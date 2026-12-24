@@ -93,6 +93,7 @@ const fragment = /* glsl */ `
   ${sunlight}
   ${shine}
   ${keyLight}
+  uniform float uPaper;
 
   vec3 sides(vec3 n, int at) {
     vec3 s = n * n;
@@ -132,10 +133,10 @@ const fragment = /* glsl */ `
         sun = uSun * fall * lit * mix(1.0, vShade, 0.35);
       }
     }
-    if (uKey.r > 0.001) {
+    if (uKey.r * uPaper > 0.001) {
       float facing = dot(n, -uKeyWay);
       vec3 fall = mix(vec3(max(facing, 0.0)), clamp((facing + vec3(0.32, 0.13, 0.08)) / vec3(1.32, 1.13, 1.08), 0.0, 1.0), skin);
-      sun += uKey * fall * keyReaches(vPlace, n) * mix(1.0, vShade, 0.4);
+      sun += uKey * uPaper * fall * keyReaches(vPlace, n) * mix(1.0, vShade, 0.4);
     }
     vec3 color = base * (light + sun);
     color += shineOn(vPlace, n, v, base, rough, 0.0, light) * mix(1.0, 0.35, cloth) * smoothstep(0.1, 0.6, vShade);
@@ -177,7 +178,9 @@ export class PersonView {
   readonly group = new Group();
   /** 0 is gone, 1 is there. */
   fade = 1;
-  private readonly own: { uBones: { value: Float32Array }; uFace: { value: number[] }; uCube: { value: Vector3[] }; uHeights: { value: Vector3 }; uFade: { value: number } };
+  /** Whether they are inside the paper world, where its own lamp shines on them. */
+  paper = 0;
+  private readonly own: { uBones: { value: Float32Array }; uFace: { value: number[] }; uCube: { value: Vector3[] }; uHeights: { value: Vector3 }; uFade: { value: number }; uPaper: { value: number } };
   private readonly cube: Cube = new Float32Array(18);
 
   constructor(
@@ -193,6 +196,7 @@ export class PersonView {
       uCube: { value: Array.from({ length: 18 }, () => new Vector3()) },
       uHeights: { value: new Vector3(0.15, 0.9, 1.5) },
       uFade: { value: 1 },
+      uPaper: { value: 0 },
     };
     const uniforms = { ...lighting.uniforms, ...key.uniforms, ...this.own };
     const shadow = shadowMaterial(uniforms);
@@ -227,6 +231,7 @@ export class PersonView {
     const { shut, smile, open, brow } = person.face;
     own.uFace.value = [shut, smile.value, open, brow.value];
     own.uFade.value = this.fade;
+    own.uPaper.value = this.paper;
     this.group.visible = this.fade > 0.01;
     const { place, at } = person.figure;
     // They may be drawn somewhere else and much smaller than they think they are.

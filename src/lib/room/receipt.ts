@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, Vector3 } from "three";
+import { QUESTIONS } from "@/constants/tour";
 import { billFor, cents, SAVINGS, whole, type Savings } from "@/lib/ai-bill";
 import { dyed } from "./books";
 import type { Interior } from "./interior";
@@ -8,9 +9,6 @@ import { pictureOf } from "./paper";
 import { grain, INK, lines, sheet, type Fonts } from "./pen";
 import { cubeUniform, surfaceMaterial } from "./surface";
 import type { RoomAbout } from "./types";
-
-/** How many questions a month the bill is for. */
-export const QUESTIONS = 50_000;
 
 /** The bill as first built, and after each of the three savings. */
 export const BILLS = (() => {

@@ -638,24 +638,31 @@ def brows(field, thick=0.0038, arch=1.0):
 def mouth(field):
     """A closed smile. Its values say how far each point goes when it smiles more, and when it opens."""
     places, radii = [], []
-    count = 21
+    count = 25
+    thick = 0.0023
     for i in range(count):
         t = i / (count - 1) * 2 - 1
         x = t * 0.0225
-        y = 1.4565 + 0.0052 * abs(t) ** 2.0 - 0.0012
-        places.append([x, y, in_front(field, x, y) + 0.0001])
-        radii.append(0.0019 * (1 - 0.45 * abs(t) ** 3))
-    mesh = ribbon(places, radii, 0.55, around=12)
+        y = 1.4553 + 0.0052 * abs(t) ** 2.0
+        places.append([x, y, in_front(field, x, y) + 0.0004])
+        radii.append(thick * (1 - 0.5 * abs(t) ** 3))
+    mesh = ribbon(places, radii, 0.6, around=12)
     t = mesh.places[:, 0] / 0.0225
-    line = 1.4565 + 0.0052 * np.abs(t) ** 2.0 - 0.0012
-    below = np.clip((line - mesh.places[:, 1]) / 0.0019, -1, 1)
+    line = 1.4553 + 0.0052 * np.abs(t) ** 2.0
+    below = np.clip((line - mesh.places[:, 1]) / thick, -1, 1)
+
+    def along_the_face(move):
+        """Keeps every point as far in front of the skin as it was, wherever it goes."""
+        for i, (x, y, z) in enumerate(mesh.places):
+            move[i, 2] = in_front(field, x + move[i, 0], y + move[i, 1]) - in_front(field, x, y)
+        return move
+
     smile = np.zeros_like(mesh.places)
-    smile[:, 0] = t * 0.0042
-    smile[:, 1] = np.abs(t) ** 1.7 * 0.0052 - 0.0008
-    smile[:, 2] = -np.abs(t) ** 2 * 0.0035
+    smile[:, 0] = t * 0.0072
+    smile[:, 1] = np.abs(t) ** 1.8 * 0.0078 - 0.0012
     wide = np.zeros_like(mesh.places)
     wide[:, 1] = -np.where(below > 0, below, below * 0.3) * 0.0125 * np.maximum(0, 1 - np.abs(t) ** 2.4)
-    mesh.values["smile"], mesh.values["open"] = smile, wide
+    mesh.values["smile"], mesh.values["open"] = along_the_face(smile), along_the_face(wide)
     return mesh
 
 
