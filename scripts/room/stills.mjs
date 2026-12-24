@@ -103,7 +103,7 @@ if (wants("preview")) {
     document.body.innerHTML = `
       <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f4a0b7;color:#3d0a1c">
         <img src="data:image/png;base64,${room}" alt="" style="position:absolute;left:795px;top:322px;height:592px;translate:-50% -50%;mask-image:linear-gradient(90deg,transparent,#000 14%)">
-        <p style="position:absolute;left:60px;top:60px;margin:0;font:400 100px/0.93 var(--font-poster)">Take a<br>tour of<br>my room</p>
+        <p style="position:absolute;left:60px;top:56px;margin:0;font:400 92px/0.93 var(--font-poster)">Walk<br>through<br>my work<br>in 3D</p>
         <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Zuhayr Tariq,<br>full-stack developer</p>
       </div>`;
     await document.querySelector("img").decode();
