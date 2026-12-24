@@ -463,12 +463,12 @@ export const chapters = (fonts: Fonts): Chapter[] => [
           pen.fillText("Missed contract", w * 0.08, h * 0.115);
           pen.fillText("deadlines", w * 0.08, h * 0.195);
           round(pen, w * 0.14, h * 0.36, w * 0.28, h * 0.5, 6, INK.crimson);
-          round(pen, w * 0.58, h * 0.845, w * 0.28, h * 0.015, 2, INK.pine);
-          pen.font = `${w * 0.15}px ${fonts.poster}`;
+          round(pen, w * 0.485, h * 0.845, w * 0.28, h * 0.015, 2, INK.pine);
+          pen.font = `${w * 0.132}px ${fonts.poster}`;
           pen.textAlign = "center";
           pen.fillText("20%", w * 0.28, h * 0.335);
           pen.fillStyle = INK.pine;
-          pen.fillText("near 0", w * 0.72, h * 0.81);
+          pen.fillText("near 0", w * 0.625, h * 0.815);
           pen.font = `700 ${w * 0.075}px ${fonts.text}`;
           pen.fillStyle = INK.maroon;
           pen.fillText("before", w * 0.28, h * 0.925);
