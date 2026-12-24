@@ -1,7 +1,7 @@
 /** Pieces of shader that everything in the room shares. */
 
 /** Highest number of balls that stand in for people when they shade what is near them. */
-export const BALLS = 18;
+export const BALLS = 24;
 export const SPOTS = 4;
 
 export const common = /* glsl */ `
@@ -13,6 +13,22 @@ export const common = /* glsl */ `
   float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   // Even noise for one pixel, which hides steps better than a random one.
   float dapple(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+`;
+
+/** The light that arrives at somebody who moves around: from six sides, at three heights. It needs `vPlace`. */
+export const around = /* glsl */ `
+  uniform vec3 uCube[18];
+  uniform vec3 uHeights;
+  vec3 sides(vec3 n, int at) {
+    vec3 s = n * n;
+    return s.x * (n.x > 0.0 ? uCube[at] : uCube[at + 1]) + s.y * (n.y > 0.0 ? uCube[at + 2] : uCube[at + 3]) + s.z * (n.z > 0.0 ? uCube[at + 4] : uCube[at + 5]);
+  }
+  /** The light from one side, at the height of this point: from the feet, the middle and the head. */
+  vec3 aroundHere(vec3 n) {
+    float low = clamp((vPlace.y - uHeights.x) / max(uHeights.y - uHeights.x, 0.01), 0.0, 1.0);
+    float high = clamp((vPlace.y - uHeights.y) / max(uHeights.z - uHeights.y, 0.01), 0.0, 1.0);
+    return mix(mix(sides(n, 0), sides(n, 6), low), sides(n, 12), high);
+  }
 `;
 
 /** The sun, and how much of it the lattice of the window lets through. */
@@ -77,6 +93,17 @@ export const sunlight = /* glsl */ `
   }
 `;
 
+/** The same words for a place where the sun shines on everything, without a window around it and without the lamp over the paper. */
+export const openSun = /* glsl */ `
+  uniform vec3 uWay;
+  uniform vec3 uSun;
+  const vec3 uKey = vec3(0.0);
+  const vec3 uKeyWay = vec3(0.0, -1.0, 0.0);
+  float throughWindow(vec3 p, float soft) { return 1.0; }
+  float unshaded(vec3 p, vec3 n) { return 1.0; }
+  float keyReaches(vec3 p, vec3 n) { return 1.0; }
+`;
+
 /** What shines: the window as a bright surface, the lamps as small ones, and the room itself. */
 export const shine = /* glsl */ `
   uniform vec3 uWindowLight;
@@ -102,6 +129,9 @@ export const shine = /* glsl */ `
 
   /** The window seen in a glossy surface. */
   vec3 windowIn(vec3 p, vec3 r, float rough) {
+  #ifdef OPEN
+    return vec3(0.0);
+  #else
     if (r.x > -0.05) return vec3(0.0);
     float far = (uPlanes.x - p.x) / r.x;
     vec3 q = p + r * far;
@@ -111,6 +141,7 @@ export const shine = /* glsl */ `
     float edge = blur * 0.6 + 0.01;
     vec2 near = smoothstep(vec2(-edge), vec2(edge), uv) * (1.0 - smoothstep(vec2(1.0 - edge), vec2(1.0 + edge), uv));
     return uWindowLight * textureLod(uLattice, clamp(uv, 0.0, 1.0), level).r * near.x * near.y;
+  #endif
   }
 
   vec3 shineOn(vec3 p, vec3 n, vec3 v, vec3 base, float rough, float metal, vec3 light) {
@@ -155,5 +186,28 @@ export const nearby = /* glsl */ `
       open_ *= 1.0 - 0.82 * hide * smoothstep(60.0, 18.0, d2 / r2);
     }
     return open_;
+  }
+`;
+
+/** How the lamp over the table lights paper, and what stands on it. People use the same lines. */
+export const keyLight = /* glsl */ `
+  uniform vec3 uKeyWay;
+  uniform vec3 uKey;
+  uniform highp sampler2DShadow uKeyShade;
+  uniform mat4 uKeyMatrix;
+  uniform float uKeyTexel;
+  float keyReaches(vec3 p, vec3 n) {
+    vec4 s = uKeyMatrix * vec4(p + n * 0.0006, 1.0);
+    vec3 at = s.xyz * 0.5 + 0.5;
+    if (any(lessThan(at.xy, vec2(0.0))) || any(greaterThan(at.xy, vec2(1.0)))) return 1.0;
+    at.z -= 0.0009;
+    float turn = dapple(gl_FragCoord.xy) * 6.2831853;
+    float light = 0.0;
+    for (int i = 0; i < 10; i++) {
+      float a = float(i) * 2.399963 + turn;
+      vec2 o = vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / 10.0) * uKeyTexel * 4.2;
+      light += texture(uKeyShade, vec3(at.xy + o, at.z));
+    }
+    return light / 10.0;
   }
 `;

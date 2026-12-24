@@ -51,7 +51,7 @@ export const PAGES = {
   about: {
     title: "About",
     description:
-      "What Zuhayr Tariq does best for clients, the products that show it, and the jobs, degrees and tools behind it.",
+      "What Zuhayr Tariq does best for clients, the products that show it, and the background: a gold medal in computer science, a semester in Istanbul on a scholarship, and work for clients since 2022.",
     path: "/about",
   },
   lab: {
@@ -61,9 +61,9 @@ export const PAGES = {
     path: "/lab",
   },
   room: {
-    title: "A tour of my room in 3D",
+    title: "Walk through my work in 3D",
     description:
-      "See what Zuhayr Tariq builds on a walk through a room in 3D: five live products, a CV built from paper, client reviews and how Zuhayr works with Claude, with music that follows the time of day.",
+      "Follow a visitor through Zuhayr Tariq’s room in 3D: five live products, a CV that unfolds into a city made of paper, client reviews on the wall, and how Zuhayr works with Claude.",
     path: "/room",
   },
 } satisfies Record<string, PageMetadata>;

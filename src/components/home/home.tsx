@@ -12,7 +12,7 @@ import ProjectRows from "@/components/work/project-rows";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
 import { RECORD } from "@/constants/record";
-import { HIRE_LABEL } from "@/constants/site";
+import { HIRE_LABEL, SHORT_HIRE_LABEL } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import About from "./about";
 import AiBill from "./ai-bill";
@@ -43,7 +43,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
     <main id="main">
       <Desk projects={screens}>
         <h1 className="text-h1">
-          I build your product from research to&nbsp;launch
+          Come in and see how I would build your&nbsp;product
         </h1>
         <p className="mt-7 max-w-[28ch] text-lead max-sm:mt-5 lg:max-xl:max-w-[26ch]">
           {/* On a phone there are two lines for this, or it runs into the name on the wall. */}
@@ -61,12 +61,13 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
           )}
         </p>
         <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 max-sm:mt-6 max-sm:gap-x-5">
-          <a href="#contact" className="button">
-            {HIRE_LABEL[audience]}
-          </a>
-          <SiteLink href="/room" className="link py-3 font-semibold">
-            <span className="max-sm:sr-only">Take the </span>3D tour
+          <SiteLink href="/room" className="button">
+            Take the 3D tour
           </SiteLink>
+          <a href="#contact" className="link py-3 font-semibold">
+            <span className="max-sm:hidden">{HIRE_LABEL[audience]}</span>
+            <span className="sm:hidden">{SHORT_HIRE_LABEL[audience]}</span>
+          </a>
         </p>
       </Desk>
       <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>
@@ -79,19 +80,21 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
             {RECORD.jobSuccess} Job Success Score.{" "}
             {focus ? focus.intro : "Here are five products I’ve built or lead."}
           </p>
-          <p className="flex shrink-0 items-center gap-x-7">
+          <p className="flex shrink-0 items-center gap-x-7 max-sm:gap-x-5">
             <a href="#contact" className="button">
               {HIRE_LABEL[audience]}
             </a>
-            <a href="#call" className="link py-3 font-semibold">
+            <SiteLink href="/room" className="link py-3 font-semibold">
+              <span className="max-sm:sr-only">Take the </span>3D tour
+            </SiteLink>
+            <a href="#call" className="link py-3 font-semibold max-sm:hidden">
               Book a call
-            </a>
-            <a href="#ask" className="link py-3 font-semibold max-sm:hidden">
-              Ask a question
             </a>
           </p>
         </div>
       </Showcase>
+
+      <RoomTeaser />
 
       <Why />
       <Reasons />
@@ -110,7 +113,6 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </div>
       </section>
       <MoreWork projects={others} />
-      <RoomTeaser />
 
       <Contracts />
       <Clients />

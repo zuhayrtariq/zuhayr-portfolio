@@ -100,7 +100,7 @@ const StackGame = () => {
 
   const words = {
     loading: "Loading…",
-    ready: `An experiment with balance, drawn in three.js. Each laptop is one of my projects, oldest first. The stack stands for as long as the centre of its weight stays over every laptop below.`,
+    ready: `A small physics experiment, drawn in three.js. Each laptop is one of my projects, oldest first. The stack stands for as long as the centre of its weight stays over every laptop below.`,
     playing: remarkFor(pile),
     fallen: fallenAt(pile.height),
     unavailable: "This experiment needs 3D graphics, which your browser does not support.",

@@ -9,20 +9,20 @@ const Letter = ({ audience }: { audience: Audience }) => (
       </h2>
       <div className="grid gap-5 bg-white px-[clamp(1.5rem,4.4vw,4.5rem)] py-[clamp(2rem,4.6vw,4.75rem)] text-lead text-ink lg:col-span-7 lg:-rotate-1">
         <p>
-          You tell me what you need, in a message or on a call. I research the problem and the tools that fit, and write down what is
-          included, what it costs and when each part is due. I start once we have agreed on it, and I keep to it.
+          It starts with a message or a call in which you tell me what you need. I research the problem and the tools that fit, and come back
+          with a written plan: what is included, what it costs and when each part is due. Once we agree on it, I start, and I keep to it.
         </p>
         <p>
-          You get an early version to try while changes are still cheap to make, and then each new part as it is finished. If something
-          will take longer or cost more, I tell you as soon as I know.
+          Early on you get a first version to try, while changes are still cheap to make. After that you see each part as soon as it is
+          finished. If something is going to take longer or cost more, I tell you as soon as I know, and you decide how to go on.
         </p>
         <p>
-          I reply to {audience === "upwork" ? "messages on Upwork" : "messages"} promptly, usually the same day. If I make a mistake, I tell you
-          and put it right.
+          You write to me directly{audience === "upwork" && " on Upwork"}, and you usually have an answer the same day. If I make a mistake, I
+          tell you about it and put it right.
         </p>
         <p>
-          At launch, the code and the documentation are yours. For the first 30 days I fix bugs in my work at no charge. After
-          that I can stay on with a monthly retainer.
+          When we launch, the code and the documentation are yours. I fix bugs in my work at no charge for the first 30 days, and after that I
+          can stay on with a monthly retainer.
         </p>
         <p className="mt-2 font-display text-h3 tracking-tight">Zuhayr Tariq</p>
       </div>

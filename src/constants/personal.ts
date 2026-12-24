@@ -1,3 +1,5 @@
+import { MEDAL } from "./history";
+
 /** A question about Zuhayr rather than about hiring them, with the ways people ask it. */
 export interface PersonalAnswer {
   question: string;
@@ -45,14 +47,36 @@ export const PERSONAL: PersonalAnswer[] = [
     answer: "Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last.",
   },
   {
-    question: "What did you study?",
-    asked: /\bmedal\b|\bgpa\b|\bgrades?\b|\b(your )?(degree|university|college|education|school|stud(y|ied))\b/i,
+    question: "Do you have any pets?",
+    asked: /^(?!.*\b(adopt|platform|listing|apps?\b|site)).*\b(muezza|cats?|kittens?|pets?)\b/i,
+    answer: "I have a Persian cat with golden-brown fur. Her name is Muezza. She is in the 3D tour too, and she purrs when you stroke her.",
+  },
+  {
+    question: "What is the gold medal for?",
+    asked: /\bmedal(s|l?ist)?\b|\bawards?\b|\btop of (your|the|his|their) class\b/i,
+    answer: `For finishing my bachelor’s degree in computer science at the top of my class. The Institute of Business Management in Karachi awarded ${MEDAL.medals} gold medals among its ${MEDAL.graduates} graduates in ${MEDAL.when}, and one of them is mine. The university’s website has a report of the day, with my name in it.`,
+  },
+  {
+    question: "Did you have a scholarship?",
+    asked: /\bscholarships?\b/i,
     answer:
-      "Computer science. I have a bachelor’s degree from the Institute of Business Management in Karachi, where I was the gold medallist, with an exchange semester in Istanbul. I also have a master’s from FAST NUCES, with a GPA of 3.89 out of 4.",
+      "Yes, two: a merit scholarship for my bachelor’s degree at the Institute of Business Management in Karachi, and a scholarship for the exchange semester at Istanbul Aydin University.",
+  },
+  {
+    question: "Did you study abroad?",
+    asked: /\b(exchange|abroad|overseas|erasmus|istanbul|turkey|türkiye|aydin)\b/i,
+    answer:
+      "Yes, for one semester. In spring 2022 I was an exchange student at Istanbul Aydin University in Turkey, on a scholarship, and took web development and software testing there.",
+  },
+  {
+    question: "What did you study?",
+    asked: /\bgpa\b|\bgrades?\b|\b(your )?(degree|university|college|education|school|stud(y|ied))\b/i,
+    answer:
+      "Computer science. I finished my bachelor’s degree at the Institute of Business Management in Karachi at the top of my class, with the gold medal, after an exchange semester in Istanbul on a scholarship. I also have a master’s from FAST NUCES, with a GPA of 3.89 out of 4.",
   },
   {
     question: "What do you do outside work?",
-    asked: /\b(not working|outside (of )?work|free time|spare time|for fun|hobb(y|ies)|travel(l?ing|s)?|paris|eiffel|istanbul|turkey|photo|picture of you)\b/i,
+    asked: /\b(not working|outside (of )?work|free time|spare time|for fun|hobb(y|ies)|travel(l?ing|s)?|paris|eiffel|photo|picture of you)\b/i,
     answer:
       "I travel, and one of my laptops comes with me so that clients can still reach me. The About page has the places where I have studied and worked.",
   },
@@ -65,6 +89,12 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "Where does the music in the 3D tour come from?",
     asked: /\b(music|songs?|soundtrack|melody)\b/i,
     answer: "It was written for this site with Claude Code, in three pieces that follow the time of day in the room. Your browser plays it live, from recordings of single notes.",
+  },
+  {
+    question: "What is in the 3D tour?",
+    asked: /\btour\b|\b3d\b.*\b(walk|room|experience)\b|\bwalk through (your|the) (room|work)\b/i,
+    answer:
+      "A walk through my room that takes about eight minutes. A visitor meets me and my cat Muezza, tries five of my products, reads why to hire me, walks through my CV as a city made of paper, and sees how I work with Claude and what clients say. You can start at any part, or look around by yourself.",
   },
   {
     question: "What is the difference between Casual and Professional?",

@@ -3,8 +3,11 @@
 import sys
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
+import heads
 import people
 from clay import Space, sample, step, surface
 from kit import *
@@ -31,10 +34,18 @@ def whole(which):
 def bone_weights(space, field, bones):
     """How much each bone moves each point of the closed body, from Blender's bone heat."""
     body = surface(space, field - 0.0015, 16000)
+    # A curl that hangs free can come out as a piece of its own, and bone heat gives up on a body in pieces. Only the largest piece is asked.
+    faces = body.faces
+    pairs = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]]])
+    count, piece = connected_components(coo_matrix((np.ones(len(pairs)), pairs.T), (len(body.places),) * 2), directed=False)
+    kept = piece == np.bincount(piece).argmax()
+    print("pieces of the body:", count, "points left out:", int((~kept).sum()))
+    number = np.cumsum(kept) - 1
+    p = body.places[kept]
+    faces = number[faces[kept[faces].all(1)]]
     reset()
     mesh = bpy.data.meshes.new("body")
-    p = body.places
-    mesh.from_pydata(np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1).tolist(), [], body.faces.tolist())
+    mesh.from_pydata(np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1).tolist(), [], faces.tolist())
     thing = keep("body", mesh, None, smooth=None)
     frame = bpy.data.armatures.new("bones")
     rig = bpy.data.objects.new("bones", frame)
@@ -79,16 +90,25 @@ def evened(light, faces, times):
     return light
 
 
-def shade(space, field, places, normals):
+#: How far the shade looks around each point, and how much each distance counts. A head and its hair bring the shade of what is close themselves.
+NEAR_AND_FAR = ((0.012, 0.3), (0.028, 0.32), (0.06, 0.26), (0.11, 0.2))
+FAR = ((0.028, 0.36), (0.06, 0.34), (0.11, 0.3))
+
+#: The parts that make up a face, and the number by which the page tells them apart.
+FACE = {"eye": 0, "brow": 1, "mouth": 3, "head": 4, "lash": 5}
+
+
+def shade(space, field, places, normals, reaches=NEAR_AND_FAR):
     """How open each point is to the light around it, from 0 to 1."""
     dark = np.zeros(len(places), np.float32)
-    for reach, share in ((0.012, 0.3), (0.028, 0.32), (0.06, 0.26), (0.11, 0.2)):
+    for reach, share in reaches:
         d = sample(space, field, places + normals * reach)
         dark += np.clip((reach - d) / reach, 0, 1) * share
     return np.clip(1 - dark, 0, 1)
 
 
 def main(which, path):
+    people.stand(which)
     bones = people.skeleton()
     names = [name for name, *_ in bones]
     index = {name: i for i, name in enumerate(names)}
@@ -103,7 +123,7 @@ def main(which, path):
         share = 1 / (far + 0.002) ** 2
         w = (weights[near] * share[..., None]).sum(1)
         side = np.where(p[:, 0] > 0, 0, 1)
-        if name in ("eye", "brow", "mouth", "glasses", "hair", "tie"):
+        if name in ("eye", "lash", "brow", "mouth", "glasses", "hair", "tie"):
             w[:] = 0
             w[:, index["head"]] = 1
         elif name == "head":
@@ -144,10 +164,14 @@ def main(which, path):
         best /= np.maximum(best.sum(1, keepdims=True), 1e-6)
         whole8 = np.round(best * 255).astype(int)
         whole8[:, 0] += 255 - whole8.sum(1)
-        light = evened(shade(space, field, p, mesh.normals), mesh.faces, 6 if name == "head" else 2)
-        if name in ("eye", "glasses", "brow", "mouth", "zip", "button"):
+        own = mesh.values.get("light")
+        light = evened(shade(space, field, p, mesh.normals, NEAR_AND_FAR if own is None else FAR), mesh.faces, 6 if name == "head" else 2)
+        if own is not None:
+            # Hair is not solid: what it shades stays lighter than under a roof.
+            light = (1 - (1 - light) * 0.5) * evened(own, mesh.faces, 1)
+        if name in ("eye", "lash", "glasses", "brow", "mouth", "zip", "button"):
             light[:] = 1
-        kind = "face" if name in ("eye", "brow", "mouth") else "body"
+        kind = "face" if name in FACE else "hair" if name == "hair" else "body"
         groups.setdefault(kind, []).append({"name": name, "color": color, "mesh": mesh, "bones": order, "weights": whole8, "light": light})
     pack = Pack()
     low, high = np.array([-0.75, -0.05, -0.3]), np.array([0.75, 1.85, 0.3])
@@ -170,15 +194,13 @@ def main(which, path):
         if kind == "face":
             for key in ("shut", "smile", "open"):
                 more[key] = (np.concatenate([i["mesh"].values.get(key, np.zeros_like(i["mesh"].places)) for i in items]), "u8", -0.02, 0.02)
-            # Which feature a point belongs to: 0 an eye, 1 and 2 the brows, 3 the mouth.
-            which_part, seen = [], 0
-            for i in items:
-                code = {"eye": 0, "mouth": 3}.get(i["name"])
-                if code is None:
-                    seen += 1
-                    code = seen
-                which_part.append(np.full(len(i["mesh"].places), code))
-            more["part"] = (np.concatenate(which_part), "u8")
+            more["part"] = (np.concatenate([np.full(len(i["mesh"].places), FACE[i["name"]]) for i in items]), "u8")
+            # The skin and the eyes have a colour of their own at every point.
+            plain = lambda i: np.tile(heads.rgb(people.PALETTE[which][i["color"]]), (len(i["mesh"].places), 1))
+            more["dye"] = (np.concatenate([i["mesh"].values.get("dye", plain(i)) for i in items]), "u8", 0, 1)
+        if kind == "hair":
+            more["flow"] = (np.concatenate([i["mesh"].values["flow"] for i in items]), "u8", -1, 1)
+            more["strand"] = (np.concatenate([i["mesh"].values["strand"] for i in items]), "u16", -0.03, 1.0)
         count = pack.mesh(kind, places, np.concatenate(faces), normals, low, high, **more)
         print(kind, count, "points", sum(len(f) for f in faces), "triangles")
     print(path, round(pack.write(path) / 1024), "KB")

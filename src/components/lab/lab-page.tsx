@@ -1,6 +1,7 @@
-import { SiteLink } from "@/components/site/audience";
+import Scene from "@/components/room/scene";
 import Invite from "@/components/site/invite";
 import type { Audience } from "@/lib/audience";
+import evening from "../../../public/room/evening.webp";
 import PaintPots from "./paint-pots";
 import ShotMaker from "./shot-maker";
 import StackGame from "./stack-game";
@@ -14,13 +15,15 @@ const LabPage = ({ audience }: { audience: Audience }) => (
           I build small things with new technology, so that I know what it can do before I recommend it to a client. You can use all of
           them in your browser.
         </p>
-        <p className="mt-5 max-w-[46ch]">
-          The largest one has a page of its own:{" "}
-          <SiteLink href="/room" className="link font-semibold">
-            a tour of my room in 3D
-          </SiteLink>
-          .
-        </p>
+        <h2 className="mt-14 text-h3 lg:mt-20">The largest one has a page of its own</h2>
+        <Scene
+          still={evening}
+          alt="Zuhayr’s room in 3D at sunset. Zuhayr works at the desk, a visitor in a blue jacket stands by the window, and Muezza, a golden Persian cat, sits on the table in front."
+          sizes="(min-width: 1024px) 88vw, 92vw"
+          className="mt-5"
+        >
+          Take the 3D tour
+        </Scene>
       </div>
     </div>
     <ShotMaker />

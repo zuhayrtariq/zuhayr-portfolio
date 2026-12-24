@@ -2,11 +2,13 @@
 import { STOP_IDS, tourFor, type StopId } from "@/constants/tour";
 import { WHOLE } from "@/lib/room/acts";
 import { Director } from "@/lib/room/director";
+import type { CatAbout } from "@/lib/room/fur";
 import { LIGHTS, type LampName } from "@/lib/room/hours";
 import { loadFiles } from "@/lib/room/interior";
 import { Pack } from "@/lib/room/pack";
 import { loadFonts, siteFonts } from "@/lib/room/pen";
 import type { PeopleAbout } from "@/lib/room/people";
+import type { PerchName } from "@/lib/room/prowl";
 import { TIERS } from "@/lib/room/stage";
 import { lightFor } from "@/lib/room/tones";
 import type { RoomPack } from "@/lib/room/types";
@@ -21,6 +23,8 @@ declare global {
     scene: (stop?: StopId, beat?: number, seconds?: number) => Promise<void>;
     /** Puts the visitor somewhere, at a time of day. */
     stand: (light: Partial<Record<"hour" | LampName, number>>, guest: { x: number; z: number; looks: Place }) => Promise<void>;
+    /** Lets Muezza sit somewhere off the floor and look at something. */
+    seat: (cat: { x: number; z: number; ground: number; looks: Place; perch: PerchName }) => Promise<void>;
     /** Takes the picture from another place than the scene does. */
     look: (camera: { eye: Place; at: Place; fov: number; haze?: number }) => Promise<void>;
     /** Draws it, on another ground if there is one, and gives the picture as a PNG in base64. */
@@ -33,15 +37,17 @@ const renderer = new WebGLRenderer({ canvas, antialias: false, preserveDrawingBu
 const fonts = siteFonts();
 
 const open = async () => {
-  const [files, guest, host] = await Promise.all([
+  const [files, guest, host, cat] = await Promise.all([
     loadFiles("/room", (href) => Pack.load(href) as Promise<RoomPack>, LIGHTS, () => {}),
     Pack.load<PeopleAbout>("/room/guest.bin"),
     Pack.load<PeopleAbout>("/room/host.bin"),
+    Pack.load<CatAbout>("/room/muezza.bin"),
     loadFonts(fonts),
   ]);
   // The view is the one that experience.ts opens with on a wide window.
-  const world = new World(renderer, { files, guest, host }, TIERS.high, fonts, { ...WHOLE, fov: 33.5, hand: 0 });
+  const world = new World(renderer, { files, guest, host, cat }, TIERS.high, fonts, { ...WHOLE, fov: 33.5, hand: 0 });
   world.hostDoes("work");
+  world.catDoes("sun");
   return new Director(world, tourFor("direct"));
 };
 const opened = open();
@@ -72,6 +78,17 @@ window.stand = async (light, { x, z, looks }) => {
   await run(2.5);
   world.setMood(light);
   await run(0.1);
+};
+
+window.seat = async ({ x, z, ground, looks, perch }) => {
+  const { world } = await opened;
+  const goal = new Vector3(...looks);
+  world.catDoes("scene");
+  world.perch = perch;
+  world.cat.put({ x, z, ground, facing: Math.atan2(goal.x - x, goal.z - z) }, "sit");
+  world.cat.look(goal);
+  // Only the world goes on, because the director would send her somewhere else.
+  for (let time = 0; time < 1.2; time += 1 / 30) world.step(1 / 30);
 };
 
 window.look = async ({ eye, at, fov, haze }) => {

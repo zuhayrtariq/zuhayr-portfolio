@@ -1,0 +1,36 @@
+.scene {
+  --film-bar: var(--color-white);
+  --film-bar-text: var(--color-ink);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  background: var(--color-ink);
+}
+
+/* All of the picture is the link, and its words are at the lower left. */
+.way {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+
+  & span {
+    padding: 0.85rem 1.25rem;
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &:focus-visible {
+    outline-offset: -6px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .way:hover span {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+}

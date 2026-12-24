@@ -78,13 +78,13 @@ const dust = (uniforms: Record<string, IUniform>) => {
   return points;
 };
 
-/** Steam: a thin sheet over everything hot, which always turns to the camera. */
-const steam = (uniforms: Record<string, IUniform>) => {
+/** Steam: a thin sheet over everything hot, which always turns to the camera. Each hot thing is a place in the room, and how wide its steam is. */
+export const steam = (uniforms: Record<string, IUniform>, hot = HOT) => {
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  geometry.setAttribute("spot", new InstancedBufferAttribute(new Float32Array(HOT.flat()), 4));
-  geometry.instanceCount = HOT.length;
+  geometry.setAttribute("spot", new InstancedBufferAttribute(new Float32Array(hot.flat()), 4));
+  geometry.instanceCount = hot.length;
   const material = new ShaderMaterial({
     transparent: true,
     depthWrite: false,

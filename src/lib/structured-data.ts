@@ -67,12 +67,12 @@ export const profileSchema = {
         skills:
           "Technical research, technical leadership, full-stack web development, API development, databases, payments, AI features, Next.js, React, React Native, TypeScript, Node.js, Python",
       },
-      award: ["Upwork Top Rated Plus", "Gold medal, BS in Computer Science"],
-      alumniOf: {
+      award: ["Upwork Top Rated Plus", "Gold medal, BS in Computer Science, Institute of Business Management, 2023"],
+      alumniOf: ["FAST National University of Computer and Emerging Sciences", "Institute of Business Management"].map((name) => ({
         "@type": "CollegeOrUniversity",
-        name: "Institute of Business Management",
+        name,
         address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
-      },
+      })),
       knowsLanguage: ["en", "ur"],
       knowsAbout: [
         "Technical research",

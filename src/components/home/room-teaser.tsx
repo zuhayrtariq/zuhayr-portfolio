@@ -1,28 +1,39 @@
 import { SiteLink } from "@/components/site/audience";
-import Image from "next/image";
-import evening from "../../../public/room/evening.webp";
+import { tourFor, type StopId } from "@/constants/tour";
+import { secondsOf } from "@/constants/trailer";
+import RoomPreview from "./room-preview";
+import styles from "./room-preview.module.css";
 
-/** The way into the 3D tour, for both looks: the room at sunset as wide as the window, with the words on a card like the ones in the tour. */
+/** What a client finds in each part of the tour. */
+const SAYS: Record<StopId, string> = {
+  welcome: "Who I am and what I do best",
+  work: "Five live products, tried out on my laptop",
+  why: "Six books, one for each reason",
+  cv: "A city made of paper, from university to today",
+  claude: "A feature built in small steps, and what AI costs",
+  clients: "My reviews and every contract, on the wall",
+  contact: "What you get after your first message",
+};
+
+/** The parts of the tour, each with the seconds of the film that show it. */
+const PARTS = tourFor("direct").map(({ id, name }) => ({ id, name, says: SAYS[id], ...secondsOf(id) }));
+
+/** The way into the 3D tour, for both looks: a silent film of it as wide as the window, and under it a link to each of its parts. */
 const RoomTeaser = () => (
-  <section aria-labelledby="room-title" className="relative bg-ink">
-    <Image src={evening} alt="Zuhayr’s room in 3D at sunset. Zuhayr works at the desk, and a visitor in a blue jacket stands by the window." sizes="100vw" className="aspect-3/2 w-full object-cover object-right lg:aspect-auto lg:h-[min(55vw,92svh)] lg:object-center" />
-    <div className="lg:shell lg:absolute lg:inset-x-0 lg:bottom-0">
-      <div className="bg-white px-5 py-10 sm:px-8 lg:w-[31rem] lg:px-9 lg:pt-9 lg:pb-10">
-        <h2 id="room-title" className="text-h2">
-          See my work in a 3D tour
-        </h2>
-        <p className="mt-5 max-w-[42ch]">
-          Follow a visitor through my room as they try five live products, walk through my CV, read what clients say and see how I use Claude. It runs
-          in your browser and has its own music.
-        </p>
-        <p className="mt-8">
-          <SiteLink href="/room" className="button">
-            Open the 3D tour
-          </SiteLink>
-        </p>
-      </div>
-    </div>
-  </section>
+  <RoomPreview parts={PARTS}>
+    <h2 id="tour-title" className={styles.title}>
+      Walk through my work in&nbsp;3D
+    </h2>
+    <p className="mt-4">
+      A visitor has come to find out whether I’m the right person for their project. Follow them for eight minutes, or start with the part that
+      matters most to you.
+    </p>
+    <p className="mt-7">
+      <SiteLink href="/room" className="button">
+        Take the 3D tour
+      </SiteLink>
+    </p>
+  </RoomPreview>
 );
 
 export default RoomTeaser;

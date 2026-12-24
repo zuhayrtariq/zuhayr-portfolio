@@ -120,7 +120,8 @@
   }
 
   html[data-js][data-astryx-theme="casual"] body:has(#work[data-opening][data-live]) [data-chat],
-  html[data-js][data-astryx-theme="professional"] body:has([data-part="opening"]):has(> header[data-state="top"]) [data-chat] {
+  html[data-js][data-astryx-theme="professional"] body:has([data-part="opening"]):has(> header[data-state="top"]) [data-chat],
+  html[data-js] body:has(#tour [data-near]) [data-chat] {
     visibility: hidden;
     opacity: 0;
   }

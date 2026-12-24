@@ -26,7 +26,7 @@ import { air } from "./air";
 import { common } from "./glsl";
 import type { Cube, Lighting } from "./lighting";
 import { outside } from "./outside";
-import { SHADOWS } from "./people";
+import { SHADOWS } from "./layers";
 import { cubeUniform, glassMaterial, paint, surfaceMaterial } from "./surface";
 import type { RoomPack, Triple } from "./types";
 
@@ -283,7 +283,7 @@ export class Interior {
     const small = surfaceMaterial(uniforms, { lit: "points", pattern: true, people: true, taps });
     const glass = glassMaterial(uniforms);
     about.smallParts.forEach(({ first, count }, part) => {
-      const geometry = pack.geometry(`small${part}`);
+      const geometry = takeDown(pack.geometry(`small${part}`));
       geometry.setAttribute("uv", pack.attribute(`small${part}/uv`));
       geometry.setAttribute("texel", texels(first, count, about.map[0]));
       paint(geometry, pack.whole(`small${part}/tone`), about.palette);
@@ -416,6 +416,23 @@ export class Interior {
 }
 
 const middle = new Vector3();
+
+/** Where the brass medal hangs that was baked with the room, with its two ribbons. */
+const OLD_MEDAL = { low: [-1.6, 1.2, 2.476], high: [-1.44, 1.5215, 2.4895] };
+
+/**
+ * The medal that was baked with the room stays in its file, for the shade it left on the wall. Here it is folded into one
+ * point, which draws nothing: keepsakes.ts hangs a finer one in its place.
+ */
+const takeDown = (geometry: BufferGeometry) => {
+  const place = geometry.getAttribute("position") as BufferAttribute;
+  const { low, high } = OLD_MEDAL;
+  for (let i = 0; i < place.count; i++) {
+    const at = [place.getX(i), place.getY(i), place.getZ(i)];
+    if (at.every((value, axis) => value > low[axis] && value < high[axis])) place.setXYZ(i, low[0], low[1], high[2]);
+  }
+  return geometry;
+};
 
 /** The ground of the page around the room: its colour, and the soft shadow under the walls. */
 const groundMaterial = (uniforms: Record<string, IUniform>) =>

@@ -19,7 +19,7 @@ export interface Lit {
   night: number;
 }
 
-/** What gives light in Zuhayr's room. The function it returns sets all of it at once. */
+/** What gives light in Zuhayr's room. `set` changes all of it at once. */
 export const createLights = (
   { scene, sun, sky }: Pick<ReturnType<typeof createStudio>, "scene" | "sun" | "sky">,
   paints: Paints,
@@ -41,7 +41,7 @@ export const createLights = (
   scene.add(pool, gleam);
   paints.shade.emissive.set(DESK_COLOURS.lit);
 
-  return ({ lamp, standard, night }: Lit) => {
+  const set = ({ lamp, standard, night }: Lit) => {
     const level = ([day, evening, dark]: number[]) => MathUtils.lerp(MathUtils.lerp(day, evening, lamp), dark, night);
     glow.intensity = lamp * MathUtils.lerp(64, 90, night);
     warmth.intensity = standard * MathUtils.lerp(16, 62, night);
@@ -54,4 +54,6 @@ export const createLights = (
     paints.shade.emissiveIntensity = standard * MathUtils.lerp(0.42, 0.72, night);
     for (const { material } of shades) (material as MeshBasicMaterial).opacity = MathUtils.lerp(1, 0.55, night);
   };
+  /** The lamps that light the floor in front of the desk. */
+  return { set, lamps: [warmth, gleam] };
 };

@@ -1,6 +1,6 @@
 import { HOURLY } from "@/constants/call";
 import { FAQ } from "@/constants/faq";
-import { JOBS } from "@/constants/history";
+import { EDUCATION, JOBS, MEDAL } from "@/constants/history";
 import { PERSONAL } from "@/constants/personal";
 import { CASES, OTHERS } from "@/constants/projects";
 import { SITE } from "@/constants/site";
@@ -45,6 +45,11 @@ export function GET() {
     "",
     ...JOBS.map(({ title, company, years, summary }) => `- ${title}, ${company}, ${years}: ${summary}`),
     "",
+    "## Education",
+    "",
+    ...EDUCATION.map(({ degree, school, note }) => `- ${degree}, ${school}: ${note}`),
+    `- [The university’s report on the convocation and the gold medal](${MEDAL.report})`,
+    "",
     "## Tools",
     "",
     ...TOOLS.map((group) => `- ${group.title}: ${list.format(group.list)}`),
@@ -53,7 +58,7 @@ export function GET() {
     "",
     `- [About](${SITE.url}/about)`,
     `- [Lab](${SITE.url}/lab): a tool that puts a screenshot on a 3D desk, and an experiment with balance that stacks Zuhayr’s projects`,
-    `- [A tour of the room in 3D](${SITE.url}/room): a visitor walks through the room Zuhayr works in and looks at products, the CV, client reviews and how Zuhayr uses Claude. The page also has the whole tour as text and pictures`,
+    `- [The 3D tour](${SITE.url}/room): a visitor walks through the room Zuhayr works in and looks at products, the CV, client reviews and how Zuhayr uses Claude. The page also has the whole tour as text and pictures`,
     `- [Résumé (PDF)](${SITE.url}${SITE.resume})`,
     `- [GitHub](${SITE.github})`,
     `- [LinkedIn](${SITE.linkedin})`,

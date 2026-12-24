@@ -2,10 +2,10 @@
 
 import { useLook } from "@/components/site/look";
 import Rocker from "@/components/site/rocker";
-import type { Stop } from "@/constants/tour";
+import type { Stop, StopId } from "@/constants/tour";
 import type { Experience } from "@/lib/room/experience";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import still from "../../../public/room/still.webp";
 import Inside, { type Way } from "./inside";
 import styles from "./tour.module.css";
@@ -14,6 +14,15 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /** How often the room is loaded again by itself after the graphics card has dropped it. */
 const TRIES = 2;
+
+/** The parts whose names do not read well after "Start with". */
+const STARTS: Partial<Record<StopId, string>> = { why: "Start with my strengths", contact: "Start with how to hire me" };
+
+/** The part of the address after the #, which only the browser knows. */
+const watchHash = (changed: () => void) => {
+  addEventListener("hashchange", changed);
+  return () => removeEventListener("hashchange", changed);
+};
 
 /** Whether to wait with the download until somebody asks for the tour. */
 const waits = () => matchMedia(REDUCED).matches || Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
@@ -34,6 +43,10 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   const [sound, setSound] = useState(true);
   const [way, setWay] = useState<Way>();
   const look = useLook();
+  // An address such as /room#cv starts with that part, and the button says so.
+  const hash = useSyncExternalStore(watchHash, () => location.hash, () => "");
+  const first = stops.find(({ id }, index) => index > 0 && `#${id}` === hash);
+  const start = first ? (STARTS[first.id] ?? `Start with ${first.name[0].toLowerCase()}${first.name.slice(1)}`) : "Start the tour";
 
   /** Fetches the room and starts to draw it. */
   const open = useCallback(async () => {
@@ -136,7 +149,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
             {children}
             <div className={styles.start}>
               <button type="button" className={`button ${styles.enter}`} aria-disabled={loading ? true : undefined} style={{ "--share": loading ? share : 1 } as React.CSSProperties} onClick={() => !loading && go("tour")}>
-                {loading ? `Loading the room, ${Math.round(share * 100)}%` : "Start the tour"}
+                {loading ? `Loading the room, ${Math.round(share * 100)}%` : start}
               </button>
               <Rocker
                 on={sound}

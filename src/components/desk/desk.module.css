@@ -232,8 +232,12 @@
   }
 }
 
-/* The button and the link beside it stay on one line on a phone. */
+/* On a phone the title stays on three lines, and the button and the link beside it on one. */
 @media (max-width: 500px) {
+  .intro h1 {
+    font-size: min(11.5vw, 3.125rem);
+  }
+
   .intro p:last-child {
     font-size: 1.1875rem;
   }
@@ -245,10 +249,6 @@
     padding-top: 4rem;
   }
 
-  .intro h1 {
-    font-size: 2.625rem;
-  }
-
   .intro p:not(:last-child) {
     margin-top: 0.75rem;
     max-width: none;
@@ -258,6 +258,13 @@
 
   .intro p:last-child {
     margin-top: 0.75rem;
+  }
+}
+
+/* On the smallest phones the words would cover half of the name, and half of it is another word. */
+@media (max-width: 340px) and (max-height: 600px) {
+  .sign {
+    display: none;
   }
 }
 

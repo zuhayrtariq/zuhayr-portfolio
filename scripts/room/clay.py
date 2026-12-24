@@ -54,6 +54,29 @@ def rope(p, places, radii):
     return result
 
 
+def strands(p, ropes, soft, room=0.012):
+    """Many round bars melted together. Each is worked out only in the part of a block of points that it reaches."""
+    total = np.full(p[0].shape, 1.0, np.float32)
+    block = p[0].ndim == 3 and min(p[0].shape) > 1
+    if block:
+        low = np.array([p[0][0, 0, 0], p[1][0, 0, 0], p[2][0, 0, 0]], np.float64)
+        step_ = float(p[0][1, 0, 0] - p[0][0, 0, 0])
+        count = np.array(p[0].shape)
+    for places, radii in ropes:
+        places = np.asarray(places, np.float64)
+        if not block:
+            total = melt(total, rope(p, places, radii), soft)
+            continue
+        reach = max(radii) + room + soft
+        a = np.maximum(np.floor((places.min(0) - reach - low) / step_).astype(int), 0)
+        b = np.minimum(np.ceil((places.max(0) + reach - low) / step_).astype(int) + 1, count)
+        if (b <= a).any():
+            continue
+        window = tuple(slice(i, j) for i, j in zip(a, b))
+        total[window] = melt(total[window], rope(tuple(axis[window] for axis in p), places, radii), soft)
+    return total
+
+
 def turned(p, place, matrix):
     """The points as something sees them that stands at `place`, turned by `matrix` (its axes as columns)."""
     x, y, z = (p[i] - place[i] for i in range(3))
@@ -141,11 +164,97 @@ def surface(space, field, target=None, **values):
         far, near = cKDTree(fine).query(places, k=4)
         weight = 1 / (far + 1e-5)
         normals = (fine_normals[near] * weight[..., None]).sum(1)
-        normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+        long = np.linalg.norm(normals, axis=1, keepdims=True)
+        # At the tip of a thin curl the normals around a point can cancel each other. There the nearest one stands.
+        normals = np.where(long > 1e-6, normals / np.maximum(long, 1e-9), fine_normals[near[:, 0]])
     mesh = Mesh(places.astype(np.float32), faces.astype(np.int32), normals.astype(np.float32))
     for key, part in values.items():
         mesh.values[key] = part(mesh.places) if callable(part) else part
     return mesh
+
+
+def halves(low, high, step, field, target=None):
+    """The mesh of a shape whose two sides are alike: the left half is worked out, and the right one is its mirror image, so that both are exactly the same."""
+    space = Space((-3 * step, low[1], low[2]), high, step)
+    values = field(space.points)
+    half = surface(space, values, target and target // 2)
+    places, faces, normals = half.places.astype(np.float64), half.faces, half.normals.astype(np.float64)
+    left = places[:, 0] >= 0
+    places, normals = list(places), list(normals)
+    made, kept = {}, []
+
+    def crossing(a, b):
+        """The point where an edge goes through the middle."""
+        key = (min(a, b), max(a, b))
+        if key not in made:
+            t = places[a][0] / (places[a][0] - places[b][0])
+            point = places[a] + (places[b] - places[a]) * t
+            point[0] = 0.0
+            normal = normals[a] + (normals[b] - normals[a]) * t
+            normal[0] = 0.0
+            made[key] = len(places)
+            places.append(point)
+            normals.append(normal / max(np.linalg.norm(normal), 1e-9))
+        return made[key]
+
+    for face in faces:
+        inside = [bool(left[i]) for i in face]
+        if all(inside):
+            kept.append(tuple(face))
+        elif any(inside):
+            # What is left of a triangle that the middle goes through is a triangle or a square.
+            ring = []
+            for k in range(3):
+                a, b = int(face[k]), int(face[(k + 1) % 3])
+                if left[a]:
+                    ring.append(a)
+                if left[a] != left[b]:
+                    ring.append(crossing(a, b))
+            kept += [(ring[0], ring[i], ring[i + 1]) for i in range(1, len(ring) - 1)]
+    places, normals, kept = np.array(places), np.array(normals), np.array(kept, np.int64)
+    used = np.unique(kept)
+    rank = np.full(len(places), -1, np.int64)
+    rank[used] = np.arange(len(used))
+    places, normals, kept = places[used], normals[used], rank[kept]
+    # Points in the middle belong to both sides.
+    on = np.abs(places[:, 0]) < 1e-12
+    twin = np.where(on, np.arange(len(places)), len(places) + np.cumsum(~on) - 1)
+    flip = np.array([-1.0, 1, 1])
+    places = np.concatenate([places, (places * flip)[~on]])
+    normals = np.concatenate([normals, (normals * flip)[~on]])
+    faces = np.concatenate([kept, twin[kept][:, ::-1]])
+    # Splinters along the cut are of no use.
+    a, b, c = (places[faces[:, i]] for i in range(3))
+    faces = faces[np.linalg.norm(np.cross(b - a, c - a), axis=1) > 1e-12]
+    return Mesh(places.astype(np.float32), faces.astype(np.int32), normals.astype(np.float32)), space, values
+
+
+def without_crumbs(mesh, least=0.05):
+    """A mesh without the loose bits that are smaller than a share of its largest piece."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    faces = mesh.faces
+    count = len(mesh.places)
+    pairs = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]]])
+    _, piece = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (count, count)), directed=False)
+    size = np.bincount(piece[faces[:, 0]])
+    keep = size[piece[faces[:, 0]]] >= least * size.max()
+    faces = faces[keep]
+    used = np.unique(faces)
+    rank = np.full(count, -1, np.int64)
+    rank[used] = np.arange(len(used))
+    return Mesh(mesh.places[used], rank[faces].astype(np.int32), mesh.normals[used], **{key: part[used] for key, part in mesh.values.items()})
+
+
+def smooth_normals(space, field, places, blur):
+    """The normals of a shape at some places, as if it were smoothed by `blur` metres: for a surface with fine detail that should be lit as a whole."""
+    from scipy.ndimage import gaussian_filter
+
+    soft = gaussian_filter(field, blur / space.step)
+    spots = ((places - space.low) / space.step).T
+    gradient = np.stack([map_coordinates(part, spots, order=1, mode="nearest") for part in np.gradient(soft)], 1)
+    return (gradient / np.maximum(np.linalg.norm(gradient, axis=1, keepdims=True), 1e-9)).astype(np.float32)
 
 
 def sample(space, field, places):

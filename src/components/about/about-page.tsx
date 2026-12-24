@@ -8,7 +8,9 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import sea from "../../../public/images/me.png";
 import paris from "../../../public/images/zuhayr-paris.jpg";
+import Award from "./award";
 import Best from "./best";
+import City from "./city";
 import RouteMap from "./route-map";
 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (
@@ -36,8 +38,8 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
             build the solution and take responsibility for it.
           </p>
           <p className="mt-6 max-w-[54ch] professional:max-w-[62ch]">
-            I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world. I have
-            a master’s in computer science, and I work from Islamabad.
+            I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world. I finished
+            my first degree at the top of my class, with the gold medal, and I also have a master’s in computer science. I work from Islamabad.
           </p>
         </div>
         <Image
@@ -52,6 +54,8 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
 
     <Best />
 
+    <Award />
+
     <Path audience={audience} />
 
     <section data-only="casual" data-part="story" aria-labelledby="story-title" className="overflow-clip bg-white">
@@ -62,18 +66,18 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
           </h2>
           <div className="mt-9 grid max-w-[46ch] gap-7 text-lead lg:mt-12">
             <Chapter place="Karachi">
-              I studied computer science at the Institute of Business Management, on a merit scholarship. I also completed an
-              internship at <Out href="https://lucky-cement.com">Lucky Cement</Out>, writing reports and database queries in SAP.
+              From 2019 I studied computer science at the Institute of Business Management on a merit scholarship, and I finished with a GPA of
+              3.8 out of 4. During the degree I was an intern at <Out href="https://lucky-cement.com">Lucky Cement</Out>, where I wrote reports
+              and database queries in SAP.
             </Chapter>
             <Chapter place="Istanbul">
-              In spring 2022 I spent an exchange semester at Istanbul Aydin University, where I took web development and
-              software testing.
+              I spent the exchange semester here, from February to July 2022.
             </Chapter>
             <Chapter place="Karachi again">
               In August 2022 I completed my first project on Upwork and joined{" "}
               <Out href="https://tfm.digital/">TFM Digital</Out>, followed by{" "}
-              <Out href="https://www.upwork.com/agencies/1553342477126914048/">EZ Solvers</Out>. I graduated as the gold
-              medallist, then spent a year at <Out href="https://piogcl.com/">Prime</Out>, an oil and gas company, where I built the{" "}
+              <Out href="https://www.upwork.com/agencies/1553342477126914048/">EZ Solvers</Out>. After the degree I spent
+              a year at <Out href="https://piogcl.com/">Prime</Out>, an oil and gas company, where I built the{" "}
               <SiteLink href="/work/contract-monitoring" className="link">
                 dashboard that watches their contracts
               </SiteLink>
@@ -107,6 +111,8 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
         </div>
       </div>
     </section>
+
+    <City />
 
     <section aria-labelledby="tools-title" className="bg-strong text-white professional:bg-white professional:text-ink">
       <div className="shell grid gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:py-28">

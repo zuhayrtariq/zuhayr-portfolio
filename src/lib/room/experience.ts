@@ -4,6 +4,7 @@ import type { Stop } from "@/constants/tour";
 import { WHOLE } from "./acts";
 import type { Shot } from "./camera";
 import { Director } from "./director";
+import type { CatAbout } from "./fur";
 import { Hands } from "./hands";
 import { LIGHTS } from "./hours";
 import { loadFiles } from "./interior";
@@ -18,7 +19,7 @@ import { World } from "./world";
 const UP = new Vector3(0, 1, 0);
 
 /** How many files there are to fetch before the room can be shown. */
-export const FILES = 5 + LIGHTS.length + 2;
+export const FILES = 5 + LIGHTS.length + 3;
 
 export interface Opening {
   /** Where scripts/room/finish.py put its files. */
@@ -146,14 +147,20 @@ export class Experience {
   static async open(canvas: HTMLCanvasElement, { base, stops, fonts, progress, signal }: Opening) {
     let count = 0;
     const done = () => progress(++count / FILES);
-    const people = (name: string) => Pack.load<PeopleAbout>(`${base}/${name}.bin`, signal).then((pack) => (done(), pack));
-    const [files, guest, host] = await Promise.all([loadFiles(base, (href) => Pack.load(href, signal) as Promise<RoomPack>, LIGHTS, done, signal), people("guest"), people("host")]);
+    const somebody = <T>(name: string) => Pack.load<T>(`${base}/${name}.bin`, signal).then((pack) => (done(), pack));
+    const [files, guest, host, cat] = await Promise.all([
+      loadFiles(base, (href) => Pack.load(href, signal) as Promise<RoomPack>, LIGHTS, done, signal),
+      somebody<PeopleAbout>("guest"),
+      somebody<PeopleAbout>("host"),
+      somebody<CatAbout>("muezza"),
+    ]);
     signal.throwIfAborted();
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     const resting = { time: 0, size: 1 };
-    const world = new World(renderer, { files, guest, host }, tierFor(), fonts, waiting(resting));
+    const world = new World(renderer, { files, guest, host, cat }, tierFor(), fonts, waiting(resting));
     const experience = new Experience(canvas, world, stops, base, resting);
     world.hostDoes("work");
+    world.catDoes("sun");
     world.rig.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
       await world.stage.prepare();

@@ -1,0 +1,39 @@
+/* On a phone the medal hangs beside nothing, and the words begin under it. */
+.award {
+  --medal: 9.5rem;
+  position: relative;
+  padding-block: calc(var(--medal) * 2.22 - 3rem) 5rem;
+}
+
+.medal {
+  position: absolute;
+  top: -5rem;
+  right: 1.25rem;
+  width: var(--medal);
+
+  & img {
+    filter: drop-shadow(0.9rem 1.1rem 0.7rem rgb(20 2 8 / 0.5));
+  }
+}
+
+@media (min-width: 768px) {
+  .award {
+    --medal: clamp(13rem, 24vw, 21rem);
+    display: grid;
+    grid-template-columns: 1fr calc(var(--medal) * 1.25);
+    align-items: center;
+    min-height: calc(var(--medal) * 2.22 + 1rem);
+    padding-block: 5rem;
+  }
+
+  .medal {
+    top: -3rem;
+    right: clamp(2rem, 6vw, 8rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .award {
+    padding-block: 7rem;
+  }
+}

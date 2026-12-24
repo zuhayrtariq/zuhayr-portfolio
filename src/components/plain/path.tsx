@@ -44,7 +44,7 @@ const Path = ({ audience }: { audience: Audience }) => (
       <ol className={styles.path}>
         <Stay place="Karachi" when="From 2019">
           <Step what="BS in Computer Science" when="2019 to 2023">
-            Institute of Business Management, on a merit scholarship. I graduated with the gold medal.
+            Institute of Business Management, on a merit scholarship, with a GPA of 3.8 out of 4 and the gold medal.
           </Step>
           <Step what="IT intern" when="November 2021 to January 2022">
             <Out href="https://lucky-cement.com">Lucky Cement</Out>. Reports and database queries in SAP.
@@ -52,7 +52,7 @@ const Path = ({ audience }: { audience: Audience }) => (
         </Stay>
         <Stay place="Istanbul" when="Spring 2022">
           <Step what="Exchange semester" when="February to July 2022">
-            Istanbul Aydin University. Web development and software testing.
+            Istanbul Aydin University in Turkey, on a scholarship. Web development and software testing.
           </Step>
         </Stay>
         <Stay place="Karachi again" when="From August 2022">

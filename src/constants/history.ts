@@ -52,6 +52,14 @@ export const JOBS: Job[] = [
   },
 ];
 
+/** The gold medal from the first degree. The university's own report of the day names Zuhayr, and has the numbers. */
+export const MEDAL = {
+  when: "December 2023",
+  medals: 22,
+  graduates: "1,446",
+  report: "https://iobm.edu.pk/iobm-hosts-its-26th-convocation-1446-graduates-received-degrees/",
+};
+
 export const EDUCATION = [
   {
     degree: "MS in Computer Science",
@@ -61,11 +69,11 @@ export const EDUCATION = [
   {
     degree: "BS in Computer Science",
     school: "Institute of Business Management, Karachi",
-    note: "Gold medallist, 3.8 out of 4, on a merit scholarship. Graduated in 2023.",
+    note: "Top of the class, with the gold medal and 3.8 out of 4, on a merit scholarship. Graduated in 2023.",
   },
   {
     degree: "Exchange semester",
-    school: "Istanbul Aydin University",
-    note: "Spring 2022.",
+    school: "Istanbul Aydin University, Turkey",
+    note: "Spring 2022, on a scholarship. Web development and software testing.",
   },
 ];

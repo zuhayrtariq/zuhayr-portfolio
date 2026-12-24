@@ -1,6 +1,6 @@
 # The files of the 3D tour
 
-Everything in `public/room` is made by the scripts in this folder: the model, the light in it, the two people, the patterns, the sounds and the pictures. The files are kept in the repository, so none of this is needed to run the site or to change its words.
+Everything in `public/room` is made by the scripts in this folder: the model, the light in it, the two people, the cat, the patterns, the sounds and the pictures. The files are kept in the repository, so none of this is needed to run the site or to change its words.
 
 ## Before the first time
 
@@ -29,8 +29,16 @@ After a change to the model, run everything from step 2 on. Two builds are never
 
 ## The people
 
-`py scripts/room/rig.py host public/room/host.bin` builds Zuhayr, and `guest` builds the visitor. `people.py` has their shapes, and `clay.py` is what they are modelled with. How they move is worked out in the browser, in `src/lib/room/person.ts`.
+`py scripts/room/rig.py host public/room/host.bin` builds Zuhayr, and `guest` builds the visitor. `people.py` has their bodies and clothes, `heads.py` their faces, `hair.py` their hair, and `clay.py` is what all of it is modelled with. How they move is worked out in the browser, in `src/lib/room/person.ts`, and their hair and skin are drawn in `src/lib/room/people.ts`.
+
+## What is made on the page
+
+Zuhayr's gold medal, the picture of Istanbul and the glass of tea on the shelf are not in the model. `src/lib/room/keepsakes.ts` builds them when the page loads, so they can be changed without working out the light again. The model still has an older medal under the degree, because its shadow is part of the light on the wall. `src/lib/room/interior.ts` takes that one down.
+
+## Muezza
+
+`py scripts/room/coat.py public/room/muezza.bin` builds Zuhayr's cat. `cat.py` has her shape, her colours, and which way her fur lies and how long it is on every part of her. `coat.py` hangs her on her bones and writes her for the page. The fur itself grows in the browser, in `src/lib/room/fur.ts`. How she moves is in `src/lib/room/cat.ts`, and what she does is in `src/lib/room/prowl.ts` for the tour and in `src/lib/desk/muezza.ts` for the home page, which loads the same file.
 
 ## The sounds
 
-`py scripts/room/sounds.py FluidR3_GM.sf2 public/room` writes one file with every note and noise, and a list of where each of them starts. The melodic instruments are single notes from [Fluid (R3)](https://packages.debian.org/fluid-soundfont-gm), which is under the MIT licence. Its notice is in `public/room/CREDITS.txt` and has to stay there. The drums, the drone and the noises are worked out in the script. The music itself is written in `src/lib/room/music.ts`.
+`py scripts/room/sounds.py FluidR3_GM.sf2 Purring_cat.oga Meow_of_a_pleading_cat.oga public/room` writes one file with every note and noise, and a list of where each of them starts. Muezza's purr and meow are made from two recordings on Wikimedia Commons that are in the public domain, [Purring cat](https://commons.wikimedia.org/wiki/File:Purring_cat.oga) and [Meow of a pleading cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga). The melodic instruments are single notes from [Fluid (R3)](https://packages.debian.org/fluid-soundfont-gm), which is under the MIT licence. Its notice is in `public/room/CREDITS.txt` and has to stay there. The drums, the drone and the noises are worked out in the script. The music itself is written in `src/lib/room/music.ts`.

@@ -1,5 +1,6 @@
 import Also from "@/components/plain/also";
 import WorkIndex from "@/components/plain/work-index";
+import Scene from "@/components/room/scene";
 import { SiteLink } from "@/components/site/audience";
 import Invite from "@/components/site/invite";
 import { CASES, OTHERS } from "@/constants/projects";
@@ -7,6 +8,7 @@ import { SITE } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import tried from "../../../public/room/work.webp";
 import ProjectRows from "./project-rows";
 
 /**
@@ -15,11 +17,22 @@ import ProjectRows from "./project-rows";
  */
 const WorkPage = ({ audience }: { audience: Audience }) => (
   <main id="main" className="professional:bg-white">
-    <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20 professional:lg:pt-40 professional:lg:pb-16">
-      <h1 className="max-w-[14ch] text-h1 professional:max-w-none">Products I’ve built or led</h1>
-      <p className="mt-6 max-w-[40ch] text-lead">
-        Most of them are live, so you can try them yourself. Each page says what I did, and what that means for a project like yours.
-      </p>
+    <div className="shell grid gap-x-[clamp(2.5rem,5vw,6rem)] gap-y-11 pt-36 pb-14 lg:grid-cols-12 lg:items-center lg:pt-40 lg:pb-20">
+      <div className="lg:col-span-6">
+        <h1 className="max-w-[14ch] text-h1">Products I’ve built or led</h1>
+        <p className="mt-6 max-w-[40ch] text-lead">
+          Most of them are live, so you can try them yourself. Each page says what I did, and what that means for a project like yours.
+        </p>
+      </div>
+      <Scene
+        part="work"
+        still={tried}
+        alt="The visitor of the 3D tour sits at the window with a laptop on their lap."
+        sizes="(min-width: 1024px) 46vw, 92vw"
+        className="lg:col-span-6"
+      >
+        Watch a visitor try five of them in 3D
+      </Scene>
     </div>
 
     <div data-only="professional" className="shell pb-20 lg:pb-32">
