@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import type { Take } from "./clock";
+import { quiet, type Take } from "./clock";
 import type { HandGoal } from "./person";
 import type { World } from "./world";
 
@@ -62,7 +62,7 @@ export const LIFE = {
     await chairTo(t, w, Math.PI, 1);
     host.lean(0.16);
     const hands = async () => {
-      const right = host.hand("R", overKeys(1, press.R), 0.6);
+      const right = quiet(host.hand("R", overKeys(1, press.R), 0.6));
       await t.for(Promise.all([host.hand("L", overKeys(-1, press.L), 0.6), right]));
     };
     await hands();

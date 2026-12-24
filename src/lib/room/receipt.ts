@@ -22,11 +22,12 @@ export const BILLS = (() => {
   return steps.map(({ name, savings: own }) => ({ name, bill: billFor(QUESTIONS, own) }));
 })();
 
-const WIDE = 0.07;
+const WIDE = 0.082;
 /** How much paper one bill takes, in metres. */
-export const BILL = 0.112;
+export const BILL = 0.09;
 const LONG = BILL * BILLS.length + 0.012;
 const STEPS = 64;
+const plain = new Vector3();
 /** The curl that the paper keeps from its roll. */
 const CURL = 0.52;
 
@@ -134,7 +135,12 @@ export class Receipt {
     this.mesh.visible = this.out > 0.002;
     if (!this.mesh.visible) return;
     this.lighting.cubeAt(this.slot.x, this.slot.y + 0.12, this.slot.z + 0.12, this.light18);
-    this.cube.value.forEach((side, i) => side.fromArray(this.light18, i * 3));
+    // White paper is to look white under coloured lamps, so half of their colour is taken out.
+    this.cube.value.forEach((side, i) => {
+      side.fromArray(this.light18, i * 3);
+      const grey = 0.3 * side.x + 0.6 * side.y + 0.1 * side.z;
+      side.lerp(plain.set(grey, grey * 0.95, grey * 0.86), 0.6).multiplyScalar(i === 2 ? 1.1 : 1.7);
+    });
     if (Math.abs(this.out - this.shown) < 1e-5) return;
     this.shown = this.out;
     const { position, normal, uv } = this.mesh.geometry.attributes as Record<string, BufferAttribute>;

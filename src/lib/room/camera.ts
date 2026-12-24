@@ -22,6 +22,22 @@ export interface Shot {
   haze?: number;
 }
 
+/** Where the free camera is: around what it looks at, above it, and how far away. */
+export interface Orbit {
+  yaw: number;
+  pitch: number;
+  far: number;
+}
+
+/** Something that the camera must not fly through: a round column between two heights. */
+export interface Solid {
+  x: number;
+  z: number;
+  r: number;
+  low: number;
+  high: number;
+}
+
 interface Pose {
   eye: Vector3;
   at: Vector3;
@@ -70,8 +86,10 @@ const blend = (a: Pose, b: Pose, t: number, out: Pose) => {
   out.haze = mix(a.haze, b.haze, t);
 };
 
+const inside = ({ x, z, r, low, high }: Solid, p: Vector3) => p.y > low && p.y < high && Math.hypot(p.x - x, p.z - z) < r;
+
 /** How far one may go with the free camera. */
-const NEAR = 1.6;
+const NEAR = 1.8;
 const FAR = 13;
 
 /** Moves the camera from shot to shot, and lets the visitor look around. */
@@ -92,9 +110,14 @@ export class Rig {
   /** What the visitor adds with the pointer. */
   private readonly look = { yaw: new Spring(0, 0.35), pitch: new Spring(0, 0.35) };
   private readonly orbit = { yaw: 0.72, pitch: 0.42, far: 9.6, goal: { yaw: 0.72, pitch: 0.42, far: 9.6 } };
+  /** How long the free camera takes to get to where it is sent. A hand on it makes it quick. */
+  private calm = 0.12;
   private readonly pivotNow = new Vector3(0, 0.9, 0);
   private lastTouch = -10;
   private clock = 0;
+  /** What stands in the room at the moment. */
+  solids: () => Solid[] = () => [];
+  private readonly test = pose();
 
   constructor(
     private readonly camera: PerspectiveCamera,
@@ -114,14 +137,41 @@ export class Rig {
     poseOf(shot, this.now);
   }
 
-  /** Travels to a shot. */
+  /** Travels to a shot. If something is in the way, the new picture comes up through the old one instead. */
   go(shot: Shot, seconds = 2): Promise<void> {
     this.done?.();
-    Object.assign(this.from, { ...this.now, eye: this.now.eye.clone(), at: this.now.at.clone() });
+    const { from, to, now } = this;
+    Object.assign(from, { ...now, eye: from.eye.copy(now.eye), at: from.at.copy(now.at) });
     this.shot = shot;
     this.t = 0;
     this.time = seconds;
+    poseOf(shot, to);
+    if (this.blocked()) {
+      this.film.hold();
+      Object.assign(from, { ...to, eye: from.eye.copy(to.eye).sub(to.at).multiplyScalar(1.07).add(to.at), at: from.at.copy(to.at) });
+      Object.assign(now, { ...from, eye: now.eye.copy(from.eye), at: now.at.copy(from.at) });
+    }
     return new Promise((done) => (this.done = done));
+  }
+
+  /** How much further back the camera goes on a narrow screen. */
+  private away(back: number) {
+    return Math.max(1, 1.5 / this.camera.aspect) ** (0.92 * back);
+  }
+
+  /** Whether the way to the next shot goes through something. What the camera stands in at either end does not count. */
+  private blocked() {
+    const { from, to, test } = this;
+    const place = (t: number) => {
+      blend(from, to, t, test);
+      return v2.copy(test.eye).sub(test.at).multiplyScalar(this.away(test.back)).add(test.at);
+    };
+    const ways = this.solids().filter((solid) => !inside(solid, place(0)) && !inside(solid, place(1)));
+    for (let i = 1; i < 32 && ways.length; i++) {
+      const p = place(smoother(i / 32));
+      if (ways.some((solid) => inside(solid, p))) return true;
+    }
+    return false;
   }
 
   /** The visitor takes the camera: it stays where it is, and turns around `pivot` from then on. */
@@ -144,6 +194,7 @@ export class Rig {
     this.lastTouch = this.clock;
     if (this.free) {
       const { goal } = this.orbit;
+      this.calm = 0.12;
       goal.yaw += yaw;
       goal.pitch = clamp(goal.pitch + pitch, 0.06, 1.3);
       return;
@@ -154,26 +205,34 @@ export class Rig {
   }
 
   zoom(by: number) {
-    if (this.free) this.orbit.goal.far = clamp(this.orbit.goal.far * by, NEAR, FAR);
+    if (!this.free) return;
+    this.calm = 0.14;
+    this.orbit.goal.far = clamp(this.orbit.goal.far * by, NEAR, FAR);
   }
 
-  face(yaw: number, pitch: number, far: number) {
+  /** Turns the free camera to a place around its middle. */
+  face({ yaw, pitch, far }: Orbit) {
     this.orbit.goal = { yaw: this.orbit.yaw + wrap(yaw - this.orbit.yaw), pitch, far };
+    this.calm = 0.75;
   }
 
-  /** The way that the free camera looks, seen from above. */
+  /** The side from which the free camera looks, seen from above. */
   get heading() {
     return this.orbit.yaw;
   }
 
+  get distance() {
+    return this.orbit.goal.far;
+  }
+
   step(dt: number, time: number) {
     this.clock += dt;
-    const { now, camera, look, orbit } = this;
+    const { now, look, orbit } = this;
     if (this.free) {
-      const k = catchUp(dt, 0.12);
+      const k = catchUp(dt, this.calm);
       orbit.yaw += (orbit.goal.yaw - orbit.yaw) * k;
       orbit.pitch += (orbit.goal.pitch - orbit.pitch) * k;
-      orbit.far += (orbit.goal.far - orbit.far) * catchUp(dt, 0.2);
+      orbit.far += (orbit.goal.far - orbit.far) * k;
       this.pivotNow.lerp(this.pivot, catchUp(dt, 0.45));
       now.at.copy(this.pivotNow);
       now.eye.set(Math.sin(orbit.yaw) * Math.cos(orbit.pitch), Math.sin(orbit.pitch), Math.cos(orbit.yaw) * Math.cos(orbit.pitch)).multiplyScalar(orbit.far).add(now.at);
@@ -198,15 +257,15 @@ export class Rig {
     }
     look.yaw.step(dt);
     look.pitch.step(dt);
+    if (this.film.held > 0) this.film.held = Math.max(0, this.film.held - dt / 0.75);
     this.apply(time, dt);
-    void camera;
   }
 
   private apply(time: number, dt: number) {
     const { now, camera, look, film, frame } = this;
     // A narrow screen shows as much from side to side as a wide one: partly from further back, partly with a wider view.
     const narrow = Math.max(1, 1.5 / camera.aspect);
-    const away = narrow ** (0.92 * now.back);
+    const away = this.away(now.back);
     const wider = narrow ** (0.92 * (1 - now.back));
     const way = v0.copy(now.eye).sub(now.at);
     const far = way.length() * away;
@@ -232,3 +291,4 @@ export class Rig {
 
 const v0 = new Vector3();
 const v1 = new Vector3();
+const v2 = new Vector3();

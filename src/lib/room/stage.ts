@@ -30,6 +30,9 @@ export class Stage {
   /** The lamp over the paper world on the round table. */
   readonly key: KeyLight;
   time = 0;
+  /** How much has been given up so that the picture stays smooth: 0 is nothing. */
+  private saved = 0;
+  private size0 = { wide: 1, high: 1, ratio: 1 };
   private stillShade = true;
   private firstKey = true;
   private wide = 1;
@@ -56,8 +59,17 @@ export class Stage {
     this.interior.root.add(view.group);
   }
 
+  /** Gives up a little more, or takes it back: first some of the sharpness, then the reflections, then the lens and the sunbeams. */
+  save(level: number) {
+    this.saved = level;
+    this.film.full = { mirror: level < 2, lens: level < 3, shafts: level < 4 };
+    const { wide, high, ratio } = this.size0;
+    this.size(wide, high, ratio);
+  }
+
   size(wide: number, high: number, ratio: number) {
-    const by = Math.min(ratio, this.tier.dense);
+    this.size0 = { wide, high, ratio };
+    const by = Math.max(Math.min(ratio, this.tier.dense) * [1, 0.8, 0.8, 0.66, 0.5][this.saved], 0.6);
     this.wide = Math.max(2, Math.round(wide * by));
     this.high = Math.max(2, Math.round(high * by));
     this.renderer.setPixelRatio(1);
@@ -107,7 +119,10 @@ export class Stage {
     interior.open(camera.position);
     renderer.setClearColor(lighting.uniforms.uPage.value, 1);
 
-    if (film.mirror) {
+    // Without the mirror the floor only shines as much as everything else.
+    const mirrored = Boolean(film.mirror && film.full.mirror);
+    interior.own.uView.value[0] = mirrored ? this.wide : 0;
+    if (film.mirror && mirrored) {
       // The floor is a dull mirror: the room is drawn once upside down.
       const { root, floors, own } = interior;
       this.show(floors, false);
@@ -131,9 +146,12 @@ export class Stage {
     film.develop(camera);
   }
 
-  /** The furniture has moved, so its shadow has to be drawn again. */
-  touch() {
-    this.stillShade = true;
+  /** Builds everything that the graphics card needs, so that the first picture does not stop the page. */
+  async prepare() {
+    const { renderer, scene, camera, film } = this;
+    renderer.setRenderTarget(film.picture);
+    await renderer.compileAsync(scene, camera);
+    renderer.setRenderTarget(null);
   }
 
   private show(things: Mesh[], visible: boolean) {

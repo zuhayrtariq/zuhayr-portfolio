@@ -1,0 +1,112 @@
+import { Box3, Ray, Vector3 } from "three";
+import type { ThingId } from "@/constants/tour";
+import type { Cast } from "./acts";
+import type { Take } from "./clock";
+import type { Wall } from "./interior";
+import type { Spot } from "./path";
+import type { HandGoal } from "./person";
+import type { World } from "./world";
+
+const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
+const box = (low: Vector3, high: Vector3) => new Box3(low, high);
+
+/** Something in the room that has a name and can be pressed. */
+export interface Thing {
+  /** Where its name hangs. */
+  mark: Vector3 | ((w: World) => Vector3);
+  /** What can be pressed. */
+  box: Box3;
+  /** The wall that it hangs on. It cannot be seen while that wall is hidden. */
+  wall?: Wall;
+  /** Where the visitor stands to look at it, and what they look at. */
+  spot: Spot;
+  look: Vector3;
+  /** Where the camera goes: around it, above it, and how far away. */
+  view: [yaw: number, pitch: number, far: number];
+}
+
+const HALF = Math.PI / 2;
+const DESK = at(-0.62, 1.05, -2.1);
+
+export const PLACES: Record<ThingId, Thing> = {
+  laptop: { mark: at(-2, 0.86, 0.33), box: box(at(-2.2, 0.42, 0.08), at(-1.72, 0.76, 0.6)), spot: { x: -1.55, z: 0.2 }, look: at(-2, 0.6, 0.33), view: [0.9, 0.35, 4] },
+  books: { mark: at(2.86, 1.92, -0.66), box: box(at(2.68, 1.42, -0.86), at(3, 1.8, -0.43)), wall: "right", spot: { x: 2.2, z: -0.62 }, look: at(2.86, 1.6, -0.65), view: [-1.1, 0.2, 3.6] },
+  table: { mark: at(1.22, 1.16, 0.98), box: box(at(0.72, 0.7, 0.5), at(1.72, 1, 1.46)), spot: { x: 0.44, z: 1.5 }, look: at(1.22, 0.85, 0.98), view: [0.5, 0.5, 4] },
+  frames: { mark: at(0.92, 2.22, 2.44), box: box(at(-1.02, 0.98, 2.4), at(2.54, 2.16, 2.52)), wall: "front", spot: { x: 0.45, z: 1.7 }, look: at(0.9, 1.7, 2.46), view: [Math.PI, 0.16, 4.4] },
+  chair: { mark: (w) => w.host.figure.spot("head", 0, 1.94, 0, new Vector3()), box: box(at(-0.85, 0, -1.6), at(-0.12, 1.55, -0.6)), spot: { x: 0.5, z: -0.72 }, look: at(-0.5, 1.3, -0.96), view: [0.75, 0.2, 3.6] },
+  desk: { mark: at(-1.32, 1.36, -2.05), box: box(at(-1.66, 0.68, -2.42), at(0.62, 1.42, -1.56)), spot: { x: 0.34, z: -0.98 }, look: DESK, view: [0.42, 0.34, 3.7] },
+  receipt: { mark: at(-0.12, 1.02, -1.98), box: box(at(-0.21, 0.73, -2.08), at(-0.03, 0.9, -1.88)), spot: { x: 0.42, z: -1.12 }, look: at(-0.12, 0.85, -1.98), view: [0.3, 0.3, 3] },
+  window: { mark: at(-2.92, 2.42, -0.3), box: box(at(-3.06, 0.86, -1.8), at(-2.86, 2.5, 1.2)), wall: "left", spot: { x: -2, z: -0.72 }, look: at(-9, 1.7, -0.9), view: [HALF - 0.12, 0.14, 4.3] },
+  player: { mark: at(2.72, 1.08, -0.5), box: box(at(2.46, 0.6, -0.82), at(2.98, 0.92, -0.18)), spot: { x: 2.12, z: -0.5 }, look: at(2.73, 0.72, -0.5), view: [-0.7, 0.4, 3.4] },
+  pinboard: { mark: at(-2.26, 2.06, -2.42), box: box(at(-2.74, 1.26, -2.52), at(-1.78, 1.98, -2.4)), wall: "back", spot: { x: -1.86, z: -1.5 }, look: at(-2.26, 1.62, -2.48), view: [0.3, 0.14, 3.2] },
+  degree: { mark: at(-1.52, 2.14, 2.44), box: box(at(-1.8, 1.4, 2.4), at(-1.24, 2, 2.52)), wall: "front", spot: { x: -1.3, z: 1.86 }, look: at(-1.52, 1.78, 2.46), view: [Math.PI + 0.2, 0.12, 3] },
+  suitcase: { mark: at(1.38, 0.9, -2.2), box: box(at(1.16, 0, -2.44), at(1.6, 0.78, -1.98)), spot: { x: 1.42, z: -1.52 }, look: at(1.38, 0.4, -2.2), view: [0.5, 0.36, 3.4] },
+  globe: { mark: at(2.86, 1.98, -0.06), box: box(at(2.7, 1.42, -0.24), at(3, 1.84, 0.1)), wall: "right", spot: { x: 2.2, z: -0.1 }, look: at(2.86, 1.62, -0.08), view: [-1.05, 0.2, 3.2] },
+  clock: { mark: at(2.2, 2.74, -2.42), box: box(at(2.02, 2.32, -2.52), at(2.38, 2.68, -2.4)), wall: "back", spot: { x: 1.92, z: -1.36 }, look: at(2.2, 2.5, -2.46), view: [0.2, 0.05, 3.2] },
+  sign: { mark: at(-0.62, 2.72, -2.42), box: box(at(-1.5, 2, -2.52), at(0.3, 2.68, -2.36)), wall: "back", spot: { x: 0.3, z: -0.4 }, look: at(-0.62, 2.3, -2.46), view: [0.35, 0.08, 4.4] },
+  lamp: { mark: at(0.93, 1.92, -2.1), box: box(at(0.68, 1.1, -2.36), at(1.18, 1.82, -1.84)), spot: { x: 0.98, z: -1.5 }, look: at(0.93, 1.4, -2.1), view: [0.5, 0.26, 3.6] },
+};
+
+export const THING_IDS = Object.keys(PLACES) as ThingId[];
+
+const ray = new Ray();
+const hit = new Vector3();
+
+/** The first thing that a line of sight meets, and how far away it is. */
+export const pressed = (from: Vector3, way: Vector3, hidden: (wall: Wall) => boolean): { id: ThingId; far: number } | null => {
+  ray.set(from, way);
+  let best: { id: ThingId; far: number } | null = null;
+  for (const id of THING_IDS) {
+    const { box: own, wall } = PLACES[id];
+    if ((wall && hidden(wall)) || !ray.intersectBox(own, hit)) continue;
+    // A small thing that stands in front of a large one, or on it, comes first.
+    const size = own.min.distanceTo(own.max);
+    const far = hit.distanceTo(from) + size * 0.25;
+    if (!best || far < best.far) best = { id, far };
+  }
+  return best;
+};
+
+/** What happens in the room when the visitor has come to something. The first time they only look at some of them. */
+export const USE: Partial<Record<ThingId, (t: Take, w: World, c: Cast, again: boolean) => Promise<void>>> = {
+  chair: async (_, w, c) => {
+    w.hostDoes("listen");
+    await c.wave("host", 1.1);
+  },
+  globe: async (t, w) => {
+    const { guest } = w;
+    const touch = (): HandGoal => ({ at: at(2.66, 1.64, 0.02 - 0.14 * push.value), along: at(0.75, 0.2, -0.5).normalize(), back: at(-0.5, 0.2, 0.8).normalize() });
+    const push = { value: 0 };
+    guest.grip("R", 0.1, 0.15);
+    await t.for(guest.hand("R", touch, 0.6));
+    w.play("spin", at(2.86, 1.62, -0.08));
+    w.globe.speed = 7;
+    await t.move(0.22, (v) => (push.value = v));
+    guest.release("R");
+    guest.relax("R");
+    await t.wait(1);
+  },
+  player: async (t, w, c) => {
+    const { guest, prop } = w;
+    const arm = (): HandGoal => ({ at: at(2.56, 0.86 + 0.03 * (1 - prop.needle), -0.3), along: at(0.92, -0.35, 0.05).normalize(), back: at(0.2, 1, 0.1).normalize() });
+    guest.grip("R", [0.35, 0.4, 0.45, 0.5], 0.5);
+    await t.for(guest.hand("R", arm, 0.7));
+    if (prop.needle > 0) {
+      await c.to("needle", 0, 0.7);
+      await t.wait(0.25);
+    }
+    w.record.goal = 0.55;
+    await c.to("needle", 1, 0.9);
+    w.play("needle", at(2.73, 0.7, -0.5));
+    guest.release("R");
+    guest.relax("R");
+  },
+  lamp: async (t, w) => {
+    const { guest } = w;
+    guest.grip("R", 0.75, 0.6);
+    await t.for(guest.hand("R", () => ({ at: at(0.84, 1.2, -1.93), along: at(-0.1, 0.55, -0.85).normalize(), back: at(0.6, 0.5, 0.4).normalize() }), 0.6));
+    w.play("switch", at(0.93, 1.3, -2.1));
+    guest.release("R");
+    guest.relax("R");
+  },
+};

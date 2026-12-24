@@ -48,6 +48,11 @@ export class Film {
   haze = 1;
   /** 1 is a full picture, 0 is the colour of the page. */
   fade = 1;
+  /** What is still drawn when the graphics card is slow. */
+  full = { mirror: true, lens: true, shafts: true };
+  /** How much of the picture that was kept still lies over the new one. */
+  held = 0;
+  private readonly kept = [0, 1].map(() => new WebGLRenderTarget(4, 4, { depthBuffer: false }));
   private readonly beams = [colourTarget(), colourTarget()];
   private readonly down: WebGLRenderTarget[];
   private readonly soft = [colourTarget(), colourTarget()];
@@ -227,6 +232,8 @@ export class Film {
           uniform vec3 uPage;
           uniform float uWarm;
           uniform vec2 uView;
+          uniform sampler2D uBefore;
+          uniform float uHeld;
           ${common}
           /** Bright colours keep their hue until they are close to white. */
           vec3 film(vec3 c) {
@@ -264,12 +271,13 @@ export class Film {
             c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
             float grain = hash(gl_FragCoord.xy + fract(uTime) * 311.0) - 0.5;
             c += grain * (0.022 * (1.0 - 0.6 * l) + 1.0 / 255.0) * uFade;
+            if (uHeld > 0.001) c = mix(c, texture2D(uBefore, vUv).rgb, uHeld);
             gl_FragColor = vec4(c, 1.0);
           }
         `,
         {
           uPicture: any(), uBeams: any(), uHaze: { value: 1 }, uGlowing: any(), uSoft: any(), uLens: { value: 0 }, uGlowPower: { value: 0.1 }, uExposure: { value: 1 }, uTime: lighting.uniforms.uTime,
-          uFade: { value: 1 }, uPage: { value: new Vector3() }, uWarm: { value: 1 }, uView: texel(), uFlip: lighting.uniforms.uFlip,
+          uFade: { value: 1 }, uPage: { value: new Vector3() }, uWarm: { value: 1 }, uView: texel(), uFlip: lighting.uniforms.uFlip, uBefore: any(), uHeld: { value: 0 },
         },
       ),
       dark: pass("void main() { gl_FragColor = vec4(0.0); }", {}),
@@ -294,12 +302,22 @@ export class Film {
     this.renderer.render(this.scene, this.camera);
   }
 
+  /** Keeps the last picture and lays it over the next ones. `held` then says how much of it is still seen. */
+  hold() {
+    const [next] = this.kept;
+    if (next.width !== this.wide || next.height !== this.high) next.setSize(this.wide, this.high);
+    this.run(this.passes.print, next);
+    this.kept.reverse();
+    this.passes.print.uniforms.uBefore.value = next.texture;
+    this.held = 1;
+  }
+
   /** Develops the picture, onto the page or onto another target. */
   develop(camera: PerspectiveCamera, to: WebGLRenderTarget | null = null) {
     const { passes, lighting, picture } = this;
     const step = (target: WebGLRenderTarget) => [1 / target.width, 1 / target.height] as const;
 
-    if (this.look.shafts && lighting.hasSun) {
+    if (this.look.shafts && this.full.shafts && lighting.hasSun) {
       const u = passes.beams.uniforms;
       u.uDepth.value = picture.depthTexture;
       u.uBack.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
@@ -340,7 +358,7 @@ export class Film {
       }
     }
 
-    const lens = this.focus.blur > 0.001;
+    const lens = this.focus.blur > 0.001 && this.full.lens;
     if (lens) {
       const u = passes.lens.uniforms;
       u.uFrom.value = picture.texture;
@@ -361,6 +379,7 @@ export class Film {
     u.uLens.value = lens ? 1 : 0;
     u.uExposure.value = lighting.sky.exposure;
     u.uFade.value = this.fade;
+    u.uHeld.value = this.held * this.held * (3 - 2 * this.held);
     u.uPage.value.set(lighting.sky.ground.r, lighting.sky.ground.g, lighting.sky.ground.b);
     u.uView.value.set(this.wide, this.high);
     this.run(passes.print, to);
@@ -383,7 +402,7 @@ export class Film {
   }
 
   dispose() {
-    for (const target of [this.picture, this.mirror, ...this.beams, ...this.down, ...this.soft, ...this.copies.values()]) target?.dispose();
+    for (const target of [this.picture, this.mirror, ...this.beams, ...this.down, ...this.soft, ...this.kept, ...this.copies.values()]) target?.dispose();
     for (const material of Object.values(this.passes)) material.dispose();
     this.sheet.geometry.dispose();
   }

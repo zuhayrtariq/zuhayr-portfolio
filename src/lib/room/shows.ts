@@ -3,7 +3,7 @@ import { PROJECTS, type Project } from "@/constants/projects";
 import { canvasTexture, type Interior } from "./interior";
 import { clamp, ease, Spring } from "./numbers";
 import { INK, inside, round, sheet, type Fonts, type Pen } from "./pen";
-import { drawDashboard, drawSession, drawStills, SESSION, type Part } from "./screens";
+import { drawBills, drawDashboard, drawSession, drawStills, SESSION, type Part } from "./screens";
 
 /** The five products that are shown on the travel laptop. */
 export const SHOWN = ["starling-mx", "runes", "analytra", "hypecaster", "yip"].map((slug) => PROJECTS.find((project) => project.slug === slug)).filter((project): project is Project => Boolean(project?.page));
@@ -30,6 +30,8 @@ export class Screens {
   private at = 99;
   private running = false;
   private readonly built = new Spring(1, 5);
+  /** How many of the bills the right monitor shows. Without a number it shows the dashboard. */
+  private counted: number | null = null;
   private drawn = { left: -1, right: -1, lid: "" };
   /** The page on the travel laptop: -1 is the overview of all of them. */
   private page = -1;
@@ -91,8 +93,16 @@ export class Screens {
 
   /** Builds the dashboard on the right monitor up to here. */
   build(share: number, now = false) {
+    if (this.counted !== null) this.drawn.right = -1;
+    this.counted = null;
     this.built.goal = share;
     if (now) this.built.set(share);
+  }
+
+  /** Shows this many of the bills on the right monitor. */
+  bills(count: number) {
+    if (count !== this.counted) this.drawn.right = -1;
+    this.counted = count;
   }
 
   /** Opens a page on the travel laptop. */
@@ -133,7 +143,8 @@ export class Screens {
     const right = Math.round(this.built.value * 200);
     if (right !== this.drawn.right) {
       this.drawn.right = right;
-      drawDashboard(this.right.pen, clamp(this.built.value), this.fonts);
+      if (this.counted === null) drawDashboard(this.right.pen, clamp(this.built.value), this.fonts);
+      else drawBills(this.right.pen, this.counted, this.fonts);
       this.right.texture.needsUpdate = true;
     }
     const lid = `${this.page} ${this.slide.toFixed(3)} ${this.scroll.value.toFixed(4)}`;

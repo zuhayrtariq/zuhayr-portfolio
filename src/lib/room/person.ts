@@ -53,6 +53,20 @@ interface Walk {
   done: () => void;
 }
 
+/** Walking without a plan: every step goes where the person is told to go at that moment. */
+interface Drive {
+  /** Where to, or null to come to a stop. */
+  goal: number | null;
+  heading: number;
+  pace: number;
+  u: number;
+  rate: number;
+  first: number;
+  swings: Map<number, Swing>;
+  /** The last steps: where they begin and end, and from where to where the body still goes. */
+  stop: { from: number; to: number; at: { x: number; z: number }; goal: { x: number; z: number } } | null;
+}
+
 interface Arm {
   /** 0 hangs and swings, 1 goes where the goal is. */
   weight: number;
@@ -103,6 +117,7 @@ export class Person {
     { x: 0, z: 0, yaw: 0 },
   ];
   private walking: Walk | null = null;
+  private driving: Drive | null = null;
   private turning: { from: number; to: number; t: number; time: number; swings: Swing[]; seat?: Seat; done: () => void } | null = null;
   private sitting: { seat: Seat; t: number; way: 1 | -1; time: number; from: { x: number; z: number }; done: (() => void) | null } | null = null;
   private readonly arms: Record<Side, Arm>;
@@ -153,23 +168,24 @@ export class Person {
     this.walking?.done();
     this.turning?.done();
     this.sitting?.done?.();
-    this.walking = this.turning = this.sitting = null;
+    this.walking = this.turning = this.sitting = this.driving = null;
     Object.assign(this, { x, z, facing });
     this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, x, z, facing)));
   }
 
   /** Stops them in the middle of a step: each foot stays where it is just now. */
   private halt() {
-    const going = this.walking ?? this.turning;
-    if (!going) return;
-    const u = this.walking ? this.walking.u : (this.turning?.t ?? 0) * going.swings.length;
-    for (const swing of going.swings) {
+    const { walking, turning, driving } = this;
+    const swings = walking?.swings ?? turning?.swings ?? (driving ? [...driving.swings.values()] : null);
+    if (!swings) return;
+    const u = walking ? walking.u : turning ? turning.t * swings.length : (driving?.u ?? 0);
+    for (const swing of swings) {
       if (u < swing.start) continue;
       const w = clamp((u - swing.start) / (swing.end - swing.start));
       const { from, to } = swing;
       Object.assign(this.feet[swing.foot], { x: mix(from.x, to.x, w), z: mix(from.z, to.z, w), yaw: from.yaw + wrap(to.yaw - from.yaw) * w });
     }
-    this.walking = this.turning = null;
+    this.walking = this.turning = this.driving = null;
   }
 
   /** Puts them on a seat at once. */
@@ -183,12 +199,12 @@ export class Person {
   }
 
   get busy() {
-    return Boolean(this.walking ?? this.turning);
+    return Boolean(this.walking ?? this.turning ?? this.driving);
   }
 
   /** How fast they go, from 0 to 1 of a normal walk. */
   get speed() {
-    return this.walking ? clamp(this.walking.rate / 1.9) : 0;
+    return this.walking ? clamp(this.walking.rate / 1.9) : this.driving && !this.driving.stop ? 1 : 0;
   }
 
   /** Walks along places on the floor, and ends facing `facing`. */
@@ -221,6 +237,70 @@ export class Person {
       }
       this.walking = { points, long, stride, swings, steps, u: 0, rate: 0, pace, first, facing: end, startFacing: this.facing, done };
     });
+  }
+
+  /** Goes on in one direction until it is told another one, or null to stop. Whoever sits has to stand up first. */
+  drive(goal: number | null, pace = 1.15) {
+    if (this.sitting) return;
+    if (goal === null) {
+      if (this.driving) this.driving.goal = null;
+      return;
+    }
+    if (!this.driving || this.driving.stop) {
+      const { heading, rate } = this.driving ?? { heading: this.facing, rate: 0 };
+      this.halt();
+      this.driving = { goal, heading, pace, u: 0, rate, first: wrap(goal - heading) >= 0 ? 1 : -1, swings: new Map(), stop: null };
+    }
+    this.driving.goal = goal;
+    this.driving.pace = pace;
+  }
+
+  /** One moment of a walk without a plan. */
+  private driveOn(d: Drive, dt: number) {
+    const stride = 0.58;
+    if (d.goal !== null) d.heading = wrap(d.heading + wrap(d.goal - d.heading) * catchUp(dt, 0.13));
+    d.rate += ((d.goal === null ? 1.7 : 2 * d.pace) - d.rate) * catchUp(dt, 0.2);
+    const before = d.u;
+    d.u += Math.max(d.rate, 0.9) * dt;
+    const [sin, cos] = [Math.sin(d.heading), Math.cos(d.heading)];
+    if (d.goal === null && !d.stop) {
+      // Two more steps, and the body slows down evenly over them.
+      const to = Math.floor(before) + 2;
+      const far = (stride * smooth(0, 1, before) * (to - 0.3 - before)) / 2;
+      d.stop = { from: before, to, at: { x: this.x, z: this.z }, goal: { x: this.x + sin * far, z: this.z + cos * far } };
+    }
+    const { stop } = d;
+    if (stop) {
+      const t = 1 - clamp((d.u - stop.from) / Math.max(0.2, stop.to - 0.3 - stop.from));
+      this.x = mix(stop.goal.x, stop.at.x, t * t);
+      this.z = mix(stop.goal.z, stop.at.z, t * t);
+    } else {
+      const far = stride * (d.u - before) * smooth(0, 1, d.u);
+      this.x += sin * far;
+      this.z += cos * far;
+    }
+    this.facing = d.heading;
+    // The step of now follows the body, and the next one is already known, so that its heel can rise.
+    const now = Math.floor(d.u);
+    for (const i of [now, now + 1]) {
+      if (stop && i >= stop.to) break;
+      const foot = (d.first > 0 ? i : i + 1) % 2;
+      let swing = d.swings.get(i);
+      if (!swing) d.swings.set(i, (swing = { foot, from: { ...this.feet[foot] }, to: { ...this.feet[foot] }, start: i + 0.1, end: i + 0.9 }));
+      if (d.u < swing.start) swing.from = { ...this.feet[foot] };
+      if (d.u < swing.end) {
+        const ahead = (i + 1.5 - d.u) * stride;
+        swing.to = stop ? this.neutral(foot, stop.goal.x, stop.goal.z, d.heading) : this.neutral(foot, this.x + sin * ahead, this.z + cos * ahead, d.heading, 0.062, 0.05);
+      }
+    }
+    for (const [i, swing] of d.swings) {
+      if (before < swing.end && d.u >= swing.end) {
+        Object.assign(this.feet[swing.foot], swing.to);
+        this.onStep?.(swing.foot ? "R" : "L", swing.to.x, swing.to.z, stop ? 0.6 : 1);
+      }
+      if (i < now - 1) d.swings.delete(i);
+    }
+    return { u: d.u, vigour: smooth(0, 0.8, d.u) * (stop ? 1 - smooth(stop.to - 1.3, stop.to - 0.05, d.u) : 1), over: Boolean(stop && d.u >= stop.to) };
   }
 
   /** Turns on the spot, with a few small steps. */
@@ -394,8 +474,14 @@ export class Person {
     let first = 1;
     let swings: Swing[] = [];
 
-    const { walking, turning } = this;
-    if (walking) {
+    const { walking, turning, driving } = this;
+    if (driving) {
+      const going = this.driveOn(driving, dt);
+      ({ u, vigour } = going);
+      first = driving.first;
+      swings = [...driving.swings.values()];
+      if (going.over) this.driving = null;
+    } else if (walking) {
       const full = 1.92 * walking.pace;
       const left = walking.steps + 1 - walking.u;
       const goal = Math.min(full, 0.75 + left * 0.85);

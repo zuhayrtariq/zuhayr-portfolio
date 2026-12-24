@@ -254,15 +254,23 @@ def main(source, light, folder):
             uv[own] = np.stack([across, up], 1)
         pictures = np.isin(kinds, ["picture", "ajrak", "blockprint"])
         uv[pictures, 1] = 1 - uv[pictures, 1]
-        for i, kind in enumerate(surfaces):
-            if kind == "clock":
-                own = kinds == kind
-                x, y, w, h = layout["clock"]
-                uv[own] = np.stack([(x + uv[own, 0] * w) / 2048, (y + (1 - uv[own, 1]) * h) / 2048], 1)
-            if kind.startswith("print:"):
-                own = kinds == kind
-                x, y, w, h = layout[kind[6:]] if kind[6:] in layout else (0, 0, 1, 1)
-                uv[own] = np.stack([(x + uv[own, 0] * w) / 2048, (y + (1 - uv[own, 1]) * h) / 2048], 1)
+        for kind in surfaces:
+            name = kind[6:] if kind.startswith("print:") else kind
+            own = kinds == kind
+            if name not in layout or not own.any():
+                continue
+            # A print fills its frame, so its picture follows from where each corner hangs.
+            low, high = places[own].min(0), places[own].max(0)
+            size = np.maximum(high - low, 1e-6)
+            # Flat against a wall, and read from the middle of the room.
+            flat_way = 0 if size[0] < size[2] else 2
+            along = 2 - flat_way
+            across = (places[own, along] - low[along]) / size[along]
+            if (low[flat_way] > 0) == (flat_way == 2):
+                across = 1 - across
+            down = (high[1] - places[own, 1]) / size[1]
+            x, y, w, h = layout[name]
+            uv[own] = np.stack([(x + across * w) / 2048, (y + down * h) / 2048], 1)
         return uv
 
     # ------------------------------------------------------------ big surfaces, in the order of their groups

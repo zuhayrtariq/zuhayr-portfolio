@@ -685,7 +685,7 @@ def records():
         sleeve.rotation_euler = (lean, 0, 0)
 
 
-PENDANT = {"x": 1.22, "z": 0.98, "y": 1.94}
+PENDANT = {"x": 1.22, "z": 0.98, "y": 2.26}
 
 
 def pendant():

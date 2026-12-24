@@ -371,13 +371,13 @@ export class Interior {
     return mover;
   }
 
-  /** The furniture throws shadows that stay the same until the sun moves. */
+  /** The furniture throws shadows that stay the same until the sun moves. The chair rolls, so its shadow is drawn every time. */
   private castsStill(mesh: Mesh, group: string) {
     if (group !== "core" && group !== "chair") return;
     const dark = new Mesh(mesh.geometry, this.shadow);
     dark.frustumCulled = false;
-    dark.layers.set(SHADOWS + 1);
-    this.root.add(dark);
+    dark.layers.set(group === "chair" ? SHADOWS : SHADOWS + 1);
+    (group === "chair" ? this.group(group) : this.root).add(dark);
   }
 
   /** Gives what moves the light of the place where it is now. */

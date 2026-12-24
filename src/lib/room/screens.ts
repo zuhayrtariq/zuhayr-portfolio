@@ -1,4 +1,7 @@
+import { QUESTIONS } from "@/constants/tour";
+import { about, whole } from "@/lib/ai-bill";
 import { INK, lines, round, sheet, write, type Fonts, type Pen } from "./pen";
+import { BILLS } from "./receipt";
 import { faisalMosque, hills } from "./scenery";
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -193,6 +196,35 @@ export const drawDashboard = (pen: Pen, done: number, fonts: Fonts) => {
     pen.fillText("Reminders sent to 9 owners", w * 0.62, h * (0.918 + 0.05 * (1 - sent)));
     pen.globalAlpha = 1;
   }
+};
+
+/** The four bills on the right monitor, while the printer prints them. `done` counts how many have been printed. */
+export const drawBills = (pen: Pen, done: number, fonts: Fonts) => {
+  const { width: w, height: h } = pen.canvas;
+  pen.fillStyle = INK.deep;
+  pen.fillRect(0, 0, w, h);
+  pen.textBaseline = "alphabetic";
+  pen.textAlign = "left";
+  pen.fillStyle = INK.cream;
+  pen.font = `${h * 0.1}px ${fonts.poster}`;
+  pen.fillText(`${whole.format(QUESTIONS)} questions a month`, w * 0.055, h * 0.17);
+  const most = BILLS[0].bill.total;
+  BILLS.forEach(({ name, bill }, i) => {
+    const on = Math.min(1, Math.max(0, done - i));
+    if (!on) return;
+    const y = h * (0.265 + i * 0.178);
+    const last = i === BILLS.length - 1;
+    pen.globalAlpha = Math.min(1, on * 2);
+    pen.fillStyle = INK.cream;
+    pen.font = `500 ${h * 0.047}px ${fonts.text}`;
+    pen.fillText(name, w * 0.055, y + h * 0.02);
+    const wide = w * 0.52 * (bill.total / most) * on;
+    round(pen, w * 0.055, y + h * 0.045, wide, h * 0.07, 4, i ? INK.marigold : INK.crimson);
+    pen.fillStyle = last ? INK.marigold : INK.cream;
+    pen.font = `700 ${h * 0.068}px ${fonts.text}`;
+    pen.fillText(about(bill.total), w * 0.055 + wide + w * 0.016, y + h * 0.103);
+    pen.globalAlpha = 1;
+  });
 };
 
 /** The small screens and the photo on the desk, which stay as they are. */

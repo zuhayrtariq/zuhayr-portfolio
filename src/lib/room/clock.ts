@@ -8,6 +8,12 @@ export class Cut extends Error {
   }
 }
 
+/** For something that goes on while the scene does other things: a cut is then only reported where it is waited for. */
+export const quiet = <T>(work: Promise<T>): Promise<T> => {
+  work.catch(() => {});
+  return work;
+};
+
 interface Wait {
   /** Is called with every step. Ends the wait when it returns true. */
   step: (dt: number) => boolean;

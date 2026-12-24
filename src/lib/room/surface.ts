@@ -186,7 +186,7 @@ const fragment = /* glsl */ `
     vec3 gloss = shineOn(vPlace, n, v, base, rough, metal, light);
 
     #if defined(FLOOR) && defined(MIRROR)
-      if (vGround < 0.5) {
+      if (vGround < 0.5 && uView.x > 0.0) {
         vec2 at = gl_FragCoord.xy / uView;
         // What stands far from the floor is seen less sharply in it.
         vec3 seen = textureLod(uMirror, vec2(at.x, at.y), 2.2).rgb * 0.5 + textureLod(uMirror, at, 3.6).rgb * 0.5;

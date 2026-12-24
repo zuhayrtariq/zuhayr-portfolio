@@ -1,7 +1,7 @@
 import { BoxGeometry, Mesh, Quaternion, Vector3, type WebGLRenderer } from "three";
 import { timeThere } from "@/lib/islamabad";
 import { Books, dyed } from "./books";
-import { Rig, type Shot } from "./camera";
+import { Rig, type Shot, type Solid } from "./camera";
 import { Cut, Take } from "./clock";
 import { PaperCV, TINY } from "./cv";
 import { LAMPS, type LampName } from "./hours";
@@ -126,6 +126,26 @@ export class World {
 
     this.mood = { hour: new Spring(0, 5), ...(Object.fromEntries(LAMPS.map((name) => [name, new Spring(name === "hall" ? 1 : 0, 0.5)])) as Record<LampName, Spring>) };
     this.rig = new Rig(stage.camera, stage.film, first);
+    this.rig.solids = () => this.solids();
+  }
+
+  /** What the camera has to go around. */
+  private solids(): Solid[] {
+    const { guest, host, seats } = this;
+    const tall = (person: Person) => 1.78 - 0.38 * person.seated;
+    return [
+      { x: seats.chair.x, z: seats.chair.z, r: 0.46, low: 0, high: 1.4 },
+      { x: 0.93, z: -2.1, r: 0.28, low: 0, high: 1.8 },
+      { x: 1.22, z: 0.98, r: 0.32, low: 1.66, high: 2.9 },
+      { x: 1.22, z: 0.98, r: 0.56, low: 0.55, high: 0.95 },
+      { x: -0.95, z: -2.15, r: 0.36, low: 0.7, high: 1.36 },
+      { x: -0.32, z: -2.18, r: 0.36, low: 0.7, high: 1.36 },
+      { x: -2.58, z: 2.02, r: 0.55, low: 0, high: 1.5 },
+      { x: -2.62, z: -2.16, r: 0.5, low: 0, high: 1.5 },
+      { x: 3, z: -0.5, r: 0.5, low: 1.3, high: 1.85 },
+      { x: host.x, z: host.z, r: 0.27, low: 0, high: tall(host) },
+      ...(this.inPaper ? [] : [{ x: guest.x, z: guest.z, r: 0.27, low: 0, high: tall(guest) }]),
+    ];
   }
 
   /** The hands of the clock on the wall. It shows the time in Islamabad. */

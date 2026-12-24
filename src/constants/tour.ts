@@ -155,23 +155,24 @@ export const tourFor = (audience: Audience): Stop[] => [
   { id: "contact", name: "Work with me", beats: [contact[audience]] },
 ];
 
-/** What can be looked at and used when somebody walks around alone. */
+/** What can be looked at and used when somebody walks around alone. The ones with a stop take the visitor to it. */
 export const THINGS = {
-  window: { name: "Window", title: "The view", text: "The Margalla Hills and the Faisal Mosque in Islamabad. Press the window again to change the time of day." },
-  desk: { name: "My desk", title: "My desk", text: "A Mac mini, two monitors and three laptops, one of which travels with me." },
-  chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled from a photo of my real one. If you have a question, ask me here." },
-  laptop: { name: "My work", title: "My work", text: "" },
-  books: { name: "Why hire me", title: "Why hire me", text: "" },
-  table: { name: "My CV", title: "My CV", text: "" },
-  frames: { name: "What clients say", title: "What clients say", text: "" },
-  receipt: { name: "The AI bill", title: "The AI bill", text: "" },
-  player: { name: "Record player", title: "Music", text: "This music was made for this room. Press the record player again to hear the next piece." },
-  lamp: { name: "Lamp", title: "The lamp", text: "I put in long hours, so the lamps get a lot of use." },
-  globe: { name: "Globe", title: "Clients around the world", text: "My clients are in many time zones. I’m five hours ahead of London in winter and ten ahead of New York, and I usually reply the same day." },
-  suitcase: { name: "Suitcase", title: "My suitcase", text: "The stickers are from Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last." },
+  laptop: { name: "My work", stop: "work", title: "", text: "" },
+  books: { name: "Why hire me", stop: "why", title: "", text: "" },
+  table: { name: "My CV", stop: "cv", title: "", text: "" },
+  frames: { name: "What clients say", stop: "clients", title: "", text: "" },
+  chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. If you want to know something about my work, ask me here." },
+  desk: { name: "My desk", title: "My desk", text: "I work on a Mac mini with two monitors, and on three laptops. One of them travels with me." },
+  receipt: { name: "The AI bill", stop: "claude", title: "", text: "" },
+  window: { name: "Window", title: "The view", text: "The hills and the mosque are the Margalla Hills and the Faisal Mosque in Islamabad, the city I live in. Change the time of day below to see the light move through the room." },
+  player: { name: "Record player", title: "The music", text: "The music was made for this room. Press the record player again to hear the next piece." },
   pinboard: { name: "How a project runs", title: "How a project runs", text: "We start with a call. I research the problem, write down what is included and when each part is due, and build in stages that you can try. After launch I fix bugs in my work for 30 days at no charge." },
-  degree: { name: "Degree", title: "Gold medallist", text: "I finished my bachelor’s degree in computer science as the gold medallist, with 3.8 out of 4. My master’s degree is from FAST NUCES, with a GPA of 3.89 out of 4." },
+  degree: { name: "My degree", title: "My degree", text: "I finished my bachelor’s degree in computer science as the gold medallist, with 3.8 out of 4. My master’s degree is from FAST NUCES, with a GPA of 3.89 out of 4." },
+  suitcase: { name: "My suitcase", title: "My suitcase", text: "The stickers are from Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last." },
+  globe: { name: "Globe", title: "Clients around the world", text: "My clients are in many time zones. I’m five hours ahead of London in winter and ten hours ahead of New York, and I usually reply the same day." },
   clock: { name: "Clock", title: "The time in Islamabad", text: "" },
-} as const;
+  sign: { name: "The sign", title: "My name in Urdu", text: "The sign says Zuhayr Tariq. Press it again to switch it off or on." },
+  lamp: { name: "Lamp", title: "The lamps", text: "Press the lamp again to switch all the lamps off or on." },
+} as const satisfies Record<string, { name: string; title: string; text: string; stop?: StopId }>;
 
 export type ThingId = keyof typeof THINGS;
