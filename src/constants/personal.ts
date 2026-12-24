@@ -63,7 +63,7 @@ export const PERSONAL: PersonalAnswer[] = [
   },
   {
     question: "Where does the music in the 3D tour come from?",
-    asked: /\b(music|song|soundtrack|melody|sounds?)\b/i,
+    asked: /\b(music|songs?|soundtrack|melody)\b/i,
     answer: "It was written for this site with Claude Code, in three pieces that follow the time of day in the room. Your browser plays it live, from recordings of single notes.",
   },
   {
