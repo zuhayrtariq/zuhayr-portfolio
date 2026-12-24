@@ -92,6 +92,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       return {
         photo: "In Paris. More on the About page",
         chair: "My chair. Select it to turn it",
+        cat: "My cat Muezza. Select her to stroke her",
         standard: `Turn the lamp ${scene?.isOn("standard") ? "off" : "on"}`,
         suitcase: "Where I have studied, lived and travelled",
         lamp: `${timeThere()} in Islamabad. Turn the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
