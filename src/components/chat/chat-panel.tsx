@@ -23,17 +23,20 @@ interface Message {
 const OFFERED = [
   "Why should I hire you?",
   "What do you do best?",
-  "What do you build?",
+  "What is in the 3D tour?",
   "How does a project run?",
   "How do you keep AI costs down?",
   "Can I book a call with you?",
+  "Can you build something in 3D for my product?",
+  "What do you build?",
   "How do you research a project?",
   "What do you charge?",
   "How can I check your track record?",
   "I have a prototype already. Can you finish it?",
   "How do I hire you?",
   "Where are you, and which hours do you work?",
-  "What did you study?",
+  "What is the gold medal for?",
+  "Did you study abroad?",
   "What does the large lettering say?",
 ];
 
@@ -50,6 +53,10 @@ const linksIn = (answer: string) => {
   }));
   if (/\blab page\b/i.test(answer)) links.push({ name: "Open the Lab page", href: "/lab" });
   if (/\babout page\b/i.test(answer)) links.push({ name: "Open the About page", href: "/about" });
+  if (/\bgold medal/i.test(answer)) links.push({ name: "See the gold medal", href: "/about#medal" });
+  if (/\bpaper city\b/i.test(answer)) links.push({ name: "Walk through my CV in 3D", href: "/room#cv" });
+  else if (/\b(3D tour|walk through my room)\b/i.test(answer)) links.push({ name: "Take the 3D tour", href: "/room" });
+  if (/\bClaude Code and Cursor\b/i.test(answer)) links.push({ name: "Watch how I use Claude Code", href: "/room#claude" });
   if (/\bsample bill\b/i.test(answer)) links.push({ name: "Try the sample bill", href: "/#ai-bill" });
   if (/\bBook a consultation\b/i.test(answer)) links.push({ name: "Pick a time", href: "/#call" });
   if (/\bform\b/i.test(answer)) links.push({ name: "Go to the form", href: "/#contact" });

@@ -11,8 +11,8 @@ const LabTeaser = () => (
           Tools and experiments in 3D
         </h2>
         <p className="mt-7 max-w-[36ch] text-lead">
-          I try out new technology before I recommend it to a client. One tool here places your screenshot on a 3D desk, ready for a
-          launch post. An experiment with balance stacks {PILE.length} of my projects.
+          I try new technology on work of my own before I recommend it to a client. One result is a tool that puts your screenshot on a 3D
+          desk, ready for a launch post. Another balances {PILE.length} of my projects on top of each other.
         </p>
         <p className="mt-9">
           <SiteLink href="/lab" className="button">

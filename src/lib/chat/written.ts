@@ -70,6 +70,10 @@ const ON_TIME = /\b(deadlines?|on time|late|punctual)\b/i;
 const MISTAKES = /\bmistakes?\b/i;
 const HOW_TO_HIRE = /\bhow\b.*\bhire\b|\b(want|like) to hire\b/i;
 const RESEARCH = /\bresearch\w*\b/i;
+/** The document, and not "resume" as in going on with something. */
+const CV = /\bcv\b|\brésumé|\b(a|the|your|zuhayr['’]?s?) resume\b/i;
+
+const IN_3D = /\b(3d|webgl|three\.?js)\b/i;
 
 const PRICE = /\b(price|pricing|costs?|charge|budget|quote|(your|hourly|day) rates?|how much)\b/i;
 
@@ -85,6 +89,7 @@ export const writtenAnswer = (question: string, audience: Audience) => {
   const personal = PERSONAL.find(({ asked }) => asked.test(question));
   if (personal) return personal.answer;
   const about = (part: string) => faqFor(audience).find((item) => item.question.includes(part))!.answer;
+  if (CV.test(question)) return about("your CV");
   if (AI_COSTS.test(question)) return about("AI costs");
   if (RESEARCH.test(question)) return about("research a project");
   if (HOW_TO_HIRE.test(question)) return about("How do I hire");
@@ -97,6 +102,7 @@ export const writtenAnswer = (question: string, audience: Audience) => {
   if (CODES_WITH_AI.test(question)) return about("code with AI");
   const tool = toolAnswer(question);
   if (tool) return tool;
+  if (IN_3D.test(question)) return about("in 3D for my product");
   if (HOW_IT_RUNS.test(question)) return about("project run");
   const asked = wordsOf(question);
   const ranked = faqFor(audience)

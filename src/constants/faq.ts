@@ -4,6 +4,7 @@ import type { Audience } from "@/lib/audience";
 
 const HIRE_QUESTION = "How do I hire you?";
 const CALL_QUESTION = "Can I book a call with you?";
+const CV_QUESTION = "Can I see your CV?";
 
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
 const CALL_PRICES = list.format(CALLS.map(({ minutes, name }) => `$${priceOf(minutes)} for ${name.charAt(0).toLowerCase()}${name.slice(1)}`));
@@ -45,7 +46,7 @@ export const FAQ = [
   {
     question: "How does a project run?",
     answer:
-      "You tell me what you need, in a message or on a call. I research the problem and the tools that fit, and write down what is included, what it costs and when each part is due. Once we agree on that, you get an early version to try, then each new part as it is finished. At the end I put it live and hand over the code and the documentation.",
+      "It starts with a message or a call in which you tell me what you need. I research the problem and the tools that fit, and come back with a written plan: what is included, what it costs and when each part is due. Once we agree on it, you get an early version to try, and then each new part as it is finished. At the end I put it live and hand over the code and the documentation.",
   },
   {
     question: "Do you deliver on time?",
@@ -68,6 +69,11 @@ export const FAQ = [
       "In three ways. The instructions that go with every question are stored, so the model rereads them for a fraction of the price. Simple questions go to a smaller model. The most common ones get an answer written in advance, which costs nothing. The home page has a sample bill that shows what each of these saves.",
   },
   {
+    question: "Can you build something in 3D for my product?",
+    answer:
+      "Yes. The 3D tour on this site is an example. It runs in the browser, on a phone too, without an app or a download. Tell me what your customers should see, and I’ll reply with how I would build it and what it would cost.",
+  },
+  {
     question: "Do you write code with AI?",
     answer:
       "Yes, with Claude Code and Cursor, every day. They make me faster. I read, test and understand every change before it goes live, and I am responsible for all of the result.",
@@ -75,7 +81,12 @@ export const FAQ = [
   {
     question: "How can I check your track record?",
     answer:
-      "My Upwork profile is public. It shows Top Rated Plus, a 100% Job Success Score and a 5.0 rating from 13 reviews, over more than 2,400 hours of work. Clients write those reviews when a contract ends.",
+      "My Upwork profile is public. It shows Top Rated Plus, a 100% Job Success Score and a 5.0 rating from 13 reviews, over more than 2,400 hours of work. Clients write those reviews when a contract ends. The gold medal from my degree is on record too, in a report on my university’s website.",
+  },
+  {
+    question: CV_QUESTION,
+    answer:
+      "Yes. The About page has where I studied and worked, and the PDF to download. In the 3D tour it is a paper city, and you can walk through it.",
   },
   {
     question: "Where are you, and which hours do you work?",
@@ -89,6 +100,7 @@ const ON_UPWORK: Record<string, string> = {
   [HIRE_QUESTION]:
     "Reply to my proposal, or message me from my Upwork profile. I reply with how I would approach your project, usually the same day. Upwork asks clients and freelancers to keep the conversation there until a contract starts, so that is also where we book a call.",
   [CALL_QUESTION]: `Yes. It’s ${CALL_PRICES}, paid through Upwork. Pick a time under “Book a consultation” on the home page. It writes a message that you can send me on Upwork.`,
+  [CV_QUESTION]: "Yes. The About page has where I studied and worked. In the 3D tour my CV is a paper city, and you can walk through it.",
 };
 
 /** The same answers for one audience. */
