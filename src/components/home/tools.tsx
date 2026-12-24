@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/site/audience";
 import { RUNS_ON, STICKERS, UPDATED } from "@/constants/stickers";
 import Lid from "./lid";
 
@@ -18,7 +19,10 @@ const Tools = () => (
       </Lid>
       <p className="mt-12 max-w-[62ch] lg:mt-16">
         I follow new releases and keep my projects up to date. This site runs on {list.format(RUNS_ON.map(({ name, version }) => `${name} ${version}`))}
-        , and I last updated it on {day.format(new Date(UPDATED))}.
+        , and I last updated it on {day.format(new Date(UPDATED))}.{" "}
+        <SiteLink href="/room#claude" className="link font-semibold">
+          Watch me build a feature with Claude Code in the 3D tour
+        </SiteLink>
       </p>
     </div>
   </section>

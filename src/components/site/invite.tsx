@@ -9,10 +9,12 @@ interface InviteProps {
   children: ReactNode;
   /** The colour of the band in each look, where the usual one is already above it. */
   band?: string;
+  /** Left out at the end of the tour itself. */
+  tour?: boolean;
 }
 
 /** The end of a page below the home page: what a client does next. */
-const Invite = ({ audience, title, children, band = "bg-ground professional:bg-second" }: InviteProps) => (
+const Invite = ({ audience, title, children, band = "bg-ground professional:bg-second", tour = true }: InviteProps) => (
   <section aria-labelledby="invite-title" className={band}>
     <div className="shell grid gap-x-16 gap-y-8 py-20 lg:grid-cols-12 lg:items-end lg:py-28">
       <h2 id="invite-title" className="max-w-[16ch] text-h2 lg:col-span-7">
@@ -27,6 +29,11 @@ const Invite = ({ audience, title, children, band = "bg-ground professional:bg-s
           <SiteLink href="/#call" className="link py-3 font-semibold">
             Book a call
           </SiteLink>
+          {tour && (
+            <SiteLink href="/room" className="link py-3 font-semibold">
+              Take the 3D tour
+            </SiteLink>
+          )}
         </p>
       </div>
     </div>

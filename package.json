@@ -14,6 +14,8 @@
     "bake": "node scripts/bake-desk.mjs",
     "film": "node scripts/film.mjs",
     "stills": "node scripts/room/stills.mjs",
+    "trailer": "node scripts/room/trailer.mjs",
+    "medal": "node scripts/medal.mjs",
     "looks": "astryx theme build --family src/themes/casual.mjs src/themes/professional.mjs --family-key looks"
   },
   "engines": {

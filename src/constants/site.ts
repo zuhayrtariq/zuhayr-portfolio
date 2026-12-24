@@ -15,11 +15,13 @@ export const SITE = {
 };
 
 export const NAV_LINKS = [
+  { name: "3D tour", href: "/room" },
   { name: "Work", href: "/work" },
   { name: "About", href: "/about" },
   { name: "Lab", href: "/lab" },
-  { name: "3D tour", href: "/room" },
 ];
 
-/** What the main button says to each audience. It is the same everywhere it appears. The menu has a shorter one, because a phone has little space there. */
+/** What the main button says to each audience. It is the same everywhere it appears. */
 export const HIRE_LABEL = { direct: "Discuss your project", upwork: "Message me on Upwork" } as const;
+/** The same for the menu, and for places where a phone has little space. */
+export const SHORT_HIRE_LABEL = { direct: "Contact me", upwork: "Message me" } as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import { SiteLink, useAudience } from "@/components/site/audience";
-import { NAV_LINKS } from "@/constants/site";
+import { NAV_LINKS, SHORT_HIRE_LABEL } from "@/constants/site";
 import { barePath } from "@/lib/audience";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -10,7 +10,7 @@ import UrduName from "./urdu-name";
 
 /** Sits on the page at the top, then stays out of the way until the visitor scrolls back up. */
 const SiteHeader = () => {
-  const upwork = useAudience() === "upwork";
+  const audience = useAudience();
   const path = barePath(usePathname());
   const header = useRef<HTMLElement>(null);
 
@@ -28,7 +28,7 @@ const SiteHeader = () => {
     return () => removeEventListener("scroll", update);
   }, []);
 
-  const contact = upwork ? "Message me" : "Contact me";
+  const [verb, me] = SHORT_HIRE_LABEL[audience].split(" ");
 
   return (
     <header
@@ -56,14 +56,15 @@ const SiteHeader = () => {
               key={href}
               href={href}
               aria-current={path === href ? "page" : undefined}
-              // The home page and the footer lead to the tour on a phone, where the menu has no space for it.
-              className={`painted py-3 ${href === "/room" ? "max-sm:hidden" : ""}`}
+              // A phone has space for three pages. The home page and the footer lead to the lab.
+              className={`painted py-3 ${href === "/lab" ? "max-sm:hidden" : ""}`}
             >
               {name}
             </SiteLink>
           ))}
           <SiteLink href="/#contact" className="painted py-3">
-            {contact}
+            {verb}
+            <span className="max-sm:sr-only"> {me}</span>
           </SiteLink>
           {/* A phone has it in the room and at the end of every page. */}
           <LookSwitch className="max-lg:hidden" />

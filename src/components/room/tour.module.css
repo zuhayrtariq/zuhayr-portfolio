@@ -5,9 +5,9 @@
  * and its place from the picture: see `rest` in experience.ts.
  */
 .tour {
-  --big: min(var(--text-h1), 13svh);
+  --big: min(0.82 * var(--text-h1), 10.7svh);
   --lead: min(var(--text-lead), 1.95vw);
-  --words: max(4.7 * var(--big), 16.3 * var(--lead), 23rem);
+  --words: max(5.8 * var(--big), 16.3 * var(--lead), 23rem);
   --end: calc(max(0px, (100vw - var(--look-shell, 1640px)) / 2) + clamp(20px, 4.4vw, 72px) + var(--words) + 1rem);
   --high: min(max(100svh, var(--least)), (100vw - var(--end)) / 1.07);
   --x: max(var(--end) + 0.535 * var(--high), min(68.5vw, 100vw - 0.535 * var(--high)));
@@ -558,6 +558,7 @@
 /* The words above, and the room in all the space that is left under them. It reaches from 0.32 above the middle of its picture to 0.4 below it. */
 @media (max-aspect-ratio: 11 / 10), (max-width: 899px) and (min-height: 501px) {
   .tour {
+    --big: min(var(--text-h1), 14.4vw);
     display: flex;
     flex-direction: column;
     height: auto;
@@ -645,7 +646,7 @@
   }
 
   .others {
-    font-size: 1.125rem;
+    font-size: min(1.125rem, 4.9vw);
   }
 }
 
@@ -663,6 +664,7 @@
   }
 
   .words h1 {
+    max-width: 7em;
     font-size: 2.125rem;
   }
 

@@ -6,7 +6,7 @@
 
 The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has a sticker for each city in the story on the About page. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-Right after the opening, both looks say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
+Right after the products, both looks show a silent film of the 3D tour, with a way into each of its seven parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then both say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
 
 The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
 
@@ -21,7 +21,7 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the other projects, every contract drawn to scale, the reviews, how a project runs, the tools in sentences and the AI bill as one bar. Everything shown is the real thing: a page, a date, an amount.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the other projects, every contract drawn to scale, the reviews, how a project runs, the tools in sentences and the AI bill as one bar. Everything shown is the real thing: a page, a date, an amount.
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
@@ -94,7 +94,7 @@ With reduced motion turned on, without JavaScript or without WebGL, the still st
 
 ## The tour
 
-`/room` is a page of its own. The home page keeps the room it has, and both looks lead from there to this one.
+`/room` is a page of its own. The home page keeps the room it has, and both looks lead from there to this one. Work, About and the Lab each have a window on the part of the tour that belongs to them, the menu has the tour first, and every invitation to write to Zuhayr offers it to those who aren't ready to write.
 
 A visitor in a blue jacket comes in through the door and explores the room without any help, for about seven minutes. Whoever opened the page only has to watch. Each part of the tour is about one thing that the visitor uses:
 
@@ -115,6 +115,8 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 - **The camera.** It goes around things and not through them. If something is in the way, the next picture comes up through the old one instead. With reduced motion it always does that.
 - **Looking around.** Anybody can take over and walk the visitor around: with the arrow keys, by pressing the floor, or by choosing one of the names in the room. The time of day has a slider. The names are buttons in the page, so all of it works with the keyboard, and a screen reader can read them out.
 - **Two looks.** The room is the same in both. The ground behind it, the type and the card belong to the look, as everywhere else.
+- **The film.** `npm run trailer` films seven moments of the tour, 26 seconds together and without sound, and `src/constants/trailer.ts` says which. `film.tsx` plays them on the other pages, only while they are in view, and always with a button to stop. With reduced motion or a data saver turned on, nothing of the film is fetched until somebody presses that button. On the home page the strip under it follows the film, and `scene.tsx` shows one part of it on a page that is about that part.
+- **Addresses.** `/room#cv` starts the tour at the CV, and each of the other parts has an address like it.
 - **Without 3D.** The server sends a picture of the room, and under it the whole tour in pictures and words. A search engine, a browser without WebGL and somebody who would rather read all get the same content. With reduced motion or a data saver turned on, nothing of the 3D is fetched until somebody presses the button.
 - **Speed.** Phones start with a simpler picture (`TIERS` in `stage.ts`). If a device can't keep up, the page gives up picture points and effects step by step until it can. Nothing is drawn while the tab is hidden or a reader is further down the page. If a phone drops the picture in the background, the room is loaded again when somebody comes back.
 
@@ -130,10 +132,10 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, why to hire Zuhayr, smaller projects, the way into the tour, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, why to hire Zuhayr, more work, the way into the tour, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
+| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, smaller projects, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, more work, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | What Zuhayr does best, beside the products that show it. Casual: their background, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
+| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal and the semester in Istanbul. Casual: their background, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 
@@ -151,6 +153,7 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - The page you are on has a brush stroke under it in the menu.
 - The contact section gives the time in Islamabad, how far that is from the visitor, and when to expect an answer. A message that has not been sent waits in the tab.
 - The end of each project shows the next one.
+- The gold medal from university hangs at the top of its section and swings when it comes into view, and again when somebody brushes past it (`medal.tsx`). It was drawn for this site, and is not a picture of the real one.
 - In the professional opening the page inside a strip follows the mouse down, so the rest of it can be seen without leaving.
 - A front page that is pressed grows from the spot under the pointer to the size it has in a browser, and can be dragged (`front-page.tsx`).
 - A phone knocks when a laptop lands on the stack, and a note in the console says what the site is made with.
