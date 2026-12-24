@@ -1,3 +1,5 @@
+import Also from "@/components/plain/also";
+import WorkIndex from "@/components/plain/work-index";
 import { SiteLink } from "@/components/site/audience";
 import { CASES, OTHERS } from "@/constants/projects";
 import { SITE } from "@/constants/site";
@@ -6,19 +8,25 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import ProjectRows from "./project-rows";
 
-/** Every project. Those with a page are bands of their own colour, each with the product on a laptop. */
+/**
+ * Every project. In the casual look those with a page are bands of their own colour, each with the product on a laptop.
+ * In the professional one they are a list of names with one picture beside it.
+ */
 const WorkPage = ({ audience }: { audience: Audience }) => (
-  <main id="main">
-    <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20">
+  <main id="main" className="professional:bg-white">
+    <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20 professional:lg:pt-40 professional:lg:pb-16">
       <h1 className="text-h1">Work</h1>
       <p className="mt-6 max-w-[40ch] text-lead">
         Products I’ve built or led. Most of them are live, so you can open them and try them.
       </p>
     </div>
 
-    <ul>
+    <div data-only="professional" className="shell pb-20 lg:pb-32">
+      <WorkIndex projects={CASES} />
+    </div>
+    <ul data-only="casual">
       {CASES.map((project) => (
-        <li key={project.slug} className="band professional:border-t professional:border-ink/20" style={{ "--band": project.ground, "--band-text": project.text } as CSSProperties}>
+        <li key={project.slug} className="band" style={{ "--band": project.ground, "--band-text": project.text } as CSSProperties}>
           <SiteLink
             href={`/work/${project.slug}`}
             className="group shell relative block overflow-clip focus-visible:outline-offset-[-6px]"
@@ -44,14 +52,19 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       ))}
     </ul>
 
-    <section aria-labelledby="others-title" className="bg-white">
+    <section aria-labelledby="others-title" className="bg-white professional:bg-pale">
       <div className="shell py-20 lg:py-28">
         <h2 id="others-title" className="mb-12 text-h2">
           Also mine
         </h2>
-        <ProjectRows projects={OTHERS} audience={audience} />
+        <div data-only="casual">
+          <ProjectRows projects={OTHERS} audience={audience} />
+        </div>
+        <div data-only="professional">
+          <Also projects={OTHERS} code={audience === "direct"} />
+        </div>
         {audience === "direct" && (
-          <p className="border-t border-ink/25 pt-8">
+          <p className="pt-8 casual:border-t casual:border-ink/25">
             The practice projects I learned with are{" "}
             <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="link font-semibold">
               on my GitHub

@@ -57,3 +57,29 @@ export const billFor = (count: number, { remember, small, written }: Savings): B
   const bill = { answered, instructions: sum("instructions"), questions: sum("questions") + sorting, answers: sum("answers") };
   return { ...bill, total: bill.instructions + bill.questions + bill.answers };
 };
+
+/** How many questions a month the slider stops at. */
+export const STOPS = [1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000];
+
+export const SAVINGS: { key: keyof Savings; name: string; says: string }[] = [
+  {
+    key: "remember",
+    name: "Store the instructions",
+    says: `Every question carries the same rules and documents. Claude can store them, and Opus rereads them for a twentieth of the price.`,
+  },
+  {
+    key: "small",
+    name: "Give easy questions to a small model",
+    says: `Haiku reads for a fortieth of what Opus charges. Here I count ${EASY} questions in 10 as easy.`,
+  },
+  {
+    key: "written",
+    name: "Write the common answers by hand",
+    says: `Say ${COMMON} questions in 10 are the ones everybody asks. The suggested questions in my chat work like this, and they cost nothing.`,
+  },
+];
+
+export const whole = new Intl.NumberFormat("en-US");
+export const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+/** In a sentence, a large amount is easier to read without its cents. */
+export const about = (amount: number) => (amount >= 100 ? `$${whole.format(Math.round(amount))}` : cents.format(amount));

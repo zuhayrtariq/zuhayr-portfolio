@@ -73,13 +73,13 @@ const visit = async (route, width, height) => {
     });
 
     const response = await page.goto(base + route, { waitUntil: "networkidle" });
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(300);
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < total; y += height * 0.9) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), y);
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(60);
     }
-    await page.waitForTimeout(500);
+    await page.waitForLoadState("networkidle");
 
     const expected = missing ? 404 : 200;
     if (response.status() !== expected) errors.push(`status ${response.status()}, expected ${expected}`);
@@ -90,7 +90,7 @@ const visit = async (route, width, height) => {
       await page.waitForTimeout(400);
       const seen = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - innerWidth,
-        h1: document.querySelectorAll("h1").length,
+        h1: [...document.querySelectorAll("h1")].filter((h) => h.checkVisibility()).length,
         links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
         text: document.body.innerText,
         forms: [...document.querySelectorAll("form")].map((f) => [...f.querySelectorAll("[name]")].map((el) => el.getAttribute("name")).join(",")),
@@ -99,8 +99,8 @@ const visit = async (route, width, height) => {
       if (seen.overflow > 0) wrong(`scrolls sideways by ${seen.overflow}px`);
 
       if (inUpwork) {
-        // Every link is to Upwork, to a live product or employer, or to another page of this copy.
-        const leaving = seen.links.filter((href) => href.startsWith("/") && !href.startsWith("/upwork") && !href.startsWith("/_next/"));
+        // Every link is to Upwork, to a live product or employer, to a picture, or to another page of this copy.
+        const leaving = seen.links.filter((href) => href.startsWith("/") && !/^\/(upwork|_next)(\/|$)|^\/work\/[\w-]+\.webp$/.test(href));
         if (leaving.length) wrong(`links that leave the Upwork copy: ${[...new Set(leaving)].join(", ")}`);
         for (const pattern of CONTACT)
           if (pattern.test(seen.text) || seen.links.some((href) => pattern.test(href))) wrong(`the page shows something matching ${pattern}`);

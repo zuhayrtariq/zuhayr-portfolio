@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { laptop, laptopAt, OPEN, place, READ, RISE, SHEET, SHUT } from "./laptops";
+import { laptop, OPEN, place, READ, RISE, SHUT, viewOf } from "./laptops";
 import styles from "./stages.module.css";
 
 const PARTS = ["body", "keys", "lid", "face", "page"] as const;
@@ -22,10 +22,10 @@ interface Stage {
   says: string;
 }
 
-/** The stages of a project, each with a laptop that is open further than the one before it. */
+/** The stages of a project from left to right, each under a laptop that is open further than the one before it. */
 const Stages = ({ stages, children }: { stages: Stage[]; children: ReactNode }) => {
   const [chosen, setChosen] = useState<number>();
-  const drawing = useRef<SVGSVGElement>(null);
+  const row = useRef<HTMLOListElement>(null);
   const poses = useRef(OPEN.map((angle) => ({ angle, up: 0 })));
   /** The laptop that the others wait for, so that the lids move outwards from it. */
   const last = useRef(0);
@@ -38,7 +38,7 @@ const Stages = ({ stages, children }: { stages: Stage[]; children: ReactNode }) 
       const start = { ...pose };
       const end = poseOf(index, chosen);
       if (start.angle === end.angle && start.up === end.up) return [];
-      const paths = drawing.current!.querySelectorAll(`[data-laptop="${index}"] path`);
+      const paths = row.current!.querySelectorAll(`[data-laptop="${index}"] path`);
       return [{ pose, index, start, end, paths, wait: Math.abs(index - from) * LATER }];
     });
     if (!moves.length) return;
@@ -61,32 +61,19 @@ const Stages = ({ stages, children }: { stages: Stage[]; children: ReactNode }) 
     return () => cancelAnimationFrame(frame);
   }, [chosen]);
 
-  const point = ({ currentTarget, clientX, clientY }: PointerEvent<SVGSVGElement>) => {
-    const { left, top, width } = currentTarget.getBoundingClientRect();
-    const scale = SHEET.wide / width;
-    setChosen(laptopAt([(clientX - left) * scale, (clientY - top) * scale]));
-  };
   /** A finger that lifts has not left, so what it chose stays. */
   const leave = ({ pointerType }: PointerEvent) => pointerType !== "touch" && setChosen(undefined);
 
   return (
-    <div className="grid gap-x-16 gap-y-12 lg:grid-cols-12 lg:items-center">
-      <div className="lg:col-span-6">
-        {children}
-        <svg
-          ref={drawing}
-          aria-hidden="true"
-          viewBox={`0 0 ${SHEET.wide} ${SHEET.high}`}
-          className={`${styles.drawing} mt-10 lg:mt-14`}
-          onPointerDown={point}
-          onPointerMove={(event) => event.pointerType !== "touch" && point(event)}
-          onPointerLeave={leave}
-        >
-          {OPEN.map((angle, index) => {
-            const lines = laptop(index, angle, 0);
-            const lit = index === (chosen ?? OPEN.length - 1);
-            return (
-              <g key={angle}>
+    <>
+      {children}
+      <ol ref={row} className={styles.stages}>
+        {stages.map(({ name, says }, index) => {
+          const lines = laptop(index, OPEN[index], 0);
+          const lit = index === (chosen ?? OPEN.length - 1);
+          return (
+            <li key={name} onPointerEnter={() => setChosen(index)} onPointerLeave={leave}>
+              <svg aria-hidden="true" viewBox={viewOf(index)} className={styles.drawing}>
                 <path className={styles.place} d={place(index)} />
                 <g data-laptop={index}>
                   <path d={lines.body} />
@@ -95,26 +82,16 @@ const Stages = ({ stages, children }: { stages: Stage[]; children: ReactNode }) 
                   <path className={lit ? styles.chosen : undefined} d={lines.face} />
                   <path className={styles.detail} d={lines.page} />
                 </g>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <ol className="border-t border-ink/25 lg:col-span-6">
-        {stages.map(({ name, says }, index) => (
-          <li
-            key={name}
-            data-chosen={index === chosen || undefined}
-            onPointerEnter={() => setChosen(index)}
-            onPointerLeave={leave}
-            className={`${styles.stage} border-b border-ink/25 py-6 lg:py-7`}
-          >
-            <h3 className="text-h3">{name}</h3>
-            <p className="mt-2 max-w-[56ch]">{says}</p>
-          </li>
-        ))}
+              </svg>
+              <div>
+                <h3 className="text-h3">{name}</h3>
+                <p className="mt-3">{says}</p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
-    </div>
+    </>
   );
 };
 

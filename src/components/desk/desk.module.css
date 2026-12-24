@@ -50,15 +50,8 @@
   width: 100%;
 }
 
-/* This hand is taller for its width, and its two dots hang lower, so the name is smaller here and hangs higher. */
-:global(html[data-astryx-theme="professional"]) .sign {
-  left: calc(var(--x) - 0.41 * var(--unit));
-  top: calc(var(--y) - 0.582 * var(--unit));
-  width: calc(0.68 * var(--unit));
-}
-
 .desk[data-night] .sign {
-  color: var(--look-sign-lit, var(--color-sign));
+  color: var(--color-sign);
 }
 
 /* The room drawn ahead of time. The picture is 1.44 units wide, with the middle of the room in the middle of it. */
@@ -98,7 +91,7 @@
   line-height: 1.25;
   width: max-content;
   max-width: min(24rem, 100vw - 1.5rem);
-  rotate: calc(var(--look-tilt, 1) * -1.5deg);
+  rotate: -1.5deg;
   pointer-events: none;
 }
 
@@ -151,7 +144,7 @@
   padding: 0.45rem 0.8rem 0.4rem;
   background: var(--color-white);
   color: var(--color-ink);
-  rotate: calc(var(--look-tilt, 1) * -1.5deg);
+  rotate: -1.5deg;
   transition: opacity 400ms var(--ease-out);
 }
 
@@ -433,6 +426,13 @@
 
     & .still {
       visibility: hidden;
+    }
+  }
+
+  /* The switch for the look is in this row too until the header has room for it. */
+  @media (min-width: 900px) and (max-width: 1023px) and (min-aspect-ratio: 11 / 10) {
+    .hint {
+      display: none;
     }
   }
 

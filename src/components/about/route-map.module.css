@@ -1,182 +1,71 @@
+/* The land is the coloured part, and the sea is the paper. */
 .map {
-  overflow: clip;
-  background: var(--color-ground);
-}
-
-/* The bottom ninth of the picture is left out, so a place is lower down here than it is in the picture. */
-.sheet {
   position: relative;
-  aspect-ratio: 16 / 8;
+  container-type: inline-size;
+  background: var(--color-pale);
 }
 
-.land,
-.lines {
-  position: absolute;
-  inset: 0 0 auto;
+.sheet {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: auto;
 }
 
 .land {
-  background: var(--color-white);
-  mask: url("/images/land.svg") 0 0 / 100% 100% no-repeat;
-}
-
-.lines {
-  fill: none;
-  stroke-linecap: round;
+  fill: var(--color-ground);
 }
 
 .move {
-  stroke: var(--color-strong);
-  stroke-width: 6;
-}
-
-.string {
+  fill: none;
   stroke: var(--color-ink);
-  stroke-width: 2;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
+.dot {
+  fill: var(--color-sign);
+}
+
+/* The names stand clear of the lines, which leave Istanbul to the right and Karachi upwards. */
 .place {
   position: absolute;
-  top: calc(var(--y) * 1.125%);
-  left: calc(var(--x) * 1%);
   display: grid;
   width: max-content;
-  padding-left: clamp(0.75rem, 1.4vw, 1.4rem);
-  translate: 0 -0.7em;
-}
+  font-size: clamp(1rem, 3cqi, var(--text-small));
+  line-height: 1.25;
 
-.place::before {
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: clamp(0.625rem, 1.2vw, 1.125rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-  background: var(--color-ink);
-  content: "";
+  &[data-place="Istanbul"] {
+    translate: -14% calc(-100% - 0.7rem);
+  }
+
+  &[data-place="Karachi"] {
+    translate: calc(-100% + 1rem) 0.8rem;
+    text-align: right;
+  }
+
+  &[data-place="Islamabad"] {
+    translate: calc(-100% + min(3.5rem, 12cqi)) calc(-100% - 0.7rem);
+    text-align: right;
+  }
 }
 
 .name {
   font-family: var(--font-display);
-  font-weight: var(--look-weight, 400);
-  font-stretch: var(--look-width, 100%);
-  font-size: clamp(1.125rem, 0.6rem + 2vw, 2.75rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-/* The photo from Paris is only on the casual page. */
-:global(html[data-astryx-theme="professional"]) :is(.string, .place[data-place="Paris"]) {
-  display: none;
-}
-
-.note {
-  margin-top: 0.4rem;
-  max-width: 16ch;
-  font-size: var(--text-small);
-  line-height: 1.3;
-}
-
-/* The way there and back leaves Istanbul to the right, so its name goes to the left. */
-.place[data-place="Istanbul"] {
-  padding: 0 clamp(0.75rem, 1.4vw, 1.4rem) 0 0;
-  translate: -100% -0.7em;
-  text-align: right;
-  justify-items: end;
-}
-
-.place[data-place="Istanbul"]::before {
-  left: 100%;
-}
-
-/* On a phone the map is cropped to the part between Paris and Islamabad, and the names go above and below their dots. */
-@media (max-width: 700px) {
-  .sheet {
-    width: 134%;
-    margin-left: -17%;
-    aspect-ratio: 16 / 9;
-  }
-
-  .move {
-    stroke-width: 8;
-  }
-
-  .string {
-    stroke-width: 3;
-  }
-
-  .place {
-    top: calc(var(--y) * 1%);
-    padding: 0;
-    translate: -50% 0.9rem;
-    justify-items: center;
-  }
-
-  .place::before {
-    top: -0.9rem;
-    left: 50%;
-  }
-
-  .place[data-place="Paris"] {
-    padding-left: 0.75rem;
-    translate: 0 -0.55em;
-  }
-
-  .place[data-place="Paris"]::before {
-    top: 0.55em;
-    left: 0;
-  }
-
-  .place[data-place="Istanbul"] {
-    padding: 0;
-    translate: -78% 0.7rem;
-    text-align: right;
-    justify-items: end;
-  }
-
-  .place[data-place="Istanbul"]::before {
-    top: -0.7rem;
-    left: 78%;
-  }
-
-  .place[data-place="Karachi"] {
-    translate: -84% 0.8rem;
-    text-align: right;
-    justify-items: end;
-  }
-
-  /* There is only room for one line under it. */
-  .place[data-place="Karachi"] .note {
-    max-width: none;
-  }
-
-  .place[data-place="Karachi"]::before {
-    top: -0.8rem;
-    left: 84%;
-  }
-
-  .place[data-place="Islamabad"] {
-    translate: -84% calc(-100% - 0.7rem);
-    text-align: right;
-    justify-items: end;
-  }
-
-  .place[data-place="Islamabad"]::before {
-    top: calc(100% + 0.7rem);
-    left: 84%;
-  }
+  font-size: clamp(1.25rem, 5cqi, 1.875rem);
+  line-height: 1.05;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    .map {
+      view-timeline: --map;
+    }
+
     .move {
       stroke-dasharray: 1;
       animation: draw linear both;
-      animation-timeline: view();
-      animation-range: contain calc(var(--turn) * 22% - 10%) contain calc(var(--turn) * 22% + 14%);
+      animation-timeline: --map;
+      animation-range: entry calc(30% + var(--turn) * 24%) entry calc(54% + var(--turn) * 24%);
     }
 
     @keyframes draw {

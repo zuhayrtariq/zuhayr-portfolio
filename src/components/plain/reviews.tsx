@@ -1,0 +1,39 @@
+import { RECORD, REVIEWS, type Review } from "@/constants/record";
+
+const [first, ...others] = REVIEWS;
+
+const Quote = ({ quote, job, when, className = "" }: Review & { className?: string }) => (
+  <figure>
+    <blockquote className={className}>“{quote}”</blockquote>
+    <figcaption className="mt-4 text-small text-muted">
+      {job}, {when}
+    </figcaption>
+  </figure>
+);
+
+/** What clients wrote on Upwork: the longest one large, and three more in a column beside it. */
+const Reviews = () => (
+  <section data-only="professional" data-part="reviews" aria-labelledby="reviews-title" className="bg-white">
+    <div className="shell grid gap-x-[clamp(3rem,7vw,9rem)] gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+      <div className="lg:col-span-7">
+        <h2 id="reviews-title" className="text-h3">
+          What clients wrote afterwards
+        </h2>
+        <div className="mt-8 lg:mt-12">
+          <Quote {...first} className="text-[clamp(1.5rem,1.1rem+1.7vw,2.875rem)] leading-[1.22] font-medium tracking-[-0.018em]" />
+        </div>
+      </div>
+      <div className="grid content-start gap-10 lg:col-span-5 lg:pt-20">
+        {others.map((review) => (
+          <Quote key={review.job} {...review} />
+        ))}
+        <p>
+          I have {RECORD.reviews} reviews in all. They average {RECORD.rating} stars, and my Job Success Score is{" "}
+          {RECORD.jobSuccess}.
+        </p>
+      </div>
+    </div>
+  </section>
+);
+
+export default Reviews;

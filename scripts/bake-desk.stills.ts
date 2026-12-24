@@ -1,15 +1,14 @@
 import { Box3, Mesh, PerspectiveCamera, PlaneGeometry, ShadowMaterial } from "three";
 import { createDeskScene, loadPicture } from "../src/components/desk/scene";
 import { createStackScene } from "../src/components/play/stack-scene";
-import type { Look } from "../src/constants/looks";
 import { PILE } from "../src/constants/pile";
 import { createLaptop, createPaints, show } from "../src/lib/desk/parts";
 import { createStudio } from "../src/lib/desk/studio";
 
 /** Draws the opening view at a fixed size, with the desk where desk.module.css expects it in the picture. */
-const still = async (pictures: string[], unit: number, look: Look) => {
+const still = async (pictures: string[], unit: number) => {
   const canvas = document.querySelector("canvas")!;
-  const scene = await createDeskScene(canvas, pictures, { still: true, unit, look });
+  const scene = await createDeskScene(canvas, pictures, { still: true, unit });
   scene.goTo(0, true);
 };
 

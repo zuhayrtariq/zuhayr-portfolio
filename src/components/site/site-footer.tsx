@@ -13,14 +13,16 @@ const PROFILES = [
 
 const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
   <footer className="overflow-clip bg-ink text-white">
-    <div className="shell pt-14 pb-12 lg:pt-20 lg:pb-16">
-      <UrduName className="ml-auto w-[min(46rem,100%)] text-ground" />
+    <div className="shell professional:flex professional:flex-wrap professional:items-end professional:justify-between professional:gap-x-10 professional:gap-y-8 professional:pt-14 professional:pb-10">
+      <div className="pt-14 pb-12 professional:p-0 lg:pt-20 lg:pb-16">
+        <UrduName className="ml-auto w-[min(46rem,100%)] text-ground professional:m-0 professional:w-52" />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pb-9 text-small professional:p-0">
+        <p>Dress code</p>
+        <LookSwitch />
+      </div>
     </div>
-    <div className="shell flex flex-wrap items-center gap-x-5 gap-y-3 pb-9 text-small">
-      <p>Dress code</p>
-      <LookSwitch />
-    </div>
-    <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 pt-9 pb-24 text-small">
+    <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 pt-9 pb-24 text-small professional:pt-6">
       <p>Zuhayr Tariq, Islamabad, {new Date().getFullYear()}</p>
       <ul className="flex flex-wrap gap-x-7 gap-y-1">
         {NAV_LINKS.map(({ name, href }) => (

@@ -1,0 +1,75 @@
+.stages {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+
+  & li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+}
+
+@media (min-width: 700px) {
+  .stages {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3.5rem 3rem;
+
+    & li {
+      display: block;
+    }
+  }
+}
+
+@media (min-width: 1100px) {
+  .stages {
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(2rem, 3.4vw, 4.5rem);
+    margin-top: 3rem;
+  }
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  max-width: 21rem;
+  height: auto;
+  margin-inline: -4%;
+  overflow: visible;
+}
+
+/* Every shape is filled with the ground it stands on, so that a nearer part covers a farther one. */
+.drawing path {
+  fill: var(--color-second);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 200ms ease,
+    stroke 200ms ease;
+}
+
+.drawing .detail,
+.drawing .place {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-ink) 50%, var(--color-second));
+}
+
+.drawing .place {
+  stroke-dasharray: 1 4;
+}
+
+.drawing .chosen {
+  fill: var(--color-white);
+  stroke: var(--color-strong);
+  stroke-width: 2.5;
+}
+
+@media (min-width: 700px) {
+  .drawing {
+    margin-bottom: 1.75rem;
+  }
+}

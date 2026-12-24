@@ -116,7 +116,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-ground: #cfd6d3;
+    --look-ground: #e3e7e4;
   }
 }
 
@@ -128,7 +128,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-pale: #e9edeb;
+    --look-pale: #f0f2f0;
   }
 }
 
@@ -170,43 +170,14 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-second: #dde3e0;
+    --look-second: #e3e7e4;
   }
 }
 
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
+@scope (:where([data-astryx-theme="casual"], [data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
     --look-sign: #d6233d;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-sign: #8f1330;
-  }
-}
-
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-sign-lit: #d6233d;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-sign-lit: #d4486a;
-  }
-}
-
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
-  :scope {
     --look-night: #270812;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-night: #1d2422;
   }
 }
 
@@ -218,7 +189,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-display: var(--font-plain, sans-serif), "Arial Narrow", Arial, sans-serif;
+    --look-display: var(--font-plain, sans-serif), "Segoe UI", Arial, sans-serif;
   }
 }
 
@@ -230,19 +201,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-weight: 600;
-  }
-}
-
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-width: 100%;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-width: 88%;
+    --look-weight: 550;
   }
 }
 
@@ -254,7 +213,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-tracking: -0.012em;
+    --look-tracking: -0.022em;
   }
 }
 
@@ -266,7 +225,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-h1: clamp(2.625rem, 1rem + 3.7vw, 5.25rem);
+    --look-h1: max(clamp(2.25rem, 10.2vw, 2.75rem), min(0.6rem + 5.2vw, 7rem));
   }
 }
 
@@ -290,7 +249,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-h2: clamp(2.125rem, 1.45rem + 2.2vw, 3.75rem);
+    --look-h2: clamp(2.125rem, 1.35rem + 2.4vw, 4rem);
   }
 }
 
@@ -302,7 +261,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-h2-leading: 1.04;
+    --look-h2-leading: 1.05;
   }
 }
 
@@ -314,7 +273,7 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-h3: clamp(1.4375rem, 1.25rem + 0.6vw, 1.875rem);
+    --look-h3: clamp(1.375rem, 1.2rem + 0.55vw, 1.75rem);
   }
 }
 
@@ -326,19 +285,16 @@
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-h3-leading: 1.16;
-  }
-}
-
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-tilt: 1;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-tilt: 0;
+    --look-h3-leading: 1.2;
+    --look-text: var(--font-plain, sans-serif), "Segoe UI", Arial, sans-serif;
+    --look-text-weight: 430;
+    --look-small: 1rem;
+    --look-small-leading: 1.45;
+    --look-body: 1.125rem;
+    --look-body-leading: 1.55;
+    --look-lead: clamp(1.25rem, 1.1rem + 0.55vw, 1.625rem);
+    --look-lead-leading: 1.42;
+    --look-shell: 1920px;
   }
 }
 

@@ -80,7 +80,7 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "What does the dress code do?",
     asked: /\b(dress code|themes?|casual|professional (look|version|mode|site|page))\b/i,
     answer:
-      "It changes how this site is dressed. Casual is my room in its own colours. Professional says the same things with less going on. The switch is at the top of every page and in the footer, and on a phone it’s at the bottom of the first screen.",
+      "It changes how this site is dressed. Casual opens in my room, in its own colours. Professional has a design of its own that starts with the products, side by side. The switch is at the top of every page and in the footer, and on a phone it’s at the end of the first screen.",
   },
   {
     question: "What was the first thing you built?",

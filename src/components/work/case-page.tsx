@@ -1,86 +1,105 @@
+import Missed from "@/components/plain/missed";
 import { SiteLink } from "@/components/site/audience";
 import { CASES, type PagedProject } from "@/constants/projects";
 import type { Audience } from "@/lib/audience";
 import { hostOf } from "@/lib/utils";
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import styles from "./case-page.module.css";
+import FrontPage, { SeeFrontPage, SmallFrontPage } from "./front-page";
 
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 const bandOf = ({ ground, text }: PagedProject) => ({ "--band": ground, "--band-text": text }) as CSSProperties;
 
-/** One project: the product on a laptop, what it does, what Zuhayr built, and its whole front page beside the words. */
+/**
+ * One project: what it does, what Zuhayr built, and its whole front page beside the words. The casual look opens with the
+ * product on a laptop, on the product's own colour. The professional one starts with the front page itself, on white.
+ */
 const CasePage = ({ project, audience }: { project: PagedProject; audience: Audience }) => {
   const next = CASES[(CASES.indexOf(project) + 1) % CASES.length];
-  const picture = project.page;
+  const { title, page, image } = project;
+
+  const parts = (
+    <div className={`shell ${styles.case}`} data-page={page ? "" : undefined} data-image={image ? "" : undefined}>
+      <div className={styles.title}>
+        <h1 className="text-h1 lg:text-[clamp(3rem,5.2vw,5.5rem)] professional:lg:text-[clamp(2.5rem,4vw,4.75rem)]">{title}</h1>
+        <p className="mt-6 max-w-[34ch] text-lead">{project.kind[0].toUpperCase() + project.kind.slice(1)}</p>
+      </div>
+      {image && (
+        <Image
+          src={`/desk/${project.slug}.webp`}
+          alt={`${title} on a laptop.`}
+          width={1500}
+          height={1120}
+          priority
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          data-only="casual"
+          className={styles.laptop}
+        />
+      )}
+
+      <div className={styles.words}>
+        <section>
+          <h2 className="text-h3">What it does</h2>
+          <p className="mt-4">{project.about}</p>
+        </section>
+        <section>
+          <h2 className="text-h3">What I did</h2>
+          <p className="mt-4">{project.built}</p>
+          <p className="mt-4">Made with {list.format(project.tools)}.</p>
+        </section>
+        <p className="flex flex-wrap gap-x-7 gap-y-3 font-semibold">
+          {project.link && (
+            <a href={project.link} target="_blank" rel="noopener noreferrer" className="link">
+              Open {hostOf(project.link)}
+            </a>
+          )}
+          {page && <SeeFrontPage>See its front page up close</SeeFrontPage>}
+          {project.github && audience === "direct" && (
+            <a href={project.github} target="_blank" rel="noopener noreferrer" className="link">
+              Read the code
+            </a>
+          )}
+        </p>
+      </div>
+
+      {page ? (
+        <div className={styles.page}>
+          <SmallFrontPage>
+            <Image
+              src={page.src}
+              alt={`The front page of ${title}, from top to bottom.`}
+              width={page.width}
+              height={page.height}
+              sizes="(min-width: 1024px) 56vw, 100vw"
+              className="w-full"
+            />
+          </SmallFrontPage>
+        </div>
+      ) : (
+        <div data-only="professional" className={styles.page}>
+          {image ? <Image src={image} alt={`The front page of ${title}.`} width={1600} height={1000} sizes="(min-width: 1024px) 56vw, 100vw" className="h-auto w-full" /> : <Missed />}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <main id="main" data-dark={project.text === "#ffffff" || undefined}>
       <article className="band" style={bandOf(project)}>
-        <div className="shell pt-28 pb-20 lg:pt-28 lg:pb-32">
-          <div className={project.image ? "grid items-center gap-x-10 gap-y-6 lg:grid-cols-12" : ""}>
-            <div className="lg:col-span-5">
-              <h1 className="text-h1 lg:text-[clamp(3rem,5.2vw,5.5rem)]">{project.title}</h1>
-              <p className="mt-6 max-w-[34ch] text-lead">{project.kind[0].toUpperCase() + project.kind.slice(1)}</p>
-            </div>
-            {project.image && (
-              <Image
-                src={`/desk/${project.slug}.webp`}
-                alt={`${project.title} on a laptop.`}
-                width={1500}
-                height={1120}
-                priority
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                className="h-auto w-full lg:col-span-7"
-              />
-            )}
-          </div>
-
-          <div className={`mt-14 grid gap-x-16 gap-y-14 lg:mt-20 ${picture ? "lg:grid-cols-12" : ""}`}>
-            <div className={picture ? "lg:col-span-5" : ""}>
-              <div className={picture ? "grid gap-10 lg:sticky lg:top-28" : "grid gap-x-16 gap-y-10 lg:grid-cols-2"}>
-                <section>
-                  <h2 className="text-h3">What it does</h2>
-                  <p className="mt-4">{project.about}</p>
-                </section>
-                <section>
-                  <h2 className="text-h3">What I did</h2>
-                  <p className="mt-4">{project.built}</p>
-                  <p className="mt-4">Made with {list.format(project.tools)}.</p>
-                </section>
-                <p className="flex flex-wrap gap-x-7 gap-y-3 font-semibold">
-                  {project.link && (
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" className="link">
-                      Open {hostOf(project.link)}
-                    </a>
-                  )}
-                  {project.github && audience === "direct" && (
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" className="link">
-                      Read the code
-                    </a>
-                  )}
-                </p>
-              </div>
-            </div>
-            {picture && (
-              <div className="lg:col-span-7">
-                <Image
-                  src={picture.src}
-                  alt={`The front page of ${project.title}, from top to bottom.`}
-                  width={picture.width}
-                  height={picture.height}
-                  sizes="(min-width: 1024px) 56vw, 100vw"
-                  className="w-full"
-                />
-              </div>
-            )}
-          </div>
-        </div>
+        {page ? (
+          <FrontPage picture={page} title={title}>
+            {parts}
+          </FrontPage>
+        ) : (
+          parts
+        )}
       </article>
 
       <SiteLink
         href={`/work/${next.slug}`}
-        className="band group relative block overflow-clip professional:border-t professional:border-ink/20 focus-visible:outline-offset-[-6px]"
+        className="band group relative block overflow-clip professional:bg-pale! focus-visible:outline-offset-[-6px]"
         style={bandOf(next)}
       >
         <span className="shell block py-14 lg:py-20">
@@ -90,14 +109,26 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
           </span>
         </span>
         {next.image && (
-          <Image
-            src={`/desk/${next.slug}.webp`}
-            alt=""
-            width={1500}
-            height={1120}
-            sizes="30vw"
-            className="absolute top-5 right-[clamp(0px,5vw,80px)] h-auto w-[30%] transition-transform duration-500 ease-out group-hover:-translate-y-6 group-focus-visible:-translate-y-6 max-lg:hidden"
-          />
+          <>
+            <Image
+              src={`/desk/${next.slug}.webp`}
+              alt=""
+              width={1500}
+              height={1120}
+              sizes="30vw"
+              data-only="casual"
+              className="absolute top-5 right-[clamp(0px,5vw,80px)] h-auto w-[30%] transition-transform duration-500 ease-out group-hover:-translate-y-6 group-focus-visible:-translate-y-6 max-lg:hidden"
+            />
+            <Image
+              src={next.image}
+              alt=""
+              width={1600}
+              height={1000}
+              sizes="32vw"
+              data-only="professional"
+              className="absolute top-14 right-[max(clamp(20px,4.4vw,72px),50vw-(var(--look-shell)/2)+72px)] h-auto w-[32%] transition-transform duration-500 ease-out group-hover:-translate-y-5 group-focus-visible:-translate-y-5 max-lg:hidden"
+            />
+          </>
         )}
       </SiteLink>
     </main>

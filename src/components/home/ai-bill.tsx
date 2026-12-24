@@ -1,36 +1,10 @@
 "use client";
 
+import Bill from "@/components/plain/bill";
 import Rocker from "@/components/site/rocker";
-import Say from "@/components/site/say";
-import { billFor, COMMON, EASY, PRICES, QUESTION, type Savings } from "@/lib/ai-bill";
+import { about, billFor, cents, PRICES, QUESTION, SAVINGS, STOPS, whole, type Savings } from "@/lib/ai-bill";
 import { useState } from "react";
 import styles from "./ai-bill.module.css";
-
-/** How many questions a month the slider stops at. */
-const STOPS = [1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000];
-
-const SAVINGS: { key: keyof Savings; name: string; says: string }[] = [
-  {
-    key: "remember",
-    name: "Store the instructions",
-    says: `Every question carries the same rules and documents. Claude can store them, and Opus rereads them for a twentieth of the price.`,
-  },
-  {
-    key: "small",
-    name: "Give easy questions to a small model",
-    says: `Haiku reads for a fortieth of what Opus charges. Here I count ${EASY} questions in 10 as easy.`,
-  },
-  {
-    key: "written",
-    name: "Write the common answers by hand",
-    says: `Say ${COMMON} questions in 10 are the ones everybody asks. The suggested questions in my chat work like this, and they cost nothing.`,
-  },
-];
-
-const whole = new Intl.NumberFormat("en-US");
-const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-/** In a sentence, a large amount is easier to read without its cents. */
-const about = (amount: number) => (amount >= 100 ? `$${whole.format(Math.round(amount))}` : cents.format(amount));
 
 const Line = ({ name, amount }: { name: string; amount: string }) => (
   <div className={styles.line}>
@@ -39,7 +13,7 @@ const Line = ({ name, amount }: { name: string; amount: string }) => (
   </div>
 );
 
-/** What an AI feature costs to run, as a till receipt, and three switches that bring it down. */
+/** What an AI feature costs to run, as a till receipt, and three switches that bring it down. The professional look draws it as a bar. */
 const AiBill = () => {
   const [stop, setStop] = useState(5);
   const [savings, setSavings] = useState<Savings>({ remember: true, small: false, written: false });
@@ -49,12 +23,11 @@ const AiBill = () => {
   const left = bill.total / full.total;
 
   return (
-    <section id="ai-bill" aria-labelledby="bill-title" className="bg-second">
-      <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
+    <section id="ai-bill" data-part="bill" aria-label="What an AI feature costs to run" className="bg-second professional:bg-pale">
+      <Bill stop={stop} onStop={setStop} savings={savings} onSavings={setSavings} bill={bill} full={full} />
+      <div data-only="casual" className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
         <div className="lg:col-span-7">
-          <h2 id="bill-title" className="max-w-[13ch] text-h2">
-            <Say casual="I keep the AI bill small" professional="Keeping AI costs down" />
-          </h2>
+          <h2 className="max-w-[13ch] text-h2">I keep the AI bill small</h2>
           <p className="mt-7 max-w-[40ch] text-lead">
             If your product has Claude in it, you pay for every word it reads and every word it writes. How it’s built
             decides how many that is. Try it.
@@ -99,7 +72,7 @@ const AiBill = () => {
         </div>
 
         <div className="lg:col-span-5 lg:self-center">
-          <div className={`${styles.receipt} casual:lg:rotate-1`}>
+          <div className={`${styles.receipt} lg:rotate-1`}>
             <p className="font-display text-h3">One month of Claude</p>
             <hr className={styles.rule} />
             <dl className="grid gap-2">

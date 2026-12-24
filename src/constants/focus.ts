@@ -1,7 +1,6 @@
 /**
  * The Upwork copy of the home page can be fitted to the kind of job a proposal answers:
- * /upwork/ai-agents and so on. That changes the introduction and which products are on the
- * desk first. Nothing is said there that the general page does not say.
+ * /upwork/ai-agents and so on. That changes the introduction and which products come first. Nothing is said there that the general page does not say.
  */
 export interface Focus {
   slug: string;
@@ -18,7 +17,7 @@ export const FOCUSES: Focus[] = [
     slug: "ai-agents",
     title: "AI products",
     intro:
-      "The first three products on my desk run on AI models. I lead engineering on one, and the others write video ads and answer questions about a company’s numbers.",
+      "The first three products here run on AI models. I’m the lead developer of one, and the others write video ads and answer questions about a company’s numbers.",
     order: ["starling-mx", "hypecaster", "analytra"],
   },
   {
@@ -32,7 +31,7 @@ export const FOCUSES: Focus[] = [
     slug: "prototype-to-production",
     title: "From prototype to launch",
     intro:
-      "All five products on my desk are live. If you have a prototype, share the repository on Upwork and I’ll tell you what is solid and what it still needs before launch.",
+      "All five products here are live. If you have a prototype, share the repository on Upwork and I’ll tell you what is solid and what it still needs before launch.",
     order: ["starling-mx", "runes", "analytra"],
   },
 ];

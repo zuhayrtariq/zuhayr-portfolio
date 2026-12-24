@@ -108,16 +108,18 @@ const Contact = () => {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="bg-ink text-white">
-      <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
-        <div className="lg:col-span-5">
+      <div className="shell grid gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-32 professional:lg:gap-y-16">
+        <div className="lg:col-span-5 professional:lg:col-span-12 professional:lg:flex professional:lg:items-end professional:lg:justify-between professional:lg:gap-16">
           <h2 id="contact-title" className="text-h2">
             What do you need built?
           </h2>
-          <p className="mt-7 max-w-[36ch] text-lead">
+          <p className="mt-7 max-w-[36ch] text-lead professional:max-w-[54ch]">
             Press what fits and the first lines of your message write themselves. Add the rest in your own words. I’ll
             write back with how I would build it.
           </p>
-          <p className="mt-5 max-w-[42ch] text-ground">
+        </div>
+        <div className="lg:col-span-5 professional:lg:order-last professional:lg:col-span-4 professional:lg:col-start-9">
+          <p className="max-w-[42ch] text-ground">
             <LocalTime />
           </p>
           <dl className="mt-10 grid gap-5">
@@ -141,7 +143,7 @@ const Contact = () => {
           </dl>
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 professional:lg:col-start-1 professional:lg:row-span-1 professional:lg:row-start-2">
           {state === "sent" ? (
             <div role="status">
               <h3 className="text-h3">Your message is on its way to me</h3>

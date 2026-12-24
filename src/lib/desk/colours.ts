@@ -50,8 +50,8 @@ export type RoomColours = typeof DESK_COLOURS;
 const [PLASTER, CARD, SLATE] = ["#f4f5f3", "#dfe2df", "#c3c9c5"];
 
 /**
- * The room in the professional look: the same one as an architect's white model. What is on the screens, the photo and
- * the medal keep their colours, so they are what is looked at.
+ * The game and the laptop on the Play page in the professional look, as an architect's white model. What is on the
+ * screens keeps its colours, so it is what is looked at.
  */
 const MODEL: RoomColours = {
   top: PLASTER,
