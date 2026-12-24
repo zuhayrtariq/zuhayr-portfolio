@@ -11,13 +11,13 @@ import work from "../../../public/room/work.webp";
 
 /** One picture for each part of the tour. scripts/room/stills.mjs takes them from the 3D. */
 const PICTURES: Record<Stop["id"], { image: StaticImageData; alt: string }> = {
-  welcome: { image: welcome, alt: "A visitor in a blue jacket comes in through a pink door. The room has orange and green walls, a floor lamp and a record player." },
-  work: { image: work, alt: "The visitor sits at the window with a laptop on their lap." },
+  welcome: { image: welcome, alt: "Muezza, a golden Persian cat, lies on Zuhayr’s lap in front of the desk. A visitor in a blue jacket bends down to stroke her." },
+  work: { image: work, alt: "The visitor sits at the window with a laptop on their lap. Muezza lies next to them." },
   why: { image: why, alt: "The visitor reads a book with the title I research before I build. It is one of six, and each is about one strength." },
-  cv: { image: cv, alt: "The visitor, now very small, stands between towers and signs made of paper. One sign says Top Rated Plus, 100% Job Success." },
-  claude: { image: claude, alt: "Over Zuhayr’s shoulder: two monitors at night, with Claude Code on one and the dashboard that it is changing on the other." },
-  clients: { image: clients, alt: "The visitor looks at a wall with framed client reviews and a chart of the contracts since April 2025." },
-  contact: { image: contact, alt: "The visitor and Zuhayr shake hands." },
+  cv: { image: cv, alt: "The visitor, now very small, stands in front of Islamabad made of paper. A sign says Lead developer, Starling MX. Muezza looks over the paper like a giant." },
+  claude: { image: claude, alt: "A small printer on the desk prints a long bill, and Muezza looks at it. The monitor behind it shows what 50,000 questions a month cost: $1,700 before any planning, and $218 after three decisions." },
+  clients: { image: clients, alt: "Muezza sleeps on a bench. On the wall above her are framed client reviews and a chart of the contracts since April 2025." },
+  contact: { image: contact, alt: "The visitor and Zuhayr stand in the room in the evening and talk. Muezza sits between them." },
 };
 
 /** The whole tour to read: for search engines, for people who would rather read, and for browsers without 3D. */
