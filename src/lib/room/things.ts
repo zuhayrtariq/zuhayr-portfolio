@@ -86,18 +86,20 @@ export const USE: Partial<Record<ThingId, (t: Take, w: World, c: Cast, again: bo
     guest.relax("R");
     await t.wait(1);
   },
-  player: async (t, w, c) => {
+  player: async (t, w, c, again) => {
     const { guest, prop } = w;
+    // While a record plays, the first press only looks at it.
+    if (!w.music || (prop.needle > 0 && !again)) return;
     const arm = (): HandGoal => ({ at: at(2.56, 0.86 + 0.03 * (1 - prop.needle), -0.3), along: at(0.92, -0.35, 0.05).normalize(), back: at(0.2, 1, 0.1).normalize() });
     guest.grip("R", [0.35, 0.4, 0.45, 0.5], 0.5);
     await t.for(guest.hand("R", arm, 0.7));
     if (prop.needle > 0) {
       await c.to("needle", 0, 0.7);
-      await t.wait(0.25);
+      w.nextRecord();
+      await t.wait(0.35);
     }
     w.record.goal = 0.55;
     await c.to("needle", 1, 0.9);
-    w.play("needle", at(2.73, 0.7, -0.5));
     guest.release("R");
     guest.relax("R");
   },

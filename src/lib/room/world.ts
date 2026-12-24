@@ -88,6 +88,11 @@ export class World {
   /** Follows the visitor along the CV, more calmly than they walk. */
   readonly pan = new Spring(0, 1.1);
   play: Play = () => {};
+  /** Whether the record player is to play. The needle goes there by itself, unless somebody's hand is on it. */
+  music = false;
+  handOnNeedle = false;
+  /** Puts on the next record. */
+  nextRecord: () => void = () => {};
   time = 0;
   private readonly cube = cubeUniform();
   private readonly hands: { hour: Mesh; minute: Mesh };
@@ -244,6 +249,10 @@ export class World {
     movers["laptop-lid"].pivot.position.copy(LID).sub(LAPTOP).applyQuaternion(goal.turn).add(goal.at);
     movers["laptop-lid"].pivot.quaternion.copy(goal.turn).multiply(this.lidTurn.setFromAxisAngle(ALONG_Z, LID_OPEN * prop.lid));
     // The record player.
+    if (!this.handOnNeedle) {
+      prop.needle = clamp(prop.needle + (this.music ? dt / 1.1 : -dt / 0.6));
+      this.record.goal = this.music ? 0.55 : 0;
+    }
     this.record.step(dt);
     movers.platter.pivot.rotation.y -= this.record.value * Math.PI * 2 * dt;
     movers.tonearm.pivot.rotation.y = -mix(NEEDLE.rest, NEEDLE.start + ((this.time * 0.0012) % (NEEDLE.end - NEEDLE.start)), ease(prop.needle));

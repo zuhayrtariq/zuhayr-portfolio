@@ -215,12 +215,18 @@ export class Director {
       async (t) => {
         const { guest } = world;
         const c = new Cast(t, world);
+        if (id === "player") {
+          // The needle waits for the visitor's hand.
+          world.handOnNeedle = true;
+          t.last(() => (world.handOnNeedle = false));
+        }
         await c.ready();
         this.ready = true;
         const place = world.floor.nearest(spot);
         await c.go(place, Math.atan2(look.x - place.x, look.z - place.z), 1.25);
         guest.look(typeof mark === "function" ? () => world.host.figure.spot("head", 0, 1.53, 0.05, new Vector3()) : look);
         await USE[id]?.(t, world, c, again);
+        world.handOnNeedle = false;
         if (again && id === "lamp") this.lamps = !(this.lamps ?? world.mood.stand.goal > 0.3);
         if (again && id === "sign") this.sign = !(this.sign ?? world.mood.sign.goal > 0.3);
         this.light();

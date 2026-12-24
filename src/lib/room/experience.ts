@@ -9,6 +9,7 @@ import { loadFiles } from "./interior";
 import { Pack } from "./pack";
 import type { Fonts } from "./pen";
 import type { PeopleAbout } from "./people";
+import { Sound } from "./sound";
 import { TIERS, type Tier } from "./stage";
 import type { RoomPack } from "./types";
 import { World } from "./world";
@@ -89,6 +90,7 @@ class Pace {
 export class Experience {
   readonly director: Director;
   readonly hands: Hands;
+  readonly sound: Sound;
   /** Called after every picture, for what the page lays over it. */
   onPicture: () => void = () => {};
   /** Called when the graphics card has given up. */
@@ -103,8 +105,10 @@ export class Experience {
     private readonly canvas: HTMLCanvasElement,
     readonly world: World,
     stops: Stop[],
+    base: string,
   ) {
     this.director = new Director(world, stops);
+    this.sound = new Sound(base, world, this.director);
     this.hands = new Hands(canvas, this.director);
     this.watch = new ResizeObserver(() => this.fit());
     this.watch.observe(canvas);
@@ -122,7 +126,7 @@ export class Experience {
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     let time = 0;
     const world = new World(renderer, { files, guest, host }, tierFor(), fonts, waiting(() => time));
-    const experience = new Experience(canvas, world, stops);
+    const experience = new Experience(canvas, world, stops, base);
     world.hostDoes("work");
     try {
       await world.stage.prepare();
@@ -170,6 +174,7 @@ export class Experience {
       this.before(seconds / pieces);
       this.director.step(seconds / pieces);
     }
+    this.sound.step(seconds);
   }
 
   picture() {
@@ -191,6 +196,7 @@ export class Experience {
     document.removeEventListener("visibilitychange", this.wake);
     this.canvas.removeEventListener("webglcontextlost", this.lost);
     this.hands.dispose();
+    this.sound.dispose();
     this.director.dispose();
     this.world.dispose();
   }

@@ -33,9 +33,9 @@ const read = (text: string) =>
 
 type Phrase = ReturnType<typeof read>;
 
-/** One bar of harmony: the lowest note, what the piano plays from low to high, and what the strings hold. */
+/** One bar of harmony: what the bass plays (beat, note, strength), the piano from low to high, and what the strings hold. */
 interface Chord {
-  bass: number;
+  bass: [number, number, number][];
   keys: number[];
   hold: number[];
 }
@@ -51,10 +51,7 @@ interface Piece {
   keys: [number, number[], number][][];
   /** Sixteenths of a bar for the drums. */
   drums: { theka: string[]; fill: string; shaker: string };
-  bass: [number, number, number][][];
 }
-
-const D = 38;
 
 /**
  * Three pieces, each on a raga for its time of the day: Brindavani Sarang for the afternoon, Yaman for the evening and
@@ -66,28 +63,27 @@ export const PIECES: Piece[] = [
     tempo: 78,
     swing: 0.53,
     chords: [
-      { bass: D, keys: [57, 62, 64, 69], hold: [57, 62, 69] },
-      { bass: 36, keys: [55, 62, 64, 67], hold: [55, 60, 64] },
-      { bass: 43, keys: [57, 62, 64, 67], hold: [55, 62, 67] },
-      { bass: 45, keys: [55, 62, 64, 69], hold: [57, 62, 64] },
+      { bass: [[0, 38, 0.8], [2, 45, 0.55], [3.5, 50, 0.4]], keys: [57, 62, 64, 69], hold: [57, 62, 69] },
+      { bass: [[0, 36, 0.8], [1.5, 36, 0.4], [2.5, 43, 0.55]], keys: [52, 60, 62, 67], hold: [55, 60, 64] },
+      { bass: [[0, 43, 0.8], [2, 38, 0.5], [3.5, 43, 0.4]], keys: [55, 57, 62, 67], hold: [55, 62, 67] },
+      { bass: [[0, 45, 0.8], [1.5, 45, 0.4], [2.5, 40, 0.55], [3.5, 36, 0.4]], keys: [55, 62, 64, 69], hold: [57, 62, 64] },
     ],
-    phrases: ["N.5 S.5 R2 -1 | m1 R1 S2", "R.5 m.5 P2 -1 | n.5 P.5 m.5 R.5 S2", "m.5 P.5 N1 S'2 | -1 R'.5 S'.5 n1 P1", "S'1 n.5 P.5 m1 R1 | m.5 R.5 ,N1 S2", "P3 -1 | m.5 P.5 m.5 R.5 S2", "R2 m1 P1 | m1 R1 -2", "-2 S.5 R.5 m.5 P.5 | n1 P3", "S'3 -1 | n1 P1 m1 R1"].map(read),
+    phrases: ["N.5 S.5 R2 -1 | m1 R1 S2", "R.5 m.5 P2 -1 | n.5 P.5 m.5 R.5 S2", "m.5 P.5 N1 S'2 | -1 R'.5 S'.5 n1 P1", "S'1 n.5 P.5 m1 R1 | m.5 R.5 ,n1 S2", "P3 -1 | m.5 P.5 m.5 R.5 S2", "R2 m1 P1 | m1 R1 -2", "-2 S.5 R.5 m.5 P.5 | n1 P3", "S'3 -1 | n1 P1 m1 R1"].map(read),
     keys: [
       [[0, [0], 0.7], [0.5, [2], 0.42], [1, [1], 0.5], [1.5, [3], 0.46], [2, [2], 0.55], [2.5, [1], 0.4], [3, [3], 0.5], [3.5, [2], 0.38]],
       [[0, [0, 2], 0.62], [1, [1], 0.44], [1.5, [3], 0.5], [2.5, [2], 0.46], [3, [1], 0.4], [3.5, [3], 0.42]],
     ],
     drums: { theka: ["D.G.N.t.N.K.d.N.", "D.GtN.t.N.Ktd.N."], fill: "D.tKN.tKN.tKDtDt", shaker: "s.a.s.a.s.a.s.a." },
-    bass: [[[0, 0, 0.8], [2, 7, 0.55], [3.5, 12, 0.4]], [[0, 0, 0.8], [1.5, 0, 0.4], [2.5, 7, 0.55]]],
   },
   {
     name: "Evening",
     tempo: 72,
     swing: 0.54,
     chords: [
-      { bass: D, keys: [54, 61, 64, 69], hold: [57, 61, 66] },
-      { bass: D, keys: [56, 59, 64, 71], hold: [56, 59, 64] },
-      { bass: 35, keys: [57, 61, 62, 66], hold: [54, 61, 66] },
-      { bass: 33, keys: [57, 59, 61, 64], hold: [57, 61, 64] },
+      { bass: [[0, 38, 0.8], [2.5, 45, 0.45]], keys: [54, 61, 64, 69], hold: [57, 61, 66] },
+      { bass: [[0, 38, 0.8], [2, 50, 0.4], [3, 40, 0.42]], keys: [56, 59, 64, 71], hold: [56, 59, 64] },
+      { bass: [[0, 35, 0.8], [2.5, 42, 0.45]], keys: [57, 61, 62, 66], hold: [54, 61, 66] },
+      { bass: [[0, 33, 0.8], [2, 45, 0.4], [3, 40, 0.42]], keys: [57, 59, 61, 64], hold: [57, 61, 64] },
     ],
     phrases: [",N1 R1 G2 | R1 G.5 R.5 S2", "G1 M1 D1 N1 | D1 P3", "P1 M.5 G.5 R2 | G1 R1 ,N.5 R.5 S1", "M.5 D.5 N1 S'2 | -1 N1 D1 P1", "N1 D1 P1 M1 | G2 R2", "S'3 N1 | R'1 S'1 N1 D1", "G3 -1 | M1 G1 R1 G1", "-2 ,N.5 R.5 G.5 M.5 | P4"].map(read),
     keys: [
@@ -95,17 +91,16 @@ export const PIECES: Piece[] = [
       [[0, [0, 1, 2], 0.58], [1, [3], 0.44], [2, [1, 2], 0.42], [3, [3], 0.36]],
     ],
     drums: { theka: ["G...T...K...N.t.", "G...T.t.K.t.N..."], fill: "G.t.T.tKK.t.NtNt", shaker: "..s...s...s...s." },
-    bass: [[[0, 0, 0.8], [2.5, 7, 0.45]], [[0, 0, 0.8], [2, 12, 0.4], [3, 7, 0.42]]],
   },
   {
     name: "Night",
     tempo: 74,
     swing: 0.58,
     chords: [
-      { bass: D, keys: [53, 57, 60, 64], hold: [57, 60, 65] },
-      { bass: 41, keys: [57, 60, 64, 67], hold: [57, 60, 64] },
-      { bass: 36, keys: [55, 59, 62, 64], hold: [55, 59, 64] },
-      { bass: 43, keys: [53, 59, 62, 64], hold: [55, 59, 65] },
+      { bass: [[0, 38, 0.85], [1.5, 38, 0.45], [2.75, 45, 0.5]], keys: [53, 57, 60, 64], hold: [57, 60, 65] },
+      { bass: [[0, 41, 0.85], [2.5, 41, 0.4], [3, 40, 0.42], [3.5, 38, 0.42]], keys: [57, 60, 64, 67], hold: [57, 60, 64] },
+      { bass: [[0, 36, 0.85], [1.5, 36, 0.45], [2.75, 43, 0.5]], keys: [52, 59, 62, 67], hold: [55, 59, 64] },
+      { bass: [[0, 43, 0.85], [2.5, 38, 0.45], [3.5, 36, 0.45]], keys: [53, 57, 59, 64], hold: [55, 59, 65] },
     ],
     phrases: [",D1 ,n1 S2 | m1 g1 R.5 S1.5", "g1 m1 D2 | n1 D1 m2", "m.5 D.5 n1 S'2 | -1 n1 D1 m1", "S'1 n1 D1 m1 | P.5 D.5 m.5 g.5 R1 S1", "S3 -1 | ,n.5 S.5 g1 m2", "D3 n1 | D1 m1 g2", "-2 g.5 m.5 g.5 R.5 | S4", "S'2 g'1 R'1 | S'1 n1 D2"].map(read),
     keys: [
@@ -113,7 +108,6 @@ export const PIECES: Piece[] = [
       [[0, [0, 1, 2, 3], 0.58], [1.75, [1, 2], 0.38], [3, [3], 0.34], [3.5, [2], 0.3]],
     ],
     drums: { theka: ["k..t..kkb.Nt..k.", "k..t..k.b..tk.t."], fill: "k.tkb.t.NtNtb.tt", shaker: "s.a.s.a.s.a.s.a." },
-    bass: [[[0, 0, 0.85], [1.5, 0, 0.45], [2.75, 7, 0.5]], [[0, 0, 0.85], [2.5, 12, 0.45], [3.5, -2, 0.45]]],
   },
 ];
 
@@ -140,10 +134,24 @@ export type Layer = (typeof LAYERS)[number];
 export type Mix = Record<Layer, number>;
 
 /** How loud each layer is when everything plays. */
-const FULL: Mix = { drone: 0.17, keys: 0.5, hold: 0.13, bass: 0.62, drums: 0.42, lead: 0.3, bells: 0.2 };
+const FULL: Mix = { drone: 0.22, keys: 0.27, hold: 0.2, bass: 0.7, drums: 0.5, lead: 0.34, bells: 0.6 };
 /** How much of each goes into the room around it. */
 const ROOM: Mix = { drone: 0.12, keys: 0.2, hold: 0.3, bass: 0.02, drums: 0.12, lead: 0.42, bells: 0.4 };
 const SIDE: Partial<Mix> = { keys: -0.12, bells: 0.34, lead: 0.08, hold: 0 };
+
+/** Whether a note lies a half step above another one, in any octave. Held together, the two sound wrong. */
+const rubs = (high: number, low: number) => (((high - low) % 12) + 12) % 12 === 1;
+
+/** The notes of a phrase that last, bar by bar. */
+const longNotes = (phrase: Phrase) => {
+  const bars: number[][] = [[], []];
+  let b = 0;
+  for (const { key, beats } of phrase) {
+    if (key !== null && beats >= 1) bars[b < 4 ? 0 : 1].push(key);
+    b += beats;
+  }
+  return bars;
+};
 
 /** Numbers that seem random, but are the same every time. */
 const dice = (seed: number) => () => {
@@ -152,6 +160,9 @@ const dice = (seed: number) => () => {
 };
 
 const hertz = (key: number) => 440 * 2 ** ((key - 69) / 12);
+
+/** From how many seconds on a note of the flute trembles. */
+const LONG = 0.9;
 
 /** The sound of a room that is a little larger than the one on the page. */
 export const roomSound = (context: BaseAudioContext, long = 2.4) => {
@@ -185,9 +196,11 @@ export class Music {
   private bar = 0;
   /** When the next bar begins, on the clock of the context. */
   private at = 0;
-  private lastPhrase = -1;
+  private lastPhrase: Phrase | null = null;
   private phrase: { notes: Phrase; bells: boolean } | null = null;
   private readonly breath: AudioBuffer;
+  /** Everything that sounds or is about to. */
+  private readonly sources = new Set<AudioScheduledSourceNode>();
 
   constructor(
     private readonly context: BaseAudioContext,
@@ -209,7 +222,9 @@ export class Music {
     this.layers = Object.fromEntries(
       LAYERS.map((name) => {
         const gain = new GainNode(context, { gain: 0 });
-        gain.connect(new StereoPannerNode(context, { pan: SIDE[name] ?? 0 })).connect(this.out);
+        // The recordings of the electric piano are dull. Its hammers ring like small bells.
+        const tone = new BiquadFilterNode(context, { type: "highshelf", frequency: 1300, gain: name === "keys" ? 11 : 0 });
+        gain.connect(tone).connect(new StereoPannerNode(context, { pan: SIDE[name] ?? 0 })).connect(this.out);
         gain.connect(new GainNode(context, { gain: ROOM[name] })).connect(around);
         if (name === "lead" || name === "bells") gain.connect(echo);
         return [name, gain];
@@ -223,8 +238,21 @@ export class Music {
 
   /** Begins at a moment on the clock of the context. */
   start(at: number) {
+    this.stop(0);
     this.at = at;
     this.bar = 0;
+  }
+
+  /** Ends everything that has been written down. */
+  stop(seconds = 0.3) {
+    for (const source of this.sources) source.stop(this.context.currentTime + seconds);
+    this.sources.clear();
+  }
+
+  private keep<T extends AudioScheduledSourceNode>(source: T) {
+    this.sources.add(source);
+    source.onended = () => this.sources.delete(source);
+    return source;
   }
 
   /** Which piece plays from the next bar on. */
@@ -255,14 +283,15 @@ export class Music {
   }
 
   private choosePhrase() {
-    const { phrases } = PIECES[this.wanted];
+    const { phrases, chords } = PIECES[this.wanted];
     // A phrase, then its answer on the strings of the dulcimer, and every now and then a rest.
     const turn = (this.bar >> 1) % 4;
     if (turn === 3) return void (this.phrase = null);
-    let index = Math.floor(this.next() * phrases.length);
-    if (index === this.lastPhrase) index = (index + 1) % phrases.length;
-    this.lastPhrase = index;
-    this.phrase = { notes: phrases[index], bells: turn === 1 };
+    // Only phrases that go with the bass of these two bars.
+    const fits = phrases.filter((phrase) => phrase !== this.lastPhrase && longNotes(phrase).every((keys, i) => keys.every((key) => !rubs(key, chords[(this.bar + i) % chords.length].bass[0][1]))));
+    const notes = fits[Math.floor(this.next() * fits.length)];
+    this.lastPhrase = notes;
+    this.phrase = { notes, bells: turn === 1 };
   }
 
   private playBar(piece: Piece, at: number, bar: number) {
@@ -278,10 +307,16 @@ export class Music {
     const loose = () => (this.next() - 0.5) * 0.012;
 
     this.drone(at, beat, bar);
-    for (const key of chord.hold) this.held(key, at, beat * 4);
+    // What would rub against a long note of the tune is left out.
+    const tune = this.phrase ? longNotes(this.phrase.notes)[bar % 2] : [];
+    const good = (key: number) => !tune.some((high) => rubs(high, key));
+    for (const key of chord.hold.filter(good)) this.held(key, at, beat * 4);
     const keys = piece.keys[(bar >> 2) % piece.keys.length];
-    for (const [b, notes, strength] of keys) notes.forEach((n, i) => this.pluck("keys", "piano", chord.keys[n], when(b) + i * 0.018 + loose(), strength * (0.9 + 0.2 * this.next())));
-    for (const [b, up, strength] of piece.bass[bar % piece.bass.length]) this.pluck("bass", "bass", chord.bass + (chord.bass + up > 50 ? up - 12 : up), when(b) + loose() * 0.5, strength);
+    for (const [b, notes, strength] of keys)
+      notes.forEach((n, i) => {
+        if (good(chord.keys[n])) this.pluck("keys", "piano", chord.keys[n], when(b) + i * 0.018 + loose(), strength * (0.9 + 0.2 * this.next()));
+      });
+    for (const [b, key, strength] of chord.bass) this.pluck("bass", "bass", key, when(b) + loose() * 0.5, strength);
 
     const { theka, fill, shaker } = piece.drums;
     const beats = bar % 8 === 7 ? fill : theka[bar % 4 === 3 ? 1 : 0];
@@ -313,10 +348,10 @@ export class Music {
   private pluck(layer: Layer, kind: string, key: number, at: number, strength: number) {
     const { context, bank } = this;
     const note = this.nearest(kind, hertz(key));
-    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, playbackRate: hertz(key) / (note.pitch ?? 1) });
+    const source = this.keep(new AudioBufferSourceNode(context, { buffer: bank.buffer, playbackRate: hertz(key) / (note.pitch ?? 1) }));
     const gain = new GainNode(context, { gain: strength });
     // What is played softly is also darker.
-    const tone = new BiquadFilterNode(context, { type: "lowpass", frequency: 900 + 5200 * strength ** 1.3, Q: 0.3 });
+    const tone = new BiquadFilterNode(context, { type: "lowpass", frequency: 1500 + 7500 * strength ** 1.3, Q: 0.3 });
     source.connect(tone).connect(gain).connect(this.layers[layer]);
     source.start(Math.max(at, context.currentTime), note.at + bank.shift, note.long);
   }
@@ -324,7 +359,7 @@ export class Music {
   private hit(name: string, at: number, strength: number) {
     const { context, bank } = this;
     const note = bank.notes[name];
-    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer });
+    const source = this.keep(new AudioBufferSourceNode(context, { buffer: bank.buffer }));
     source.connect(new GainNode(context, { gain: strength })).connect(this.layers.drums);
     source.start(Math.max(at, context.currentTime), note.at + bank.shift, note.long);
   }
@@ -334,7 +369,7 @@ export class Music {
     const note = this.nearest("strings", hertz(key));
     const [a, b] = note.repeat ?? [0, note.long];
     const from = note.at + bank.shift;
-    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, loop: true, loopStart: from + a, loopEnd: from + b, playbackRate: hertz(key) / (note.pitch ?? 1) });
+    const source = this.keep(new AudioBufferSourceNode(context, { buffer: bank.buffer, loop: true, loopStart: from + a, loopEnd: from + b, playbackRate: hertz(key) / (note.pitch ?? 1) }));
     const gain = new GainNode(context, { gain: 0 });
     const start = Math.max(at - 0.25, context.currentTime);
     gain.gain.setValueAtTime(0, start);
@@ -352,7 +387,7 @@ export class Music {
     if (bar % 2) return;
     [["tanpura0", 1], ["tanpura1", 1], ["tanpura1", 1.0012], ["tanpura1", 0.5]].forEach(([name, rate], i) => {
       const note = bank.notes[name as string];
-      const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, playbackRate: rate as number });
+      const source = this.keep(new AudioBufferSourceNode(context, { buffer: bank.buffer, playbackRate: rate as number }));
       source.connect(new GainNode(context, { gain: i === 3 ? 0.8 : 0.55 })).connect(this.layers.drone);
       source.start(Math.max(at + i * beat * 1.72, context.currentTime), note.at + bank.shift, note.long);
     });
@@ -393,7 +428,7 @@ export class Music {
     const last = line[line.length - 1];
     const start = Math.max(first.at, context.currentTime);
     const end = Math.max(last.at + last.long * 0.94, start + 0.2);
-    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, loop: true, loopStart: from + a, loopEnd: from + b });
+    const source = this.keep(new AudioBufferSourceNode(context, { buffer: bank.buffer, loop: true, loopStart: from + a, loopEnd: from + b }));
     const gain = new GainNode(context, { gain: 0 });
     const { playbackRate } = source;
     // It comes to its first note from a little below, and slides into the others.
@@ -403,7 +438,7 @@ export class Music {
     gain.gain.linearRampToValueAtTime(0.8, start + 0.09);
     line.forEach(({ key, at, long }, i) => {
       if (i) {
-        const slide = long > beat1 ? 0.045 : 0.022;
+        const slide = long > LONG ? 0.045 : 0.022;
         playbackRate.setTargetAtTime(rate(key), at - 0.02, slide);
         gain.gain.setTargetAtTime(0.55, at - 0.05, 0.02);
         gain.gain.setTargetAtTime(0.82, at + 0.02, 0.05);
@@ -411,17 +446,17 @@ export class Music {
     });
     gain.gain.setTargetAtTime(0, end - 0.06, 0.07);
     // Long notes begin to tremble.
-    const tremble = new OscillatorNode(context, { frequency: 4.9 });
+    const tremble = this.keep(new OscillatorNode(context, { frequency: 4.9 }));
     const depth = new GainNode(context, { gain: 0 });
     for (const { at, long } of line) {
       depth.gain.setTargetAtTime(0, Math.max(at, start), 0.03);
-      if (long > beat1) depth.gain.setTargetAtTime(16, Math.max(at, start) + 0.42, 0.25);
+      if (long > LONG) depth.gain.setTargetAtTime(16, Math.max(at, start) + 0.42, 0.25);
     }
     tremble.connect(depth).connect(source.detune);
-    const breath = new AudioBufferSourceNode(context, { buffer: this.breath, loop: true });
+    const breath = this.keep(new AudioBufferSourceNode(context, { buffer: this.breath, loop: true }));
     const air = new BiquadFilterNode(context, { type: "bandpass", frequency: 2900, Q: 0.7 });
     breath.connect(air).connect(new GainNode(context, { gain: 0.045 })).connect(gain);
-    source.connect(new BiquadFilterNode(context, { type: "lowpass", frequency: 3400, Q: 0.2 })).connect(gain).connect(this.layers.lead);
+    source.connect(new BiquadFilterNode(context, { type: "lowpass", frequency: 4600, Q: 0.2 })).connect(gain).connect(this.layers.lead);
     source.start(start, from);
     source.stop(end + 0.5);
     tremble.start(start);
@@ -431,5 +466,3 @@ export class Music {
   }
 }
 
-/** A note that is longer than this, in seconds, is a long one. */
-const beat1 = 0.9;
