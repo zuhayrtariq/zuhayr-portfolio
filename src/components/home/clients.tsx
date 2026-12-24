@@ -48,8 +48,8 @@ const [first, ...others] = REVIEWS;
 const Clients = () => (
   <section data-only="casual" data-part="reviews" aria-labelledby="clients-title" className="bg-pale">
     <div className="shell py-20 lg:py-32">
-      <h2 id="clients-title" className="max-w-[16ch] text-h2">
-        What clients say about working with me
+      <h2 id="clients-title" className="max-w-[18ch] text-h2">
+        Clients say I deliver on time and communicate well
       </h2>
 
       <figure className="mt-12 max-w-[54rem] lg:mt-16">
@@ -79,8 +79,9 @@ const Clients = () => (
       </p>
 
       <h3 className="mt-24 max-w-[24ch] text-h3 lg:mt-36">
-        My Upwork contracts since April 2025, one row for each client, drawn to scale
+        One client has worked with me since August 2025, for 1,490 hours so far
       </h3>
+      <p className="mt-5 max-w-[52ch]">These are all my Upwork contracts since April 2025, one row for each client, drawn to scale.</p>
       <Timeline />
     </div>
   </section>

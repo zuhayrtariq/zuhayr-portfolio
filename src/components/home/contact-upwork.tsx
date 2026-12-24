@@ -25,8 +25,8 @@ const ContactUpwork = () => {
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[38ch] text-lead">
-            Reply to my proposal, or message me from my profile. I’ll look into it and reply with how I would
-            approach it, and we can book a call there too.
+            Reply to my proposal, or message me from my profile. I’ll look into it and reply with how I would approach it. Work starts once
+            we have agreed on what is included and what it costs.
           </p>
           <p className="mt-5 max-w-[42ch] text-ground">
             <LocalTime />

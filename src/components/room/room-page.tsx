@@ -1,5 +1,6 @@
 import { readingTime, tourFor } from "@/constants/tour";
 import type { Audience } from "@/lib/audience";
+import Invite from "@/components/site/invite";
 import InWords from "./in-words";
 import Tour from "./tour";
 
@@ -13,10 +14,13 @@ const RoomPage = ({ audience }: { audience: Audience }) => {
       <Tour stops={stops}>
         <h1 className="text-h1">Take a tour of my room</h1>
         <p className="mt-6 max-w-[30ch] text-lead">
-          A visitor comes into the room I work in, tries my products on a laptop, walks through my CV and sees how I use Claude. It takes about {minutes} minutes.
+          See what I build and how I work. A visitor tries five live products, walks through my CV and reads what clients say. It takes about {minutes} minutes.
         </p>
       </Tour>
       <InWords stops={stops} />
+      <Invite audience={audience} title="Would you like something like this for your product?">
+        This tour runs in the browser, without an app or a download. Tell me what your customers should see, and I’ll reply with how I would build it.
+      </Invite>
     </main>
   );
 };

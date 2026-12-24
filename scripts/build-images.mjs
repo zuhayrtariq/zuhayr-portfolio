@@ -27,7 +27,7 @@ await page.evaluate(async (sign) => {
       <div style="position:absolute;left:${x - 0.475 * unit}px;top:${y - 0.57 * unit}px;width:${0.785 * unit}px;color:#d6233d">${sign}</div>
       <img src="/desk/room.webp" alt="" style="position:absolute;left:${x - 0.72 * unit}px;top:${y - 0.6 * unit}px;width:${1.44 * unit}px;max-width:none">
       <p style="position:absolute;left:60px;top:60px;margin:0;font:400 100px/0.93 var(--font-poster)">Zuhayr<br>Tariq</p>
-      <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Full-stack<br>developer in<br>Islamabad</p>
+      <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">I build your<br>product from<br>research to launch</p>
     </div>`;
   await document.querySelector("img").decode();
   await document.fonts.ready;

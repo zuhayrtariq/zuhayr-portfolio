@@ -4,5 +4,5 @@ import { PAGES, pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(PAGES.lab);
 
 export default function Page() {
-  return <LabPage />;
+  return <LabPage audience="direct" />;
 }

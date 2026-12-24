@@ -13,17 +13,17 @@ export const FAQ = [
   {
     question: "Why should I hire you?",
     answer:
-      "You get the research, the plan and the finished product from one person who takes responsibility for it. I learn a business quickly, deliver on the dates we agree, keep to what I promised, and if I make a mistake I say so and correct it. On Upwork I have a 100% Job Success Score and 13 reviews that average 5.0.",
+      "You get the research, the plan and the finished product from one person who takes responsibility for it. I learn a business quickly and deliver on the dates we agree, and if I make a mistake, you hear it from me and I correct it. On Upwork I have a 100% Job Success Score and 13 reviews that average 5.0.",
   },
   {
     question: "What do you do best?",
     answer:
-      "Three things. I build complete products, from the screens to the database, payments and hosting. I add AI features that answer from a company’s own data at a cost that makes sense. And I build tools that solve a business problem, such as the dashboard that took missed contract deadlines from about 20% to nearly zero.",
+      "Three things. I build complete products, from the screens to the database, payments and hosting. I add AI features that answer from a company’s own data, at a running cost you know in advance. And I build tools that solve a business problem, such as the dashboard that took missed contract deadlines from about 20% to nearly zero.",
   },
   {
     question: "How do you research a project?",
     answer:
-      "After our first call I look at how others have solved the same problem, read the documentation of the tools that fit, and compare what each would cost to run. You get a recommendation with the reasons for it, and then we agree on the scope.",
+      "I look at how others have solved the same problem, read the documentation of the tools that fit, and compare what each would cost you to run. You get a recommendation with the reasons for it, and then we agree on the scope before any code is written.",
   },
   {
     question: "What do you build?",
@@ -32,7 +32,7 @@ export const FAQ = [
   },
   {
     question: HIRE_QUESTION,
-    answer: `Write a few lines about the project in the form on this site, or email me at ${SITE.email}. If you would rather work through Upwork, you can hire me from my profile there.`,
+    answer: `Write a few lines about your project in the form on this site, or email me at ${SITE.email}. I reply with how I would approach it, usually the same day. If you would rather work through Upwork, you can hire me from my profile there.`,
   },
   {
     question: CALL_QUESTION,
@@ -40,22 +40,22 @@ export const FAQ = [
   },
   {
     question: "What do you charge?",
-    answer: `My rate on Upwork is $${HOURLY} an hour, and a call with me costs the same. For a whole project, tell me what you need. I’ll write down what is included, and we agree on it before I start.`,
+    answer: `My rate is $${HOURLY} an hour, on Upwork and for a call. For a whole project, tell me what you need. I’ll write down what is included and what it costs, and you decide before any work starts.`,
   },
   {
     question: "How does a project run?",
     answer:
-      "We start with a call. I then research the problem and the tools that fit, and write down what is included, what is left out and when each part is due. Once we agree on that, you get an early version to try, then each new part as it is finished. At the end I put it live and hand over the code and the documentation.",
+      "You tell me what you need, in a message or on a call. I research the problem and the tools that fit, and write down what is included, what it costs and when each part is due. Once we agree on that, you get an early version to try, then each new part as it is finished. At the end I put it live and hand over the code and the documentation.",
   },
   {
     question: "Do you deliver on time?",
     answer:
-      "Yes. Each part has a date that we agree on before I start, and if a date is at risk I tell you early. Clients mention it in their Upwork reviews: “Delivered on time” and “Deadlines were respected”.",
+      "Yes. Each part has a date that we agree on before I start, and if one is at risk I tell you while there is still time to decide what to do. Clients mention it in their Upwork reviews: “Delivered on time” and “Deadlines were respected”.",
   },
   {
     question: "What happens if something breaks after launch?",
     answer:
-      "For 30 days after launch I fix bugs in what I built at no charge. If a mistake was mine, I say so and explain what happened. After that I can stay on with a monthly retainer if you want me to.",
+      "For 30 days after launch I fix bugs in what I built at no charge. If a mistake was mine, you hear it from me, with an explanation of what happened. After that I can stay on with a monthly retainer if you want me to.",
   },
   {
     question: "I have a prototype already. Can you finish it?",
@@ -70,7 +70,7 @@ export const FAQ = [
   {
     question: "Do you write code with AI?",
     answer:
-      "Yes, with Claude Code and Cursor, every day. They make me faster. I read, test and understand every change before it goes live, and I am responsible for all of it.",
+      "Yes, with Claude Code and Cursor, every day. They make me faster. I read, test and understand every change before it goes live, and I am responsible for all of the result.",
   },
   {
     question: "How can I check your track record?",
@@ -87,7 +87,7 @@ export const FAQ = [
 /** What changes for a client who came from Upwork. They are told to hire there, and nowhere else. */
 const ON_UPWORK: Record<string, string> = {
   [HIRE_QUESTION]:
-    "Reply to my proposal, or message me from my Upwork profile. Upwork asks clients and freelancers to keep the conversation there until a contract starts, so that is also where we book a call.",
+    "Reply to my proposal, or message me from my Upwork profile. I reply with how I would approach your project, usually the same day. Upwork asks clients and freelancers to keep the conversation there until a contract starts, so that is also where we book a call.",
   [CALL_QUESTION]: `Yes. It’s ${CALL_PRICES}, paid through Upwork. Pick a time under “Book a consultation” on the home page. It writes a message that you can send me on Upwork.`,
 };
 

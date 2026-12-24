@@ -29,11 +29,11 @@ const Bill = ({ stop, onStop, savings, onSavings, bill, full }: BillProps) => {
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
           <h2 className="text-h2">
-            Keeping AI costs down
+            Know what your AI will cost before I build it
           </h2>
           <p className="mt-6 max-w-[52ch] text-lead">
-            A product with Claude in it pays for every word the model reads and writes. The way it is built decides how
-            many that is. Change this example to see the difference.
+            An AI feature costs money every time somebody uses it, and the way it is built decides how much. Move the slider, then switch
+            on each saving to see what it takes off the bill.
           </p>
         </div>
         <p aria-live="polite" className="lg:col-span-5 lg:text-right">

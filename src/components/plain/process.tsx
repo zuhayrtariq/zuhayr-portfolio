@@ -3,7 +3,7 @@ import Stages from "./stages";
 const STAGES = [
   {
     name: "Research and scope",
-    says: "After our first call I research the problem and the tools that fit. Then I write down what is included, what is left out and when each part is due, and we agree on it.",
+    says: "You tell me what you need. I research the problem and the tools that fit, then write down what is included, what it costs and when each part is due. I start once we agree on it.",
   },
   { name: "First version", says: "You get an early version to try before the rest is built, while changes are still cheap to make." },
   {
@@ -22,7 +22,7 @@ const Process = () => (
     <div className="shell py-20 lg:py-32">
       <Stages stages={STAGES}>
         <h2 id="stages-title" className="text-h2">
-          How a project runs
+          How your project will run
         </h2>
       </Stages>
     </div>

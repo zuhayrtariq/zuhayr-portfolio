@@ -9,14 +9,15 @@ const RoomTeaser = () => (
     <div className="lg:shell lg:absolute lg:inset-x-0 lg:bottom-0">
       <div className="bg-white px-5 py-10 sm:px-8 lg:w-[31rem] lg:px-9 lg:pt-9 lg:pb-10">
         <h2 id="room-title" className="text-h2">
-          Take a tour of my room
+          See my work in a 3D tour
         </h2>
         <p className="mt-5 max-w-[42ch]">
-          A visitor comes in, tries my products on a laptop, walks through my CV and sees how I use Claude. It runs in your browser, in 3D and with music.
+          Follow a visitor through my room as they try five live products, walk through my CV, read what clients say and see how I use Claude. It runs
+          in your browser and has its own music.
         </p>
         <p className="mt-8">
           <SiteLink href="/room" className="button">
-            Open the room
+            Open the 3D tour
           </SiteLink>
         </p>
       </div>

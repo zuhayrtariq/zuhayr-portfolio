@@ -6,7 +6,7 @@ export interface Focus {
   slug: string;
   /** Used for the tab of the browser and the preview of the link. */
   title: string;
-  /** Comes after a sentence that says who and where. */
+  /** Comes after a sentence that says who this is. One sentence, because the opening has to fit in the window. */
   intro: string;
   /** Slugs from PROJECTS, most relevant first. The rest follow in their usual order. */
   order: string[];
@@ -17,21 +17,21 @@ export const FOCUSES: Focus[] = [
     slug: "ai-agents",
     title: "AI products",
     intro:
-      "The first three products here run on AI models. I’m the lead developer of one. The others write video ads and answer questions about a company’s numbers.",
+      "The first three products here run on AI models, and I lead the development of one.",
     order: ["starling-mx", "hypecaster", "analytra"],
   },
   {
     slug: "web-apps",
     title: "Web apps",
     intro:
-      "These are five web apps I’ve built or led, starting with one I made alone for an app with more than 60,000 players. All of them are live.",
+      "I built the first product here alone, for an app with more than 60,000 players.",
     order: ["runes", "starling-mx", "analytra"],
   },
   {
     slug: "prototype-to-production",
     title: "From prototype to launch",
     intro:
-      "All five products here are live. If you have a prototype, share the repository on Upwork and I’ll review it and tell you what is solid and what it still needs before launch.",
+      "Share your prototype, and I’ll tell you what it still needs before launch.",
     order: ["starling-mx", "runes", "analytra"],
   },
 ];

@@ -8,7 +8,7 @@ The casual home page opens on Zuhayr's room in 3D, with the things that are real
 
 Right after the opening, both looks say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
 
-The work is presented plainly: what it is, what Zuhayr did, the skills it called for, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
+The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -132,7 +132,7 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 | --- | --- |
 | `/` | Casual: the room, why to hire Zuhayr, smaller projects, the way into the tour, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, why to hire Zuhayr, more work, the way into the tour, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
-| `/work/[slug]` | What one product does, what Zuhayr did on it, the skills it called for, and its whole front page, which opens at its real size when it is pressed |
+| `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
 | `/about` | What Zuhayr does best, beside the products that show it. Casual: their background, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
@@ -171,11 +171,13 @@ These keep the site from looking or reading like a template.
 - No grid of matching rounded cards, no gradient text, no glass, no glow, no coloured stripe down the side of a box.
 - Nothing fades up as it enters the window.
 - Both looks are written in the voice of a consultant: first person, plain, complete sentences, no jokes and no slang.
+- Every page answers what a client asks: what do I get, how do I know, and what do I do next. Say what the client gets first, and Zuhayr's part in it after that.
+- Every page below the home page ends with a way to write to Zuhayr (`src/components/site/invite.tsx`, or the link on a project's page).
 - A strength is never stated alone. Beside it stands a number, a project or a client's own words.
 - No wordplay on Zuhayr's initial, and nothing about earlier versions of the site.
 - Say what a thing is. No "not this but that", no slogans at the end of a paragraph, no dashes joining sentences.
 - Every number can be checked, by a link or on a public profile. Reviews are word for word, with "…" where a sentence is left out.
-- A button says what it does, in the same words everywhere.
+- A button says what it does, in the same words everywhere. The menu has shorter ones, because a phone has little space there.
 
 ## What was used
 
@@ -194,7 +196,7 @@ For the 3D tour:
 
 For the rest:
 
-- [three.js](https://threejs.org) for the room and the game, [Motion](https://motion.dev) for small movements, [Base UI](https://base-ui.com) for the chat window, the toggles and the colour picker, and the [AI SDK](https://ai-sdk.dev) for the chat.
+- [three.js](https://threejs.org) for the room and the stacking experiment, [Motion](https://motion.dev) for small movements, [Base UI](https://base-ui.com) for the chat window, the toggles and the colour picker, and the [AI SDK](https://ai-sdk.dev) for the chat.
 - [threejs-skills](https://github.com/cloudai-x/threejs-skills) for light, shadow and speed, and [ResumeSkills](https://github.com/Paramchoudhary/ResumeSkills) for the CV.
 - [Impeccable](https://github.com/pbakaus/impeccable) and Anthropic's [frontend-design](https://github.com/anthropics/skills) for direction and critique. `npx impeccable detect <url>` checks a running page.
 - [Emil Kowalski's skills](https://github.com/emilkowalski/skills) for motion.

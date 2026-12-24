@@ -1,6 +1,7 @@
 import Missed from "@/components/plain/missed";
 import { SiteLink } from "@/components/site/audience";
 import { CASES, type PagedProject } from "@/constants/projects";
+import { HIRE_LABEL } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import { hostOf } from "@/lib/utils";
 import Image from "next/image";
@@ -50,8 +51,13 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
           <p className="mt-4">Made with {list.format(project.tools)}.</p>
         </section>
         <section>
-          <h2 className="text-h3">Skills it called for</h2>
-          <p className="mt-4">{project.skills}</p>
+          <h2 className="text-h3">What this means for your project</h2>
+          <p className="mt-4">{project.forYou}</p>
+          <p className="mt-4">
+            <SiteLink href="/#contact" className="link font-semibold">
+              {HIRE_LABEL[audience]}
+            </SiteLink>
+          </p>
         </section>
         <p className="flex flex-wrap gap-x-7 gap-y-3 font-semibold">
           {project.link && (

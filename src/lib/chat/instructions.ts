@@ -29,7 +29,7 @@ Top Rated Plus, ${RECORD.jobSuccess} Job Success Score, ${RECORD.reviews} review
 Reviews: ${REVIEWS.map(({ quote, job }) => `“${quote}” (${job})`).join(" ")}
 
 PRODUCTS
-${CASES.map((project) => `${project.title}: ${project.kind}. ${project.about} ${project.built} It called for: ${project.skills} Made with ${project.tools.join(", ")}.${link(project.link)}`).join("\n")}
+${CASES.map((project) => `${project.title}: ${project.kind}. ${project.about} ${project.built} For a client with a similar project: ${project.forYou} Made with ${project.tools.join(", ")}.${link(project.link)}`).join("\n")}
 ${OTHERS.map((project) => `${project.title}: ${project.summary}${link(project.link)}`).join("\n")}
 
 JOBS
