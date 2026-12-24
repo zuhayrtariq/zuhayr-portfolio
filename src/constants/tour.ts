@@ -37,7 +37,7 @@ const work = (title: string, slug: string, text: string): Beat => ({ title, text
 
 const says: Record<string, string> = {
   [STRENGTHS[0].name]:
-    "Every project starts with research. I look at how others have solved the problem, compare the tools that could do the job, and tell you what each would cost to run before you commit to a budget.",
+    "Research protects your budget. I look at how others have solved the same problem, compare the tools that could do the job, and tell you what each would cost to run before any code is written.",
 };
 
 const strength = ({ name, says: text, proof }: (typeof STRENGTHS)[number]): Beat => ({ title: name, text: `${says[name] ?? text} ${name === STRENGTHS[0].name ? "" : proof}`.trim() });
@@ -47,12 +47,12 @@ const review = (index: number, title: string): Beat => ({ title, text: "", quote
 const contact: Record<Audience, Beat> = {
   direct: {
     title: "Tell me what you want to build",
-    text: "Write me a few lines about it. I usually reply the same day. After a first call I research the problem, and you get a recommendation, a plan with dates and a price before any work starts.",
+    text: "Write me a few lines about it. I reply with how I would approach it, usually the same day. You get a recommendation, a plan with dates and a price before any work starts.",
     link: { name: HIRE_LABEL.direct, href: "/#contact" },
   },
   upwork: {
     title: "Tell me what you want to build",
-    text: "Reply to my proposal, or message me from my Upwork profile. I usually reply the same day. After a first call I research the problem, and you get a recommendation, a plan with dates and a price before any work starts.",
+    text: "Reply to my proposal, or message me from my Upwork profile. I reply with how I would approach it, usually the same day. You get a recommendation, a plan with dates and a price before any work starts.",
     link: { name: HIRE_LABEL.upwork, href: SITE.upwork },
   },
 };
@@ -68,15 +68,15 @@ export const tourFor = (audience: Audience): Stop[] => [
     beats: [
       {
         title: "Welcome to my room",
-        text: "This is the room I work in, in 3D. A visitor has come to see my work, my CV and how I use Claude. Follow them, or look around by yourself at any time.",
+        text: "This is the room I work in, in 3D. A visitor has come to find out whether I’m the right person for their project. Follow them, or look around by yourself at any time.",
       },
       {
         title: "I’m Zuhayr Tariq",
-        text: "I’m a full-stack developer in Islamabad. I lead engineering at Starling MX, and I build web products, AI features and internal tools for clients around the world.",
+        text: "I’m a full-stack developer in Islamabad. I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world.",
       },
       {
         title: "What I do best",
-        text: "I take a product from research to launch: the screens, the API, the database, payments, sign-in and hosting. One person is responsible for all of it.",
+        text: "I take your product from research to launch: the screens, the API, the database, payments, sign-in and hosting. You deal with one person, who is responsible for all of it.",
       },
     ],
   },
@@ -84,7 +84,7 @@ export const tourFor = (audience: Audience): Stop[] => [
     id: "work",
     name: "My work",
     beats: [
-      { title: "Five products that are live", text: "This laptop travels with me. It shows five products that I have built or led, and all of them are in use today." },
+      { title: "Five products that are live", text: "This laptop travels with me. It shows five products that I have built or lead. All of them are in use today, and you can try them yourself." },
       work("Starling MX", "starling-mx", "Starling MX keeps what a company has approved in one library, and the AI tools its people use answer from it. I’m the lead developer. I run engineering on the web app and on the layer that hands each model the documents it needs."),
       work("Runes", "runes", "Runes is a companion app for the Riftbound card game, with more than 60,000 players. I built its website on my own, including the search across more than 1,100 cards."),
       work("Analytra", "analytra", "Analytra brings a marketing team’s numbers into one place and answers questions about them in plain English. I built that assistant, the summaries on each dashboard and the reports."),
@@ -128,15 +128,15 @@ export const tourFor = (audience: Audience): Stop[] => [
     beats: [
       {
         title: "I start with research and a plan",
-        text: "I use Claude Code and Cursor every day. First I ask what the options are, how they work and what they cost. Then I write a plan, and no code is written before the plan is right. The screen shows an example.",
+        text: "I use Claude Code and Cursor every day. First I ask what the options are, how they work and what they cost. Then I write a plan, and no code is written until the plan is right. The screen shows an example.",
       },
       {
         title: "Claude writes in small steps",
         text: "Claude Code writes the code and the tests for one step at a time, and I decide what the step is. In this example it builds a job that warns people before a contract expires.",
       },
-      { title: "I review every change", text: "I read, test and understand every change before it goes live. The tools make me faster, and I am responsible for all of the result." },
+      { title: "I review every change", text: "I read, test and understand every change before it goes live. The tools make me faster, and I am responsible for everything you receive." },
       {
-        title: "I plan what AI will cost you",
+        title: "You know what AI will cost",
         text: `This receipt is for an assistant that answers ${QUESTIONS.toLocaleString("en-US")} questions a month. ${word(SAVINGS.length)} decisions bring its bill down from ${about(billFor(QUESTIONS, none).total)} to about ${about(billFor(QUESTIONS, all).total)}: storing the instructions, sending simple questions to a smaller model, and writing the common answers in advance.`,
         link: { name: "Try the sample bill", href: "/#ai-bill" },
       },
@@ -172,7 +172,7 @@ export const THINGS = {
   receipt: { name: "The AI bill", stop: "claude", title: "", text: "" },
   window: { name: "Window", title: "The view", text: "The hills and the mosque are the Margalla Hills and the Faisal Mosque in Islamabad, the city I live in. Change the time of day below to see the light move through the room." },
   player: { name: "Record player", title: "The music", text: "The music was made for this room. Press the record player again to hear the next piece." },
-  pinboard: { name: "How a project runs", title: "How a project runs", text: "We start with a call. I research the problem, write down what is included and when each part is due, and build in stages that you can try. After launch I fix bugs in my work for 30 days at no charge." },
+  pinboard: { name: "How a project runs", title: "How a project runs", text: "You tell me what you need. I research the problem, write down what is included, what it costs and when each part is due, and build in stages that you can try. After launch I fix bugs in my work for 30 days at no charge." },
   degree: { name: "My degree", title: "My degree", text: "I finished my bachelor’s degree in computer science as the gold medallist, with 3.8 out of 4. My master’s degree is from FAST NUCES, with a GPA of 3.89 out of 4." },
   suitcase: { name: "My suitcase", title: "My suitcase", text: "The stickers are from Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last." },
   globe: { name: "Globe", title: "Clients around the world", text: "My clients are in many time zones. I’m five hours ahead of London in winter and ten hours ahead of New York, and I usually reply the same day." },

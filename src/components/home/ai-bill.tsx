@@ -27,10 +27,10 @@ const AiBill = () => {
       <Bill stop={stop} onStop={setStop} savings={savings} onSavings={setSavings} bill={bill} full={full} />
       <div data-only="casual" className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
         <div className="lg:col-span-7">
-          <h2 className="max-w-[13ch] text-h2">Keeping AI costs down</h2>
+          <h2 className="max-w-[15ch] text-h2">Know what your AI will cost before I build it</h2>
           <p className="mt-7 max-w-[40ch] text-lead">
-            A product that uses Claude pays for every word the model reads and writes. The way it is built decides how
-            many that is. Change this example to see the difference.
+            An AI feature costs money every time somebody uses it, and the way it is built decides how much. Move the slider, then
+            switch on each saving to see what it takes off the bill.
           </p>
 
           <div className="mt-10 max-w-xl">

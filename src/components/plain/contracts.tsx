@@ -15,8 +15,8 @@ const Contracts = () => (
           More than {RECORD.hours} hours for clients on Upwork
         </h2>
         <p className="max-w-[44ch] lg:pb-2">
-          Each row is a client, from April 2025 to today, drawn to scale. The red ones are still running. Clients aren’t
-          named here, but the hours are on{" "}
+          Each row is a client, from April 2025 to today, drawn to scale. The red ones are still running, and the longest has reached
+          1,490 hours. Clients aren’t named here, but the hours are on{" "}
           <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
             my Upwork profile
           </a>

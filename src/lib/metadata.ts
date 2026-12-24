@@ -45,13 +45,13 @@ export const PAGES = {
   work: {
     title: "Work",
     description:
-      "Products Zuhayr Tariq has built or led, and the skills each one called for: a knowledge platform for companies, the website of a card game app, analytics, video ads, pet adoption, ticketing and more.",
+      "Products Zuhayr Tariq has built or led, most of them live: a knowledge platform for companies, analytics, video ads, pet adoption, ticketing, and a dashboard that cut missed deadlines to nearly zero.",
     path: "/work",
   },
   about: {
     title: "About",
     description:
-      "What Zuhayr Tariq does best, how they work, and the jobs, degrees and tools behind it.",
+      "What Zuhayr Tariq does best for clients, the products that show it, and the jobs, degrees and tools behind it.",
     path: "/about",
   },
   lab: {
@@ -63,7 +63,7 @@ export const PAGES = {
   room: {
     title: "A tour of my room in 3D",
     description:
-      "Walk through the room Zuhayr Tariq works in. A visitor looks at five live products, a CV built from paper, client reviews and how Zuhayr uses Claude, with music that follows the time of day.",
+      "See what Zuhayr Tariq builds on a walk through a room in 3D: five live products, a CV built from paper, client reviews and how Zuhayr works with Claude, with music that follows the time of day.",
     path: "/room",
   },
 } satisfies Record<string, PageMetadata>;

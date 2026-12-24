@@ -11,6 +11,7 @@ import { SiteLink } from "@/components/site/audience";
 import ProjectRows from "@/components/work/project-rows";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
+import { RECORD } from "@/constants/record";
 import { HIRE_LABEL } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import About from "./about";
@@ -42,29 +43,41 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
     <main id="main">
       <Desk projects={screens}>
         <h1 className="text-h1">
-          <span className="whitespace-nowrap">Zuhayr Tariq,</span> <span className="whitespace-nowrap">full-stack</span> developer
+          I build your product from research to&nbsp;launch
         </h1>
-        <p className="mt-7 max-w-[28ch] text-lead lg:max-xl:max-w-[24ch]">
-          I research the problem first, then build the whole product.{" "}
-          {focus ? focus.intro : <span className="max-sm:hidden">Scroll to see five that I’ve built or lead.</span>}
+        <p className="mt-7 max-w-[28ch] text-lead max-sm:mt-5 lg:max-xl:max-w-[26ch]">
+          {/* On a phone there are two lines for this, or it runs into the name on the wall. */}
+          {focus ? (
+            <>
+              <span className="max-sm:hidden">I’m Zuhayr Tariq, a full-stack developer. </span>
+              {focus.intro}
+            </>
+          ) : (
+            <>
+              I’m Zuhayr Tariq, a full-stack developer
+              <span className="max-sm:hidden"> for web apps and AI features. My Job Success Score on Upwork is {RECORD.jobSuccess}.</span>
+              <span className="sm:hidden"> with a {RECORD.jobSuccess} Job Success Score on Upwork.</span>
+            </>
+          )}
         </p>
-        <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4 max-sm:mt-6 max-sm:gap-x-5">
           <a href="#contact" className="button">
             {HIRE_LABEL[audience]}
           </a>
           <SiteLink href="/room" className="link py-3 font-semibold">
-            Take the 3D tour
+            <span className="max-sm:sr-only">Take the </span>3D tour
           </SiteLink>
         </p>
       </Desk>
       <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>
         <h1 className="text-h1">
-          Zuhayr Tariq, <span className="whitespace-nowrap">full-stack developer</span>
+          I build your product <span className="whitespace-nowrap">from research</span> to&nbsp;launch
         </h1>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-x-16 gap-y-7 lg:flex-nowrap">
           <p className="max-w-[52ch] text-lead">
-            I research the problem first, then build the whole product, from the screens to the database.{" "}
-            {focus ? focus.intro : "Here are five that I’ve built or lead."}
+            I’m Zuhayr Tariq, a full-stack developer for web apps, AI features and internal tools. I’m Top Rated Plus on Upwork, with a{" "}
+            {RECORD.jobSuccess} Job Success Score.{" "}
+            {focus ? focus.intro : "Here are five products I’ve built or lead."}
           </p>
           <p className="flex shrink-0 items-center gap-x-7">
             <a href="#contact" className="button">

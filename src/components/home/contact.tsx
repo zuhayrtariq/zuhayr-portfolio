@@ -114,8 +114,8 @@ const Contact = () => {
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[36ch] text-lead professional:max-w-[54ch]">
-            Select what applies and the first lines of your message are written for you. Add the details in your own words. I’ll
-            look into it and reply with how I would approach it.
+            Select what applies, and the first lines of your message are written for you. I’ll look into it and reply with how I would
+            approach it. Work starts once we have agreed on what is included and what it costs.
           </p>
         </div>
         <div className="lg:col-span-5 professional:lg:order-last professional:lg:col-span-4 professional:lg:col-start-9">

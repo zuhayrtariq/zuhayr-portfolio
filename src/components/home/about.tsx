@@ -12,12 +12,12 @@ const About = () => (
           Who you will be working with
         </h2>
         <p className="mt-7 max-w-[36ch] text-lead">
-          I lead engineering at Starling MX and build products for clients. You speak directly with the person who does the research,
-          writes the code and answers for the result.
+          You work directly with me. The person who reads your messages also does the research, writes the code and is responsible for the
+          result.
         </p>
         <p className="mt-6 max-w-[50ch]">
-          I studied computer science in Karachi, where I was the gold medallist, with a semester in Istanbul, and then completed a
-          master’s. I work from Islamabad for clients around the world, and when I travel I stay reachable.
+          I lead engineering at Starling MX, and I have built for clients since 2022. I have a master’s in computer science, and I was the
+          gold medallist of my first degree. I work from Islamabad for clients around the world, and when I travel I stay reachable.
         </p>
         <p className="mt-8">
           <SiteLink href="/about" className="link font-semibold">

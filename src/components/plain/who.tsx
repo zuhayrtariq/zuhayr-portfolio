@@ -17,12 +17,13 @@ const Who = () => (
           Who you’ll be working with
         </h2>
         <p className="mt-6 max-w-[52ch] text-lead">
-          I lead engineering at Starling MX and build products for clients. You speak directly with the person who does the
-          research, writes the code and answers for the result.
+          You work directly with me. The person who reads your messages also does the research, writes the code and is responsible for
+          the result.
         </p>
         <p className="mt-5 max-w-[62ch]">
-          I work from Islamabad for clients around the world. I have a degree in computer science from the Institute of Business Management in Karachi, where I won the gold medal, and a
-          master’s from FAST NUCES.
+          I lead engineering at Starling MX, and I have built for clients since 2022. I have a master’s in computer science from FAST
+          NUCES, and I won the gold medal of my first degree at the Institute of Business Management in Karachi. I work from Islamabad for
+          clients around the world.
         </p>
         <p className="mt-8">
           <SiteLink href="/about" className="link font-semibold">

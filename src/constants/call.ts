@@ -6,7 +6,7 @@ export const CALLS = [
   {
     minutes: 30,
     name: "30 minutes",
-    says: "For one question, such as whether an idea can work, what it would cost or which tool fits.",
+    says: "For one question: whether an idea can work, what it would cost to build or which tool fits.",
     inText: "a 30-minute call",
   },
   {

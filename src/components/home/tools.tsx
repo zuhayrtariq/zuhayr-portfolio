@@ -13,7 +13,7 @@ const Tools = () => (
           What I build with
         </h2>
         <p className="mt-7 max-w-[34ch] text-lead">
-          I choose the tools for each project after comparing them. These are the ones I use most. Select one to see what I use it for.
+          I compare the tools before each project, so you get the ones that fit the job and your budget. Select one to see what I use it for.
         </p>
       </Lid>
       <p className="mt-12 max-w-[62ch] lg:mt-16">

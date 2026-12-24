@@ -81,6 +81,6 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "Who are you?",
     asked: /\bwho (are|is) (you|zuhayr|this)\b|\b(about|introduce) yourself\b|\btell me about (you|zuhayr)\b|^\s*(hi|hey|hello|salam|assalam.*|aoa)\b[\s!.,?]*$/i,
     answer:
-      "I’m Zuhayr Tariq, a full-stack developer in Islamabad. I lead engineering at Starling MX and build web and mobile apps for clients. I research a problem before I build, and I take a product all the way to launch.",
+      "I’m Zuhayr Tariq, a full-stack developer in Islamabad. I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients. I research a problem before I build, and I take a product all the way to launch.",
   },
 ];

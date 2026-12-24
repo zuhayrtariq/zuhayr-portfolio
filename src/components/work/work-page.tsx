@@ -1,6 +1,7 @@
 import Also from "@/components/plain/also";
 import WorkIndex from "@/components/plain/work-index";
 import { SiteLink } from "@/components/site/audience";
+import Invite from "@/components/site/invite";
 import { CASES, OTHERS } from "@/constants/projects";
 import { SITE } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
@@ -15,15 +16,15 @@ import ProjectRows from "./project-rows";
 const WorkPage = ({ audience }: { audience: Audience }) => (
   <main id="main" className="professional:bg-white">
     <div className="shell pt-36 pb-14 lg:pt-48 lg:pb-20 professional:lg:pt-40 professional:lg:pb-16">
-      <h1 className="text-h1">Work</h1>
+      <h1 className="max-w-[14ch] text-h1 professional:max-w-none">Products I’ve built or led</h1>
       <p className="mt-6 max-w-[40ch] text-lead">
-        Products I’ve built or led, and the skills each one called for. Most of them are live, so you can try them yourself.
+        Most of them are live, so you can try them yourself. Each page says what I did, and what that means for a project like yours.
       </p>
     </div>
 
     <div data-only="professional" className="shell pb-20 lg:pb-32">
       <WorkIndex
-        projects={CASES.map(({ slug, title, kind, role, image, summary, skills, tools }) => ({ slug, title, kind, role, image, summary, skills, tools }))}
+        projects={CASES.map(({ slug, title, kind, role, image, summary, forYou, tools }) => ({ slug, title, kind, role, image, summary, forYou, tools }))}
       />
     </div>
     <ul data-only="casual">
@@ -76,6 +77,11 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
         )}
       </div>
     </section>
+
+    <Invite audience={audience} title="Do you need something like one of these?">
+      Tell me which one comes closest, and what has to be different. I’ll look into it and reply with how I would approach it, usually the same
+      day.
+    </Invite>
   </main>
 );
 

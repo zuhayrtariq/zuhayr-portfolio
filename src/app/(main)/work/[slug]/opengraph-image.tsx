@@ -1,6 +1,7 @@
 import { CASES, getCase } from "@/constants/projects";
-import { loadGoogleFont, OG_SIZE } from "@/lib/og";
+import { OG_SIZE } from "@/lib/og";
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -10,14 +11,20 @@ export const contentType = "image/png";
 
 export const generateStaticParams = () => CASES.map(({ slug }) => ({ slug }));
 
+/**
+ * next/og cannot read WOFF2 or variable fonts, so these are TrueType copies from Google Fonts with the Latin letters only.
+ * They are kept here because a build would fail whenever Google could not be reached. Both have the SIL Open Font License.
+ */
+const font = (file: string) => readFile(path.join(process.cwd(), "assets/fonts", file));
+
 /** The project in its own colours, on a laptop. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const project = getCase((await params).slug)!;
   const byline = "by Zuhayr Tariq";
   const kind = project.kind.charAt(0).toUpperCase() + project.kind.slice(1);
   const [poster, text, picture] = await Promise.all([
-    loadGoogleFont("Rakkas", project.title),
-    loadGoogleFont("Alegreya+Sans:wght@500", kind + byline),
+    font("rakkas.ttf"),
+    font("alegreya-sans-500.ttf"),
     // next/og cannot read WebP, so the still of the product on a laptop is turned into a PNG.
     project.image ? sharp(path.join(process.cwd(), "public/desk", `${project.slug}.webp`)).resize(900).png().toBuffer() : undefined,
   ]);

@@ -178,7 +178,8 @@ const BookCall = () => {
             Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            For advice on a plan, your code or an AI setup, without hiring me for a whole project. The rate is ${HOURLY} an hour
+            Bring me a question about your plan, your code or your AI setup. You leave with a clear recommendation and the reasons for it. The
+            rate is ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">

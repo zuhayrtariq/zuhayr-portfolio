@@ -1,5 +1,6 @@
 import Path from "@/components/plain/path";
 import { SiteLink } from "@/components/site/audience";
+import Invite from "@/components/site/invite";
 import { SITE } from "@/constants/site";
 import { TOOLS } from "@/constants/tools";
 import type { Audience } from "@/lib/audience";
@@ -31,12 +32,12 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
           <h1 className="text-h1">I’m Zuhayr Tariq</h1>
           <p className="mt-5 font-semibold">Pronounced “zoo-HAIR”</p>
           <p className="mt-8 max-w-[38ch] text-lead professional:max-w-[50ch]">
-            I’m a full-stack developer who likes to research. I find out how a problem is best solved, then build the solution and
-            take responsibility for it.
+            I’m a full-stack developer who likes to research. Before I build anything, I find out how the problem is best solved. Then I
+            build the solution and take responsibility for it.
           </p>
           <p className="mt-6 max-w-[54ch] professional:max-w-[62ch]">
-            I lead engineering at Starling MX and build web and mobile apps for clients. I have a master’s in computer science, and I
-            work from Islamabad.
+            I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world. I have
+            a master’s in computer science, and I work from Islamabad.
           </p>
         </div>
         <Image
@@ -128,6 +129,11 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
         </dl>
       </div>
     </section>
+
+    <Invite audience={audience} title="Tell me what you want to build">
+      I’ll look into it and reply with how I would approach it, usually the same day. Work starts once we have agreed on what is included and
+      what it costs.
+    </Invite>
   </main>
 );
 
