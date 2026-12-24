@@ -211,8 +211,11 @@ export class Director {
     const again = scene.get().card === id;
     const { spot, look, view } = PLACES[id];
     scene.set({ card: id });
-    const [yaw, pitch, far] = now(view, world);
-    world.rig.face({ yaw, pitch, far });
+    const watch = () => {
+      const [yaw, pitch, far] = now(view, world);
+      world.rig.face({ yaw, pitch, far });
+    };
+    watch();
     this.steered = false;
     this.run(
       async (t) => {
@@ -227,6 +230,8 @@ export class Director {
         await c.ready();
         this.ready = true;
         await waits;
+        // Muezza may have gone a little further.
+        if (BEFORE[id]) watch();
         const place = world.floor.nearest(now(spot, world));
         const goal = now(look, world);
         await c.go(place, Math.atan2(goal.x - place.x, goal.z - place.z), 1.25);

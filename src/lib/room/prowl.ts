@@ -308,7 +308,10 @@ export const besideHer = ({ cat, perch, guest, host, floor }: World): Spot => {
   // She turns round when she wakes up on the bench.
   const { x, z } = perch === "bench" ? PERCHES.bench.own : cat;
   const way = Math.atan2(from.x - x, from.z - z);
-  return floor.nearest({ x: x + Math.sin(way) * 0.6, z: z + Math.cos(way) * 0.6 });
+  const beside = (turn: number) => ({ x: x + Math.sin(way + turn) * 0.6, z: z + Math.cos(way + turn) * 0.6 });
+  // When she is on the floor and something stands there, they come from another side.
+  const free = (spot: Spot) => floor.clear(spot) > 0.2 && Math.hypot(spot.x - host.x, spot.z - host.z) > 0.6;
+  return (perch ? undefined : [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI].map(beside).find(free)) ?? floor.nearest(beside(0));
 };
 
 /** Goes after the visitor for a while, sits down near them, and looks up at them. */

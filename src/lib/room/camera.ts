@@ -270,7 +270,8 @@ export class Rig {
       now.back += (0.5 - now.back) * catchUp(dt, 0.3);
       now.crop += (this.near - now.crop) * catchUp(dt, 0.3);
       now.hand = 0;
-      now.haze += (1 - now.haze) * catchUp(dt, 0.3);
+      // Close to something, the beams of the sun would lie over it like fog.
+      now.haze += (mix(0.35, 1, smooth(3, 7, orbit.far)) - now.haze) * catchUp(dt, 0.3);
     } else {
       poseOf(this.shot, this.to);
       if (this.t < 1) {

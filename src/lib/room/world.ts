@@ -2,7 +2,7 @@ import { BoxGeometry, Mesh, Quaternion, Vector3, type WebGLRenderer } from "thre
 import { timeThere } from "@/lib/islamabad";
 import { Books, dyed } from "./books";
 import { Cat } from "./cat";
-import { inside, type Orbit, Rig, type Shot, type Solid } from "./camera";
+import { inside, Rig, type Shot, type Solid } from "./camera";
 import { Cut, Take } from "./clock";
 import { PaperCV, TINY } from "./cv";
 import { CatView, type CatAbout } from "./fur";
@@ -35,6 +35,23 @@ export interface Loaded {
 }
 
 const UP = new Vector3(0, 1, 0);
+
+/** Several round things in a row, for something long: from the first middle to the last. */
+const row = (count: number, from: Spot, to: Spot, r: number, high: number): Solid[] =>
+  Array.from({ length: count }, (_, i) => ({ x: mix(from.x, to.x, i / (count - 1)), z: mix(from.z, to.z, i / (count - 1)), r, low: 0, high }));
+
+/** Furniture that the camera can go over, but behind which somebody small cannot be seen: the sideboard with the speakers on it, the records, the desk, the window seat with its pillows, the bench, the pouf, the suitcase and the leaves of the palms. */
+const LOW: Solid[] = [
+  ...row(5, { x: 2.75, z: -1.24 }, { x: 2.75, z: 0.24 }, 0.3, 1),
+  { x: 2.76, z: 0.72, r: 0.26, low: 0, high: 0.48 },
+  ...row(4, { x: -1.4, z: -2.02 }, { x: 0.16, z: -2.02 }, 0.36, 0.8),
+  ...row(6, { x: -2.68, z: -1.5 }, { x: -2.68, z: 0.9 }, 0.32, 0.9),
+  ...row(6, { x: -0.2, z: 2.24 }, { x: 1, z: 2.24 }, 0.25, 0.54),
+  { x: -1.62, z: 1.32, r: 0.32, low: 0, high: 0.4 },
+  { x: 1.38, z: -2.2, r: 0.28, low: 0, high: 0.84 },
+  { x: -2.58, z: 2.02, r: 0.95, low: 0.4, high: 1.8 },
+  { x: -2.62, z: -2.16, r: 0.95, low: 0.4, high: 1.8 },
+];
 const ALONG_Z = new Vector3(0, 0, 1);
 
 /** The laptop that travels: the middle of its foot on the side table, and where its lid turns. */
@@ -170,13 +187,10 @@ export class World {
     ];
   }
 
-  /** Whether furniture stands between a place and the free camera, when it looks from this side. */
-  hidden(place: Vector3, { yaw, pitch, far }: Orbit) {
-    const furniture = this.furniture();
-    for (let i = 2; i <= 24; i++) {
-      toward.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar((far * i) / 24).add(place);
-      if (furniture.some((solid) => inside(solid, toward))) return true;
-    }
+  /** Whether furniture stands between a place in the room and an eye. */
+  hidden(place: Vector3, eye: Vector3) {
+    const furniture = [...this.furniture(), ...LOW];
+    for (let i = 1; i <= 32; i++) if (furniture.some((solid) => inside(solid, toward.lerpVectors(place, eye, i / 32)))) return true;
     return false;
   }
 

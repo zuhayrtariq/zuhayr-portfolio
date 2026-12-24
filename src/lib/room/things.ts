@@ -3,7 +3,7 @@ import type { ThingId } from "@/constants/tour";
 import type { Cast } from "./acts";
 import type { Take } from "./clock";
 import type { Wall } from "./interior";
-import { wrap } from "./numbers";
+import { mix, wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal } from "./person";
 import { besideHer } from "./prowl";
@@ -36,8 +36,31 @@ export interface Thing {
 const HALF = Math.PI / 2;
 const DESK = at(-0.62, 1.05, -2.1);
 
-/** From where one sees Muezza and whoever strokes her, for each of her places. On the floor the camera comes from beside them. */
+/** From where one sees Muezza and whoever strokes her, for each of her places off the floor. */
 const HER: Record<string, View> = { window: [2.15, 0.28, 2.6], music: [-2.3, 0.3, 2.6], desk: [1.2, 0.3, 2.8], bench: [2.5, 0.22, 3], table: [0.6, 0.36, 3.2], lap: [0.75, 0.24, 3] };
+
+/** The best place to watch somebody stroke her on the floor: next to the two of them or a little behind her, where neither the visitor nor the furniture hides her. */
+const beside = (w: World): View => {
+  const { cat, rig, stage } = w;
+  const person = besideHer(w);
+  const way = Math.atan2(person.x - cat.x, person.z - cat.z);
+  const middle = at(mix(person.x, cat.x, 0.55), 0.55, mix(person.z, cat.z, 0.55));
+  // On a narrow screen the camera stands further away.
+  const far = stage.camera.aspect < 1 ? 4.2 : 3;
+  let best: View = [way + 1.7, 0.24, 3];
+  let least = Infinity;
+  for (const side of [1.2, 1.45, 1.7, 1.95, 2.2, 2.45])
+    for (const yaw of [way + side, way - side])
+      for (const pitch of [0.24, 0.42, 0.6]) {
+        const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+        const eye = at(sin * Math.cos(pitch), Math.sin(pitch), cos * Math.cos(pitch)).multiplyScalar(far).add(middle);
+        const hers = [at(cat.x, 0.05, cat.z), at(cat.x, 0.36, cat.z), at(cat.x + 0.16 * cos, 0.2, cat.z - 0.16 * sin), at(cat.x - 0.16 * cos, 0.2, cat.z + 0.16 * sin)];
+        const hidden = 2.5 * hers.filter((place) => w.hidden(place, eye)).length + Number(w.hidden(at(person.x, 0.8, person.z), eye));
+        const cost = hidden + 3 * (side - 1.7) ** 2 + 5 * (pitch - 0.24) + 0.25 * Math.abs(wrap(rig.heading - yaw));
+        if (cost < least) [best, least] = [[yaw, pitch, 3], cost];
+      }
+  return best;
+};
 
 export const PLACES: Record<ThingId, Thing> = {
   laptop: { mark: at(-2, 0.86, 0.33), box: box(at(-2.2, 0.42, 0.08), at(-1.72, 0.76, 0.6)), spot: { x: -1.55, z: 0.2 }, look: at(-2, 0.6, 0.33), view: [0.9, 0.35, 4] },
@@ -60,18 +83,7 @@ export const PLACES: Record<ThingId, Thing> = {
     box: ({ cat: { x, z, ground } }) => box(at(x - 0.24, ground, z - 0.24), at(x + 0.24, ground + 0.4, z + 0.24)),
     spot: besideHer,
     look: ({ cat }) => cat.eyesAt(),
-    view: (w) => {
-      const { perch, rig, cat } = w;
-      if (perch) return HER[perch];
-      // From beside the two of them, where no furniture hides them.
-      const person = besideHer(w);
-      const way = Math.atan2(person.x - cat.x, person.z - cat.z);
-      const both = [at(cat.x, 0.2, cat.z), at(cat.x, 0.45, cat.z), at(person.x, 0.75, person.z)];
-      const free = (yaw: number) => !both.some((place) => w.hidden(place, { yaw, pitch: 0.24, far: 3 }));
-      const far = (yaw: number) => Math.abs(wrap(rig.heading - yaw));
-      const sides = [1.2, -1.2, 0.7, -0.7, 1.8, -1.8].map((turn) => way + turn).sort((a, b) => far(a) - far(b));
-      return [sides.find(free) ?? sides[0], 0.24, 3];
-    },
+    view: (w) => (w.perch ? HER[w.perch] : beside(w)),
   },
   lamp: { mark: at(0.93, 1.92, -2.1), box: box(at(0.68, 1.1, -2.36), at(1.18, 1.82, -1.84)), spot: { x: 0.98, z: -1.5 }, look: at(0.93, 1.4, -2.1), view: [0.5, 0.26, 3.6] },
 };
