@@ -17,7 +17,7 @@ export const FOCUSES: Focus[] = [
     slug: "ai-agents",
     title: "AI products",
     intro:
-      "The first three products here run on AI models. I’m the lead developer of one, and the others write video ads and answer questions about a company’s numbers.",
+      "The first three products here run on AI models. I’m the lead developer of one. The others write video ads and answer questions about a company’s numbers.",
     order: ["starling-mx", "hypecaster", "analytra"],
   },
   {
@@ -31,7 +31,7 @@ export const FOCUSES: Focus[] = [
     slug: "prototype-to-production",
     title: "From prototype to launch",
     intro:
-      "All five products here are live. If you have a prototype, share the repository on Upwork and I’ll tell you what is solid and what it still needs before launch.",
+      "All five products here are live. If you have a prototype, share the repository on Upwork and I’ll review it and tell you what is solid and what it still needs before launch.",
     order: ["starling-mx", "runes", "analytra"],
   },
 ];

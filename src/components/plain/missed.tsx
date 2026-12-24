@@ -7,7 +7,7 @@ const Hundred = ({ name, says, missed }: { name: string; says: string; missed: n
         const [x, y] = [(index % 10) * 12, Math.floor(index / 10) * 12];
         return (
           <g key={index}>
-            <rect x={x} y={y} width="11" height="11" className="fill-second" />
+            <rect x={x} y={y} width="11" height="11" className="fill-second casual:fill-pale" />
             {part > 0 && <rect x={x} y={y + 11 * (1 - part)} width="11" height={11 * part} className="fill-strong" />}
           </g>
         );

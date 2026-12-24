@@ -21,8 +21,8 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | `history.ts` | Jobs and degrees. |
 | `places.ts` | The story on the About page, and where each part of it is on the map. |
 | `personal.ts` | What the chat says about Zuhayr as a person. |
+| `strengths.ts` | Why to hire Zuhayr, and what they do best. The home page, the About page, the chat and `llms.txt` use it. |
 | `faq.ts` | The questions clients ask, for the chat and `llms.txt`. |
-| `designs.ts` | The earlier designs on the Play page. |
 | `focus.ts` | The `/upwork/...` home pages made for one kind of job. |
 | `call.ts` | The hourly rate and how long a paid call can be. |
 | `stickers.ts` | The tools on the laptop lid, and the day the site's packages were last updated. |

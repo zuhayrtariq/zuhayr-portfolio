@@ -13,6 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(image && { images: [`${SITE.url}${image}`] }),
     })),
     { url: `${SITE.url}/about` },
-    { url: `${SITE.url}/play` },
+    { url: `${SITE.url}/lab` },
   ];
 }

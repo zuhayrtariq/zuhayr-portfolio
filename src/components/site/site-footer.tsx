@@ -18,7 +18,7 @@ const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
         <UrduName className="ml-auto w-[min(46rem,100%)] text-ground professional:m-0 professional:w-52" />
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pb-9 text-small professional:p-0">
-        <p>Dress code</p>
+        <p>Site style</p>
         <LookSwitch />
       </div>
     </div>

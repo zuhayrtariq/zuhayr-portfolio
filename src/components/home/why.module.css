@@ -1,0 +1,43 @@
+/* The notebook from the desk, lying open: pink covers, two white pages and the fold between them. */
+.book {
+  position: relative;
+  display: grid;
+  padding: clamp(0.5rem, 0.9vw, 0.875rem);
+  background: var(--color-second);
+}
+
+.page {
+  position: relative;
+  padding: clamp(1.75rem, 4vw, 4.25rem) clamp(1.25rem, 3.8vw, 4.25rem);
+  background: #fff;
+}
+
+/* A ribbon that keeps the place. */
+.book::after {
+  position: absolute;
+  bottom: -2.25rem;
+  left: 3.5rem;
+  width: 1.125rem;
+  height: 2.25rem;
+  background: var(--color-strong);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  content: "";
+}
+
+@media (min-width: 1024px) {
+  .book {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .page:first-child {
+    background: linear-gradient(to left, rgb(61 10 28 / 0.13), rgb(61 10 28 / 0.03) 2.5rem, transparent 5rem) #fff;
+  }
+
+  .page:last-child {
+    background: linear-gradient(to right, rgb(61 10 28 / 0.1), rgb(61 10 28 / 0.02) 1.75rem, transparent 3.5rem) #fff;
+  }
+
+  .book::after {
+    left: calc(50% - 5rem);
+  }
+}

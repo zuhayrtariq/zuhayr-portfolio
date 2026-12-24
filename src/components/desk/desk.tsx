@@ -10,6 +10,7 @@ import { timeThere } from "@/lib/islamabad";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import still from "../../../public/desk/room.webp";
 import styles from "./desk.module.css";
 import type { DeskScene, Thing } from "./scene";
 
@@ -89,17 +90,16 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     const nameOf = (thing: Thing) => {
       if (typeof thing === "number") return thing + 1 === Math.round(progress) ? `Read about ${projects[thing].title}` : projects[thing].title;
       return {
-        photo: "Me in Paris. The rest is on the About page",
-        chair: "My chair. Give it a spin",
-        standard: `Pull the cord to turn it ${scene?.isOn("standard") ? "off" : "on"}`,
-        suitcase: "When I travel, one of the laptops comes along",
-        rug: "Every shape on the rug is a Z",
-        lamp: `It’s ${timeThere()} in Islamabad. Switch the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
-        medal: "Gold medal, for my computer science degree",
-        notebook: "Write to me",
+        photo: "In Paris. More on the About page",
+        chair: "My chair. Select it to turn it",
+        standard: `Turn the lamp ${scene?.isOn("standard") ? "off" : "on"}`,
+        suitcase: "Where I have studied, lived and travelled",
+        lamp: `${timeThere()} in Islamabad. Turn the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
+        medal: "Gold medal, BS in Computer Science",
+        notebook: "Contact me",
         mini: "Mac mini",
-        plant: "Give it a shake",
-        mug: "Careful, it’s full",
+        plant: "Plant",
+        mug: "Coffee mug",
       }[thing];
     };
 
@@ -107,7 +107,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     let fading: ReturnType<typeof setTimeout> | undefined;
     const point = (thing: Thing | undefined) => {
       over = thing;
-      root.style.cursor = thing === undefined ? (root.hasAttribute("data-opening") ? "grab" : "") : thing === "mini" || thing === "rug" ? "" : "pointer";
+      root.style.cursor = thing === undefined ? (root.hasAttribute("data-opening") ? "grab" : "") : thing === "mini" ? "" : "pointer";
       label.toggleAttribute("data-shown", thing !== undefined);
       if (thing !== undefined) label.textContent = nameOf(thing);
     };
@@ -267,7 +267,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
           </div>
         </div>
         <div aria-hidden="true" className={styles.still}>
-          <Image src="/desk/room.webp" alt="" width={2203} height={1836} priority sizes="(min-width: 900px) 76vw, 144vw" />
+          <Image src={still} alt="" priority sizes="(min-width: 900px) 76vw, 144vw" />
         </div>
         <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
         <div ref={tag} aria-hidden="true" className={styles.tag} />

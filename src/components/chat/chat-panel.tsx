@@ -1,10 +1,8 @@
 "use client";
 
 import { SiteLink, useAudience } from "@/components/site/audience";
-import { useLook } from "@/components/site/look";
 import { faqFor } from "@/constants/faq";
 import { PERSONAL } from "@/constants/personal";
-import type { Look } from "@/constants/looks";
 import { CASES } from "@/constants/projects";
 import type { Audience } from "@/lib/audience";
 import { Dialog } from "@base-ui/react/dialog";
@@ -21,19 +19,27 @@ interface Message {
   failed?: boolean;
 }
 
-/** Questions with an answer that is already written. They are answered on the spot, without a model. The professional look asks about the work first. */
-const writtenFor = (audience: Audience, look: Look) => {
-  const first = ["What do you build?", "How do you keep AI costs down?", "Can I book a call with you?"].map(
-    (asked) => faqFor(audience).find(({ question }) => question === asked)!
-  );
-  const personal = ["What does the big lettering say?", "Why do so many of your projects start with a Z?", "What do you do when you’re not working?"].map(
-    (asked) => PERSONAL.find(({ question }) => question === asked)!
-  );
-  const work = faqFor(audience).filter(({ question }) =>
-    /^(How does a project|How do I hire|What do you charge|I have a prototype|How can I check|Where are you)/.test(question)
-  );
-  const rest = PERSONAL.filter(({ question }) => /^(Is that your real|What is the gold|How many times)/.test(question));
-  return look === "professional" ? [...first, ...work, ...personal, ...rest] : [...first, ...personal, ...work, ...rest];
+/** The suggested questions, in the order they are offered. Their answers are already written, so they need no model. */
+const OFFERED = [
+  "Why should I hire you?",
+  "What do you do best?",
+  "What do you build?",
+  "How does a project run?",
+  "How do you keep AI costs down?",
+  "Can I book a call with you?",
+  "How do you research a project?",
+  "What do you charge?",
+  "How can I check your track record?",
+  "I have a prototype already. Can you finish it?",
+  "How do I hire you?",
+  "Where are you, and which hours do you work?",
+  "What did you study?",
+  "What does the large lettering say?",
+];
+
+const writtenFor = (audience: Audience) => {
+  const all = [...faqFor(audience), ...PERSONAL];
+  return OFFERED.flatMap((offered) => all.filter(({ question }) => question === offered));
 };
 
 /** Pages worth opening after an answer, going by what it mentions. */
@@ -42,22 +48,22 @@ const linksIn = (answer: string) => {
     name: `Read about ${title}`,
     href: `/work/${slug}`,
   }));
-  if (/\bplay page\b/i.test(answer)) links.push({ name: "Open the Play page", href: "/play" });
+  if (/\blab page\b/i.test(answer)) links.push({ name: "Open the Lab page", href: "/lab" });
   if (/\babout page\b/i.test(answer)) links.push({ name: "Open the About page", href: "/about" });
   if (/\bsample bill\b/i.test(answer)) links.push({ name: "Try the sample bill", href: "/#ai-bill" });
-  if (/\bBook an hour with me\b/i.test(answer)) links.push({ name: "Pick a time", href: "/#call" });
+  if (/\bBook a consultation\b/i.test(answer)) links.push({ name: "Pick a time", href: "/#call" });
   if (/\bform\b/i.test(answer)) links.push({ name: "Go to the form", href: "/#contact" });
   return links.slice(0, 3);
 };
 
 const PROBLEM = {
-  busy: "That’s a lot of questions in a short time. Give it a few minutes and ask again.",
-  lost: "That didn’t go through. Check your connection and ask again.",
+  busy: "There have been many questions in a short time. Please wait a few minutes and ask again.",
+  lost: "Your question could not be sent. Check your connection and ask again.",
 };
 
 const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
   const audience = useAudience();
-  const written = writtenFor(audience, useLook());
+  const written = writtenFor(audience);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
@@ -135,9 +141,9 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
           <div className="flex items-center gap-4 bg-ink p-4 text-white">
             <Image src={portrait} alt="" width={56} height={56} className="size-14 shrink-0 object-cover" />
             <div className="min-w-0 flex-1">
-              <Dialog.Title className="font-display text-[1.25rem] leading-tight">Ask me something</Dialog.Title>
+              <Dialog.Title className="font-display text-[1.25rem] leading-tight">Ask a question</Dialog.Title>
               <Dialog.Description className="mt-1 text-[0.9375rem] leading-snug text-ground">
-                An AI answers for me, from what’s on this site. It can get things wrong.
+                An AI answers for me, using what is on this site. It can make mistakes.
               </Dialog.Description>
             </div>
             <Dialog.Close className="-m-1 self-start p-1 underline decoration-2 underline-offset-4 hover:text-ground">Close</Dialog.Close>
@@ -173,7 +179,7 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
 
                 {suggestions.length > 0 && !waiting && (
                   <div className={messages.length ? "mt-auto pt-2" : ""}>
-                    <p className="mb-2 text-muted">{messages.length ? "You could also ask" : "Pick one, or type your own below."}</p>
+                    <p className="mb-2 text-muted">{messages.length ? "Related questions" : "Choose a question, or type your own below."}</p>
                     <ul className="grid gap-2">
                       {suggestions.map(({ question }) => (
                         <li key={question}>

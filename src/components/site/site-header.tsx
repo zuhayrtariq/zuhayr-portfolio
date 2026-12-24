@@ -28,7 +28,7 @@ const SiteHeader = () => {
     return () => removeEventListener("scroll", update);
   }, []);
 
-  const contact = upwork ? "Message me" : "Write to me";
+  const contact = upwork ? "Message me" : "Contact me";
 
   return (
     <header

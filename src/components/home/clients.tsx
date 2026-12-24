@@ -49,7 +49,7 @@ const Clients = () => (
   <section data-only="casual" data-part="reviews" aria-labelledby="clients-title" className="bg-pale">
     <div className="shell py-20 lg:py-32">
       <h2 id="clients-title" className="max-w-[16ch] text-h2">
-        What clients wrote when the job was done
+        What clients say about working with me
       </h2>
 
       <figure className="mt-12 max-w-[54rem] lg:mt-16">

@@ -9,7 +9,7 @@ export const colorModes = ["light"];
 export const casualTheme = defineTheme({
   name: "casual",
   localTokens: {
-    // A visitor can repaint these two on the Play page.
+    // A visitor can repaint these two on the Lab page.
     "--look-ground": "var(--paint-ground, #f7b027)",
     "--look-pale": "var(--paint-pale, #ffe5ae)",
     "--look-strong": "#0d5742",

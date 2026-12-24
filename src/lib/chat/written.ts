@@ -62,6 +62,15 @@ const CALL =
 const CODES_WITH_AI =
   /\bclaude code\b|\bcursor\b|\b(ai|vibe|copilot|chatgpt)\b.*\b(code|coding|write|programming)\b|\b(code|coding|write|programming)\b.*\b(with|using) (ai|claude|chatgpt|copilot)\b/i;
 
+/** Asking what sets Zuhayr apart. */
+const BEST = /\b(do|does|are you|is he|is zuhayr) .*\b(best|good at|great at)\b|\bspeciali[sz]\w*\b|\bexpert(ise)?\b/i;
+const WHY = /\bwhy\b.*\b(hire|choose|pick|work with|trust)\b|\bwhy (you|zuhayr)\b|\b(strengths?|stand out|set you apart|different from|reliable|trustworthy|work ethic|hard[- ]?working)\b/i;
+/** Promises about the work itself. */
+const ON_TIME = /\b(deadlines?|on time|late|punctual)\b/i;
+const MISTAKES = /\bmistakes?\b/i;
+const HOW_TO_HIRE = /\bhow\b.*\bhire\b|\b(want|like) to hire\b/i;
+const RESEARCH = /\bresearch\w*\b/i;
+
 const PRICE = /\b(price|pricing|costs?|charge|budget|quote|(your|hourly|day) rates?|how much)\b/i;
 
 /** Questions about how the work goes, which share their words with questions about clients and time. */
@@ -69,12 +78,20 @@ const HOW_IT_RUNS = /\bhow (do|does|would|will|long)\b.*\b(work|run|go|take|star
 
 /** The answer already on the site that fits a question best. It is what the chat says when no model can be reached. */
 export const writtenAnswer = (question: string, audience: Audience) => {
+  const asIs = [...faqFor(audience), ...PERSONAL].find((item) => item.question.toLowerCase() === question.trim().toLowerCase());
+  if (asIs) return asIs.answer;
   const project = CASES.find(({ title }) => question.toLowerCase().includes(title.toLowerCase()));
   if (project) return `${project.about} ${project.built}`;
   const personal = PERSONAL.find(({ asked }) => asked.test(question));
   if (personal) return personal.answer;
   const about = (part: string) => faqFor(audience).find((item) => item.question.includes(part))!.answer;
   if (AI_COSTS.test(question)) return about("AI costs");
+  if (RESEARCH.test(question)) return about("research a project");
+  if (HOW_TO_HIRE.test(question)) return about("How do I hire");
+  if (ON_TIME.test(question)) return about("deliver on time");
+  if (MISTAKES.test(question)) return about("breaks after launch");
+  if (WHY.test(question)) return about("Why should I");
+  if (BEST.test(question)) return about("do best");
   if (CALL.test(question)) return about("book a call");
   if (PRICE.test(question)) return about("you charge");
   if (CODES_WITH_AI.test(question)) return about("code with AI");

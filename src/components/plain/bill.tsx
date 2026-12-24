@@ -32,8 +32,8 @@ const Bill = ({ stop, onStop, savings, onSavings, bill, full }: BillProps) => {
             Keeping AI costs down
           </h2>
           <p className="mt-6 max-w-[52ch] text-lead">
-            A product with Claude in it pays for every word the model reads and writes. How it’s built decides how many that is.
-            This is a worked example you can change.
+            A product with Claude in it pays for every word the model reads and writes. The way it is built decides how
+            many that is. Change this example to see the difference.
           </p>
         </div>
         <p aria-live="polite" className="lg:col-span-5 lg:text-right">
@@ -102,9 +102,9 @@ const Bill = ({ stop, onStop, savings, onSavings, bill, full }: BillProps) => {
         <a href={PRICES.source} target="_blank" rel="noopener noreferrer" className="link">
           Anthropic’s prices
         </a>{" "}
-        in {PRICES.checked}. Already have a bill that’s too big?{" "}
+        in {PRICES.checked}. Is your current AI bill too high?{" "}
         <a href="#call" className="link font-semibold text-ink">
-          Book a call and we’ll go through it
+          Book a call and we’ll review it
         </a>
         .
       </p>

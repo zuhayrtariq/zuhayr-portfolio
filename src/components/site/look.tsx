@@ -120,7 +120,7 @@ const LookSwitch = ({ className = "" }: { className?: string }) => {
   return (
     <RadioGroup
       ref={group}
-      aria-label="Dress code of this site"
+      aria-label="Style of this site"
       value={wanted}
       onPointerEnter={() => void loadType()}
       onValueChange={(value) => group.current && void switchLook(value as Look, group.current)}

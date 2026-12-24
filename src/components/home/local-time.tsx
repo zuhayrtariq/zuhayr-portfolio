@@ -20,7 +20,7 @@ const useNow = () => {
 /** The time in Islamabad, for the map. */
 export const Clock = () => {
   const now = useNow();
-  return <>{now ? `Now, where it’s ${timeThere(now)}` : "Now"}</>;
+  return <>{now ? `Now, ${timeThere(now)}` : "Now"}</>;
 };
 
 /** What time it is for Zuhayr, how far that is from the visitor, and when to expect an answer. */
@@ -29,8 +29,8 @@ const LocalTime = () => {
   if (!now) return <>I’m in Islamabad, at UTC+5. I usually reply the same day.</>;
   return (
     <>
-      It’s {timeThere(now)} here in Islamabad, {aheadOf(now)}.{" "}
-      {hourThere(now) < 8 ? "I’ll probably reply in the morning." : "I usually reply the same day."}
+      It is {timeThere(now)} in Islamabad, {aheadOf(now)}.{" "}
+      {hourThere(now) < 8 ? "I’ll reply in the morning." : "I usually reply the same day."}
     </>
   );
 };

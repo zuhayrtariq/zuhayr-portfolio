@@ -69,7 +69,7 @@ const ShotMaker = () => {
       setName(picture.name);
       setProblem("");
     } catch {
-      setProblem("That file isn’t a picture I can open. Try a PNG, JPG or WebP.");
+      setProblem("This file could not be opened as a picture. Use a PNG, JPG or WebP.");
     }
   };
 
@@ -94,11 +94,11 @@ const ShotMaker = () => {
       <div className="shell grid gap-x-12 gap-y-10 py-20 lg:grid-cols-12 lg:items-center lg:py-28">
         <div className="lg:col-span-4">
           <h2 id="shot-title" className="text-h2 lg:text-[3.25rem]">
-            Put your own screenshot on my desk
+            Show your product on a 3D desk
           </h2>
           <p className="mt-6 max-w-[42ch]">
-            Pick a picture of your site or app, choose where it goes, and save the result for your launch post. It stays
-            on your device. Nothing is uploaded.
+            Choose a screenshot of your site or app and the screen it appears on, then save the picture for a launch post or a
+            presentation. The screenshot stays on your device.
           </p>
           <div className="mt-8 grid gap-6">
             <div>
@@ -116,7 +116,7 @@ const ShotMaker = () => {
                 {name ? "Choose another picture" : "Choose a picture"}
               </button>
               <p aria-live="polite" className={`mt-3 text-small ${problem ? "font-semibold text-alarm" : "text-muted"}`}>
-                {problem || (name ? `Showing ${name}` : "Or drop one on the desk. A wide screenshot works best.")}
+                {problem || (name ? `Showing ${name}` : "You can also drop one onto the desk. A wide screenshot works best.")}
               </p>
             </div>
             <ToggleGroup
@@ -155,10 +155,10 @@ const ShotMaker = () => {
           onDrop={drop}
           className={`relative aspect-[8/5] overflow-hidden bg-ground lg:col-span-8 ${over ? "outline-4 outline-offset-4 outline-strong" : ""}`}
         >
-          <canvas ref={canvas} role="img" aria-label="My desk in 3D, with the picture on its screens" className="absolute inset-0 h-full w-full" />
+          <canvas ref={canvas} role="img" aria-label="A desk in 3D, with the picture on its screens" className="absolute inset-0 h-full w-full" />
           {state !== "ready" && (
             <p className="absolute inset-0 grid place-content-center p-6 text-center">
-              {state === "loading" ? "Setting up the desk…" : "Your browser can’t draw this in 3D, so this one is out. Sorry."}
+              {state === "loading" ? "Loading the desk…" : "This tool needs 3D graphics, which your browser does not support."}
             </p>
           )}
         </div>

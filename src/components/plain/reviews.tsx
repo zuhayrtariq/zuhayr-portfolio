@@ -17,7 +17,7 @@ const Reviews = () => (
     <div className="shell grid gap-x-[clamp(3rem,7vw,9rem)] gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
       <div className="lg:col-span-7">
         <h2 id="reviews-title" className="text-h3">
-          What clients wrote afterwards
+          What clients say about working with me
         </h2>
         <div className="mt-8 lg:mt-12">
           <Quote {...first} className="text-[clamp(1.5rem,1.1rem+1.7vw,2.875rem)] leading-[1.22] font-medium tracking-[-0.018em]" />

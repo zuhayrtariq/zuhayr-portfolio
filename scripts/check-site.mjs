@@ -3,7 +3,7 @@
 // that nothing on them gives a way to reach Zuhayr outside Upwork, and no link leaves them.
 //
 // Usage: npm run build && npm start, then: npm run check -- [base] [start of the path]
-//        (base defaults to http://localhost:3000, and every page is checked unless a path such as /upwork is given)
+//        (base defaults to http://localhost:3000, and every page is checked unless a path such as /upwork is given. A single / is the home page)
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";
 
@@ -12,9 +12,12 @@ const base = (process.argv[2] ?? process.env.BASE ?? "http://localhost:3000").re
 const slugs = [...(await readFile("src/constants/projects.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 const focuses = [...(await readFile("src/constants/focus.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 
-const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/play"];
+const only = process.argv[3];
+const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/lab"];
 const upworkPages = [...pages.map((path) => (path === "/" ? "/upwork" : `/upwork${path}`)), ...focuses.map((slug) => `/upwork/${slug}`)];
-const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"].filter((path) => path.startsWith(process.argv[3] ?? "/"));
+const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"].filter(
+  (path) => !only || (only === "/" ? path === "/" : path.startsWith(only))
+);
 
 /** Anything that would let a client get in touch outside Upwork, as it could appear in a page's HTML. */
 const CONTACT = [

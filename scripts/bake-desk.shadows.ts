@@ -27,7 +27,7 @@ const bake = (surface: "desk" | "floor", width: number, samples: number) => {
   const seats: Object3D[] = [];
   if (floor) {
     const room = createRoom(paints);
-    room.things.rug.visible = false;
+    room.rug.visible = false;
     room.group.traverse((object) => {
       if (object instanceof Mesh) object.material = hidden;
       if (object.name === "seat") seats.push(object);

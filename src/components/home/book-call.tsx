@@ -55,7 +55,7 @@ const BookCall = () => {
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const body = new FormData(event.currentTarget);
-    if (!at) setProblems((current) => ({ ...current, at: "Pick a time first." }));
+    if (!at) setProblems((current) => ({ ...current, at: "Choose a time first." }));
     const wrong = (Object.keys(problemWith) as Field[]).filter((field) => check(field, String(body.get(field) ?? "")));
     if (!at) return form.current!.querySelector<HTMLElement>("[data-times] [role=radio]")?.focus();
     if (wrong.length) return form.current!.querySelector<HTMLElement>(`[name=${wrong[0]}]`)?.focus();
@@ -91,7 +91,7 @@ const BookCall = () => {
     <>
       <fieldset>
         <legend id="call-length" className="font-semibold">
-          How long?
+          Length
         </legend>
         <RadioGroup
           aria-labelledby="call-length"
@@ -122,7 +122,7 @@ const BookCall = () => {
 
       <fieldset className="min-h-[27rem] sm:min-h-[21rem]">
         <legend id="call-day" className="font-semibold">
-          When?
+          Date and time
         </legend>
         {days.length > 0 && (
           <>
@@ -175,22 +175,22 @@ const BookCall = () => {
       <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
         <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
           <h2 id="call-title" className="max-w-[10ch] text-h2">
-            Book an hour with me
+            Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            For when you have a question, and hiring someone for a whole project would be too much. It’s ${HOURLY} an hour
+            For advice on a plan, your code or an AI setup, without hiring me for a whole project. The rate is ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">
             {upwork
-              ? "Pick a time and I’ll write the message for you. Send it to me on Upwork, where the call is booked and paid for."
-              : "Pick a time and I’ll write back to confirm it and tell you how to pay. Nothing is charged here."}
+              ? "Choose a time and the message is written for you. Send it to me on Upwork, where the call is booked and paid for."
+              : "Choose a time and I’ll reply to confirm it and explain how to pay. Nothing is charged on this site."}
           </p>
           {!upwork && (
             <p className="mt-5 max-w-[44ch]">
-              Prefer to go through Upwork? It’s the same price{" "}
+              You can also book through Upwork at the same rate,{" "}
               <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
-                on my profile there
+                from my profile there
               </a>
               .
             </p>
@@ -203,7 +203,7 @@ const BookCall = () => {
               {picker}
               <div>
                 <p aria-live="polite" className="max-w-[52ch] text-lead">
-                  {wanted ? `I’d like to book ${wanted}. Does that suit you?` : "Pick a time, and I’ll write your message here."}
+                  {wanted ? `I’d like to book ${wanted}. Does that time work for you?` : "Choose a time, and your message appears here."}
                 </p>
                 <p className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
                   <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="button">
@@ -213,7 +213,7 @@ const BookCall = () => {
                     <button
                       type="button"
                       onClick={() =>
-                        void navigator.clipboard.writeText(`I’d like to book ${wanted}. Does that suit you?`).then(() => setCopied(true))
+                        void navigator.clipboard.writeText(`I’d like to book ${wanted}. Does that time work for you?`).then(() => setCopied(true))
                       }
                       className="link py-3 font-semibold"
                     >
@@ -225,12 +225,12 @@ const BookCall = () => {
             </div>
           ) : state === "sent" ? (
             <div role="status">
-              <h3 className="text-h3">I’ve got your request</h3>
+              <h3 className="text-h3">Your request has been sent</h3>
               <p className="mt-4 max-w-[46ch]">
                 You asked for {wanted}. I’ll reply to the email address you gave to confirm it, usually the same day.
               </p>
               <button type="button" onClick={() => setState("ready")} className="link mt-6 py-2 font-semibold">
-                Pick another time
+                Choose another time
               </button>
             </div>
           ) : (
@@ -238,7 +238,7 @@ const BookCall = () => {
               {picker}
               <div>
                 <label htmlFor="call-message" className="font-semibold">
-                  What’s it about?
+                  What would you like to discuss?
                 </label>
                 <textarea {...field("message")} rows={3} required placeholder="A sentence or two, and a link if there is one" />
                 {problem("message")}
@@ -262,7 +262,7 @@ const BookCall = () => {
               )}
               <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
                 <button type="submit" disabled={state === "sending"} className="button">
-                  {state === "sending" ? "Sending…" : "Ask for this time"}
+                  {state === "sending" ? "Sending…" : "Request this time"}
                 </button>
                 <p aria-live="polite" className="max-w-[40ch] text-small">
                   {wanted && `${wanted[0].toUpperCase()}${wanted.slice(1)}, for $${priceOf(minutes)}.`}

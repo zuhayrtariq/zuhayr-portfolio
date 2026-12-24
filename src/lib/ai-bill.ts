@@ -69,13 +69,13 @@ export const SAVINGS: { key: keyof Savings; name: string; says: string }[] = [
   },
   {
     key: "small",
-    name: "Give easy questions to a small model",
-    says: `Haiku reads for a fortieth of what Opus charges. Here I count ${EASY} questions in 10 as easy.`,
+    name: "Send simple questions to a smaller model",
+    says: `Haiku reads for a fortieth of what Opus charges. This example counts ${EASY} questions in 10 as simple.`,
   },
   {
     key: "written",
-    name: "Write the common answers by hand",
-    says: `Say ${COMMON} questions in 10 are the ones everybody asks. The suggested questions in my chat work like this, and they cost nothing.`,
+    name: "Write the common answers in advance",
+    says: `This example counts ${COMMON} questions in 10 as common ones. The suggested questions in the chat on this site work this way and cost nothing.`,
   },
 ];
 
