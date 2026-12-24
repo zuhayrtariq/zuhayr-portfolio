@@ -33,6 +33,9 @@ const STUFF: Record<string, [rough: number, skin: number, cloth: number]> = {
 
 export const palette = (about: PeopleAbout) => Object.entries(about.colours);
 
+/** How far in front of itself a garment is drawn, in metres, so that what is worn under it does not come through when somebody sits down or bends. */
+const OVER: Record<string, number> = { jacket: 0.011, button: 0.013, knit: 0.006, zip: 0.009 };
+
 const BONES = 64;
 
 const vertex = /* glsl */ `
@@ -42,7 +45,7 @@ const vertex = /* glsl */ `
   attribute vec4 weight;
   attribute float shade;
   attribute vec3 tint;
-  attribute vec3 stuff;
+  attribute vec4 stuff;
   varying vec3 vPlace;
   varying vec3 vNormal;
   varying vec3 vRest;
@@ -73,9 +76,15 @@ const vertex = /* glsl */ `
     vNormal = mat3(modelMatrix) * (vec4(normal, 0.0) * m) * vec3(1.0, uFlip, 1.0);
     vRest = position;
     vTint = tint;
-    vStuff = stuff;
+    vStuff = stuff.xyz;
     vShade = shade;
     gl_Position = projectionMatrix * viewMatrix * world;
+    #ifndef DARK
+      if (stuff.w > 0.0) {
+        vec4 front = projectionMatrix * viewMatrix * vec4(world.xyz + normalize(cameraPosition - world.xyz) * stuff.w * length(modelMatrix[0].xyz), 1.0);
+        gl_Position.z = front.z / front.w * gl_Position.w;
+      }
+    #endif
   }
 `;
 
@@ -153,19 +162,20 @@ export const peopleMaterial = (uniforms: Record<string, IUniform>, face: boolean
 
 /** Draws only how far away a person is, for their shadow. */
 const shadowMaterial = (uniforms: Record<string, IUniform>) =>
-  new ShaderMaterial({ vertexShader: vertex, fragmentShader: "void main() { gl_FragColor = vec4(1.0); }", uniforms, colorWrite: false, side: DoubleSide });
+  new ShaderMaterial({ vertexShader: vertex, fragmentShader: "void main() { gl_FragColor = vec4(1.0); }", uniforms, defines: { DARK: 1 }, colorWrite: false, side: DoubleSide });
 
 /** Turns the colour that each point names into a colour, and into what it is made of. */
 const colour = (geometry: BufferGeometry, which: Uint8Array | Uint16Array, entries: [string, string][]) => {
   const colours = entries.map(([, value]) => new Color(value));
   const tint = new Float32Array(which.length * 3);
-  const stuff = new Float32Array(which.length * 3);
+  const stuff = new Float32Array(which.length * 4);
   which.forEach((n, i) => {
     colours[n].toArray(tint, i * 3);
-    stuff.set(STUFF[entries[n][0]] ?? [0.8, 0, 0], i * 3);
+    const [name] = entries[n];
+    stuff.set([...(STUFF[name] ?? [0.8, 0, 0]), OVER[name] ?? 0], i * 4);
   });
   geometry.setAttribute("tint", new BufferAttribute(tint, 3));
-  geometry.setAttribute("stuff", new BufferAttribute(stuff, 3));
+  geometry.setAttribute("stuff", new BufferAttribute(stuff, 4));
 };
 
 const [hipsAt, headAt, footAt, ballAt] = Array.from({ length: 4 }, () => new Vector3());

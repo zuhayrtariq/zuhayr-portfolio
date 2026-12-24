@@ -441,8 +441,20 @@ const welcome: Act[] = [
 /** The window seat, with the visitor on it. */
 const SEAT: Shot = { eye: at(-0.62, 1.42, 1.28), at: at(-2.45, 0.92, -0.28), fov: 37, blur: 0.02, back: 0.6, haze: 0.4 };
 
+/** Five ways to look at the screen of the laptop, one for each product: where the camera is from the lid, and how much of the world it takes in. */
+const ANGLES = [
+  { eye: at(-0.54, 0.56, -0.52), fov: 23 },
+  { eye: at(-0.5, 0.42, 0.56), fov: 24 },
+  { eye: at(-0.4, 0.3, -0.12), fov: 38 },
+  { eye: at(-0.62, 0.78, -0.3), fov: 25 },
+  { eye: at(-0.48, 0.5, 0.36), fov: 26 },
+];
+
 /** Over the visitor's shoulder, at the screen of the laptop. */
-const screen = (w: World): Shot => ({ eye: () => w.lidAt().add(at(-0.54, 0.56, -0.52)), at: () => w.lidAt().add(at(-0.02, -0.035, 0.0)), fov: 23, blur: 0.012, back: 0.75, crop: 0.1, hand: 0.5, haze: 0.4 });
+const screen = (w: World, index: number): Shot => {
+  const { eye, fov } = ANGLES[index % ANGLES.length];
+  return { eye: () => w.lidAt().add(eye), at: () => w.lidAt().add(at(-0.02, -0.035, 0.0)), fov, blur: 0.012, back: 0.75, crop: 0.1, hand: 0.5, haze: 0.4 };
+};
 
 const product =
   (index: number): Act =>
@@ -454,7 +466,7 @@ const product =
     if (w.prop.lap < 1) void rig.go(SEAT, 2.6).catch(() => {});
     await c.ready("laptop");
     await c.takeLaptop();
-    void rig.go(screen(w), 1.8).catch(() => {});
+    void rig.go(screen(w, index), 2.4).catch(() => {});
     await c.useLaptop();
     w.play("tap", w.lidAt());
     screens.open(index);
@@ -484,7 +496,7 @@ const products: Act[] = [
     guest.face.smile.goal = 0.6;
     await t.wait(0.5);
     await c.useLaptop();
-    void rig.go(screen(w), 2.4).catch(() => {});
+    void rig.go(screen(w, 0), 2.4).catch(() => {});
     await t.wait(1.5);
   },
   ...[0, 1, 2, 3, 4].map(product),

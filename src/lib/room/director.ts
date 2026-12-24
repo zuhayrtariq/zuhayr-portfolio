@@ -330,7 +330,7 @@ export class Director {
       const { mark, look } = PLACES[card];
       const place = typeof mark === "function" ? mark(world) : look;
       this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), 0.55);
-      this.pivot.y = mix(0.95, Math.min(place.y, 1.9), 0.6);
+      this.pivot.y = mix(0.95, Math.min(place.y, 2.5), 0.6);
     } else this.pivot.lerp(MIDDLE, 1 - mix(0.3, 1, near));
     rig.pivot.copy(this.pivot);
     // Zuhayr turns to somebody who comes close.

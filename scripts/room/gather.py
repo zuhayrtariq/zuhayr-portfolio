@@ -235,9 +235,11 @@ def main(source, out):
         elif surface in ("cane", "stripe", "jute"):
             uv = grain(p, n, 2)
         items.append({"name": thing.name, "p": p, "n": n, "uv": uv, "slots": slots, "materials": names, "group": thing.get("group", "core"), "surface": surface or ("picture" if has_uv else ""), "size": size, "moves": moves})
-        offset = sum(len(a) for a in everything_p)
-        everything_p.append(p)
-        everything_f.append(np.arange(len(p)).reshape(-1, 3) + offset)
+        # What stands behind glass can still be seen.
+        if surface != "glass":
+            offset = sum(len(a) for a in everything_p)
+            everything_p.append(p)
+            everything_f.append(np.arange(len(p)).reshape(-1, 3) + offset)
     tree = BVHTree.FromPolygons(np.concatenate(everything_p).tolist(), np.concatenate(everything_f).tolist())
 
     # Where the moving parts turn.

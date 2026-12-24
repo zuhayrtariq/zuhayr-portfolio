@@ -22,6 +22,7 @@ import {
   type IUniform,
   type WebGLRenderer,
 } from "three";
+import { air } from "./air";
 import { common } from "./glsl";
 import type { Cube, Lighting } from "./lighting";
 import { outside } from "./outside";
@@ -334,6 +335,8 @@ export class Interior {
     ground.renderOrder = -1;
     this.ground = ground;
     this.root.add(ground);
+
+    this.root.add(air(uniforms));
 
     this.view = outside(about, lighting);
     this.group("left").add(this.view.mesh);

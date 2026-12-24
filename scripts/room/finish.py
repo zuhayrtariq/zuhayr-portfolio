@@ -254,6 +254,11 @@ def main(source, light, folder):
             uv[own] = np.stack([across, up], 1)
         pictures = np.isin(kinds, ["picture", "ajrak", "blockprint"])
         uv[pictures, 1] = 1 - uv[pictures, 1]
+        # The stickers of the suitcase stand below each other on one sheet, in the order they were made.
+        stickers = sorted(name for name in materials if name.startswith("suitcase-picture"))
+        for i, name in enumerate(stickers):
+            own = names == name
+            uv[own, 1] = (i + uv[own, 1]) / len(stickers)
         for kind in surfaces:
             name = kind[6:] if kind.startswith("print:") else kind
             own = kinds == kind

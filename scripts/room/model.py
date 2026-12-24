@@ -352,7 +352,7 @@ def side_table():
         piece.rotation_euler = (0, 0, math.pi / 2 - angle)
     # Tea for a visitor, in a glass on a saucer.
     lathe("saucer", [[0, 0], [0.028, 0], [0.034, 0.004], [0.062, 0.012], [0.063, 0.014], [0.034, 0.0075], [0, 0.006]], (x + 0.06, 0.491, z + 0.08), colour("white", 0.25), steps=40, group="core")
-    lathe("tea", [[0, 0.007], [0.021, 0.007], [0.0262, 0.052], [0, 0.052]], (x + 0.06, 0.491, z + 0.08), paint("tea", "#a5561f", 0.12), steps=32, group="core")
+    lathe("tea", [[0, 0.0098], [0.0208, 0.0098], [0.0247, 0.052], [0, 0.052]], (x + 0.06, 0.491, z + 0.08), paint("tea", "#a5561f", 0.12), steps=32, group="core")
     glass = lathe("tea-glass", [[0, 0.006], [0.022, 0.006], [0.0275, 0.064], [0.0265, 0.064], [0.0215, 0.009], [0, 0.009]], (x + 0.06, 0.491, z + 0.08), paint("glass", "#ffffff", 0.05), steps=32, group="glass")
     glass["surface"] = "glass"
 

@@ -15,8 +15,8 @@ export const common = /* glsl */ `
   float dapple(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 `;
 
-/** Sunlight: it comes through the lattice of the window, and things in the room stand in its way. */
-export const sunlight = /* glsl */ `
+/** The sun, and how much of it the lattice of the window lets through. */
+export const sunIn = /* glsl */ `
   uniform vec3 uWay;
   uniform vec3 uSun;
   uniform sampler2D uLattice;
@@ -47,7 +47,11 @@ export const sunlight = /* glsl */ `
     }
     return light;
   }
+`;
 
+/** Sunlight on a surface: it comes through the window, and things in the room stand in its way. */
+export const sunlight = /* glsl */ `
+  ${sunIn}
   float unshaded(vec3 p, vec3 n) {
     vec4 s = uShadeMatrix * vec4(p + n * 0.006, 1.0);
     vec3 at = s.xyz * 0.5 + 0.5;
