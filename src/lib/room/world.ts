@@ -82,6 +82,16 @@ export interface Props {
   needle: number;
 }
 
+/** A person as something that the camera has to go around: the legs, the body, and the head with the neck. */
+const partsOf = ({ x, z, figure: { place, at } }: Person): Solid[] => {
+  const [hips, chest, head] = [place[at.hips], place[at.chest], place[at.head]];
+  return [
+    { x, z, r: 0.27, low: 0, high: hips.y + 0.1 },
+    { x: chest.x, z: chest.z, r: 0.2, low: 0, high: head.y },
+    { x: head.x, z: head.z, r: 0.16, low: head.y - 0.14, high: head.y + 0.3, fills: true },
+  ];
+};
+
 /** The room as something that lives: the people, the things that move, the light and the camera. The tour tells it what to do. */
 export class World {
   readonly stage: Stage;
@@ -162,16 +172,11 @@ export class World {
 
     this.mood = { hour: new Spring(0, 5), ...(Object.fromEntries(LAMPS.map((name) => [name, new Spring(name === "hall" ? 1 : 0, 0.5)])) as Record<LampName, Spring>) };
     this.rig = new Rig(stage.camera, stage.film, first);
-    this.rig.solids = () => this.solids();
+    this.rig.solids = () => this.furniture();
+    this.rig.people = () => (this.inPaper ? [this.host] : [this.host, this.guest]).flatMap(partsOf);
   }
 
-  /** What the camera has to go around. */
-  private solids(): Solid[] {
-    const { guest, host } = this;
-    const body = (person: Person) => ({ x: person.x, z: person.z, r: 0.27, low: 0, high: 1.78 - 0.38 * person.seated });
-    return [...this.furniture(), body(host), ...(this.inPaper ? [] : [body(guest)])];
-  }
-
+  /** The furniture that the camera must not fly through. */
   private furniture(): Solid[] {
     const { chair } = this.seats;
     return [

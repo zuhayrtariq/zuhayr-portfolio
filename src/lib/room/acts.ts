@@ -570,7 +570,7 @@ const ANGLES = [
   { eye: at(-0.5, 0.42, 0.56), fov: 24 },
   { eye: at(-0.4, 0.3, -0.12), fov: 38 },
   { eye: at(-0.62, 0.78, -0.3), fov: 25 },
-  { eye: at(-0.48, 0.5, 0.36), fov: 26 },
+  { eye: at(-0.36, 0.36, -0.42), fov: 30 },
 ];
 
 /** Past the visitor, at the screen and at Muezza, who looks at it as well. */
