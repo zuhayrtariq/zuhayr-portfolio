@@ -250,7 +250,8 @@ export class Director {
 
   /** Turns the room until a thing can be seen, for somebody who goes from name to name with the keyboard. */
   turnTo(id: ThingId) {
-    if (this.mark(id)) return;
+    const at = this.mark(id);
+    if (at && at.x > 0.1 && at.x < 0.9 && at.y > 0.08 && at.y < 0.85) return;
     const [yaw, pitch] = PLACES[id].view;
     this.world.rig.face({ yaw, pitch: Math.max(pitch, 0.3), far: 7 });
   }

@@ -340,7 +340,8 @@
   padding-inline: clamp(0.25rem, 1.4vw, 1.25rem);
   padding-bottom: env(safe-area-inset-bottom);
   overflow-x: auto;
-  background: var(--bar);
+  /* Not quite solid: Chrome 159 takes a solid strip for one at the top of the window, and leaves out the picture there. */
+  background: color-mix(in srgb, var(--bar) 99.7%, transparent);
   color: var(--bar-text);
   scrollbar-width: none;
   pointer-events: auto;
@@ -390,6 +391,7 @@
 .tags {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: clip;
 }
 
@@ -432,6 +434,11 @@
   color: var(--color-ink);
   white-space: nowrap;
   pointer-events: none;
+}
+
+.tag[data-under] .label {
+  top: calc(50% + 0.85rem);
+  bottom: auto;
 }
 
 :global(html[data-astryx-theme="casual"]) .label {

@@ -117,6 +117,8 @@ export class Stage {
 
     camera.updateMatrixWorld();
     interior.open(camera.position);
+    // three.js changes this colour while the window itself is drawn to.
+    renderer.setRenderTarget(film.picture);
     renderer.setClearColor(lighting.uniforms.uPage.value, 1);
 
     // Without the mirror the floor only shines as much as everything else.

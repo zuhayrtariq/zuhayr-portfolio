@@ -69,7 +69,10 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           const place = director.mark(id);
           tag.toggleAttribute("data-away", !place);
           tag.toggleAttribute("data-near", id === near);
-          if (place) tag.style.translate = `${(place.x * wide).toFixed(1)}px ${(place.y * high).toFixed(1)}px`;
+          if (!place) continue;
+          tag.style.translate = `${(place.x * wide).toFixed(1)}px ${(place.y * high).toFixed(1)}px`;
+          // Close to the top of the window there is no space above the dot.
+          tag.toggleAttribute("data-under", place.y * high < 112);
         }
       }),
     [room, director],
@@ -117,27 +120,6 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           </Rocker>
         </div>
       </div>
-
-      {free && (
-        <div ref={tags} className={styles.tags}>
-          {IDS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              data-thing={id}
-              data-away=""
-              data-pointed={pointed === id ? "" : undefined}
-              aria-current={card === id ? "true" : undefined}
-              className={styles.tag}
-              onClick={() => use(id)}
-              onFocus={(event) => event.currentTarget.matches(":focus-visible") && director.turnTo(id)}
-            >
-              <span aria-hidden="true" className={styles.dot} />
-              <span className={styles.label}>{THINGS[id].name}</span>
-            </button>
-          ))}
-        </div>
-      )}
 
       <div ref={panel} tabIndex={-1} className={styles.panel}>
         <div aria-live="polite">
@@ -245,6 +227,27 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           </>
         )}
       </div>
+
+      {free && (
+        <div ref={tags} className={styles.tags}>
+          {IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              data-thing={id}
+              data-away=""
+              data-pointed={pointed === id ? "" : undefined}
+              aria-current={card === id ? "true" : undefined}
+              className={styles.tag}
+              onClick={() => use(id)}
+              onFocus={(event) => event.currentTarget.matches(":focus-visible") && director.turnTo(id)}
+            >
+              <span aria-hidden="true" className={styles.dot} />
+              <span className={styles.label}>{THINGS[id].name}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <nav ref={strip} aria-label="Parts of the tour" className={styles.strip}>
         {stops.map(({ id, name, beats }, index) => {
