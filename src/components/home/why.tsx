@@ -30,11 +30,18 @@ const Why = () => (
           </p>
         </div>
         <ul className={`${styles.page} grid content-between gap-y-8 max-lg:pt-4`}>
-          {others.map(({ name, says, proof }) => (
+          {others.map(({ name, says, proof, link }) => (
             <li key={name}>
               <h3 className="font-sans font-bold tracking-normal">{name}</h3>
               <p className="mt-1">{says}</p>
-              <p className="mt-1 text-small text-muted">{proof}</p>
+              <p className="mt-1 text-small text-muted">
+                {proof}{" "}
+                {link && (
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="link font-semibold text-ink">
+                    {link.name}
+                  </a>
+                )}
+              </p>
             </li>
           ))}
         </ul>

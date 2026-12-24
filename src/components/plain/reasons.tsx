@@ -24,11 +24,18 @@ const Reasons = () => (
         </p>
       </div>
       <ul className="mt-14 lg:mt-20">
-        {others.map(({ name, says, proof }) => (
+        {others.map(({ name, says, proof, link }) => (
           <li key={name} className="grid gap-x-[clamp(2rem,4vw,5rem)] gap-y-2 border-t border-ink/20 py-6 lg:grid-cols-12 lg:py-7">
             <h3 className="text-[1.25rem] leading-snug font-semibold tracking-[-0.01em] lg:col-span-3">{name}</h3>
             <p className="lg:col-span-5">{says}</p>
-            <p className="text-muted lg:col-span-4">{proof}</p>
+            <p className="text-muted lg:col-span-4">
+              {proof}{" "}
+              {link && (
+                <a href={link.href} target="_blank" rel="noopener noreferrer" className="link font-semibold text-ink">
+                  {link.name}
+                </a>
+              )}
+            </p>
           </li>
         ))}
       </ul>
