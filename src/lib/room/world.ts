@@ -7,6 +7,7 @@ import { Cut, Take } from "./clock";
 import { PaperCV, TINY } from "./cv";
 import { CatView, type CatAbout } from "./fur";
 import { LAMPS, type LampName } from "./hours";
+import { Keepsakes } from "./keepsakes";
 import { LIFE, type Living } from "./life";
 import { canvasTexture, type Files, type Interior } from "./interior";
 import type { Pack } from "./pack";
@@ -106,6 +107,7 @@ export class World {
   readonly cv: PaperCV;
   readonly books: Books;
   readonly receipt: Receipt;
+  readonly keepsakes: Keepsakes;
   readonly screens: Screens;
   readonly prop: Props = { door: 0, lap: 0, lid: 0, book: 0, out: 0, open: 0, small: 0, near: 0, needle: 0 };
   /** What the light goes to. */
@@ -167,6 +169,8 @@ export class World {
     interior.group("core").add(this.cv.root);
     this.books = new Books(about, interior, lighting, fonts, detail);
     this.receipt = new Receipt(about, interior, lighting, fonts);
+    this.keepsakes = new Keepsakes(about, interior, lighting, fonts, detail, tier.taps);
+    this.keepsakes.medal.onKnock = (hard) => this.play("tap", new Vector3(...this.keepsakes.medal.middle), 0.2 + 0.5 * hard);
     this.screens = new Screens(interior, fonts, detail);
     this.hands = this.clock(interior);
 
@@ -330,6 +334,7 @@ export class World {
     this.carry();
     this.books.light();
     this.receipt.update(dt);
+    this.keepsakes.update(dt, this.time);
     this.screens.step(dt);
     if (this.inPaper) this.pan.goal = guest.x;
     this.pan.step(dt);

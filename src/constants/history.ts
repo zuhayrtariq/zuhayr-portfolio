@@ -52,6 +52,14 @@ export const JOBS: Job[] = [
   },
 ];
 
+/** The gold medal from the first degree. The university's own report of the day names Zuhayr, and has the numbers. */
+export const MEDAL = {
+  when: "December 2023",
+  medals: 22,
+  graduates: "1,446",
+  report: "https://iobm.edu.pk/iobm-hosts-its-26th-convocation-1446-graduates-received-degrees/",
+};
+
 export const EDUCATION = [
   {
     degree: "MS in Computer Science",

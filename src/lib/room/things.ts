@@ -31,6 +31,8 @@ export interface Thing {
   look: Now<Vector3>;
   /** Where the camera goes: around it, above it, and how far away. */
   view: Now<View>;
+  /** Whether the camera turns around the thing itself and not around a place between it and the visitor, for something small that is looked at from close by. */
+  close?: boolean;
 }
 
 const HALF = Math.PI / 2;
@@ -73,7 +75,10 @@ export const PLACES: Record<ThingId, Thing> = {
   window: { mark: at(-2.92, 2.42, -0.3), box: box(at(-3.06, 0.86, -1.8), at(-2.86, 2.5, 1.2)), wall: "left", spot: { x: -2, z: -0.72 }, look: at(-9, 1.7, -0.9), view: [HALF - 0.12, 0.14, 4.3] },
   player: { mark: at(2.72, 1.08, -0.5), box: box(at(2.46, 0.6, -0.82), at(2.98, 0.92, -0.18)), spot: { x: 2.12, z: -0.5 }, look: at(2.73, 0.72, -0.5), view: [-0.7, 0.4, 3.4] },
   pinboard: { mark: at(-2.26, 2.06, -2.42), box: box(at(-2.74, 1.26, -2.52), at(-1.78, 1.98, -2.4)), wall: "back", spot: { x: -1.36, z: -1.34 }, look: at(-2.26, 1.62, -2.48), view: [0.3, 0.24, 3.3] },
-  degree: { mark: at(-1.52, 2.14, 2.44), box: box(at(-1.8, 1.4, 2.4), at(-1.24, 2, 2.52)), wall: "front", spot: { x: -1.3, z: 1.86 }, look: at(-1.52, 1.78, 2.46), view: [Math.PI + 0.2, 0.12, 3] },
+  degree: { mark: at(-1.52, 2.14, 2.44), box: box(at(-1.8, 1.52, 2.4), at(-1.24, 2, 2.52)), wall: "front", spot: { x: -1.3, z: 1.86 }, look: at(-1.52, 1.78, 2.46), view: [Math.PI + 0.2, 0.12, 3] },
+  // The visitor stands beside the medal, so that the camera can come close to it.
+  medal: { mark: at(-1.52, 1.44, 2.47), box: box(at(-1.6, 1.2, 2.4), at(-1.44, 1.52, 2.52)), wall: "front", spot: { x: -1.2, z: 2.06 }, look: at(-1.52, 1.275, 2.485), view: [Math.PI + 0.15, 0.05, 0.62], close: true },
+  exchange: { mark: at(2.9, 1.72, -1.03), box: box(at(2.72, 1.45, -1.2), at(3, 1.64, -0.86)), wall: "right", spot: { x: 2.24, z: -1.5 }, look: at(2.93, 1.52, -1.02), view: [-1.12, 0.08, 0.82], close: true },
   suitcase: { mark: at(1.38, 0.9, -2.2), box: box(at(1.16, 0, -2.44), at(1.6, 0.78, -1.98)), spot: { x: 2.05, z: -1.62 }, look: at(1.38, 0.4, -2.2), view: [0.15, 0.32, 3.2] },
   globe: { mark: at(2.86, 1.98, -0.06), box: box(at(2.7, 1.42, -0.24), at(3, 1.84, 0.1)), wall: "right", spot: { x: 2.2, z: -0.1 }, look: at(2.86, 1.62, -0.08), view: [-1.05, 0.2, 3.2] },
   clock: { mark: at(1.86, 2.52, -2.42), box: box(at(2.02, 2.32, -2.52), at(2.38, 2.68, -2.4)), wall: "back", spot: { x: 1.92, z: -1.36 }, look: at(2.2, 2.5, -2.46), view: [0.2, 0.05, 3.2] },
@@ -156,6 +161,18 @@ export const USE: Partial<Record<ThingId, (t: Take, w: World, c: Cast, again: bo
     guest.relax("R");
   },
   cat: (_, __, c) => c.pet(6.5, false),
+  medal: async (t, w) => {
+    const { guest } = w;
+    // A finger under its edge, and it swings out from the wall and turns on its ribbon.
+    const edge = (): HandGoal => ({ at: at(-1.418, 1.262, 2.4), along: at(-0.55, -0.05, 0.83).normalize(), back: at(0.6, 0.7, 0.4).normalize() });
+    guest.grip("L", 0.12, 0.2);
+    await t.for(guest.hand("L", edge, 0.7));
+    w.keepsakes.medal.touch();
+    await t.wait(0.3);
+    guest.release("L");
+    guest.relax("L");
+    await t.wait(1.4);
+  },
   lamp: async (t, w) => {
     const { guest } = w;
     guest.grip("R", 0.75, 0.6);

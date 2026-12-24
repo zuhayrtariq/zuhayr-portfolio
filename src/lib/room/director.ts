@@ -338,11 +338,14 @@ export class Director {
     const near = 1 - clamp((rig.distance - 3.4) / 6.5);
     world.guestAt(this.pivot).setY(0.95);
     if (card) {
-      const { mark, look } = PLACES[card];
+      const { mark, look, close } = PLACES[card];
       const place = typeof mark === "function" ? mark(world) : now(look, world);
-      this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), 0.55);
-      const high = Math.min(place.y, 2.5);
-      this.pivot.y = Math.min(high, mix(0.95, high, 0.6));
+      if (close) this.pivot.copy(place);
+      else {
+        this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), 0.55);
+        const high = Math.min(place.y, 2.5);
+        this.pivot.y = Math.min(high, mix(0.95, high, 0.6));
+      }
     } else this.pivot.lerp(MIDDLE, 1 - mix(0.3, 1, near));
     rig.pivot.copy(this.pivot);
     rig.near = card ? 0.35 : 0;

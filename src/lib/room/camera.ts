@@ -258,7 +258,8 @@ export class Rig {
   zoom(by: number) {
     if (!this.free) return;
     this.calm = 0.14;
-    this.orbit.goal.far = clamp(this.orbit.goal.far * by, NEAR, FAR);
+    // Something small may have brought the camera closer than one can go by oneself. It stays there until one steps back.
+    this.orbit.goal.far = clamp(this.orbit.goal.far * by, Math.min(NEAR, this.orbit.goal.far), FAR);
   }
 
   /** Turns the free camera to a place around its middle. */

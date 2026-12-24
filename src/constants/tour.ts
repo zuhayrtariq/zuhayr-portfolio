@@ -1,5 +1,6 @@
 import { about, billFor, SAVINGS, type Savings } from "@/lib/ai-bill";
 import type { Audience } from "@/lib/audience";
+import { MEDAL } from "./history";
 import { CLIENTS, RECORD, REVIEWS } from "./record";
 import { HIRE_LABEL, SITE } from "./site";
 import { STRENGTHS } from "./strengths";
@@ -165,7 +166,16 @@ export const tourFor = (audience: Audience): Stop[] => [
   { id: "contact", name: "Work with me", beats: [contact[audience]] },
 ];
 
-/** What can be looked at and used when somebody walks around alone. The ones with a stop take the visitor to it. */
+/** What is said about a thing in the room. One with a stop takes the visitor to that part of the tour, and a link is only shown on the main site. */
+export interface ThingWords {
+  name: string;
+  title: string;
+  text: string;
+  stop?: StopId;
+  link?: { name: string; href: string };
+}
+
+/** What can be looked at and used when somebody walks around alone. */
 export const THINGS = {
   laptop: { name: "My work", stop: "work", title: "", text: "" },
   books: { name: "Why hire me", stop: "why", title: "", text: "" },
@@ -179,11 +189,22 @@ export const THINGS = {
   player: { name: "Record player", title: "The music", text: "The music was made for this room. Press the record player again to hear the next piece." },
   pinboard: { name: "How a project runs", title: "How a project runs", text: "You tell me what you need. I research the problem, write down what is included, what it costs and when each part is due, and build in stages that you can try. After launch I fix bugs in my work for 30 days at no charge." },
   degree: { name: "My degree", title: "My degree", text: "I finished my bachelor’s degree in computer science as the gold medallist, with 3.8 out of 4. My master’s degree is from FAST NUCES, with a GPA of 3.89 out of 4." },
+  medal: {
+    name: "My gold medal",
+    title: "Gold medal, BS in Computer Science",
+    text: `I finished at the top of my class at the Institute of Business Management in Karachi. The university awarded me the gold medal for my programme in ${MEDAL.when}, one of ${MEDAL.medals} among ${MEDAL.graduates} graduates.`,
+    link: { name: "See the university’s report", href: MEDAL.report },
+  },
+  exchange: {
+    name: "Exchange in Istanbul",
+    title: "A semester in Istanbul",
+    text: "In spring 2022 I was an exchange student at Istanbul Aydin University in Turkey, on a scholarship. I took web development and software testing there.",
+  },
   suitcase: { name: "My suitcase", title: "My suitcase", text: "The stickers are from Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last." },
   globe: { name: "Globe", title: "Clients around the world", text: "My clients are in many time zones. I’m five hours ahead of London in winter and ten hours ahead of New York, and I usually reply the same day." },
   clock: { name: "Clock", title: "The time in Islamabad", text: "" },
   sign: { name: "The sign", title: "My name in Urdu", text: "The sign says Zuhayr Tariq. Press it again to switch it off or on." },
   lamp: { name: "Lamp", title: "The lamps", text: "Press the lamp again to switch all the lamps off or on." },
-} as const satisfies Record<string, { name: string; title: string; text: string; stop?: StopId }>;
+} as const satisfies Record<string, ThingWords>;
 
 export type ThingId = keyof typeof THINGS;
