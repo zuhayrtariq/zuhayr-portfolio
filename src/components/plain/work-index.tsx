@@ -7,10 +7,13 @@ import { useState } from "react";
 import Missed from "./missed";
 import styles from "./work-index.module.css";
 
+/** What the list needs. The rest stays on the server, because the Upwork copy may not hold a link to the code. */
+type ListedProject = Pick<PagedProject, "slug" | "title" | "kind" | "role" | "image" | "summary" | "tools">;
+
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 /** The names of the projects, and beside them the one that was last pointed at. A phone shows every picture under its name. */
-const WorkIndex = ({ projects }: { projects: PagedProject[] }) => {
+const WorkIndex = ({ projects }: { projects: ListedProject[] }) => {
   const [shown, setShown] = useState(0);
   return (
     <ul className={styles.index}>

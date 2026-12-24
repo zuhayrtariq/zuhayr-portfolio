@@ -22,7 +22,9 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
     </div>
 
     <div data-only="professional" className="shell pb-20 lg:pb-32">
-      <WorkIndex projects={CASES} />
+      <WorkIndex
+        projects={CASES.map(({ slug, title, kind, role, image, summary, tools }) => ({ slug, title, kind, role, image, summary, tools }))}
+      />
     </div>
     <ul data-only="casual">
       {CASES.map((project) => (
