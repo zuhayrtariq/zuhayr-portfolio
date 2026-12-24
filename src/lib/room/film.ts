@@ -30,6 +30,40 @@ const LEVELS = 5;
 
 const colourTarget = (options: ConstructorParameters<typeof WebGLRenderTarget>[2] = {}) => new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...options });
 
+/**
+ * Whether the graphics card can smooth the edges and still tell how far away everything is, which the focus and the
+ * sunbeams have to know. A card that gets it wrong does not say so, so a sheet is drawn at a known place and looked at.
+ */
+export const canSmooth = (renderer: WebGLRenderer, samples: number) => {
+  const depth = new DepthTexture(8, 8, FloatType);
+  depth.minFilter = depth.magFilter = NearestFilter;
+  const drawn = colourTarget({ depthBuffer: true, depthTexture: depth, samples });
+  drawn.setSize(8, 8);
+  const seen = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const put = new ShaderMaterial({ vertexShader: "void main() { gl_Position = vec4(position.xy, -0.5, 1.0); }", fragmentShader: "void main() { gl_FragColor = vec4(2.0, 0.5, 0.0, 1.0); }" });
+  const tell = new ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: "uniform sampler2D uDrawn; uniform sampler2D uDepth; void main() { gl_FragColor = vec4(textureLod(uDepth, vec2(0.5), 0.0).r, texture2D(uDrawn, vec2(0.5)).rg * vec2(0.25, 1.0), 1.0); }",
+    uniforms: { uDrawn: { value: drawn.texture }, uDepth: { value: depth } },
+    depthTest: false,
+  });
+  const sheet = new Mesh<PlaneGeometry, ShaderMaterial>(new PlaneGeometry(2, 2), put);
+  sheet.frustumCulled = false;
+  const scene = new Scene().add(sheet);
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  renderer.setRenderTarget(drawn);
+  renderer.clear();
+  renderer.render(scene, camera);
+  sheet.material = tell;
+  renderer.setRenderTarget(seen);
+  renderer.render(scene, camera);
+  const found = new Uint8Array(4);
+  renderer.readRenderTargetPixels(seen, 0, 0, 1, 1, found);
+  renderer.setRenderTarget(null);
+  for (const thing of [drawn, depth, seen, put, tell, sheet.geometry]) thing.dispose();
+  return [64, 128, 128].every((value, i) => Math.abs(found[i] - value) < 6);
+};
+
 export interface FilmLook {
   /** How many samples smooth the edges. */
   smooth: number;

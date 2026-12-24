@@ -52,11 +52,12 @@ const dust = (uniforms: Record<string, IUniform>) => {
         vec3 to = world.xyz - cameraPosition;
         float far = length(to);
         gl_Position = projectionMatrix * viewMatrix * world;
-        // Close to the camera a speck is out of focus: large and faint.
+        // Close to the camera a speck is out of focus: large and faint. On a tall window the room is small, and so is the dust.
         float lens = uView.y * projectionMatrix[1][1] * 0.5;
-        float wide = max(mix(0.0011, 0.0024, own.y) * lens / far, uView.y / 540.0) + lens * 0.0075 * smoothstep(1.5, 0.3, far);
+        float least = uView.y / 540.0 * min(1.0, 0.9 * projectionMatrix[1][1] / projectionMatrix[0][0]);
+        float wide = max(mix(0.0011, 0.0024, own.y) * lens / far, least) + lens * 0.0075 * smoothstep(1.5, 0.3, far);
         gl_PointSize = min(wide, uView.y * 0.06);
-        float sharp = uView.y / 540.0 / gl_PointSize;
+        float sharp = least / gl_PointSize;
         // Dust shines most against the sun.
         float against = 0.35 + 0.65 * pow(max(dot(to / far, -uWay), 0.0), 2.0);
         float turning = 0.55 + 0.45 * sin(t * (0.9 + own.x) + own.y * 90.0);

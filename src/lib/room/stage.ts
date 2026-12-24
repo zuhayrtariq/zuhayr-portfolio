@@ -1,5 +1,5 @@
 import { PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Mesh, type Texture } from "three";
-import { Film, type FilmLook } from "./film";
+import { canSmooth, Film, type FilmLook } from "./film";
 import { Interior, type Files } from "./interior";
 import { Lighting } from "./lighting";
 import { KeyLight } from "./paper";
@@ -7,17 +7,21 @@ import { PersonView, SHADOWS } from "./people";
 
 /** How much work each picture may be. */
 export interface Tier extends FilmLook {
-  /** The most picture points for each point of the screen. */
+  /** The most picture points for each point of the window, and the most in all. Very large screens get no more than that. */
   dense: number;
+  most: number;
   taps: number;
   shadow: number;
 }
 
 export const TIERS: Record<"high" | "middle" | "low", Tier> = {
-  high: { smooth: 4, shafts: 22, bloom: true, mirror: true, dense: 2, taps: 9, shadow: 2048 },
-  middle: { smooth: 4, shafts: 14, bloom: true, mirror: false, dense: 1.5, taps: 6, shadow: 1536 },
-  low: { smooth: 0, shafts: 0, bloom: true, mirror: false, dense: 1.3, taps: 4, shadow: 1024 },
+  high: { smooth: 4, shafts: 22, bloom: true, mirror: true, dense: 2, most: 4_000_000, taps: 9, shadow: 2048 },
+  middle: { smooth: 4, shafts: 14, bloom: true, mirror: false, dense: 2, most: 2_400_000, taps: 6, shadow: 1536 },
+  low: { smooth: 0, shafts: 0, bloom: true, mirror: false, dense: 1.3, most: 1_200_000, taps: 4, shadow: 1024 },
 };
+
+/** The fewest picture points that still look sharp enough, however slow the device is. */
+const LEAST = 900_000;
 
 /** The room, the people in it, the light and the camera: everything that is needed for one picture. */
 export class Stage {
@@ -50,7 +54,7 @@ export class Stage {
     const { table } = files.pack.about.places;
     const middle = new Vector3(table.x, table.high + 0.05, table.z);
     this.key = new KeyLight(tier.shadow / 2, middle, middle.clone().add(new Vector3(-0.62, 0.92, 0.78)));
-    this.film = new Film(renderer, this.lighting, tier);
+    this.film = new Film(renderer, this.lighting, canSmooth(renderer, tier.smooth) ? tier : { ...tier, smooth: 0 });
     this.scene.add(this.interior.root);
   }
 
@@ -69,7 +73,10 @@ export class Stage {
 
   size(wide: number, high: number, ratio: number) {
     this.size0 = { wide, high, ratio };
-    const by = Math.max(Math.min(ratio, this.tier.dense) * [1, 0.8, 0.8, 0.66, 0.5][this.saved], 0.6);
+    const { dense, most } = this.tier;
+    const all = wide * high;
+    const best = Math.min(ratio, dense, Math.sqrt(most / all));
+    const by = Math.max(best * [1, 0.8, 0.8, 0.66, 0.5][this.saved], Math.min(0.6, Math.sqrt(LEAST / all)));
     this.wide = Math.max(2, Math.round(wide * by));
     this.high = Math.max(2, Math.round(high * by));
     this.renderer.setPixelRatio(1);

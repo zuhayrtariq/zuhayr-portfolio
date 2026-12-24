@@ -116,7 +116,7 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 - **Looking around.** Anybody can take over and walk the visitor around: with the arrow keys, by pressing the floor, or by choosing one of the names in the room. The time of day has a slider. The names are buttons in the page, so all of it works with the keyboard, and a screen reader can read them out.
 - **Two looks.** The room is the same in both. The ground behind it, the type and the card belong to the look, as everywhere else.
 - **Without 3D.** The server sends a picture of the room, and under it the whole tour in pictures and words. A search engine, a browser without WebGL and somebody who would rather read all get the same content. With reduced motion or a data saver turned on, nothing of the 3D is fetched until somebody presses the button.
-- **Speed.** Phones start with a simpler picture (`TIERS` in `stage.ts`). If a device can't keep up, the page gives up picture points and effects step by step until it can.
+- **Speed.** Phones start with a simpler picture (`TIERS` in `stage.ts`). If a device can't keep up, the page gives up picture points and effects step by step until it can. Nothing is drawn while the tab is hidden or a reader is further down the page. If a phone drops the picture in the background, the room is loaded again when somebody comes back.
 
 `acts.ts` has what happens in each part and `director.ts` runs it. Units are metres here, unlike on the home page. [scripts/room](scripts/room/README.md) says how the model, the light and the sounds are made. After a change to how the room looks, `npm run stills` takes the pictures again.
 

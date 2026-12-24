@@ -16,6 +16,9 @@ const NARROW = "(max-aspect-ratio: 11 / 10), (max-width: 899px) and (min-height:
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
+/** How often the room is loaded again by itself after the graphics card has dropped it. */
+const TRIES = 2;
+
 /** Whether to wait with the download until somebody asks for the tour. */
 const waits = () => matchMedia(REDUCED).matches || Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
@@ -30,6 +33,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   const [room, setRoom] = useState<Experience>();
   const [share, setShare] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [dropped, setDropped] = useState(0);
   const [sound, setSound] = useState(true);
   const [way, setWay] = useState<Way>();
   const look = useLook();
@@ -51,7 +55,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
         opening.current = undefined;
         setRoom(undefined);
         setWay(undefined);
-        setFailed(true);
+        setDropped((times) => times + 1);
       });
       made.start();
       setRoom(made);
@@ -64,13 +68,22 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
     }
   }, [stops]);
 
+  // A phone may drop the picture while another page is open. Then the room is loaded again, on a new canvas, once somebody is back.
   useEffect(() => {
-    if (!waits()) void open();
+    let begun = waits() || dropped > TRIES;
+    const begin = () => {
+      if (begun || document.hidden) return;
+      begun = true;
+      void open();
+    };
+    begin();
+    document.addEventListener("visibilitychange", begin);
     return () => {
+      document.removeEventListener("visibilitychange", begin);
       opening.current?.abort();
       opening.current = undefined;
     };
-  }, [open]);
+  }, [open, dropped]);
 
   useEffect(() => room?.wear(look), [room, look]);
 
@@ -118,7 +131,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
       <div aria-hidden="true" className={styles.still}>
         <Image src={still} alt="" priority sizes="(max-aspect-ratio: 1 / 1) 100vw, 90vw" />
       </div>
-      <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
+      <canvas key={dropped} ref={canvas} aria-hidden="true" className={styles.canvas} />
       {inside ? (
         <Inside room={room} way={way} stops={stops} ears={ears} />
       ) : (

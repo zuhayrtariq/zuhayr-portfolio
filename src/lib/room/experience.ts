@@ -30,12 +30,15 @@ export interface Opening {
   signal: AbortSignal;
 }
 
-/** Phones get a simpler picture from the start. What is still too much for a device is given up while it runs. */
+/**
+ * Phones get a simpler picture from the start. What is still too much for a device is given up while it runs.
+ * Safari says 4 cores for everything with fewer than 8, which is every iPhone, so 4 must not count as slow.
+ */
 const tierFor = (): Tier => {
   const { hardwareConcurrency: cores = 4 } = navigator;
   const { deviceMemory: memory = 8 } = navigator as Navigator & { deviceMemory?: number };
   if (!matchMedia("(pointer: coarse)").matches) return cores <= 2 ? TIERS.middle : TIERS.high;
-  return memory <= 3 || cores <= 4 ? TIERS.low : TIERS.middle;
+  return memory <= 3 || cores < 4 ? TIERS.low : TIERS.middle;
 };
 
 /** The picture before anybody presses anything: the whole room, slowly turning. On a wide window it leaves space for the words beside it. */
@@ -64,7 +67,7 @@ class Pace {
   add(seconds: number) {
     if (this.settled || seconds > 0.4) return false;
     this.sum += seconds;
-    if (++this.count < 45) return false;
+    if (++this.count < 45 && this.sum < 1) return false;
     const mean = this.sum / this.count;
     this.sum = this.count = 0;
     if (mean < 1 / 44) {
@@ -100,7 +103,10 @@ export class Experience {
   private asked = 0;
   private last = 0;
   private started = false;
+  /** Whether any of the picture is in the window. Before the tour, a reader may have scrolled down to the words. */
+  private inView = true;
   private readonly size: ResizeObserver;
+  private readonly view: IntersectionObserver;
 
   private constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -113,6 +119,11 @@ export class Experience {
     this.hands = new Hands(canvas, this.director);
     this.size = new ResizeObserver(() => this.fit());
     this.size.observe(canvas);
+    this.view = new IntersectionObserver((entries) => {
+      this.inView = entries[entries.length - 1].isIntersecting;
+      this.wake();
+    });
+    this.view.observe(canvas);
     this.fit();
     document.addEventListener("visibilitychange", this.wake);
     canvas.addEventListener("webglcontextlost", this.lost);
@@ -147,7 +158,7 @@ export class Experience {
     if (wide && high) this.world.stage.size(wide, high, devicePixelRatio);
   }
 
-  /** Draws from now on, whenever the page can be seen. */
+  /** Draws from now on, whenever the picture can be seen. */
   start() {
     this.started = true;
     this.wake();
@@ -155,7 +166,7 @@ export class Experience {
 
   private readonly wake = () => {
     cancelAnimationFrame(this.asked);
-    if (!this.started || document.hidden) return;
+    if (!this.started || document.hidden || !this.inView) return;
     this.last = performance.now();
     this.asked = requestAnimationFrame(this.draw);
   };
@@ -222,6 +233,7 @@ export class Experience {
     this.started = false;
     cancelAnimationFrame(this.asked);
     this.size.disconnect();
+    this.view.disconnect();
     document.removeEventListener("visibilitychange", this.wake);
     this.canvas.removeEventListener("webglcontextlost", this.lost);
     this.hands.dispose();

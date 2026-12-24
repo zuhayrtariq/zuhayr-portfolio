@@ -144,8 +144,8 @@ export class Sound {
     if (!context || !out) return;
     out.gain.cancelScheduledValues(context.currentTime);
     out.gain.setTargetAtTime(on ? VOLUME : 0, context.currentTime, on ? 0.08 : 0.12);
-    this.wake();
-    if (!on) setTimeout(this.wake, 700);
+    if (on) this.wake();
+    else setTimeout(this.wake, 700);
   }
 
   private listen(bank: Bank, into: GainNode) {
