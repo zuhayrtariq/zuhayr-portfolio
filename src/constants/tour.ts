@@ -58,7 +58,10 @@ const contact: Record<Audience, Beat> = {
   },
 };
 
-/** How long somebody needs for a text while there is also something to look at, in seconds. */
+/**
+ * How long somebody needs for a text while there is also something to look at, in seconds. The page of the tour adds them up,
+ * and the home page and the chat say the same number in words.
+ */
 export const readingTime = ({ title, text, quote }: Beat) => 2 + (title.length + text.length + (quote ? quote.text.length : 0)) / 16.5;
 
 /** The whole tour, in the order in which the visitor takes it. */
@@ -196,7 +199,7 @@ export const THINGS = {
   medal: {
     name: "My gold medal",
     title: "Gold medal, BS in Computer Science",
-    text: `I finished at the top of my class at the Institute of Business Management in Karachi. The university awarded me the gold medal for my programme in ${MEDAL.when}, one of ${MEDAL.medals} among ${MEDAL.graduates} graduates.`,
+    text: `I finished at the top of my class at the Institute of Business Management in Karachi. In ${MEDAL.when} the university awarded me the gold medal for my programme, one of ${MEDAL.medals} gold medals among ${MEDAL.graduates} graduates.`,
     link: { name: "See the university’s report", href: MEDAL.report },
   },
   exchange: {

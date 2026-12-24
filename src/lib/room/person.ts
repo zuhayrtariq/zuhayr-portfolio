@@ -130,8 +130,8 @@ export class Person {
   private blinkAt = 1.5;
   private readonly seed: number;
   private talkUntil = 0;
-  /** What the face does: 0 is at rest. */
-  readonly face = { shut: 0, smile: new Spring(0.25, 0.5), open: 0, brow: new Spring(0, 0.35) };
+  /** What the face does: 0 is at rest. `left` and `down` are how far the eyes look away from where the head points, in radians. */
+  readonly face = { shut: 0, smile: new Spring(0.25, 0.5), open: 0, brow: new Spring(0, 0.35), left: 0, down: 0 };
   /** Lifts the whole person off the ground, for a jump. */
   lift = 0;
   /** Called when a foot comes down. */
@@ -753,11 +753,15 @@ export class Person {
     const goal = this.gaze?.();
     let yaw = drift(time * 0.55, this.seed + 9) * 0.1 * (1 - vigour);
     let pitch = drift(time * 0.5, this.seed + 2) * 0.035;
+    let left = 0;
+    let down = 0;
     if (goal) {
       const eyes = figure.spot("head", 0, 1.53, 0.08, v0);
       const way = v1.copy(goal).sub(eyes).applyQuaternion(q0.copy(chest).invert());
-      yaw += Math.atan2(way.x, way.z);
-      pitch += -Math.atan2(way.y, Math.hypot(way.x, way.z));
+      left = Math.atan2(way.x, way.z);
+      down = -Math.atan2(way.y, Math.hypot(way.x, way.z));
+      yaw += left;
+      pitch += down;
       // Things right behind them are looked at over the nearer shoulder.
       if (Math.abs(yaw) > 2.4) yaw = Math.sign(yaw) * 1.2;
     } else {
@@ -771,6 +775,10 @@ export class Person {
     head.yaw.step(dt);
     head.pitch.step(dt);
     head.tilt.step(dt);
+    // The eyes are there before the head, stay on it while the head sways, and go the rest of the way where the neck cannot.
+    const soon = catchUp(dt, 0.07);
+    this.face.left += ((goal ? clamp(left - head.yaw.value, -0.38, 0.38) : 0) - this.face.left) * soon;
+    this.face.down += ((goal ? clamp(down - head.pitch.value, -0.25, 0.42) : 0) - this.face.down) * soon;
     const talk = this.talkUntil > time ? 0.035 * drift(time * 4.2, 2.4) : 0;
     const roll = head.tilt.value - head.yaw.value * 0.06;
     figure.bend("neck", turnOf(head.pitch.value * 0.4 + talk, head.yaw.value * 0.42, roll * 0.5, q0));
@@ -781,7 +789,9 @@ export class Person {
     const { face, time } = this;
     if (time > this.blinkAt + 0.2) this.blinkAt = time + 1.6 + 3.2 * Math.abs(drift(time * 3.1, this.seed + 6));
     const since = time - this.blinkAt;
-    face.shut = since > 0 && since < 0.17 ? Math.sin((since / 0.17) * Math.PI) ** 0.6 : 0;
+    const blink = since > 0 && since < 0.17 ? Math.sin((since / 0.17) * Math.PI) ** 0.6 : 0;
+    // The upper lids come down with the eyes.
+    face.shut = Math.max(blink, clamp(face.down / 0.42) * 0.4);
     face.smile.step(dt);
     face.brow.step(dt);
     const talking = this.talkUntil > time;

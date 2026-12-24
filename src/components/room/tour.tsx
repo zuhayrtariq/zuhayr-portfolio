@@ -16,7 +16,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const TRIES = 2;
 
 /** The parts whose names do not read well after "Start with". */
-const STARTS: Partial<Record<StopId, string>> = { why: "Start with why to hire me", contact: "Start with how to work with me" };
+const STARTS: Partial<Record<StopId, string>> = { why: "Start with my strengths", contact: "Start with how to hire me" };
 
 /** The part of the address after the #, which only the browser knows. */
 const watchHash = (changed: () => void) => {

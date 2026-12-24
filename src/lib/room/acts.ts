@@ -467,7 +467,8 @@ const welcome: Act[] = [
     if (outside) {
       guest.stand({ x: 2.24, z: -3.02, facing: 0 });
       await t.wait(1.9);
-      guest.look(at(1.2, 1.4, 0));
+      guest.look(at(-1.4, 1.35, 1));
+      guest.face.smile.goal = 0.6;
       const handle = (): HandGoal => {
         const { pivot } = w.stage.interior.movers.door;
         const place = pivot.localToWorld(at(0.8, 1.05, -0.12));
@@ -557,6 +558,8 @@ const welcome: Act[] = [
     await c.go({ x: lap.x + 0.6, z: lap.z + 0.2 }, Math.atan2(-0.6, -0.2));
     guest.face.smile.goal = 1;
     host.face.smile.goal = 1;
+    host.face.brow.goal = 0.6;
+    t.last(() => (host.face.brow.goal = 0));
     await c.pet(5);
   },
 ];

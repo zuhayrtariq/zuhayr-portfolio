@@ -17,7 +17,8 @@ export const siteFonts = (): Fonts => {
 
 /** A canvas can only write in a font that has arrived. */
 export const loadFonts = async (fonts: Fonts) => {
-  await Promise.allSettled([`40px ${fonts.poster}`, `500 40px ${fonts.text}`, `700 40px ${fonts.text}`, `600 40px ${fonts.plain}`].map((font) => document.fonts.load(font)));
+  const all = [`40px ${fonts.poster}`, ...[500, 700].map((weight) => `${weight} 40px ${fonts.text}`), ...[500, 600, 700].map((weight) => `${weight} 40px ${fonts.plain}`)];
+  await Promise.allSettled(all.map((font) => document.fonts.load(font)));
 };
 
 export const INK = { cream: "#fbeccb", paper: "#fff6e2", maroon: "#5b1023", deep: "#33060f", crimson: "#d6233d", marigold: "#f7b027", pine: "#0f5f48", pink: "#f4a0b7", blue: "#2b4fb8", sky: "#a9d3ec", clay: "#b9573a" } as const;

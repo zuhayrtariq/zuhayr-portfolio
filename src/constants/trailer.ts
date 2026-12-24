@@ -13,6 +13,7 @@ export interface Clip {
 /** The film goes through the tour in its own order, and a part can have several pieces. After a change here, `npm run trailer` has to film it again. */
 export const TRAILER: Clip[] = [
   { id: "welcome", beat: 0, from: 2.9, long: 3.2, aside: 0.24 },
+  { id: "welcome", beat: 3, from: 16, long: 3.6, aside: 0.22 },
   { id: "work", beat: 2, from: 13.4, long: 4, aside: 0.36 },
   { id: "why", beat: 0, from: 5.6, long: 2.1, aside: 0.22 },
   { id: "why", beat: 0, from: 8.7, long: 1.9, aside: 0.22 },

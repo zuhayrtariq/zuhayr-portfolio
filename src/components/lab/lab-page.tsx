@@ -18,7 +18,7 @@ const LabPage = ({ audience }: { audience: Audience }) => (
         <h2 className="mt-14 text-h3 lg:mt-20">The largest one has a page of its own</h2>
         <Scene
           still={evening}
-          alt="Zuhayr’s room in 3D at sunset. Zuhayr works at the desk, and a visitor in a blue jacket stands by the window."
+          alt="Zuhayr’s room in 3D at sunset. Zuhayr works at the desk, a visitor in a blue jacket stands by the window, and Muezza, a golden Persian cat, sits on the table in front."
           sizes="(min-width: 1024px) 88vw, 92vw"
           className="mt-5"
         >

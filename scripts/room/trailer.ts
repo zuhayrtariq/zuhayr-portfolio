@@ -3,6 +3,7 @@ import { STOP_IDS, tourFor } from "@/constants/tour";
 import { TRAILER, type Clip } from "@/constants/trailer";
 import { WHOLE } from "@/lib/room/acts";
 import { Director } from "@/lib/room/director";
+import type { CatAbout } from "@/lib/room/fur";
 import { LIGHTS } from "@/lib/room/hours";
 import { loadFiles } from "@/lib/room/interior";
 import { Pack } from "@/lib/room/pack";
@@ -28,13 +29,14 @@ const renderer = new WebGLRenderer({ canvas, antialias: false, preserveDrawingBu
 const fonts = siteFonts();
 
 const open = async () => {
-  const [files, guest, host] = await Promise.all([
+  const [files, guest, host, cat] = await Promise.all([
     loadFiles("/room", (href) => Pack.load(href) as Promise<RoomPack>, LIGHTS, () => {}),
     Pack.load<PeopleAbout>("/room/guest.bin"),
     Pack.load<PeopleAbout>("/room/host.bin"),
+    Pack.load<CatAbout>("/room/muezza.bin"),
     loadFonts(fonts),
   ]);
-  const world = new World(renderer, { files, guest, host }, TIERS.high, fonts, { ...WHOLE, fov: 33.5, hand: 0 });
+  const world = new World(renderer, { files, guest, host, cat }, TIERS.high, fonts, { ...WHOLE, fov: 33.5, hand: 0 });
   world.hostDoes("work");
   // Grain and darker corners make a film two or three times as large.
   world.stage.film.clean = true;

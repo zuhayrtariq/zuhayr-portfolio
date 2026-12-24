@@ -25,7 +25,7 @@ const RoomTeaser = () => (
       Walk through my work in&nbsp;3D
     </h2>
     <p className="mt-4">
-      A visitor has come to find out whether I’m the right person for their project. Follow them for seven minutes, or start with the part that
+      A visitor has come to find out whether I’m the right person for their project. Follow them for eight minutes, or start with the part that
       matters most to you.
     </p>
     <p className="mt-7">

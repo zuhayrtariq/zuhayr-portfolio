@@ -64,6 +64,7 @@ const vertex = /* glsl */ `
     attribute float part;
     attribute float mark;
     uniform vec4 uFace;
+    uniform vec2 uLook;
     varying float vMark;
   #endif
   #ifdef HAIR
@@ -75,9 +76,22 @@ const vertex = /* glsl */ `
 
   void main() {
     vec3 place = position;
+    vec3 away = normal;
     #ifdef FACE
       place += shut * uFace.x + smile * uFace.y + wide * uFace.z;
-      if (part > 0.5 && part < 2.5) place.y += uFace.w * 0.006;
+      // The brows go up by the nose more than at the temples, as they do when a face softens.
+      if (part > 0.5 && part < 2.5) place.y += uFace.w * (0.006 - 0.0045 * smoothstep(0.012, 0.05, abs(position.x)));
+      // The eyes turn to what they look at. The edge of each ball stays where it is, so that no gap opens beside it, and so does the light it mirrors.
+      if (part < 0.5 && tint.b < 0.98) {
+        vec3 eye = vec3(sign(position.x) * 0.0408, 1.531, 0.0694);
+        vec3 q = position - eye;
+        vec2 turn = uLook * smoothstep(0.0025, 0.0145, q.z);
+        vec2 c = cos(turn), s = sin(turn);
+        q.yz = vec2(c.y * q.y - s.y * q.z, s.y * q.y + c.y * q.z);
+        q.xz = vec2(c.x * q.x + s.x * q.z, c.x * q.z - s.x * q.x);
+        place = eye + q;
+        away = normalize(q);
+      }
     #endif
     ivec4 b = ivec4(bone + 0.5) * 3;
     mat3x4 m = mat3x4(uBones[b.x], uBones[b.x + 1], uBones[b.x + 2]) * weight.x
@@ -86,7 +100,7 @@ const vertex = /* glsl */ `
       + mat3x4(uBones[b.w], uBones[b.w + 1], uBones[b.w + 2]) * weight.w;
     vec4 world = modelMatrix * vec4(vec4(place, 1.0) * m, 1.0);
     vPlace = world.xyz * vec3(1.0, uFlip, 1.0);
-    vNormal = mat3(modelMatrix) * (vec4(normal, 0.0) * m) * vec3(1.0, uFlip, 1.0);
+    vNormal = mat3(modelMatrix) * (vec4(away, 0.0) * m) * vec3(1.0, uFlip, 1.0);
     vRest = position;
     #ifdef FACE
       vMark = mark;
@@ -275,7 +289,7 @@ export class PersonView {
   fade = 1;
   /** Whether they are inside the paper world, where its own lamp shines on them. */
   paper = 0;
-  private readonly own: { uBones: { value: Float32Array }; uFace: { value: number[] }; uCube: { value: Vector3[] }; uHeights: { value: Vector3 }; uFade: { value: number }; uPaper: { value: number }; uStubble: { value: Color } };
+  private readonly own: { uBones: { value: Float32Array }; uFace: { value: number[] }; uLook: { value: number[] }; uCube: { value: Vector3[] }; uHeights: { value: Vector3 }; uFade: { value: number }; uPaper: { value: number }; uStubble: { value: Color } };
   private readonly cube: Cube = new Float32Array(18);
 
   constructor(
@@ -288,6 +302,7 @@ export class PersonView {
     this.own = {
       uBones: { value: person.figure.rows },
       uFace: { value: [0, 0, 0, 0] },
+      uLook: { value: [0, 0] },
       uCube: { value: Array.from({ length: 18 }, () => new Vector3()) },
       uHeights: { value: new Vector3(0.15, 0.9, 1.5) },
       uFade: { value: 1 },
@@ -319,8 +334,9 @@ export class PersonView {
   /** Brings the light and the face up to date. */
   update() {
     const { person, own, lighting, cube } = this;
-    const { shut, smile, open, brow } = person.face;
+    const { shut, smile, open, brow, left, down } = person.face;
     own.uFace.value = [shut, smile.value, open, brow.value];
+    own.uLook.value = [left, down];
     own.uFade.value = this.fade;
     own.uPaper.value = this.paper;
     this.group.visible = this.fade > 0.01;
