@@ -34,7 +34,7 @@ const STUFF: Record<string, [rough: number, skin: number, cloth: number]> = {
 export const palette = (about: PeopleAbout) => Object.entries(about.colours);
 
 /** How far in front of itself a garment is drawn, in metres, so that what is worn under it does not come through when somebody sits down or bends. */
-const OVER: Record<string, number> = { jacket: 0.011, button: 0.013, knit: 0.006, zip: 0.009 };
+const OVER: Record<string, number> = { jacket: 0.011, button: 0.017, knit: 0.006, zip: 0.009 };
 
 const BONES = 64;
 

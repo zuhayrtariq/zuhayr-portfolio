@@ -135,6 +135,9 @@ def main(which, path):
             w[:, index["hips"]] += taken.sum(1)
             if name in ("collar", "lapels", "crewneck"):
                 w[:, index["neck"]] *= 0.35
+            if name == "button":
+                # A button is hard, so it moves as one.
+                w[:] = w.mean(0)
         w /= np.maximum(w.sum(1, keepdims=True), 1e-6)
         order = np.argsort(-w, 1)[:, :4]
         best = np.take_along_axis(w, order, 1)
