@@ -51,7 +51,7 @@ export const PAGES = {
   about: {
     title: "About",
     description:
-      "How Zuhayr Tariq got from Karachi to Islamabad by way of Istanbul, on a map, with the jobs, degrees and tools along the way.",
+      "How Zuhayr Tariq got from Karachi to Islamabad by way of Istanbul, with the jobs, degrees and tools along the way.",
     path: "/about",
   },
   play: {
