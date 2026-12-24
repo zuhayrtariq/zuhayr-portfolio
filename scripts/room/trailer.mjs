@@ -64,35 +64,35 @@ await first.start();
 const clips = await first.page.evaluate(() => window.clips);
 await first.close();
 
-const file = (id) => join(parts, `${id}.mkv`);
+/** A piece that has changed in the list gets another name, so it is filmed again. */
+const file = (clip) => join(parts, `${Object.values(clip).join("-")}.mkv`);
 const wanted = process.argv.slice(2);
-const there = async (id) => Boolean(await stat(file(id)).catch(() => null));
+const there = async (clip) => Boolean(await stat(file(clip)).catch(() => null));
 const queue = [];
-for (const clip of clips) if (!wanted.length || wanted.includes(clip.id) || !(await there(clip.id))) queue.push(clip);
+for (const clip of clips) if (!wanted.length || wanted.includes(clip.id) || !(await there(clip))) queue.push(clip);
 
 await Promise.all(
   Array.from({ length: Math.min(AT_ONCE, queue.length) }, async () => {
     const { page, start, close } = await open();
     for (let clip = queue.shift(); clip; clip = queue.shift()) {
-      const { id, long } = clip;
       const began = Date.now();
       await start();
-      await page.evaluate((clip) => window.begin(clip), clip);
-      const { input, closed } = ffmpeg("-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-crf", "8", "-preset", "fast", "-pix_fmt", "yuv420p", file(id));
-      for (let left = Math.round(long * FPS); left > 0; left--) {
-        const picture = Buffer.from(await page.evaluate((size) => window.frame(...size), [1 / FPS, WIDE, HIGH]), "base64");
+      await page.evaluate((all) => window.begin(...all), [clip, WIDE, HIGH]);
+      const { input, closed } = ffmpeg("-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(FPS), "-i", "-", "-c:v", "libx264", "-crf", "8", "-preset", "fast", "-pix_fmt", "yuv420p", file(clip));
+      for (let left = Math.round(clip.long * FPS); left > 0; left--) {
+        const picture = Buffer.from(await page.evaluate((seconds) => window.frame(seconds), 1 / FPS), "base64");
         if (!input.write(picture)) await once(input, "drain");
       }
       input.end();
       await closed;
-      console.log(`${id}, ${Math.round((Date.now() - began) / 1000)} s`);
+      console.log(`${clip.id} from ${clip.from} s, ${Math.round((Date.now() - began) / 1000)} s`);
     }
     await close();
   }),
 );
 server.close();
 
-const inputs = clips.flatMap(({ id }) => ["-i", file(id)]);
+const inputs = clips.flatMap((clip) => ["-i", file(clip)]);
 const joined = `${clips.map((_, index) => `[${index}:v]`).join("")}concat=n=${clips.length}:v=1`;
 const out = draft ? parts : "public/room";
 /** AV1 for the browsers that can play it, and H.264 for the others, each in a size for a phone and one for a wide window. */

@@ -17,9 +17,9 @@ declare global {
   interface Window {
     clips: typeof TRAILER;
     /** Lets the scene of a clip run up to where the clip starts, without drawing it. */
-    begin: (clip: Clip) => Promise<void>;
+    begin: (clip: Clip, wide: number, high: number) => Promise<void>;
     /** Lets it run on for a part of a second, and gives the picture as a JPEG in base64. */
-    frame: (seconds: number, wide: number, high: number) => Promise<string>;
+    frame: (seconds: number) => Promise<string>;
   }
 }
 
@@ -50,17 +50,18 @@ const step = async (seconds: number) => {
 
 window.clips = TRAILER;
 
-window.begin = async ({ id, beat, from, aside }) => {
+window.begin = async ({ id, beat, from, aside }, wide, high) => {
   const director = await opened;
-  director.world.rig.frame.x.set(aside);
+  const { stage, rig } = director.world;
+  // How far away the camera stands depends on the size, and a new size would put the middle of the picture back.
+  stage.size(wide, high, 1);
+  rig.frame.x.set(aside);
   director.show(STOP_IDS.indexOf(id), beat);
   for (let time = 0; time < from; time += 1 / 30) await step(1 / 30);
 };
 
-window.frame = async (seconds, wide, high) => {
+window.frame = async (seconds) => {
   await step(seconds);
-  const { stage } = (await opened).world;
-  stage.size(wide, high, 1);
-  stage.draw();
+  (await opened).world.stage.draw();
   return canvas.toDataURL("image/jpeg", 0.95).split(",")[1];
 };
