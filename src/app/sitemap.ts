@@ -14,5 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE.url}/about` },
     { url: `${SITE.url}/lab` },
+    { url: `${SITE.url}/room`, images: [`${SITE.url}/room/evening.webp`] },
   ];
 }

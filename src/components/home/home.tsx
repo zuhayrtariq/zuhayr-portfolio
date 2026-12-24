@@ -21,6 +21,7 @@ import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
 import LabTeaser from "./lab-teaser";
 import Letter from "./letter";
+import RoomTeaser from "./room-teaser";
 import Tools from "./tools";
 import Why from "./why";
 
@@ -51,9 +52,9 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
           <a href="#contact" className="button">
             {HIRE_LABEL[audience]}
           </a>
-          <a href="#ask" className="link py-3 font-semibold">
-            Ask a question
-          </a>
+          <SiteLink href="/room" className="link py-3 font-semibold">
+            Take the 3D tour
+          </SiteLink>
         </p>
       </Desk>
       <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>
@@ -96,6 +97,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </div>
       </section>
       <MoreWork projects={others} />
+      <RoomTeaser />
 
       <Contracts />
       <Clients />

@@ -53,6 +53,7 @@ export function GET() {
     "",
     `- [About](${SITE.url}/about)`,
     `- [Lab](${SITE.url}/lab): a tool that puts a screenshot on a 3D desk, and an experiment with balance that stacks Zuhayr’s projects`,
+    `- [A tour of the room in 3D](${SITE.url}/room): a visitor walks through the room Zuhayr works in and looks at products, the CV, client reviews and how Zuhayr uses Claude. The page also has the whole tour as text and pictures`,
     `- [Résumé (PDF)](${SITE.url}${SITE.resume})`,
     `- [GitHub](${SITE.github})`,
     `- [LinkedIn](${SITE.linkedin})`,

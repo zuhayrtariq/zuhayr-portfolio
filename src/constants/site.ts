@@ -18,6 +18,7 @@ export const NAV_LINKS = [
   { name: "Work", href: "/work" },
   { name: "About", href: "/about" },
   { name: "Lab", href: "/lab" },
+  { name: "3D tour", href: "/room" },
 ];
 
 /** What the main button says to each audience. It is the same everywhere it appears. */

@@ -13,7 +13,7 @@ const slugs = [...(await readFile("src/constants/projects.ts", "utf8")).matchAll
 const focuses = [...(await readFile("src/constants/focus.ts", "utf8")).matchAll(/^\s+slug: "([^"]+)"/gm)].map((m) => m[1]);
 
 const only = process.argv[3];
-const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/lab"];
+const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/lab", "/room"];
 const upworkPages = [...pages.map((path) => (path === "/" ? "/upwork" : `/upwork${path}`)), ...focuses.map((slug) => `/upwork/${slug}`)];
 const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"].filter(
   (path) => !only || (only === "/" ? path === "/" : path.startsWith(only))

@@ -261,6 +261,15 @@
   }
 }
 
+/* On a phone on its side the desk stands beside the words, so the link goes under the button. */
+@media (max-height: 500px) and (min-aspect-ratio: 11 / 10) {
+  .intro p:last-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+
 /* The scene that follows the scroll. */
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-js]) .desk:not([data-still]) {

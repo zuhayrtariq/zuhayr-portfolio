@@ -1,0 +1,36 @@
+# The files of the 3D tour
+
+Everything in `public/room` is made by the scripts in this folder: the model, the light in it, the two people, the patterns, the sounds and the pictures. The files are kept in the repository, so none of this is needed to run the site or to change its words.
+
+## Before the first time
+
+The model is built with Blender's Python module, which takes about 1 GB. It needs Python 3.13, and the sounds need [ffmpeg](https://ffmpeg.org). Work in a folder outside the repository, which the commands below call `$work`.
+
+```bash
+python3.13 -m venv $work/venv
+$work/venv/bin/pip install -r scripts/room/requirements.txt
+alias py=$work/venv/bin/python
+```
+
+## The room and its light
+
+| Step | Command | What it does |
+| --- | --- | --- |
+| 1 | `node scripts/room/export-desk.mjs $work/desk.glb` | Takes the desk, the chair, the lamp, the suitcase and the rug from the home page, which are modelled in `src/lib/desk`. |
+| 2 | `py scripts/room/model.py $work/desk.glb $work/room.blend` | Builds the rest of the room around them. The sizes at the top of the file are in metres. |
+| 3 | `py scripts/room/gather.py $work/room.blend $work/gathered.blend` | Takes away what nobody can see and lays out where the light is stored. |
+| 4 | `py scripts/room/bake.py $work/gathered.blend $work/light 128` | Works out how each of the ten lights falls. The last number is how carefully. With 128 it takes about 45 minutes on four cores, and a lower number is quicker and grainier. Names of lights after it make only those. |
+| 5 | `py scripts/room/textures.py $work/out $work/room.blend` | Draws the patterns: terrazzo, wood, plaster, cane, and the prints on the cushions. |
+| 6 | `py scripts/room/finish.py $work/gathered.blend $work/light $work/out` | Writes `room.bin` and the light as pictures. |
+| 7 | `cp $work/out/* public/room/` | |
+| 8 | `npm run stills` | Takes the pictures of the page and its link preview again. |
+
+After a change to the model, run everything from step 2 on. Two builds are never exactly the same, and the light only fits the build that it was worked out for.
+
+## The people
+
+`py scripts/room/rig.py host public/room/host.bin` builds Zuhayr, and `guest` builds the visitor. `people.py` has their shapes, and `clay.py` is what they are modelled with. How they move is worked out in the browser, in `src/lib/room/person.ts`.
+
+## The sounds
+
+`py scripts/room/sounds.py FluidR3_GM.sf2 public/room` writes one file with every note and noise, and a list of where each of them starts. The melodic instruments are single notes from [Fluid (R3)](https://packages.debian.org/fluid-soundfont-gm), which is under the MIT licence. Its notice is in `public/room/CREDITS.txt` and has to stay there. The drums, the drone and the noises are worked out in the script. The music itself is written in `src/lib/room/music.ts`.

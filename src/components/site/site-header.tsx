@@ -44,7 +44,7 @@ const SiteHeader = () => {
       </a>
       <div className="shell flex h-18 items-center justify-between gap-3">
         <SiteLink href="/" className="signature relative -my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem] professional:text-[1.1875rem] professional:sm:text-[1.375rem]">
-          {/* A phone has room for one name next to the pages. */}
+          {/* A phone has space for one name next to the pages. */}
           <span className="block">
             Zuhayr<span className="max-sm:sr-only"> Tariq</span>
           </span>
@@ -56,7 +56,8 @@ const SiteHeader = () => {
               key={href}
               href={href}
               aria-current={path === href ? "page" : undefined}
-              className="painted py-3"
+              // The home page and the footer lead to the tour on a phone, where the menu has no space for it.
+              className={`painted py-3 ${href === "/room" ? "max-sm:hidden" : ""}`}
             >
               {name}
             </SiteLink>
