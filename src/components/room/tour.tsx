@@ -10,10 +10,6 @@ import still from "../../../public/room/still.webp";
 import Inside, { type Way } from "./inside";
 import styles from "./tour.module.css";
 
-/** Where the middle of the room is before the tour starts, from -1 to 1 in the window. It is --x and --y in tour.module.css, and the two must agree. */
-const RESTING = { wide: { x: 0.37, y: -0.06 }, narrow: { x: 0, y: -0.47 } };
-const NARROW = "(max-aspect-ratio: 11 / 10), (max-width: 899px) and (min-height: 501px)";
-
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /** How often the room is loaded again by itself after the graphics card has dropped it. */
@@ -28,6 +24,7 @@ const waits = () => matchMedia(REDUCED).matches || Boolean((navigator as Navigat
  */
 const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
   const opening = useRef<AbortController>(undefined);
   const ears = useRef<AudioContext>(undefined);
   const [room, setRoom] = useState<Experience>();
@@ -87,18 +84,17 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
 
   useEffect(() => room?.wear(look), [room, look]);
 
-  // Until the tour starts, the room stands beside the words.
+  // Until the tour starts, the room stands beside the words, exactly where its picture is.
   useEffect(() => {
     if (!room || way) return;
-    const narrow = matchMedia(NARROW);
-    const place = () => {
-      const { x, y } = RESTING[narrow.matches ? "narrow" : "wide"];
-      room.frame(x, y, true);
-    };
+    const box = picture.current!;
+    const place = () => room.rest(box);
     place();
-    narrow.addEventListener("change", place);
-    return () => narrow.removeEventListener("change", place);
-  }, [room, way]);
+    const watch = new ResizeObserver(place);
+    watch.observe(box);
+    watch.observe(box.closest("section")!);
+    return () => watch.disconnect();
+  }, [room, way, look]);
 
   // The recordings are fetched last, because the room can do without them.
   useEffect(() => {
@@ -129,7 +125,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   return (
     <section aria-label="My room in 3D" className={styles.tour} data-live={room ? "" : undefined} data-inside={inside ? "" : undefined}>
       <div aria-hidden="true" className={styles.still}>
-        <Image src={still} alt="" priority sizes="(max-aspect-ratio: 1 / 1) 100vw, 90vw" />
+        <Image ref={picture} src={still} alt="" priority sizes="(max-aspect-ratio: 1 / 1) 100vw, 90vw" />
       </div>
       <canvas key={dropped} ref={canvas} aria-hidden="true" className={styles.canvas} />
       {inside ? (

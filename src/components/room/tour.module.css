@@ -1,9 +1,16 @@
 /*
  * The room fills the window. Before the tour starts it stands beside the words, like the one on the home page, and
- * during the tour the words are on a card in the corner. --x and --y are RESTING in tour.tsx, and must agree with it.
+ * during the tour the words are on a card in the corner. --high is the height of its picture and --x and --y are the
+ * middle of it. The room itself is 1.07 times as wide as its picture is high, however it turns. The 3D takes its size
+ * and its place from the picture: see `rest` in experience.ts.
  */
 .tour {
-  --x: 68.5%;
+  --big: min(var(--text-h1), 13svh);
+  --lead: min(var(--text-lead), 1.95vw);
+  --words: max(4.7 * var(--big), 16.3 * var(--lead), 23rem);
+  --end: calc(max(0px, (100vw - var(--look-shell, 1640px)) / 2) + clamp(20px, 4.4vw, 72px) + var(--words) + 1rem);
+  --high: min(max(100svh, var(--least)), (100vw - var(--end)) / 1.07);
+  --x: max(var(--end) + 0.535 * var(--high), min(68.5vw, 100vw - 0.535 * var(--high)));
   --y: 53%;
   --card: var(--color-white);
   --bar: var(--color-ink);
@@ -16,6 +23,7 @@
   min-height: var(--least);
   overflow: clip;
   background: var(--color-second);
+  isolation: isolate;
 }
 
 :global(html[data-astryx-theme="professional"]) .tour {
@@ -25,9 +33,10 @@
   background: #e3e7e4;
 }
 
-/* The room drawn ahead of time, in the size and in the place that the 3D has at the start. */
+/* The room drawn ahead of time, in the size and in the place that the 3D has at the start. The 3D comes over it. */
 .still {
   position: absolute;
+  z-index: -1;
   inset: 0;
   pointer-events: none;
 }
@@ -38,16 +47,8 @@
   top: var(--y);
   width: auto;
   max-width: none;
-  height: min(max(100svh, var(--least)), 67.5vw);
+  height: var(--high);
   translate: -50% -50%;
-}
-
-/* On a tall window the 3D opens closer to the room: see `waiting` in experience.ts. */
-@media (max-aspect-ratio: 1 / 1) {
-  .still img {
-    height: 94.5vw;
-    translate: -50% calc(-50% - 4vw);
-  }
 }
 
 .canvas {
@@ -79,12 +80,12 @@
 }
 
 .words h1 {
-  font-size: min(var(--text-h1), 13svh);
+  font-size: var(--big);
 }
 
 .words h1 + p {
   max-width: min(30ch, 30.5vw);
-  font-size: min(var(--text-lead), 1.95vw);
+  font-size: var(--lead);
 }
 
 .words :is(a, button) {
@@ -554,16 +555,32 @@
 
 /* ------------------------------------------------------------------ small windows */
 
-/* The words above, and the room under them. */
+/* The words above, and the room in all the space that is left under them. It reaches from 0.32 above the middle of its picture to 0.4 below it. */
 @media (max-aspect-ratio: 11 / 10), (max-width: 899px) and (min-height: 501px) {
   .tour {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .still {
+    position: relative;
+    flex: 1 0 15rem;
+    order: 1;
+    container-type: size;
+  }
+
+  .still img {
+    --high: min(92vw, (100cqh - 1.5rem) / 0.72);
     --x: 50%;
-    --y: 73.5%;
+    --y: calc(50% - 0.0375 * var(--high));
   }
 
   .words {
+    height: auto;
     align-content: start;
-    padding-top: 5rem;
+    padding-block: 5rem 0;
   }
 
   .words > div {
@@ -603,6 +620,14 @@
   }
 }
 
+/* On a small screen the button for questions would stand on the room. It comes as soon as somebody scrolls. */
+@media (max-aspect-ratio: 11 / 10), (max-width: 899px), (max-height: 500px) {
+  :global(html[data-js] body):has(.tour):has(> :global(header[data-state="top"])) :global([data-chat]) {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
 /* On a phone the button and the switch stay on one line, and so do the two links. */
 @media (max-width: 500px) {
   .top {
@@ -629,6 +654,7 @@
   .tour {
     --strip: 2.75rem;
     --least: 0rem;
+    --words: 20rem;
   }
 
   .words {

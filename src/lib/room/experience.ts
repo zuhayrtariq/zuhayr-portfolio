@@ -41,14 +41,27 @@ const tierFor = (): Tier => {
   return memory <= 3 || cores < 4 ? TIERS.low : TIERS.middle;
 };
 
-/** The picture before anybody presses anything: the whole room, slowly turning. On a wide window it leaves space for the words beside it. */
-const waiting = (clock: () => number): Shot => ({
+/** How wide the camera saw, in degrees from top to bottom, when scripts/room/stills.mjs took the picture that stands on the page before the 3D is there. */
+const STILL = 33.5;
+
+/** The room before anybody presses anything: how long it has been turning, and how high its picture on the page is, in heights of the window. */
+interface Resting {
+  time: number;
+  size: number;
+}
+
+/** The view before anybody presses anything: the whole room, slowly turning. */
+const waiting = (resting: Resting): Shot => ({
   ...WHOLE,
-  fov: innerWidth > innerHeight ? 33.5 : 26,
+  back: 0,
+  crop: 1,
+  get fov() {
+    return (Math.atan(Math.tan((STILL * Math.PI) / 360) / resting.size) * 360) / Math.PI;
+  },
   eye: () => {
     const { eye } = WHOLE;
     if (typeof eye === "function") return eye();
-    const turn = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Math.sin(clock() * 0.12) * 0.16;
+    const turn = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Math.sin(resting.time * 0.12) * 0.16;
     return eye.clone().applyAxisAngle(UP, turn);
   },
 });
@@ -113,6 +126,7 @@ export class Experience {
     readonly world: World,
     stops: Stop[],
     base: string,
+    private readonly resting: Resting,
   ) {
     this.director = new Director(world, stops);
     this.sound = new Sound(base, world, this.director);
@@ -136,9 +150,9 @@ export class Experience {
     const [files, guest, host] = await Promise.all([loadFiles(base, (href) => Pack.load(href, signal) as Promise<RoomPack>, LIGHTS, done, signal), people("guest"), people("host")]);
     signal.throwIfAborted();
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-    let time = 0;
-    const world = new World(renderer, { files, guest, host }, tierFor(), fonts, waiting(() => time));
-    const experience = new Experience(canvas, world, stops, base);
+    const resting = { time: 0, size: 1 };
+    const world = new World(renderer, { files, guest, host }, tierFor(), fonts, waiting(resting));
+    const experience = new Experience(canvas, world, stops, base, resting);
     world.hostDoes("work");
     world.rig.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
@@ -148,10 +162,8 @@ export class Experience {
       experience.dispose();
       throw why;
     }
-    experience.before = (dt) => void (time += dt);
     return experience;
   }
-  private before: (dt: number) => void = () => {};
 
   private fit() {
     const { clientWidth: wide, clientHeight: high } = this.canvas;
@@ -184,7 +196,7 @@ export class Experience {
   advance(seconds: number) {
     const pieces = Math.max(1, Math.ceil(seconds / 0.034));
     for (let i = 0; i < pieces; i++) {
-      this.before(seconds / pieces);
+      this.resting.time += seconds / pieces;
       this.director.step(seconds / pieces);
     }
     this.sound.step(seconds);
@@ -204,6 +216,15 @@ export class Experience {
   /** Says what to do when the graphics card gives up. */
   whenLost(then: () => void) {
     this.onLost = then;
+  }
+
+  /** Puts the room where its picture stands on the page, and makes it just as large. */
+  rest(picture: Element) {
+    const all = this.canvas.getBoundingClientRect();
+    const own = picture.getBoundingClientRect();
+    if (!all.height || !own.height) return;
+    this.resting.size = own.height / all.height;
+    this.frame((own.left + own.right - all.left - all.right) / all.width, (all.top + all.bottom - own.top - own.bottom) / all.height, true);
   }
 
   /** Puts the middle of the room somewhere else in the picture, from -1 to 1, so that nothing covers it. */
