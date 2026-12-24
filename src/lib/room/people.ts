@@ -2,6 +2,7 @@ import { BufferAttribute, Color, DoubleSide, Group, Mesh, ShaderMaterial, Vector
 import type { BoneNote } from "./figure";
 import { common, shine, sunlight } from "./glsl";
 import type { Cube, Lighting } from "./lighting";
+import { keyLight, PAPER_SHADOWS, type KeyLight } from "./paper";
 import type { Pack } from "./pack";
 import type { Person } from "./person";
 
@@ -91,6 +92,7 @@ const fragment = /* glsl */ `
   ${common}
   ${sunlight}
   ${shine}
+  ${keyLight}
 
   vec3 sides(vec3 n, int at) {
     vec3 s = n * n;
@@ -130,6 +132,11 @@ const fragment = /* glsl */ `
         sun = uSun * fall * lit * mix(1.0, vShade, 0.35);
       }
     }
+    if (uKey.r > 0.001) {
+      float facing = dot(n, -uKeyWay);
+      vec3 fall = mix(vec3(max(facing, 0.0)), clamp((facing + vec3(0.32, 0.13, 0.08)) / vec3(1.32, 1.13, 1.08), 0.0, 1.0), skin);
+      sun += uKey * fall * keyReaches(vPlace, n) * mix(1.0, vShade, 0.4);
+    }
     vec3 color = base * (light + sun);
     color += shineOn(vPlace, n, v, base, rough, 0.0, light) * mix(1.0, 0.35, cloth) * smoothstep(0.1, 0.6, vShade);
     // The fluff of cloth and the edge of skin catch the light from behind.
@@ -160,6 +167,8 @@ const colour = (geometry: BufferGeometry, which: Uint8Array | Uint16Array, entri
   geometry.setAttribute("stuff", new BufferAttribute(stuff, 3));
 };
 
+const [hipsAt, headAt, footAt, ballAt] = Array.from({ length: 4 }, () => new Vector3());
+
 /** The layer of what throws the shadows that change with every picture. */
 export const SHADOWS = 3;
 
@@ -175,6 +184,7 @@ export class PersonView {
     pack: Pack<PeopleAbout>,
     readonly person: Person,
     private readonly lighting: Lighting,
+    key: KeyLight,
     taps: number,
   ) {
     this.own = {
@@ -184,7 +194,7 @@ export class PersonView {
       uHeights: { value: new Vector3(0.15, 0.9, 1.5) },
       uFade: { value: 1 },
     };
-    const uniforms = { ...lighting.uniforms, ...this.own };
+    const uniforms = { ...lighting.uniforms, ...key.uniforms, ...this.own };
     const shadow = shadowMaterial(uniforms);
     for (const name of ["body", "face"]) {
       const geometry = pack.geometry(name);
@@ -205,6 +215,7 @@ export class PersonView {
         const dark = new Mesh(geometry, shadow);
         dark.frustumCulled = false;
         dark.layers.set(SHADOWS);
+        dark.layers.enable(PAPER_SHADOWS);
         this.group.add(dark);
       }
     }
@@ -218,11 +229,17 @@ export class PersonView {
     own.uFade.value = this.fade;
     this.group.visible = this.fade > 0.01;
     const { place, at } = person.figure;
-    const hips = place[at.hips];
-    const head = place[at.head];
-    const low = Math.min(hips.y - 0.3, person.ground + person.lift + 0.15);
-    own.uHeights.value.set(low, hips.y + 0.12, head.y + 0.05);
-    [low, hips.y + 0.12, head.y + 0.05].forEach((y, i) => {
+    // They may be drawn somewhere else and much smaller than they think they are.
+    const { matrixWorld } = this.group;
+    this.group.updateWorldMatrix(true, false);
+    const size = matrixWorld.getMaxScaleOnAxis();
+    const hips = hipsAt.copy(place[at.hips]).applyMatrix4(matrixWorld);
+    const head = headAt.copy(place[at.head]).applyMatrix4(matrixWorld);
+    const foot = footAt.set(person.x, person.ground + person.lift, person.z).applyMatrix4(matrixWorld).y;
+    const low = Math.min(hips.y - 0.3 * size, foot + 0.15 * size);
+    const heights = [low, hips.y + 0.12 * size, head.y + 0.05 * size];
+    own.uHeights.value.set(heights[0], heights[1], heights[2]);
+    heights.forEach((y, i) => {
       lighting.cubeAt(i === 2 ? head.x : hips.x, y, i === 2 ? head.z : hips.z, cube);
       for (let side = 0; side < 6; side++) own.uCube.value[i * 6 + side].fromArray(cube, side * 3);
     });
@@ -231,10 +248,13 @@ export class PersonView {
   /** The balls that stand in for them when they shade the floor and the furniture. */
   balls(out: { set(x: number, y: number, z: number, r: number): void }[], from: number) {
     const { place, at } = this.person.figure;
+    const size = this.group.matrixWorld.getMaxScaleOnAxis();
     let n = from;
     const put = (name: string, r: number, up = 0) => {
-      const p = place[at[name]];
-      out[n++]?.set(p.x, p.y + up, p.z, r * this.fade);
+      const p = ballAt.copy(place[at[name]]);
+      p.y += up;
+      p.applyMatrix4(this.group.matrixWorld);
+      out[n++]?.set(p.x, p.y, p.z, r * size * this.fade);
     };
     for (const side of ["L", "R"]) {
       put(`toe${side}`, 0.062, 0.02);

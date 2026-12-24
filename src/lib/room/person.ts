@@ -153,6 +153,20 @@ export class Person {
     this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, x, z, facing)));
   }
 
+  /** Stops them in the middle of a step: each foot stays where it is just now. */
+  private halt() {
+    const going = this.walking ?? this.turning;
+    if (!going) return;
+    const u = this.walking ? this.walking.u : (this.turning?.t ?? 0) * going.swings.length;
+    for (const swing of going.swings) {
+      if (u < swing.start) continue;
+      const w = clamp((u - swing.start) / (swing.end - swing.start));
+      const { from, to } = swing;
+      Object.assign(this.feet[swing.foot], { x: mix(from.x, to.x, w), z: mix(from.z, to.z, w), yaw: from.yaw + wrap(to.yaw - from.yaw) * w });
+    }
+    this.walking = this.turning = null;
+  }
+
   /** Puts them on a seat at once. */
   sitNow(seat: Seat) {
     this.stand({ ...this.before(seat), facing: seat.facing });
@@ -175,6 +189,7 @@ export class Person {
   /** Walks along places on the floor, and ends facing `facing`. */
   walk(places: { x: number; z: number }[], facing?: number, pace = 1): Promise<void> {
     if (this.sitting) return this.rise().then(() => this.walk(places, facing, pace));
+    this.halt();
     const path = [{ x: this.x, z: this.z }, ...places];
     const points = rounded(path);
     const long = points[points.length - 1].far;
@@ -205,6 +220,7 @@ export class Person {
 
   /** Turns on the spot, with a few small steps. */
   turnTo(facing: number): Promise<void> {
+    this.halt();
     const by = wrap(facing - this.facing);
     if (Math.abs(by) < 0.05) return Promise.resolve();
     return new Promise((done) => {
@@ -231,6 +247,12 @@ export class Person {
 
   /** Sits down. They have to stand in front of the seat already. */
   sit(seat: Seat, time = 1.25): Promise<void> {
+    if (this.sitting?.seat === seat) {
+      if (this.sitting.way === 1 && this.sitting.t >= 1) return Promise.resolve();
+      const { sitting } = this;
+      return new Promise((done) => Object.assign(sitting, { way: 1, time, done }));
+    }
+    this.halt();
     return new Promise((done) => {
       this.sitting = { seat, t: 0, way: 1, time, from: { x: this.x, z: this.z }, done };
     });
@@ -448,7 +470,7 @@ export class Person {
     for (const s of SIDES) {
       const sign = s === "L" ? 1 : -1;
       const swing = -front * sign;
-      figure.bend(`collar${s}`, turnOf(0, sign * (0.03 - swing * 0.1), sign * (-0.09 + 0.02 * breath), q0));
+      figure.bend(`collar${s}`, turnOf(0, sign * (0.03 - swing * 0.1), sign * (-0.15 + 0.02 * breath), q0));
     }
     SIDES.forEach((s, i) => this.placeLeg(s, i, u, swings, seat, down));
     SIDES.forEach((s) => this.placeArm(s, dt, front, vigour, down, breath));

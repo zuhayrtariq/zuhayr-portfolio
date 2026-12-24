@@ -18,6 +18,8 @@ export interface RoomAbout {
   fine: number;
   lights: Record<string, number>;
   grid: { low: Triple; high: Triple; count: Triple; lights: string[] };
+  /** The squares of the floor that somebody can walk on. */
+  walk: { cell: number; low: [x: number, z: number]; count: [wide: number, deep: number] };
   window: { wide: number; high: number; middle: number; sill: number; deep: number; arches: number[]; width: number; spring: number; rise: number };
   places: {
     desk: { x: number; z: number; top: number };

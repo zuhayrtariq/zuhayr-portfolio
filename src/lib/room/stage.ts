@@ -2,6 +2,7 @@ import { PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Mesh, type Textu
 import { Film, type FilmLook } from "./film";
 import { Interior, type Files } from "./interior";
 import { Lighting } from "./lighting";
+import { KeyLight } from "./paper";
 import { PersonView, SHADOWS } from "./people";
 
 /** How much work each picture may be. */
@@ -26,9 +27,11 @@ export class Stage {
   readonly interior: Interior;
   readonly film: Film;
   readonly people: PersonView[] = [];
-  /** Things that are only there to be seen: dust, steam, falling paper. */
+  /** The lamp over the paper world on the round table. */
+  readonly key: KeyLight;
   time = 0;
   private stillShade = true;
+  private firstKey = true;
   private wide = 1;
   private high = 1;
 
@@ -41,6 +44,9 @@ export class Stage {
     renderer.autoClear = false;
     this.lighting = new Lighting(files.pack, files.lights, files.lattice, tier.shadow);
     this.interior = new Interior(files, this.lighting, prints, { taps: tier.taps, mirror: tier.mirror });
+    const { table } = files.pack.about.places;
+    const middle = new Vector3(table.x, table.high + 0.05, table.z);
+    this.key = new KeyLight(tier.shadow / 2, middle, middle.clone().add(new Vector3(-0.62, 0.92, 0.78)));
     this.film = new Film(renderer, this.lighting, tier);
     this.scene.add(this.interior.root);
   }
@@ -92,6 +98,11 @@ export class Stage {
       renderer.render(scene, shade.camera);
     }
 
+    if (this.key.power > 0 || this.firstKey) {
+      this.firstKey = false;
+      this.key.draw(renderer, scene);
+    }
+
     camera.updateMatrixWorld();
     interior.open(camera.position);
     renderer.setClearColor(lighting.uniforms.uPage.value, 1);
@@ -138,6 +149,7 @@ export class Stage {
     this.interior.dispose(this.renderer);
     this.lighting.dispose();
     this.film.dispose();
+    this.key.dispose();
     this.renderer.dispose();
   }
 }

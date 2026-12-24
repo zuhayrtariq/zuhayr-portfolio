@@ -38,6 +38,7 @@ def prints():
     sizes = {name: (w - 2 * BORDER, h - 2 * BORDER) for name, (_, _, w, h) in FRAMES.items()}
     sizes["poster"] = (0.86 - 0.048, 1.18 - 0.048)
     sizes["board"] = (0.94 - 0.06, 0.7 - 0.06)
+    sizes["clock"] = (0.3, 0.3)
     return sizes
 
 
@@ -121,6 +122,32 @@ def neighbours(places, normals, reach=0.022, count=10):
     share = np.exp(-((far / reach) ** 2)) * same + 1e-6
     share[:, 0] += 0.35
     return near, share / share.sum(1, keepdims=True)
+
+
+#: The size of the squares that say where something stands on the floor.
+CELL = 0.05
+
+
+def walkable(data, groups):
+    """A map of the floor: 1 where something stands that a person would walk into."""
+    wide, deep = round(6 / CELL), round(5 / CELL)
+    out = np.zeros((deep, wide), np.uint8)
+    for kind in ("big", "small", "move:chair-seat", "move:laptop"):
+        faces = data["big_faces"] if kind == "big" else data[f"{kind}/faces"]
+        p = stand(data[f"{kind}/p"])[faces.astype(int)]
+        inside = np.isin(np.array(groups)[data[f"{kind}/group"]], ["core", "chair"])
+        high = (p[:, :, 1].max(1) > 0.06) & (p[:, :, 1].min(1) < 1.25)
+        for a, b, c in p[inside & high]:
+            steps = max(1, int(np.ceil(max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)) / (CELL * 0.6))))
+            i, j = np.meshgrid(np.arange(steps + 1), np.arange(steps + 1))
+            own = i + j <= steps
+            u, v = i[own] / steps, j[own] / steps
+            q = a + np.outer(u, b - a) + np.outer(v, c - a)
+            q = q[(q[:, 1] > 0.06) & (q[:, 1] < 1.25)]
+            x, z = np.floor((q[:, 0] + 3) / CELL).astype(int), np.floor((q[:, 2] + 2.5) / CELL).astype(int)
+            fine = (x >= 0) & (x < wide) & (z >= 0) & (z < deep)
+            out[z[fine], x[fine]] = 1
+    return out
 
 
 def morton(points):
@@ -228,6 +255,10 @@ def main(source, light, folder):
         pictures = np.isin(kinds, ["picture", "ajrak", "blockprint"])
         uv[pictures, 1] = 1 - uv[pictures, 1]
         for i, kind in enumerate(surfaces):
+            if kind == "clock":
+                own = kinds == kind
+                x, y, w, h = layout["clock"]
+                uv[own] = np.stack([(x + uv[own, 0] * w) / 2048, (y + (1 - uv[own, 1]) * h) / 2048], 1)
             if kind.startswith("print:"):
                 own = kinds == kind
                 x, y, w, h = layout[kind[6:]] if kind[6:] in layout else (0, 0, 1, 1)
@@ -364,6 +395,10 @@ def main(source, light, folder):
         moves[name] = {"at": np.round(spot, 5).tolist(), "axis": np.round(axis, 5).tolist()}
     pack.about["moves"] = moves
     pack.about["palette"] = palette
+
+    # ------------------------------------------------------------ where people can walk
+    pack.table("walk", walkable(data, groups).reshape(-1, 1), "u8")
+    pack.about["walk"] = {"cell": CELL, "low": [-3.0, -2.5], "count": [round(6 / CELL), round(5 / CELL)]}
 
     # ------------------------------------------------------------ light
     mask = covered(data["sheet"], data["big_faces"].astype(int))
