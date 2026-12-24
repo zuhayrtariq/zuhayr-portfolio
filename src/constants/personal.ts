@@ -23,18 +23,18 @@ export const PERSONAL: PersonalAnswer[] = [
   {
     question: "How do you say your name?",
     asked: /\b(pronounce|pronunciation|say (your|the) name)\b/i,
-    answer: "Zoo-HAIR. The big lettering behind my desk is the same name in Urdu.",
+    answer: "Zoo-HAIR. The big lettering on the site is the same name in Urdu.",
   },
   {
     question: "Which languages do you speak?",
     asked: /\blanguages?\b.*\bspeak\b|\bspeak\b.*\b(language|english|urdu|hindi|punjabi|turkish|french)|\b(mother tongue|(first|native) language)\b/i,
-    answer: "Urdu and English. The big lettering behind my desk is my name in Urdu.",
+    answer: "Urdu and English. The big lettering on the site is my name in Urdu.",
   },
   {
     question: "Is that your real chair?",
     asked: /\bchair\b/i,
     answer:
-      "Yes. I have that one, and it was modelled from a photo of it, down to the pillow with the B on it. Press it on the home page and it spins.",
+      "Yes. I have that one, and it was modelled from a photo of it, down to the pillow with the B on it. Press it in the room on the casual home page and it spins.",
   },
   {
     question: "What is on the rug?",
@@ -57,13 +57,13 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "What is the gold medal for?",
     asked: /\bmedal\b|\bgpa\b|\bgrades?\b|\b(your )?(degree|university|college|education|school|stud(y|ied))\b/i,
     answer:
-      "My computer science degree, from the Institute of Business Management in Karachi. It’s the medal hanging off the lamp on the home page. I spent a semester of that degree in Istanbul, and did a master’s at FAST NUCES afterwards.",
+      "My computer science degree, from the Institute of Business Management in Karachi. It’s the medal hanging off the lamp in the room on the casual home page. I spent a semester of that degree in Istanbul, and did a master’s at FAST NUCES afterwards.",
   },
   {
     question: "What do you do when you’re not working?",
     asked: /\b(not working|outside (of )?work|free time|spare time|for fun|hobb(y|ies)|travel(l?ing|s)?|paris|eiffel|istanbul|turkey|photo|picture of you)\b/i,
     answer:
-      "I’m usually travelling, with one of the laptops in my bag. The photo in the frame on the home page is me in Paris at night. In 2022 I spent a semester in Istanbul. There’s a map of it all on the About page.",
+      "I’m usually travelling, with one of the laptops in my bag. In 2022 I spent a semester in Istanbul. The About page has the places I’ve studied and worked in.",
   },
   {
     question: "Why do so many of your projects start with a Z?",
@@ -80,7 +80,7 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "What does the dress code do?",
     asked: /\b(dress code|themes?|casual|professional (look|version|mode|site|page))\b/i,
     answer:
-      "It changes how this site is dressed. Casual is my room in its own colours. Professional says the same things with less going on. The switch is at the top of every page and in the footer, and on a phone it’s at the bottom of the first screen.",
+      "It changes how this site is dressed. Casual opens in my room, in its own colours. Professional has a design of its own that starts with the products, side by side. The switch is at the top of every page and in the footer, and on a phone it’s at the end of the first screen.",
   },
   {
     question: "What was the first thing you built?",

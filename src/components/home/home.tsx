@@ -1,6 +1,12 @@
 import Desk, { type ScreenProject } from "@/components/desk/desk";
+import Contracts from "@/components/plain/contracts";
+import MoreWork from "@/components/plain/more-work";
+import Process from "@/components/plain/process";
+import Reviews from "@/components/plain/reviews";
+import Showcase from "@/components/plain/showcase";
+import Toolbox from "@/components/plain/toolbox";
+import Who from "@/components/plain/who";
 import { SiteLink } from "@/components/site/audience";
-import Say from "@/components/site/say";
 import ProjectRows from "@/components/work/project-rows";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
@@ -12,71 +18,77 @@ import BookCall from "./book-call";
 import Clients from "./clients";
 import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
+import Letter from "./letter";
 import PlayTeaser from "./play-teaser";
-import Process from "./process";
 import Tools from "./tools";
 
 /** The products on the five screens, in the order the opening visits them. */
 const ON_THE_DESK = ["starling-mx", "runes", "analytra", "hypecaster", "yip"];
 
+/**
+ * Both looks of the home page. Each has sections of its own, marked with `data-only`, and they share the ones that
+ * hold what a visitor has filled in. Sections with the same `data-part` say the same thing in the two looks.
+ */
 const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
   const order = [...new Set([...(focus?.order ?? []), ...ON_THE_DESK])];
-  const screens = order.map((slug): ScreenProject => {
-    const { title, summary, image, page } = CASES.find((project) => project.slug === slug)!;
-    return { slug, title, summary, image: image!, picture: page!.src };
-  });
+  const products = order.map((slug) => CASES.find((project) => project.slug === slug)!);
+  const others = CASES.filter(({ slug }) => !order.includes(slug));
+  const screens = products.map(({ slug, title, summary, image, page }): ScreenProject => ({ slug, title, summary, image: image!, picture: page!.src }));
 
   return (
     <main id="main">
       <Desk projects={screens}>
-        <h1 className="text-h1">
-          <Say
-            casual="I’m Zuhayr Tariq, and this is my desk"
-            professional={
-              <>
-                Zuhayr Tariq, <span className="whitespace-nowrap">full-stack</span> developer
-              </>
-            }
-          />
-        </h1>
+        <h1 className="text-h1">I’m Zuhayr Tariq, and this is my desk</h1>
         <p className="mt-7 max-w-[28ch] text-lead lg:max-xl:max-w-[24ch]">
+          I’m a full-stack developer in Islamabad.{" "}
           {focus ? (
-            <>
-              <span data-only="casual">I’m a full-stack developer in Islamabad.</span> {focus.intro}
-            </>
+            focus.intro
           ) : (
-            <Say
-              casual={
-                <>
-                  I’m a full-stack developer in Islamabad.{" "}
-                  <span className="max-sm:hidden">The five products on the screens are ones I’ve built or lead.</span>{" "}
-                  Scroll and I’ll show you <span className="sm:hidden">the five products on the screens</span>
-                  <span className="max-sm:hidden">each one</span>.
-                </>
-              }
-              professional="I lead engineering at Starling MX and build web apps for clients. The five products on the screens are ones I’ve built or lead."
-            />
+            <>
+              <span className="max-sm:hidden">The five products on the screens are ones I’ve built or lead.</span> Scroll and I’ll show
+              you <span className="sm:hidden">the five products on the screens</span>
+              <span className="max-sm:hidden">each one</span>.
+            </>
           )}
         </p>
         <p className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
           <a href="#contact" className="button">
             {HIRE_LABEL[audience]}
           </a>
-          <a href="#ask" data-only="casual" className="link py-3 font-semibold">
+          <a href="#ask" className="link py-3 font-semibold">
             Ask me something
-          </a>
-          <a href="#call" data-only="professional" className="link py-3 font-semibold">
-            Book a call
           </a>
         </p>
       </Desk>
+      <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>
+        <h1 className="text-h1">
+          Zuhayr Tariq, <span className="whitespace-nowrap">full-stack developer</span>
+        </h1>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-16 gap-y-7 lg:flex-nowrap">
+          <p className="max-w-[52ch] text-lead">
+            I lead engineering at Starling MX and build web apps for clients.{" "}
+            {focus ? focus.intro : "These are five products I’ve built or lead. Open one to see what I did."}
+          </p>
+          <p className="flex shrink-0 items-center gap-x-7">
+            <a href="#contact" className="button">
+              {HIRE_LABEL[audience]}
+            </a>
+            <a href="#call" className="link py-3 font-semibold">
+              Book a call
+            </a>
+            <a href="#ask" className="link py-3 font-semibold max-sm:hidden">
+              Ask a question
+            </a>
+          </p>
+        </div>
+      </Showcase>
 
-      <section aria-labelledby="more-title" className="bg-white">
+      <section data-only="casual" data-part="more" aria-labelledby="more-title" className="bg-white">
         <div className="shell py-20 lg:py-32">
           <h2 id="more-title" className="mb-12 max-w-[18ch] text-h2 lg:mb-16">
-            <Say casual="More than fits on the desk" professional="More of my work" />
+            More than fits on the desk
           </h2>
-          <ProjectRows projects={CASES.filter(({ slug }) => !order.includes(slug))} audience={audience} />
+          <ProjectRows projects={others} audience={audience} />
           <p className="border-t border-ink/25 pt-8">
             <SiteLink href="/work" className="link font-semibold">
               See all the work
@@ -84,12 +96,18 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
           </p>
         </div>
       </section>
+      <MoreWork projects={others} />
 
+      <Contracts />
       <Clients />
+      <Reviews />
+      <Process />
       <Tools />
+      <Toolbox />
       <AiBill />
-      <Process audience={audience} />
+      <Letter audience={audience} />
       <About />
+      <Who />
       <PlayTeaser />
       <BookCall />
       {audience === "upwork" ? <ContactUpwork /> : <Contact />}

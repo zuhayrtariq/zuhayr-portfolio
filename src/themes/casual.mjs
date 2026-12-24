@@ -17,13 +17,10 @@ export const casualTheme = defineTheme({
     "--look-muted": "#6e4450",
     "--look-second": "#f4a0b7",
     "--look-sign": "#d6233d",
-    /** The sign once the room is dark. */
-    "--look-sign-lit": "#d6233d",
     "--look-night": "#270812",
 
     "--look-display": 'var(--font-poster, serif), "Rockwell", Georgia, serif',
     "--look-weight": "400",
-    "--look-width": "100%",
     "--look-tracking": "-0.005em",
     "--look-h1": "clamp(3.125rem, 0.6rem + 5.6vw, 7.25rem)",
     "--look-h1-leading": "0.93",
@@ -31,8 +28,5 @@ export const casualTheme = defineTheme({
     "--look-h2-leading": "0.96",
     "--look-h3": "clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem)",
     "--look-h3-leading": "1.08",
-
-    /** How far something that was put down by hand is turned: 1 is all the way, and 0 is straight. */
-    "--look-tilt": "1",
   },
 });

@@ -4,9 +4,9 @@
 
 **Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is woven out of Zs, and the suitcase has a sticker for each city in the story on the About page. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
+The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is woven out of Zs, and the suitcase has a sticker for each city in the story on the About page. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site is about a person, and says so in the first person. There is a story on a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Play page that could only be this one.
+The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Play page that could only be this one.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -19,18 +19,19 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours, with Zuhayr talking the way they talk.
-- **Professional** is the same room as an architect's white model. Only the things that are work keep their colour: the five products, the photo, the medal and the name. The words say what Zuhayr does before anything else, the paper and the photos lie straight, and the jokes stay on the Play page.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the other projects, every contract drawn to scale, the reviews, how a project runs, the tools in sentences and the AI bill as one bar. Everything shown is the real thing: a page, a date, an amount. The jokes stay on the Play page.
 
-It is one site with two sets of clothes, so nothing is true in one and missing in the other except the asides. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
+Nothing is true in one and missing in the other except the asides. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
 How it works:
 
 - `src/themes/casual.mjs` and `professional.mjs` hold everything that differs in colour, type and size. They are an [Astryx](https://github.com/meta/astryx) theme family, and `npm run looks` writes them out as `looks.css`. Changing `data-astryx-theme` on the page changes the look. `globals.css` hands the values to Tailwind, so a class such as `bg-ground` is right in both.
 - `src/components/site/look.tsx` is the switch. It also has `useLook`, for the parts that a script draws.
-- `<Say casual professional>` says the same thing in the words of each look, and `data-only` keeps a whole part to one of them. Tailwind has `professional:` and `casual:` for the few classes that differ.
-- `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D in both. The room is repainted while it stands there.
+- `src/components/plain` has the sections that only the professional look uses. `data-only` keeps a part to one look, and `data-part` names what it is about. When somebody switches in the middle of a page, the part with the same name in the other look takes its place, so they go on from there.
+- What a visitor fills in is shared: the bill, the call, the contact form and the chat. `<Say casual professional>` says the same thing in the words of each look, and Tailwind has `professional:` and `casual:` for the classes that differ.
+- The room is casual only. `desk.tsx` doesn't fetch three.js in the professional look, and starts when somebody switches. `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D on the Play page in both.
 
-Something new has to be looked at in both. If it only works in one, it needs a `data-only` and a reason.
+Something new has to be looked at in both. Zuhayr's photos stay small in both: a print or a portrait, never a whole opening or half a section.
 
 ## Colour
 
@@ -53,15 +54,15 @@ A product's page and its band on the Work page stand on that product's own colou
 
 A visitor can repaint Marigold and Cream on the Play page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold. The professional look can't be repainted, so picking a colour there goes back to casual.
 
-The professional look is the grey of a plaster model with one red. Maroon and White are the same in both.
+The professional look is maroon and white with one red. Maroon is the ground of the opening, the contact section and the footer, and it is what makes the white product pages stand out. The products bring the other colours.
 
 | Name | Value | Token | Used for |
 | --- | --- | --- | --- |
-| Plaster | `#cfd6d3` | `ground` | The ground of the site |
-| Chalk | `#e9edeb` | `pale` | Quiet sections |
-| Garnet | `#8f1330` | `strong`, `sign` | The name in Urdu, and the one thing in a section that matters most, such as the contracts still running |
-| Mist | `#dde3e0` | `second` | The AI bill |
-| Slate | `#1d2422` | `night` | The ground of the opening with the lights off |
+| Maroon | `#3d0a1c` | `ink` | Text, the opening, the contact section |
+| White | `#ffffff` | `white` | The ground of most sections |
+| Chalk | `#f0f2f0` | `pale` | Sections with a chart |
+| Mist | `#e3e7e4` | `second`, `ground` | How a project runs, and empty squares |
+| Garnet | `#8f1330` | `strong` | The one thing in a section that matters most, such as the contracts still running |
 
 ## Type
 
@@ -71,7 +72,7 @@ The professional look is the grey of a plaster model with one red. Maroon and Wh
 
 Headings are sentence case.
 
-In the professional look the headings are in **Anek Latin**, semibold and a little narrow. It comes from a family that was drawn for the scripts of South Asia, by the same people as Baloo. The name is drawn from **Noto Nastaliq Urdu**, the hanging hand that Urdu books and newspapers are set in, and it is kept as a shape too. Its dots hang lower than Lalezar's, so the name is smaller and higher there. Only visitors who choose this look download its font.
+The professional look has one typeface for everything, **Anek Latin**, a little heavier in the headings. It comes from a family that was drawn for the scripts of South Asia, by the same people as Baloo. Its letters are large for their size, so body text is 18px. The name is drawn from **Noto Nastaliq Urdu**, the hanging hand that Urdu books and newspapers are set in, and it is kept as a shape too. Only visitors who choose this look download its font.
 
 ## The room
 
@@ -81,7 +82,7 @@ Everything in 3D is modelled in code with three.js, in `src/lib/desk`. There are
 - `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
 - `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
 - The name in Urdu is part of the page and not of the 3D. `createWall` in `view.ts` works out the CSS that keeps it on a wall behind the room while somebody looks around.
-- `npm run bake` draws the shadows, the still in both looks and the laptop pictures of every product. Run it after changing the room or a screenshot. `npm run bake floor still` draws only those two.
+- `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the room or a screenshot. `npm run bake floor still` draws only those two.
 
 Dragging looks around the room. On a wide window the view comes back far enough that nothing stands behind the words, and on a phone a sideways drag looks around while an upward one still scrolls. The switch turns the lights off, and then the lamps do the work.
 
@@ -99,10 +100,10 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | The room, smaller projects, clients, the tools, the AI bill, what it is like to work with Zuhayr, who that is, the way into Play, booking a call, contact. The professional look shows how a project runs in four stages, where the casual one has a letter |
-| `/work` | Every project |
-| `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page |
-| `/about` | The story so far, on a map |
+| `/` | Casual: the room, smaller projects, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into Play, booking a call, contact. Professional: five products, more work, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
+| `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
+| `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page, which opens at its real size when it is pressed |
+| `/about` | Casual: the story so far, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
 | `/play` | A game about stacking every project on one desk, a machine that names things the way Zuhayr does, the eight designs before this one, a tool that puts your screenshot on the desk, and the six colours |
 
 The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
@@ -118,13 +119,15 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - Zuhayr's name in the header turns into Urdu under the mouse, wiped from right to left.
 - The page you are on has a brush stroke under it in the menu.
 - The contact section gives the time in Islamabad, how far that is from the visitor, and when to expect an answer. A message that has not been sent waits in the tab.
-- The end of each project shows the next one on its laptop.
+- The end of each project shows the next one.
+- In the professional opening the page inside a strip follows the mouse down, so the rest of it can be seen without leaving.
+- A front page that is pressed grows from the spot under the pointer to the size it has in a browser, and can be dragged (`front-page.tsx`).
 - A button on the Play page puts a Z on every heading of the site until the tab is closed (`z-site.tsx`).
 - A phone knocks when a laptop lands in the game, and there is a note in the console.
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
-- The stickers on the laptop lid can be moved around. In the professional look they are in rows.
+- The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
-- The four laptops beside the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
+- The four laptops above the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
 
@@ -144,10 +147,10 @@ These keep the site from looking or reading like a template.
 For the two looks:
 
 - [Astryx](https://github.com/meta/astryx), Meta's design system, for the theme family. Only its theme tools are used. Its components bring a stylesheet of about 340 kB, and the site has its own.
-- [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) for going through the professional look: one bright thing on a screen, straight receipts with every amount written the same way, quiet weights.
-- [Hallmark](https://github.com/Nutlope/hallmark) for choosing typefaces that aren't on every other site, and its `sloplint` for the code.
+- [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) for going through the professional look: one bright thing on a screen, and quiet weights.
+- [Hallmark](https://github.com/Nutlope/hallmark) for choosing typefaces that aren't on every other site, for the rule that two sections in a row are never built the same way, and its `sloplint` for the code.
 - [Hairline](https://github.com/lucasmarkes/hairline) for the four laptops. The figure was drawn and checked with its skill, and `src/lib/hairline.ts` has the part of its core that the site needs, with its licence.
-- [21st.dev](https://21st.dev)'s command line tool for checking the components.
+- [21st.dev](https://21st.dev) for two ideas, both built here from nothing: pictures that open up side by side, after its image accordions, and a picture that zooms from where it was pressed, after Zoomable Image by Fuma Nama.
 
 For the rest:
 
@@ -168,3 +171,5 @@ All of them are in the git history. The lesson from them is that the picture has
 4. **The workspace.** A coder's windows, first on green and then on blue, with a chat, a cloned voice and a tool that drafted a product from a prompt. Blue stayed.
 5. **One product taken apart.** The opening was Yip in four layers, with nothing to use or play with. It gave one product most of the site.
 6. **The blue desk.** The desk as it is now, in pale and strong blue, with one wide grotesque for the headings. The font and the colours looked like every other new site, and the pages said little about the person.
+7. **The professional look as a white model of the room.** The same page in plaster grey. It read as the casual site with the colour taken out, and Zuhayr's photo filled half a section.
+8. **The wide map.** The About page had a map across the whole window, with a coloured sea and white land. It read inside out.

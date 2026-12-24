@@ -10,8 +10,8 @@ import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Anek_Latin, Rakkas } from "next/font/google";
 
 const poster = Rakkas({ weight: "400", subsets: ["latin"], variable: "--font-poster" });
-// The headings of the professional look. A page only fetches it once something on it is set in it.
-const plain = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-plain", preload: false });
+// Everything in the professional look. A page only fetches it once something on it is set in it.
+const plain = Anek_Latin({ subsets: ["latin"], variable: "--font-plain", preload: false });
 const text = Alegreya_Sans({ weight: ["500", "700"], subsets: ["latin"], variable: "--font-text" });
 
 export const metadata: Metadata = {

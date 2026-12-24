@@ -34,7 +34,7 @@ const SiteHeader = () => {
     <header
       ref={header}
       data-state="top"
-      className="fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-300 ease-out focus-within:translate-y-0! data-[state=hidden]:-translate-y-full data-[state=hidden]:bg-ink data-[state=hidden]:text-white data-[state=shown]:bg-ink data-[state=shown]:text-white"
+      className="fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-300 ease-out focus-within:translate-y-0! data-[state=hidden]:-translate-y-full data-[state=hidden]:bg-ink data-[state=hidden]:text-white data-[state=shown]:bg-ink data-[state=shown]:text-white professional:not-data-[state=top]:bg-white professional:not-data-[state=top]:text-ink professional:data-[state=shown]:shadow-[0_1px_0_rgb(61_10_28/0.18)]"
     >
       <a
         href="#main"
@@ -43,7 +43,7 @@ const SiteHeader = () => {
         Skip to the page
       </a>
       <div className="shell flex h-18 items-center justify-between gap-3">
-        <SiteLink href="/" className="signature relative -my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem] professional:text-[1.25rem] professional:sm:text-[1.5rem]">
+        <SiteLink href="/" className="signature relative -my-3 py-3 font-display text-[1.0625rem] leading-none tracking-tight sm:text-[1.3125rem] professional:text-[1.1875rem] professional:sm:text-[1.375rem]">
           {/* A phone has room for one name next to the pages. */}
           <span className="block">
             Zuhayr<span className="max-sm:sr-only"> Tariq</span>

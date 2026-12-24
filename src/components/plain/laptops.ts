@@ -1,4 +1,4 @@
-import { block, camera, fit, hull, open, poly, project, rad, ringAt, roundRect, type Point } from "@/lib/hairline";
+import { block, camera, fit, hull, open, poly, project, rad, ringAt, roundRect } from "@/lib/hairline";
 
 /** A laptop, in the units that the drawing is made in: how wide, deep and high it is, and how thick its lid is. */
 const [WIDE, DEEP, HIGH, LID] = [46, 32, 3.6, 1.5];
@@ -34,8 +34,8 @@ const SCREENS: [number, number, number][][] = [
   ],
 ];
 
-/** The size of the drawing. */
-export const SHEET = { wide: 300, high: 168 };
+/** The size of the whole drawing. */
+const SHEET = { wide: 300, high: 168 };
 
 const CAMERA = fit(
   camera(45, 0.5, 1.5),
@@ -51,11 +51,10 @@ const CAMERA = fit(
 );
 const at = project(CAMERA);
 
-/** Which laptop a point of the drawing belongs to. They are told apart by where they stand, so nothing changes hands while one moves. */
-export const laptopAt = ([x, y]: Point) => {
-  const away = OPEN.map((_, index) => at(STEP * index + WIDE / 2, DEEP / 2, 8)).map(([left, top]) => [Math.abs(left - x), Math.abs(top - y)]);
-  const nearest = away.reduce((best, [left], index) => (left < away[best][0] ? index : best), 0);
-  return away[nearest][0] < 46 && away[nearest][1] < 74 ? nearest : undefined;
+/** The part of the drawing that one laptop has to itself, with room for its lid to move. */
+export const viewOf = (index: number) => {
+  const [x, y] = at(STEP * index + WIDE / 2, DEEP / 2, 14);
+  return [x - 43, y - 42, 86, 80].map(Math.round).join(" ");
 };
 
 /** Where a laptop stands on the table. */

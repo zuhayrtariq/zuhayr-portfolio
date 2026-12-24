@@ -39,9 +39,11 @@
   }
 
   /* On the dark bar, the footer and the dark room the filled one is white. */
-  :global(header:not([data-state="top"])) .looks,
+  :global(html[data-astryx-theme="casual"] header:not([data-state="top"])) .looks,
   :global(footer) .looks,
-  :global(body:has(#work[data-night]) > header) .looks,
+  :global(html[data-astryx-theme="casual"] body:has(#work[data-night]) > header) .looks,
+  :global(html[data-astryx-theme="professional"] body:has([data-part="opening"]) > header[data-state="top"]) .looks,
+  :global([data-part="opening"][data-only="professional"]) .looks,
   :global(html[data-astryx-theme="casual"] body:has(main[data-dark]) > header) .looks {
     --on: var(--color-white);
     --on-text: var(--color-ink);

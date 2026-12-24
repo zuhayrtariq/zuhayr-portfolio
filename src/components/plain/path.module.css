@@ -1,0 +1,57 @@
+/* On a phone the line runs down the side. */
+.path {
+  margin-top: 3rem;
+
+  & > li {
+    padding: 0 0 2.75rem 1.5rem;
+    border-left: 0.375rem solid var(--color-ink);
+  }
+
+  & > li:last-child {
+    border-color: var(--color-strong);
+    padding-bottom: 0;
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.75rem 2.5rem;
+  }
+}
+
+/* With room for it, the line runs from left to right and the longest stay is the widest. */
+@media (min-width: 1100px) {
+  .path {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr 1.9fr 1fr;
+    column-gap: 4px;
+    margin-top: 4rem;
+
+    & > li {
+      padding: 1.5rem clamp(1.5rem, 2.4vw, 3rem) 0 0;
+      border-top: 0.625rem solid var(--color-ink);
+      border-left: 0;
+    }
+
+    & > li:last-child {
+      padding-right: 0;
+    }
+
+    & > li:nth-child(3) .steps {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem 2rem;
+    }
+  }
+
+  .steps {
+    gap: 1.75rem;
+    margin-top: 1.75rem;
+  }
+}

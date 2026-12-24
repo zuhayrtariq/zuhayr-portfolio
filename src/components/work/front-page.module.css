@@ -1,0 +1,47 @@
+.small {
+  display: block;
+  cursor: zoom-in;
+}
+
+.box {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: auto;
+  /* At the end of the picture the page behind it stays where it is. */
+  overscroll-behavior: contain;
+  cursor: zoom-out;
+  user-select: none;
+}
+
+.box::backdrop {
+  background: none;
+}
+
+/* The pictures were taken 1280 pixels wide, so that is the size at which the product looks as it does in a browser. */
+.large {
+  width: min(1280px, 230vw);
+  margin: 5.5rem auto;
+  background-size: 100% 100%;
+  transform-origin: 0 0;
+  outline: none;
+}
+
+.box:active {
+  cursor: grabbing;
+}
+
+.close {
+  position: fixed;
+  z-index: 1;
+  top: 1rem;
+  right: max(1rem, env(safe-area-inset-right));
+  min-height: 48px;
+}
+
+.box[data-leaving] .close {
+  visibility: hidden;
+}

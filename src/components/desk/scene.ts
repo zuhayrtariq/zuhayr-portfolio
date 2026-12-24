@@ -1,7 +1,5 @@
-import type { Look } from "@/constants/looks";
 import { isDark } from "@/lib/islamabad";
 import { createLights } from "@/lib/desk/lights";
-import { ROOM_COLOURS } from "@/lib/desk/colours";
 import { createPaints, show } from "@/lib/desk/parts";
 import { CHAIR_TURN, createFloorShadows, createRoom, type Room } from "@/lib/desk/room";
 import { createDesk, createShadows, createStudio, type Desk } from "@/lib/desk/studio";
@@ -119,8 +117,6 @@ export interface DeskScene {
   switchLamp: (lamp: Lamp) => void;
   /** Turns the lights in the room off, and the lamps on, or the other way around. */
   setNight: (night: boolean) => void;
-  /** Paints the room for the casual or the professional look. */
-  setLook: (look: Look) => void;
   resize: () => void;
   setActive: (active: boolean) => void;
   dispose: () => void;
@@ -133,7 +129,7 @@ export interface DeskScene {
 export const createDeskScene = async (
   canvas: HTMLCanvasElement,
   pictures: string[],
-  { still = false, unit, wall, look: first = "casual" }: { still?: boolean; unit?: number; wall?: HTMLElement; look?: Look } = {}
+  { still = false, unit, wall }: { still?: boolean; unit?: number; wall?: HTMLElement } = {}
 ): Promise<DeskScene> => {
   const studio = createStudio(canvas);
   const { renderer, scene, sun, dispose } = studio;
@@ -176,13 +172,6 @@ export const createDeskScene = async (
   const now = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
   const goal = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
   let hang: ReturnType<typeof createWall> | undefined;
-
-  let look = "casual" as Look;
-  const dress = (next: Look) => {
-    if (next === look) return;
-    look = next;
-    studio.dress(paints, ROOM_COLOURS[look]);
-  };
 
   /** What is moving, and for how many seconds it has been. */
   const moving = new Map<Thing, number>();
@@ -252,7 +241,6 @@ export const createDeskScene = async (
   sun.shadow.autoUpdate = false;
   sun.shadow.needsUpdate = true;
   light(lit);
-  dress(first);
   aim(camera, opening(stage), stage);
   await renderer.compileAsync(scene, camera);
   resize();
@@ -303,10 +291,6 @@ export const createDeskScene = async (
       goals.night = Number(night);
       goals.lamp = night || isDark() ? 1 : 0;
       goals.standard = Number(night);
-    },
-    setLook: (next) => {
-      dress(next);
-      draw();
     },
     resize,
     setActive: (next) => {

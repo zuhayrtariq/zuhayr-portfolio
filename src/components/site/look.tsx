@@ -3,7 +3,7 @@
 import { FIRST_LOOK, LOOK_KEY, type Look } from "@/constants/looks";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import styles from "./look.module.css";
 
 const watch = (listener: () => void) => {
@@ -17,10 +17,13 @@ const lookNow = () => document.documentElement.dataset.astryxTheme as Look;
 /** The look the page is in. For words and colours the CSS does the work; this is for the parts that are drawn by scripts. */
 export const useLook = () => useSyncExternalStore(watch, lookNow, () => FIRST_LOOK);
 
+/** Whether the page is in the casual look. It is not on the server, so nothing that only that look needs starts too soon. */
+export const useIsCasual = () => useSyncExternalStore(watch, () => lookNow() === "casual", () => false);
+
 /** The look that was asked for last. The page follows a moment later, and by then something else may have been pressed. */
 const lookWanted = () => (document.documentElement.dataset.wants as Look | undefined) ?? lookNow();
 
-/** The headings of the other look use a typeface that this page may not have asked for yet. */
+/** The professional look is set in a typeface that this page may not have asked for yet. */
 const loadType = () => {
   const family = getComputedStyle(document.documentElement).getPropertyValue("--font-plain").split(",")[0];
   return document.fonts.load(`600 40px ${family}`).catch(() => []);
@@ -30,13 +33,26 @@ const loadType = () => {
 const anchorOf = (pressed: Element) =>
   pressed.closest("header") ? [...document.querySelectorAll("main > *")].find((part) => part.getBoundingClientRect().bottom > 80) : pressed;
 
+/** The part of the page that says the same thing in the look that is on now. */
+const twinOf = (gone: Element) => {
+  const name = gone.closest<HTMLElement>("[data-part]")?.dataset.part;
+  return [...document.querySelectorAll(`[data-part="${name}"]`)].find((part) => part.checkVisibility());
+};
+
 const setLook = (look: Look, pressed: Element) => {
   const anchor = anchorOf(pressed);
   const before = anchor?.getBoundingClientRect().top ?? 0;
   const root = document.documentElement;
   root.dataset.astryxTheme = look;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(root).getPropertyValue("--color-ground").trim());
-  if (anchor?.checkVisibility()) scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+  if (!anchor) return;
+  if (anchor.checkVisibility()) return scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+  // That part has gone with its look. Its twin starts where it started, or at the top of the window.
+  const twin = twinOf(anchor);
+  if (!twin) return;
+  scrollBy({ top: twin.getBoundingClientRect().top - (anchor === pressed ? 0 : Math.max(0, before)), behavior: "instant" });
+  // The switch that was pressed went too, so whoever used the keyboard goes on from the one that took its place.
+  if (anchor === pressed) twin.querySelector<HTMLElement>(`[data-look="${look}"]`)?.focus({ preventScroll: true });
 };
 
 /** Changes the look of the whole site, and remembers it on this device. */
@@ -93,6 +109,7 @@ const LOOKS: { look: Look; name: string }[] = [
 /** Chooses between the two looks. Which one is on shows through CSS, so it is right before any script has run. */
 const LookSwitch = ({ className = "" }: { className?: string }) => {
   const wanted = useSyncExternalStore(watch, lookWanted, () => FIRST_LOOK);
+  const group = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // The bar of a phone's browser starts in the first look's colour, because that is what the server sent.
@@ -102,10 +119,11 @@ const LookSwitch = ({ className = "" }: { className?: string }) => {
 
   return (
     <RadioGroup
+      ref={group}
       aria-label="Dress code of this site"
       value={wanted}
       onPointerEnter={() => void loadType()}
-      onValueChange={(value, { event }) => void switchLook(value as Look, event.target as Element)}
+      onValueChange={(value) => group.current && void switchLook(value as Look, group.current)}
       className={`${styles.looks} ${className}`}
     >
       {LOOKS.map(({ look, name }) => (

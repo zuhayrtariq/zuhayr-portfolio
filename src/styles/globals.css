@@ -18,15 +18,15 @@
   --color-sign: var(--look-sign, #d6233d);
   --color-night: var(--look-night, #270812);
 
-  --font-sans: var(--font-text), "Gill Sans", "Trebuchet MS", sans-serif;
+  --font-sans: var(--look-text, var(--font-text), "Gill Sans", "Trebuchet MS", sans-serif);
   --font-display: var(--look-display, var(--font-poster), "Rockwell", Georgia, serif);
 
-  --text-small: 1.125rem;
-  --text-small--line-height: 1.42;
-  --text-body: 1.3125rem;
-  --text-body--line-height: 1.48;
-  --text-lead: clamp(1.4375rem, 1.2rem + 0.9vw, 1.9375rem);
-  --text-lead--line-height: 1.32;
+  --text-small: var(--look-small, 1.125rem);
+  --text-small--line-height: var(--look-small-leading, 1.42);
+  --text-body: var(--look-body, 1.3125rem);
+  --text-body--line-height: var(--look-body-leading, 1.48);
+  --text-lead: var(--look-lead, clamp(1.4375rem, 1.2rem + 0.9vw, 1.9375rem));
+  --text-lead--line-height: var(--look-lead-leading, 1.32);
   --text-h3: var(--look-h3, clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem));
   --text-h3--line-height: var(--look-h3-leading, 1.08);
   --text-h2: var(--look-h2, clamp(2.625rem, 1.45rem + 4.1vw, 5.75rem));
@@ -43,7 +43,7 @@
 @utility shell {
   margin-inline: auto;
   width: 100%;
-  max-width: 1640px;
+  max-width: var(--look-shell, 1640px);
   padding-inline: clamp(20px, 4.4vw, 72px);
 }
 
@@ -59,7 +59,7 @@
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     color: var(--color-ink);
-    font-weight: 500;
+    font-weight: var(--look-text-weight, 500);
     font-variant-numeric: lining-nums tabular-nums;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -77,7 +77,6 @@
   .font-display {
     font-family: var(--font-display);
     font-weight: var(--look-weight, 400);
-    font-stretch: var(--look-width, 100%);
     letter-spacing: var(--look-tracking, -0.005em);
   }
 
@@ -115,11 +114,13 @@
 
   /* The header stands straight on the page at the top, so it turns white where the page is dark. */
   html[data-astryx-theme="casual"] body:has(main[data-dark]) > header[data-state="top"],
-  body:has(#work[data-night]) > header[data-state="top"] {
+  html[data-astryx-theme="casual"] body:has(#work[data-night]) > header[data-state="top"],
+  html[data-astryx-theme="professional"] body:has([data-part="opening"]) > header[data-state="top"] {
     color: var(--color-white);
   }
 
-  html[data-js] body:has(#work[data-opening][data-live]) [data-chat] {
+  html[data-js][data-astryx-theme="casual"] body:has(#work[data-opening][data-live]) [data-chat],
+  html[data-js][data-astryx-theme="professional"] body:has([data-part="opening"]):has(> header[data-state="top"]) [data-chat] {
     visibility: hidden;
     opacity: 0;
   }
@@ -181,7 +182,7 @@
     clip-path: inset(-0.4em -0.4em -0.4em calc(100% + 0.4em));
   }
 
-  /* A band in the colour of the product it shows. The professional look keeps the bands white and leaves the colour to the product. */
+  /* A band in the colour of the product it shows. The professional look keeps it white and leaves the colour to the product. */
   .band {
     background: var(--band);
     color: var(--band-text);

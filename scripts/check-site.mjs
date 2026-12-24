@@ -2,8 +2,8 @@
 // size and in both looks, and reports anything broken. It also proves the promise the /upwork pages make:
 // that nothing on them gives a way to reach Zuhayr outside Upwork, and no link leaves them.
 //
-// Usage: npm run build && npm start, then: npm run check [base]
-//        (base defaults to http://localhost:3000)
+// Usage: npm run build && npm start, then: npm run check -- [base] [start of the path]
+//        (base defaults to http://localhost:3000, and every page is checked unless a path such as /upwork is given)
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";
 
@@ -14,7 +14,7 @@ const focuses = [...(await readFile("src/constants/focus.ts", "utf8")).matchAll(
 
 const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/play"];
 const upworkPages = [...pages.map((path) => (path === "/" ? "/upwork" : `/upwork${path}`)), ...focuses.map((slug) => `/upwork/${slug}`)];
-const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"];
+const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"].filter((path) => path.startsWith(process.argv[3] ?? "/"));
 
 /** Anything that would let a client get in touch outside Upwork, as it could appear in a page's HTML. */
 const CONTACT = [
@@ -73,13 +73,13 @@ const visit = async (route, width, height) => {
     });
 
     const response = await page.goto(base + route, { waitUntil: "networkidle" });
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(300);
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < total; y += height * 0.9) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), y);
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(60);
     }
-    await page.waitForTimeout(500);
+    await page.waitForLoadState("networkidle");
 
     const expected = missing ? 404 : 200;
     if (response.status() !== expected) errors.push(`status ${response.status()}, expected ${expected}`);
@@ -90,7 +90,7 @@ const visit = async (route, width, height) => {
       await page.waitForTimeout(400);
       const seen = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - innerWidth,
-        h1: document.querySelectorAll("h1").length,
+        h1: [...document.querySelectorAll("h1")].filter((h) => h.checkVisibility()).length,
         links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
         text: document.body.innerText,
         forms: [...document.querySelectorAll("form")].map((f) => [...f.querySelectorAll("[name]")].map((el) => el.getAttribute("name")).join(",")),
@@ -99,8 +99,8 @@ const visit = async (route, width, height) => {
       if (seen.overflow > 0) wrong(`scrolls sideways by ${seen.overflow}px`);
 
       if (inUpwork) {
-        // Every link is to Upwork, to a live product or employer, or to another page of this copy.
-        const leaving = seen.links.filter((href) => href.startsWith("/") && !href.startsWith("/upwork") && !href.startsWith("/_next/"));
+        // Every link is to Upwork, to a live product or employer, to a picture, or to another page of this copy.
+        const leaving = seen.links.filter((href) => href.startsWith("/") && !/^\/(upwork|_next)([/#]|$)|^\/work\/[\w-]+\.webp$/.test(href));
         if (leaving.length) wrong(`links that leave the Upwork copy: ${[...new Set(leaving)].join(", ")}`);
         for (const pattern of CONTACT)
           if (pattern.test(seen.text) || seen.links.some((href) => pattern.test(href))) wrong(`the page shows something matching ${pattern}`);
@@ -154,5 +154,5 @@ const worker = async () => {
 await Promise.all([worker(), worker(), worker(), worker()]);
 
 await browser.close();
-console.log(problems ? `\n${problems} problems` : `\nAll ${routes.length} pages are clean at both sizes and in both looks, and the Upwork copy shows no contact details.`);
+console.log(problems ? `\n${problems} problems` : `\nAll ${routes.length} pages are clean at both sizes and in both looks${routes.some((path) => path.startsWith("/upwork")) ? ", and the Upwork copy shows no contact details" : ""}.`);
 process.exit(problems ? 1 : 0);

@@ -1,3 +1,4 @@
+import Path from "@/components/plain/path";
 import { SiteLink } from "@/components/site/audience";
 import Say from "@/components/site/say";
 import { SITE } from "@/constants/site";
@@ -24,57 +25,45 @@ const Chapter = ({ place, children }: { place: string; children: ReactNode }) =>
 
 const AboutPage = ({ audience }: { audience: Audience }) => (
   <main id="main">
-    <div className="bg-pale">
-      <div className="shell grid gap-x-16 gap-y-12 pt-32 pb-20 lg:grid-cols-12 lg:items-center lg:pt-36 lg:pb-24">
-        <div className="lg:col-span-7">
+    <div className="bg-pale professional:bg-white">
+      <div className="shell flex flex-wrap items-center justify-between gap-x-16 gap-y-12 pt-32 pb-20 lg:flex-nowrap lg:pt-40 lg:pb-28">
+        <div>
           <h1 className="text-h1">
             <Say casual="Hi, I’m Zuhayr" professional="I’m Zuhayr Tariq" />
           </h1>
           <p className="mt-5 font-semibold">You say it “zoo-HAIR”.</p>
-          <p className="mt-8 max-w-[34ch] text-lead">
+          <p className="mt-8 max-w-[38ch] text-lead professional:max-w-[50ch]">
             <Say
               casual="I’ve loved tech and coding for as long as I can remember. I studied it all the way to a master’s, and I still spend most of my day building things."
               professional="I’m a full-stack developer with a master’s in computer science. I lead engineering at Starling MX and build web and mobile apps for clients."
             />
           </p>
-          <p className="mt-6 max-w-[54ch]">
+          <p className="mt-6 max-w-[54ch] professional:max-w-[62ch]">
             <Say
               casual="These days I lead engineering at Starling MX and build apps for clients. When I’m not at my desk I’m usually travelling. One of my three laptops comes along, so I answer from the road too."
               professional="I usually build the whole product: the screens, the server behind them, the database, payments and sign-in. I work from Islamabad, and from the road when I travel."
             />
           </p>
         </div>
-        <div className="lg:col-span-5">
-          <Image
-            src={sea}
-            alt="Zuhayr Tariq, with curly dark hair and a charcoal T-shirt, standing in front of the sea under a blue sky."
-            sizes="(min-width: 1024px) 38vw, 100vw"
-            priority
-            className="aspect-[4/5] w-full object-cover object-[50%_70%]"
-          />
-        </div>
+        <Image
+          src={sea}
+          alt="Zuhayr Tariq, with curly dark hair and a charcoal T-shirt, standing in front of the sea under a blue sky."
+          sizes="(min-width: 1024px) 304px, 208px"
+          priority
+          className="w-52 shrink-0 casual:rotate-2 casual:border-8 casual:border-white lg:w-[clamp(14rem,21vw,19rem)] professional:aspect-[4/5] professional:object-cover professional:object-[50%_40%]"
+        />
       </div>
     </div>
 
-    <RouteMap />
+    <Path audience={audience} />
 
-    <section aria-labelledby="story-title" className="bg-white">
-      <div className="shell grid gap-x-16 gap-y-14 pb-20 lg:grid-cols-12 lg:pb-32">
-        <figure data-only="casual" className="max-lg:mt-14 max-lg:max-w-88 lg:sticky lg:top-24 lg:col-span-4 lg:-mt-[17vw] lg:self-start">
-          <Image
-            src={paris}
-            alt="Zuhayr leaning on a railing at night in a dark brown jumper, with the Eiffel Tower lit up blue and orange behind."
-            sizes="(min-width: 1024px) 31vw, 88vw"
-            className="relative w-full border-8 border-white"
-          />
-          <figcaption className="mt-3 px-2 text-small">Paris, at night.</figcaption>
-        </figure>
-
-        <div className="gap-x-16 professional:pt-20 lg:pt-28 professional:lg:col-span-12 professional:lg:grid professional:lg:grid-cols-12 casual:lg:col-span-8">
-          <h2 id="story-title" className="text-h2 professional:lg:col-span-4 professional:lg:max-w-[10ch]">
-            <Say casual="How I got to Islamabad" professional="Where I studied and worked" />
+    <section data-only="casual" data-part="story" aria-labelledby="story-title" className="overflow-clip bg-white">
+      <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+        <div className="lg:col-span-7">
+          <h2 id="story-title" className="text-h2">
+            How I got to Islamabad
           </h2>
-          <div className="mt-9 grid max-w-[46ch] gap-7 text-lead professional:lg:col-span-8 professional:lg:mt-1 casual:lg:mt-12">
+          <div className="mt-9 grid max-w-[46ch] gap-7 text-lead lg:mt-12">
             <Chapter place="Karachi">
               I did my computer science degree at the Institute of Business Management, on a merit scholarship. For one
               winter I was an intern at <Out href="https://lucky-cement.com">Lucky Cement</Out>, writing reports in SAP.
@@ -98,7 +87,7 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
               That’s more than 2,400 hours so far, and one client has kept me for 1,490 of them. In 2026 I became lead
               developer at <Out href="https://www.starlingmx.com">Starling MX</Out>.
             </Chapter>
-            <p data-only="casual">
+            <p>
               Somewhere along the way I also rebuilt YouTube, Google Docs and Apple’s iPhone page, and gave most of them a
               name with a Z in it.{" "}
               <SiteLink href="/play#z-title" className="link">
@@ -108,17 +97,29 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
             </p>
           </div>
           {audience === "direct" && (
-            <p className="mt-12 professional:lg:col-span-8 professional:lg:col-start-5">
+            <p className="mt-12">
               <a href={SITE.resume} className="link font-semibold">
                 The same thing as a résumé (PDF)
               </a>
             </p>
           )}
         </div>
+        <div className="grid content-start gap-y-14 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+          <RouteMap />
+          <figure className="ml-auto w-[min(62%,15rem)]">
+            <Image
+              src={paris}
+              alt="Zuhayr leaning on a railing at night in a dark brown jumper, with the Eiffel Tower lit up blue and orange behind."
+              sizes="240px"
+              className="w-full -rotate-2"
+            />
+            <figcaption className="mt-4 text-small">Paris, at night.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="tools-title" className="bg-strong text-white professional:bg-pale professional:text-ink">
+    <section aria-labelledby="tools-title" className="bg-strong text-white professional:bg-white professional:text-ink">
       <div className="shell grid gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:py-28">
         <div className="lg:col-span-5">
           <h2 id="tools-title" className="text-h2">
