@@ -3,30 +3,66 @@ import type { ThingId } from "@/constants/tour";
 import type { Cast } from "./acts";
 import type { Take } from "./clock";
 import type { Wall } from "./interior";
+import { mix, wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal } from "./person";
+import { besideHer } from "./prowl";
 import type { World } from "./world";
 
 const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
 const box = (low: Vector3, high: Vector3) => new Box3(low, high);
 
+/** Something about a thing that stays as it is, or that has to be asked for because the thing moves. */
+type Now<T extends object> = T | ((w: World) => T);
+export const now = <T extends object>(value: Now<T>, w: World): T => (typeof value === "function" ? value(w) : value);
+
+type View = [yaw: number, pitch: number, far: number];
+
 /** Something in the room that has a name and can be pressed. */
 export interface Thing {
   /** Where its name hangs. */
-  mark: Vector3 | ((w: World) => Vector3);
+  mark: Now<Vector3>;
   /** What can be pressed. */
-  box: Box3;
+  box: Now<Box3>;
   /** The wall that it hangs on. It cannot be seen while that wall is hidden. */
   wall?: Wall;
   /** Where the visitor stands to look at it, and what they look at. */
-  spot: Spot;
-  look: Vector3;
+  spot: Now<Spot>;
+  look: Now<Vector3>;
   /** Where the camera goes: around it, above it, and how far away. */
-  view: [yaw: number, pitch: number, far: number];
+  view: Now<View>;
+  /** Whether the camera turns around the thing itself and not around a place between it and the visitor, for something small that is looked at from close by. */
+  close?: boolean;
 }
 
 const HALF = Math.PI / 2;
 const DESK = at(-0.62, 1.05, -2.1);
+
+/** From where one sees Muezza and whoever strokes her, for each of her places off the floor. */
+const HER: Record<string, View> = { window: [2.15, 0.28, 2.6], music: [-2.3, 0.3, 2.6], desk: [1.2, 0.3, 2.8], bench: [2.5, 0.22, 3], table: [0.6, 0.36, 3.2], lap: [0.75, 0.24, 3] };
+
+/** The best place to watch somebody stroke her on the floor: next to the two of them or a little behind her, where neither the visitor nor the furniture hides her. */
+const beside = (w: World): View => {
+  const { cat, rig, stage } = w;
+  const person = besideHer(w);
+  const way = Math.atan2(person.x - cat.x, person.z - cat.z);
+  const middle = at(mix(person.x, cat.x, 0.55), 0.55, mix(person.z, cat.z, 0.55));
+  // On a narrow screen the camera stands further away.
+  const far = stage.camera.aspect < 1 ? 4.2 : 3;
+  let best: View = [way + 1.7, 0.24, 3];
+  let least = Infinity;
+  for (const side of [1.2, 1.45, 1.7, 1.95, 2.2, 2.45])
+    for (const yaw of [way + side, way - side])
+      for (const pitch of [0.24, 0.42, 0.6]) {
+        const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+        const eye = at(sin * Math.cos(pitch), Math.sin(pitch), cos * Math.cos(pitch)).multiplyScalar(far).add(middle);
+        const hers = [at(cat.x, 0.05, cat.z), at(cat.x, 0.36, cat.z), at(cat.x + 0.16 * cos, 0.2, cat.z - 0.16 * sin), at(cat.x - 0.16 * cos, 0.2, cat.z + 0.16 * sin)];
+        const hidden = 2.5 * hers.filter((place) => w.hidden(place, eye)).length + Number(w.hidden(at(person.x, 0.8, person.z), eye));
+        const cost = hidden + 3 * (side - 1.7) ** 2 + 5 * (pitch - 0.24) + 0.25 * Math.abs(wrap(rig.heading - yaw));
+        if (cost < least) [best, least] = [[yaw, pitch, 3], cost];
+      }
+  return best;
+};
 
 export const PLACES: Record<ThingId, Thing> = {
   laptop: { mark: at(-2, 0.86, 0.33), box: box(at(-2.2, 0.42, 0.08), at(-1.72, 0.76, 0.6)), spot: { x: -1.55, z: 0.2 }, look: at(-2, 0.6, 0.33), view: [0.9, 0.35, 4] },
@@ -39,11 +75,21 @@ export const PLACES: Record<ThingId, Thing> = {
   window: { mark: at(-2.92, 2.42, -0.3), box: box(at(-3.06, 0.86, -1.8), at(-2.86, 2.5, 1.2)), wall: "left", spot: { x: -2, z: -0.72 }, look: at(-9, 1.7, -0.9), view: [HALF - 0.12, 0.14, 4.3] },
   player: { mark: at(2.72, 1.08, -0.5), box: box(at(2.46, 0.6, -0.82), at(2.98, 0.92, -0.18)), spot: { x: 2.12, z: -0.5 }, look: at(2.73, 0.72, -0.5), view: [-0.7, 0.4, 3.4] },
   pinboard: { mark: at(-2.26, 2.06, -2.42), box: box(at(-2.74, 1.26, -2.52), at(-1.78, 1.98, -2.4)), wall: "back", spot: { x: -1.36, z: -1.34 }, look: at(-2.26, 1.62, -2.48), view: [0.3, 0.24, 3.3] },
-  degree: { mark: at(-1.52, 2.14, 2.44), box: box(at(-1.8, 1.4, 2.4), at(-1.24, 2, 2.52)), wall: "front", spot: { x: -1.3, z: 1.86 }, look: at(-1.52, 1.78, 2.46), view: [Math.PI + 0.2, 0.12, 3] },
+  degree: { mark: at(-1.52, 2.14, 2.44), box: box(at(-1.8, 1.52, 2.4), at(-1.24, 2, 2.52)), wall: "front", spot: { x: -1.3, z: 1.86 }, look: at(-1.52, 1.78, 2.46), view: [Math.PI + 0.2, 0.12, 3] },
+  // The visitor stands beside the medal, so that the camera can come close to it.
+  medal: { mark: at(-1.52, 1.44, 2.47), box: box(at(-1.6, 1.2, 2.4), at(-1.44, 1.52, 2.52)), wall: "front", spot: { x: -1.2, z: 2.06 }, look: at(-1.52, 1.275, 2.485), view: [Math.PI + 0.15, 0.05, 0.62], close: true },
+  exchange: { mark: at(2.9, 1.72, -1.03), box: box(at(2.72, 1.45, -1.2), at(3, 1.64, -0.86)), wall: "right", spot: { x: 2.24, z: -1.5 }, look: at(2.93, 1.52, -1.02), view: [-1.12, 0.08, 0.82], close: true },
   suitcase: { mark: at(1.38, 0.9, -2.2), box: box(at(1.16, 0, -2.44), at(1.6, 0.78, -1.98)), spot: { x: 2.05, z: -1.62 }, look: at(1.38, 0.4, -2.2), view: [0.15, 0.32, 3.2] },
   globe: { mark: at(2.86, 1.98, -0.06), box: box(at(2.7, 1.42, -0.24), at(3, 1.84, 0.1)), wall: "right", spot: { x: 2.2, z: -0.1 }, look: at(2.86, 1.62, -0.08), view: [-1.05, 0.2, 3.2] },
   clock: { mark: at(1.86, 2.52, -2.42), box: box(at(2.02, 2.32, -2.52), at(2.38, 2.68, -2.4)), wall: "back", spot: { x: 1.92, z: -1.36 }, look: at(2.2, 2.5, -2.46), view: [0.2, 0.05, 3.2] },
   sign: { mark: at(-0.62, 2.72, -2.42), box: box(at(-1.5, 2, -2.52), at(0.3, 2.68, -2.36)), wall: "back", spot: { x: 0.3, z: -0.4 }, look: at(-0.62, 2.3, -2.46), view: [0.08, 0.08, 4.4] },
+  cat: {
+    mark: ({ cat }) => cat.eyesAt().add(at(0, 0.2, 0)),
+    box: ({ cat: { x, z, ground } }) => box(at(x - 0.24, ground, z - 0.24), at(x + 0.24, ground + 0.4, z + 0.24)),
+    spot: besideHer,
+    look: ({ cat }) => cat.eyesAt(),
+    view: (w) => (w.perch ? HER[w.perch] : beside(w)),
+  },
   lamp: { mark: at(0.93, 1.92, -2.1), box: box(at(0.68, 1.1, -2.36), at(1.18, 1.82, -1.84)), spot: { x: 0.98, z: -1.5 }, look: at(0.93, 1.4, -2.1), view: [0.5, 0.26, 3.6] },
 };
 
@@ -53,11 +99,12 @@ const ray = new Ray();
 const hit = new Vector3();
 
 /** The first thing that a line of sight meets, and how far away it is. */
-export const pressed = (from: Vector3, way: Vector3, hidden: (wall: Wall) => boolean): { id: ThingId; far: number } | null => {
+export const pressed = (from: Vector3, way: Vector3, w: World, hidden: (wall: Wall) => boolean): { id: ThingId; far: number } | null => {
   ray.set(from, way);
   let best: { id: ThingId; far: number } | null = null;
   for (const id of THING_IDS) {
-    const { box: own, wall } = PLACES[id];
+    const { box: whole, wall } = PLACES[id];
+    const own = now(whole, w);
     if ((wall && hidden(wall)) || !ray.intersectBox(own, hit)) continue;
     // A small thing that stands in front of a large one, or on it, comes first.
     const size = own.min.distanceTo(own.max);
@@ -65,6 +112,16 @@ export const pressed = (from: Vector3, way: Vector3, hidden: (wall: Wall) => boo
     if (!best || far < best.far) best = { id, far };
   }
   return best;
+};
+
+/** What has to happen before the visitor can go to something. */
+export const BEFORE: Partial<Record<ThingId, (t: Take, w: World) => Promise<void>>> = {
+  // She stops when she sees that somebody wants to come to her.
+  cat: async (t, w) => {
+    w.catDoes("wait");
+    await t.wait(0.1);
+    await t.until(() => !w.cat.busy);
+  },
 };
 
 /** What happens in the room when the visitor has come to something. The first time they only look at some of them. */
@@ -102,6 +159,19 @@ export const USE: Partial<Record<ThingId, (t: Take, w: World, c: Cast, again: bo
     await c.to("needle", 1, 0.9);
     guest.release("R");
     guest.relax("R");
+  },
+  cat: (_, __, c) => c.pet(6.5, false),
+  medal: async (t, w) => {
+    const { guest } = w;
+    // A finger under its edge, and it swings out from the wall and turns on its ribbon.
+    const edge = (): HandGoal => ({ at: at(-1.418, 1.262, 2.4), along: at(-0.55, -0.05, 0.83).normalize(), back: at(0.6, 0.7, 0.4).normalize() });
+    guest.grip("L", 0.12, 0.2);
+    await t.for(guest.hand("L", edge, 0.7));
+    w.keepsakes.medal.touch();
+    await t.wait(0.3);
+    guest.release("L");
+    guest.relax("L");
+    await t.wait(1.4);
   },
   lamp: async (t, w) => {
     const { guest } = w;

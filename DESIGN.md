@@ -84,6 +84,7 @@ This is the room on the home page. The tour has one of its own, which the next c
 - `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
 - `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
 - The name in Urdu is part of the page and not of the 3D. `createWall` in `view.ts` works out the CSS that keeps it on a wall behind the room while somebody looks around.
+- `muezza.ts` is Zuhayr's cat, who is the same model as in the tour. She comes in from the right after the first picture, sits on the rug, lies down and jumps on the chair. On a narrow window she keeps to the chair, because the buttons cover the rug there. The still has no cat, so nothing changes at the moment when the 3D takes over.
 - `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the room or a screenshot. `npm run bake floor still` draws only those two.
 
 Dragging looks around the room. On a wide window the view comes back far enough that nothing stands behind the words, and on a phone a sideways drag looks around while an upward one still scrolls. The switch turns the lights off, and then the lamps do the work.
@@ -100,7 +101,7 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 
 | Part | What the visitor does |
 | --- | --- |
-| Welcome | They come in, look around and meet Zuhayr, who is at the desk |
+| Welcome | They come in, stroke Muezza, who is Zuhayr's cat, and meet Zuhayr, who is at the desk |
 | My work | They sit down at the window with the travel laptop and try five products |
 | Why hire me | They take six books from the shelf, one after the other. Each is one strength, with its proof on the page |
 | My CV | They open it on the round table, where it becomes a world of folded paper. They jump in and walk from Karachi to Islamabad |
@@ -109,10 +110,11 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 | Work with me | Zuhayr gets up and they shake hands. The card has the button to get in touch, and both wave goodbye |
 
 - **The words.** `src/constants/tour.ts` has all of them, and takes its facts from the other files in that folder. Each text stays for as long as it takes to read it. One can stop, go back, go on, or choose a part from the strip below.
-- **The people.** Both are cartoons, modelled for this page. Zuhayr's figure sits in the chair from the photo. They walk, sit, reach and turn pages by working out where a hand or a foot has to be, so every step lands on the floor and every hand is on what it holds.
+- **The people.** Both are cartoons, modelled for this page. Zuhayr's figure was shaped after photos of them, which are not in the repository: the jaw, the wavy dark hair with its parting, the stubble (`heads.py`, `hair.py`). It sits in the chair from the photo. They walk, sit, reach and turn pages by working out where a hand or a foot has to be, so every step lands on the floor and every hand is on what it holds.
+- **The cat.** Muezza was modelled from two photos of her, which are not in the repository. Her coat is short fur in layers with thousands of single locks over it, and every lock follows the body under it (`fur.ts`). The ends of her hairs are see-through, which is what makes her outline soft. She has something to do in every part: she lies on Zuhayr's lap, looks over the paper CV like a giant, watches the bill come out of the printer and sleeps under the reviews. When somebody looks around by themselves, she follows them or goes to one of her places (`prowl.ts`), and anybody can stroke her.
 - **The light.** Each of the ten lights in the room was worked out on its own in Blender. The page adds them up again, each as strong and in the colour that the hour asks for (`hours.ts`). The tour starts in the afternoon and ends at night, and the lamps come on as it gets dark. The window shows the Margalla Hills, the Faisal Mosque and the lights of Islamabad.
 - **The music.** Three pieces were written for this page, each on a raga for its time of the day, and the page plays them note by note (`music.ts`). Every part of the tour has its own mix of the instruments, and inside the CV the bells take over. The needle goes down after somebody has pressed the button, never before, and the switch at the top turns all sound off.
-- **The camera.** It goes around things and not through them. If something is in the way, the next picture comes up through the old one instead. With reduced motion it always does that.
+- **The camera.** It goes around things and not through them. When it looks over somebody's shoulder, it changes sides in front of their face, so what they look at fills the picture for a moment. If there is no room for that, or something else is in the way, the next picture comes up through the old one instead. With reduced motion it always does that.
 - **Looking around.** Anybody can take over and walk the visitor around: with the arrow keys, by pressing the floor, or by choosing one of the names in the room. The time of day has a slider. The names are buttons in the page, so all of it works with the keyboard, and a screen reader can read them out.
 - **Two looks.** The room is the same in both. The ground behind it, the type and the card belong to the look, as everywhere else.
 - **The film.** `npm run trailer` films seven moments of the tour, 26 seconds together and without sound, and `src/constants/trailer.ts` says which. `film.tsx` plays them on the other pages, only while they are in view, and always with a button to stop. With reduced motion or a data saver turned on, nothing of the film is fetched until somebody presses that button. On the home page the strip under it follows the film, and `scene.tsx` shows one part of it on a page that is about that part.
@@ -120,7 +122,7 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 - **Without 3D.** The server sends a picture of the room, and under it the whole tour in pictures and words. A search engine, a browser without WebGL and somebody who would rather read all get the same content. With reduced motion or a data saver turned on, nothing of the 3D is fetched until somebody presses the button.
 - **Speed.** Phones start with a simpler picture (`TIERS` in `stage.ts`). If a device can't keep up, the page gives up picture points and effects step by step until it can. Nothing is drawn while the tab is hidden or a reader is further down the page. If a phone drops the picture in the background, the room is loaded again when somebody comes back.
 
-`acts.ts` has what happens in each part and `director.ts` runs it. Units are metres here, unlike on the home page. [scripts/room](scripts/room/README.md) says how the model, the light and the sounds are made. After a change to how the room looks, `npm run stills` takes the pictures again.
+`acts.ts` has what happens in each part and `director.ts` runs it. Units are metres here, unlike on the home page. [scripts/room](scripts/room/README.md) says how the model, the light, the people, the cat and the sounds are made. After a change to how the room looks, `npm run stills` takes the pictures again.
 
 ## The chat
 
@@ -159,9 +161,10 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - A phone knocks when a laptop lands on the stack, and a note in the console says what the site is made with.
 - On the casual home page the reasons to hire Zuhayr stand in the notebook from the desk, lying open (`why.tsx`).
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
+- Muezza watches the mouse and whatever moves on the desk. She closes her eyes when she is stroked, and stays on the chair while somebody spins it.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
-- In the 3D tour the clock on the wall shows the time in Islamabad, the tea on the side table steams, and pressing the record player twice plays the next piece. The lamps and the sign can be switched on and off, and the globe turns.
+- In the 3D tour the clock on the wall shows the time in Islamabad, the tea on the side table steams, and pressing the record player twice plays the next piece. The lamps and the sign can be switched on and off, and the globe turns. The gold medal under the degree swings out and knocks against the wall when somebody lifts its edge, and a picture of Istanbul stands on the shelf beside a glass of tea, for the semester there (`keepsakes.ts`). Muezza purrs when she is stroked, and louder the closer the camera is.
 - The four laptops above the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
@@ -195,7 +198,8 @@ For the two looks:
 For the 3D tour:
 
 - [Blender](https://www.blender.org), through its Python module, for the model of the room and the light in it.
-- [Fluid (R3)](https://packages.debian.org/fluid-soundfont-gm) by Frank Wen (MIT) for single notes of the piano, the dulcimer, the flute, the strings and the bass. `public/room/CREDITS.txt` has its notice. The music and everything else that can be heard was made for the page.
+- [Fluid (R3)](https://packages.debian.org/fluid-soundfont-gm) by Frank Wen (MIT) for single notes of the piano, the dulcimer, the flute, the strings and the bass. `public/room/CREDITS.txt` has its notice. The music and almost everything else that can be heard was made for the page.
+- [Purring cat](https://commons.wikimedia.org/wiki/File:Purring_cat.oga) by Mysid and [Meow of a pleading cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga) by Heismark, both in the public domain, for Muezza's voice.
 
 For the rest:
 

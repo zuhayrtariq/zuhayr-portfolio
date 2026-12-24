@@ -17,8 +17,10 @@ import {
   Texture,
   TextureLoader,
   Vector2,
+  Vector3,
   type Object3D,
 } from "three";
+import type { Muezza } from "@/lib/desk/muezza";
 
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
 /** Rests at each stop, and eases between them. */
@@ -51,7 +53,7 @@ export const loadPicture = async (src: string, narrow = false) => {
 };
 
 /** Something in the room that answers when it is pressed: a screen, by its number, or one of the other things. */
-export type Thing = number | "photo" | keyof Desk["things"] | keyof Room["things"];
+export type Thing = number | "photo" | "cat" | keyof Desk["things"] | keyof Room["things"];
 
 /** Where the suitcase stands. */
 const SUITCASE = { x: -8.8 };
@@ -155,7 +157,7 @@ export const createDeskScene = async (
   ]);
   const shades = [createShadows(onDesk), createFloorShadows(onFloor)];
   scene.add(...shades);
-  const light = createLights(studio, paints, things, shades);
+  const { set: light, lamps } = createLights(studio, paints, things, shades);
   show(photo, print);
   textures.forEach((texture, index) => {
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -173,6 +175,10 @@ export const createDeskScene = async (
   const goal = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
   let hang: ReturnType<typeof createWall> | undefined;
 
+  /** Zuhayr's cat, who comes in when everything else is there. */
+  let cat: Muezza | undefined;
+  let gone = false;
+
   /** What is moving, and for how many seconds it has been. */
   const moving = new Map<Thing, number>();
 
@@ -186,6 +192,17 @@ export const createDeskScene = async (
     });
     renderer.render(scene, camera);
     if (wall && hang && now.progress < 1) wall.style.transform = hang(camera);
+  };
+
+  const letCatIn = async () => {
+    const { Muezza } = await import("@/lib/desk/muezza");
+    const made = await Muezza.load(studio, camera, things.chair, lamps, stage);
+    if (gone) return;
+    scene.add(made.group);
+    await renderer.compileAsync(made.group, camera, scene);
+    if (gone) return;
+    cat = made;
+    void cat.live();
   };
 
   const tick = (time: number) => {
@@ -205,8 +222,12 @@ export const createDeskScene = async (
       changed = true;
     }
     if (changed) light(lit);
-    // The chair looks where the mouse goes.
-    if (!moving.has("chair")) things.chair.getObjectByName("seat")!.rotation.y = CHAIR_TURN + now.x * 0.5;
+    // The chair looks where the mouse goes, unless the cat is about to jump.
+    if (!moving.has("chair") && !cat?.holdsChair) {
+      const seat = things.chair.getObjectByName("seat")!;
+      const left = MathUtils.euclideanModulo(CHAIR_TURN + now.x * 0.5 - seat.rotation.y + Math.PI, 2 * Math.PI) - Math.PI;
+      seat.rotation.y += left * Math.min(1, step * 2.5);
+    }
     for (const [thing, since] of moving) {
       const { lasts, to } = MOVES[thing]!;
       const t = since + passed / 1000;
@@ -225,6 +246,8 @@ export const createDeskScene = async (
       const room = 1 - texture.repeat.y;
       if (room > 0) texture.offset.y = room * (1 - pageAt(clocks[index]));
     });
+    // From the second screen on, the floor is out of sight.
+    if (now.progress < 1.2) cat?.step(passed / 1000);
     draw();
     frame = requestAnimationFrame(tick);
   };
@@ -233,6 +256,7 @@ export const createDeskScene = async (
     stage = measure();
     renderer.setSize(stage.width, stage.height, false);
     hang = createWall(stage);
+    cat?.resize(stage);
     poses = [opening(stage), ...screens.slice(0, pictures.length).map((screen) => facing(screen, stage))];
     draw();
   };
@@ -244,7 +268,11 @@ export const createDeskScene = async (
   aim(camera, opening(stage), stage);
   await renderer.compileAsync(scene, camera);
   resize();
-  if (!still) frame = requestAnimationFrame(tick);
+  if (!still) {
+    frame = requestAnimationFrame(tick);
+    // The room is complete without her, so nothing waits for her and nothing breaks if she does not come.
+    letCatIn().catch(() => {});
+  }
 
   const ray = new Raycaster();
   return {
@@ -256,6 +284,7 @@ export const createDeskScene = async (
     lean: (x, y) => {
       goal.x = x;
       goal.y = y;
+      cat?.follow(x * 2, -y * 2);
     },
     turn: (across, up) => {
       goal.across = MathUtils.clamp(goal.across + across, -48, 66);
@@ -269,6 +298,8 @@ export const createDeskScene = async (
     thingAt: (x, y) => {
       ray.setFromCamera(new Vector2((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2), camera);
       const hit = ray.intersectObjects(scene.children, true).find(({ object }) => !(object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.alphaMap));
+      const nearest = hit?.distance ?? Infinity;
+      if (cat && cat.hitBy(ray.ray) < nearest) return "cat";
       if (!hit) return undefined;
       if (hit.object === photo) return "photo";
       const index = screens.indexOf(hit.object as Mesh);
@@ -281,7 +312,10 @@ export const createDeskScene = async (
       return undefined;
     },
     touch: (thing) => {
-      if (MOVES[thing] && !moving.has(thing)) moving.set(thing, 0);
+      if (thing === "cat") return cat?.stroke();
+      if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && cat?.holdsChair)) return;
+      moving.set(thing, 0);
+      cat?.notice(things[thing as keyof typeof things].getWorldPosition(new Vector3()));
     },
     isOn: (lamp) => goals[lamp] === 1,
     switchLamp: (lamp) => {
@@ -302,6 +336,7 @@ export const createDeskScene = async (
     },
     dispose: () => {
       active = false;
+      gone = true;
       cancelAnimationFrame(frame);
       dispose();
     },

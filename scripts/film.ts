@@ -27,7 +27,7 @@ const film = async (pictures: string[], names: { title: string; kind: string }[]
   const loader = new TextureLoader();
   const shades = [createShadows(await loader.loadAsync("/desk/shadows.webp")), createFloorShadows(await loader.loadAsync("/desk/floor.webp"))];
   scene.add(desk.group, room.group, ...shades);
-  const light = createLights(studio, paints, { ...desk.things, ...room.things }, shades);
+  const { set: light } = createLights(studio, paints, { ...desk.things, ...room.things }, shades);
   const seat = room.things.chair.getObjectByName("seat")!;
   show(photo, await loadPicture("/images/zuhayr-paris.jpg", true));
   const textures = await Promise.all(pictures.map((src) => loadPicture(src)));

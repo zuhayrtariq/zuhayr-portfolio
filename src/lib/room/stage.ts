@@ -1,9 +1,9 @@
-import { PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Mesh, type Texture } from "three";
+import { PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group, type Mesh, type Texture, type Vector4 } from "three";
 import { canSmooth, Film, type FilmLook } from "./film";
 import { Interior, type Files } from "./interior";
 import { Lighting } from "./lighting";
 import { KeyLight } from "./paper";
-import { PersonView, SHADOWS } from "./people";
+import { SHADOWS } from "./layers";
 
 /** How much work each picture may be. */
 export interface Tier extends FilmLook {
@@ -12,12 +12,30 @@ export interface Tier extends FilmLook {
   most: number;
   taps: number;
   shadow: number;
+  /** Muezza's coat: how many layers of short fur, and how many locks of long fur. */
+  layers: number;
+  locks: number;
+}
+
+/** Somebody in the room, as the stage draws them. */
+export interface Somebody {
+  readonly group: Group;
+  /** 0 is gone, 1 is there. */
+  readonly fade: number;
+  /** Brings them up to date before a picture. */
+  update(): void;
+  /** Puts down the balls that stand in for them when they shade the floor and the furniture, and returns how many there are now. */
+  balls(out: Vector4[], from: number): number;
+  /** Hears from where they are seen, and how many points high the picture is. */
+  seenFrom?(camera: PerspectiveCamera, high: number): void;
+  /** Hears when they are drawn for the dull mirror in the floor, where less of them is enough. */
+  mirrored?(on: boolean): void;
 }
 
 export const TIERS: Record<"high" | "middle" | "low", Tier> = {
-  high: { smooth: 4, shafts: 22, bloom: true, mirror: true, dense: 2, most: 4_000_000, taps: 9, shadow: 2048 },
-  middle: { smooth: 4, shafts: 14, bloom: true, mirror: false, dense: 2, most: 2_400_000, taps: 6, shadow: 1536 },
-  low: { smooth: 0, shafts: 0, bloom: true, mirror: false, dense: 1.3, most: 1_200_000, taps: 4, shadow: 1024 },
+  high: { smooth: 4, shafts: 22, bloom: true, mirror: true, dense: 2, most: 4_000_000, taps: 9, shadow: 2048, layers: 14, locks: 26_000 },
+  middle: { smooth: 4, shafts: 14, bloom: true, mirror: false, dense: 2, most: 2_400_000, taps: 6, shadow: 1536, layers: 10, locks: 14_000 },
+  low: { smooth: 0, shafts: 0, bloom: true, mirror: false, dense: 1.3, most: 1_200_000, taps: 4, shadow: 1024, layers: 7, locks: 8_000 },
 };
 
 /** The fewest picture points that still look sharp enough, however slow the device is. */
@@ -30,7 +48,7 @@ export class Stage {
   readonly lighting: Lighting;
   readonly interior: Interior;
   readonly film: Film;
-  readonly people: PersonView[] = [];
+  readonly people: Somebody[] = [];
   /** The lamp over the paper world on the round table. */
   readonly key: KeyLight;
   time = 0;
@@ -58,7 +76,7 @@ export class Stage {
     this.scene.add(this.interior.root);
   }
 
-  add(view: PersonView) {
+  add(view: Somebody) {
     this.people.push(view);
     this.interior.root.add(view.group);
   }
@@ -96,6 +114,7 @@ export class Stage {
     const balls = lighting.uniforms.uBall.value;
     let count = 0;
     for (const person of this.people) {
+      person.seenFrom?.(camera, this.high);
       person.update();
       if (person.fade > 0.05) count = person.balls(balls, count);
     }
@@ -139,9 +158,11 @@ export class Stage {
       root.updateMatrixWorld();
       lighting.uniforms.uFlip.value = -1;
       own.uMirror.value = null;
+      for (const person of this.people) person.mirrored?.(true);
       renderer.setRenderTarget(film.mirror);
       renderer.clear();
       renderer.render(scene, camera);
+      for (const person of this.people) person.mirrored?.(false);
       root.scale.y = 1;
       root.updateMatrixWorld();
       lighting.uniforms.uFlip.value = 1;

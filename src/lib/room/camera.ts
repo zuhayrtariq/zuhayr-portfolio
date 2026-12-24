@@ -38,6 +38,8 @@ export interface Solid {
   r: number;
   low: number;
   high: number;
+  /** Whether it would fill the picture if it were right in front of the camera, and must not be there either. */
+  fills?: boolean;
 }
 
 interface Pose {
@@ -71,27 +73,35 @@ const pose = (): Pose => ({ eye: new Vector3(), at: new Vector3(), fov: 30, blur
 
 const smoother = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 
-/** Between two poses: around what is looked at, and not straight through it. */
-const blend = (a: Pose, b: Pose, t: number, out: Pose) => {
+/** Between two poses: around what is looked at, and not straight through it. `dip` is how much closer the camera comes half way. */
+const blend = (a: Pose, b: Pose, t: number, out: Pose, dip = 0) => {
   out.at.copy(a.at).lerp(b.at, t);
   const [from, to] = [v0.copy(a.eye).sub(a.at), v1.copy(b.eye).sub(b.at)];
   const [ra, rb] = [Math.max(from.length(), 1e-3), Math.max(to.length(), 1e-3)];
   const [ya, yb] = [Math.atan2(from.x, from.z), Math.atan2(to.x, to.z)];
   const [pa, pb] = [Math.asin(clamp(from.y / ra, -1, 1)), Math.asin(clamp(to.y / rb, -1, 1))];
-  const r = Math.exp(mix(Math.log(ra), Math.log(rb), t));
+  const near = 1 - dip * 4 * t * (1 - t);
+  const r = Math.exp(mix(Math.log(ra), Math.log(rb), t)) * near;
   const yaw = ya + wrap(yb - ya) * t;
   const pitch = mix(pa, pb, t);
   out.eye.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(r).add(out.at);
-  out.fov = mix(a.fov, b.fov, t);
+  out.fov = mix(a.fov, b.fov, t) / Math.sqrt(near);
   out.blur = mix(a.blur, b.blur, t);
-  out.sharp = Math.exp(mix(Math.log(a.sharp), Math.log(b.sharp), t));
+  out.sharp = Math.exp(mix(Math.log(a.sharp), Math.log(b.sharp), t)) * near;
   out.back = mix(a.back, b.back, t);
   out.crop = mix(a.crop, b.crop, t);
   out.hand = mix(a.hand, b.hand, t);
   out.haze = mix(a.haze, b.haze, t);
 };
 
-const inside = ({ x, z, r, low, high }: Solid, p: Vector3) => p.y > low && p.y < high && Math.hypot(p.x - x, p.z - z) < r;
+export const inside = ({ x, z, r, low, high }: Solid, p: Vector3) => p.y > low && p.y < high && Math.hypot(p.x - x, p.z - z) < r;
+
+/** What counts as right in front of the camera, in metres. */
+const CLOSE = [0, 0.1, 0.2, 0.3];
+
+/** How much closer the camera may come half way, to pass in front of a person. From far away it does not. */
+const DIPS = [0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
+const FAR_AWAY = 2.6;
 
 /** How far one may go with the free camera. */
 const NEAR = 1.8;
@@ -127,7 +137,12 @@ export class Rig {
   private clock = 0;
   /** What stands in the room at the moment. */
   solids: () => Solid[] = () => [];
+  /** The people. The camera looks over their shoulders, and goes from one shoulder to the other in front of the face. */
+  people: () => Solid[] = () => [];
+  private dip = 0;
   private readonly test = pose();
+  /** How much of the sides the free camera may lose on a narrow screen, so that a single thing is large enough there. */
+  near = 0;
   /** Whether the walls hold the camera, from 0 to 1: they step aside for the free camera. */
   private walls = 1;
 
@@ -149,7 +164,10 @@ export class Rig {
     poseOf(shot, this.now);
   }
 
-  /** Travels to a shot. If something is in the way, the new picture comes up through the old one instead. */
+  /**
+   * Travels to a shot, in front of a person who is in the way. If something else is, the new picture comes up through the
+   * old one instead.
+   */
   go(shot: Shot, seconds = 2): Promise<void> {
     this.done?.();
     const { from, to, now } = this;
@@ -158,7 +176,12 @@ export class Rig {
     this.t = 0;
     this.time = seconds;
     poseOf(shot, to);
-    if (this.still || this.blocked()) {
+    const solids = this.solids();
+    const all = [...solids, ...this.people()];
+    const dips = from.eye.distanceTo(from.at) + to.eye.distanceTo(to.at) < FAR_AWAY ? DIPS : [0];
+    const dip = this.still || this.blocked(solids) ? undefined : dips.find((dip) => !this.blocked(all, dip));
+    this.dip = dip ?? 0;
+    if (dip === undefined) {
       this.film.hold();
       Object.assign(from, { ...to, eye: from.eye.copy(to.eye).sub(to.at).multiplyScalar(this.still ? 1 : 1.07).add(to.at), at: from.at.copy(to.at) });
       Object.assign(now, { ...from, eye: now.eye.copy(from.eye), at: now.at.copy(from.at) });
@@ -186,17 +209,18 @@ export class Rig {
     return { away, wider: more / away };
   }
 
-  /** Whether the way to the next shot goes through something. What the camera stands in at either end does not count. */
-  private blocked() {
+  /** Whether the way to the next shot goes through something. What is in the way at either end does not count. */
+  private blocked(solids: Solid[], dip = 0) {
     const { from, to, test } = this;
     const place = (t: number) => {
-      blend(from, to, t, test);
+      blend(from, to, t, test, dip);
       return v2.copy(test.eye).sub(test.at).multiplyScalar(this.narrow(test).away).add(test.at);
     };
-    const ways = this.solids().filter((solid) => !inside(solid, place(0)) && !inside(solid, place(1)));
+    const meets = (solid: Solid, eye: Vector3) => (solid.fills ? CLOSE.some((far) => inside(solid, v3.copy(test.at).sub(eye).setLength(far).add(eye))) : inside(solid, eye));
+    const ways = solids.filter((solid) => !meets(solid, place(0)) && !meets(solid, place(1)));
     for (let i = 1; i < 32 && ways.length; i++) {
       const p = place(smoother(i / 32));
-      if (ways.some((solid) => inside(solid, p))) return true;
+      if (ways.some((solid) => meets(solid, p))) return true;
     }
     return false;
   }
@@ -234,7 +258,8 @@ export class Rig {
   zoom(by: number) {
     if (!this.free) return;
     this.calm = 0.14;
-    this.orbit.goal.far = clamp(this.orbit.goal.far * by, NEAR, FAR);
+    // Something small may have brought the camera closer than one can go by oneself. It stays there until one steps back.
+    this.orbit.goal.far = clamp(this.orbit.goal.far * by, Math.min(NEAR, this.orbit.goal.far), FAR);
   }
 
   /** Turns the free camera to a place around its middle. */
@@ -266,14 +291,15 @@ export class Rig {
       now.fov += (30 - now.fov) * catchUp(dt, 0.3);
       now.blur += -now.blur * catchUp(dt, 0.3);
       now.back += (0.5 - now.back) * catchUp(dt, 0.3);
-      now.crop -= now.crop * catchUp(dt, 0.3);
+      now.crop += (this.near - now.crop) * catchUp(dt, 0.3);
       now.hand = 0;
-      now.haze += (1 - now.haze) * catchUp(dt, 0.3);
+      // Close to something, the beams of the sun would lie over it like fog.
+      now.haze += (mix(0.35, 1, smooth(3, 7, orbit.far)) - now.haze) * catchUp(dt, 0.3);
     } else {
       poseOf(this.shot, this.to);
       if (this.t < 1) {
         this.t = Math.min(1, this.t + dt / this.time);
-        blend(this.from, this.to, smoother(this.t), now);
+        blend(this.from, this.to, smoother(this.t), now, this.dip);
         if (this.t >= 1) {
           const { done } = this;
           this.done = null;
@@ -320,3 +346,4 @@ const AXES = ["x", "y", "z"] as const;
 const v0 = new Vector3();
 const v1 = new Vector3();
 const v2 = new Vector3();
+const v3 = new Vector3();

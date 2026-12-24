@@ -215,30 +215,43 @@ export const chapters = (fonts: Fonts): Chapter[] => [
         high: 1.02,
         wait: 0.6,
         move: "sway",
+        // The gold medal, as it hangs under the degree in the room: a striped ribbon, and a laurel around the year.
         draw: (pen, w, h) => {
-          pen.fillStyle = INK.crimson;
-          pen.beginPath();
-          pen.moveTo(w * 0.12, 0);
-          pen.lineTo(w * 0.42, 0);
-          pen.lineTo(w * 0.58, h * 0.48);
-          pen.lineTo(w * 0.42, h * 0.52);
-          pen.fill();
-          pen.beginPath();
-          pen.moveTo(w * 0.88, 0);
-          pen.lineTo(w * 0.58, 0);
-          pen.lineTo(w * 0.42, h * 0.48);
-          pen.lineTo(w * 0.58, h * 0.52);
-          pen.fillStyle = "#b31c33";
-          pen.fill();
+          for (const side of [-1, 1]) {
+            const x = (share: number) => w * (0.5 + side * share);
+            pen.save();
+            pen.beginPath();
+            pen.moveTo(x(0.38), 0);
+            pen.lineTo(x(0.08), 0);
+            pen.lineTo(x(-0.08), h * 0.48);
+            pen.lineTo(x(0.08), h * 0.52);
+            pen.clip();
+            pen.fillStyle = side < 0 ? INK.crimson : "#b31c33";
+            pen.fillRect(0, 0, w, h);
+            pen.lineWidth = w * 0.036;
+            for (const [across, colour] of [[-0.1, INK.marigold], [0, "#fff3d6"], [0.1, INK.marigold]] as const) {
+              pen.beginPath();
+              pen.moveTo(x(0.23 + across), 0);
+              pen.lineTo(x(across), h * 0.5);
+              pen.strokeStyle = colour;
+              pen.stroke();
+            }
+            pen.restore();
+          }
           disc(pen, w / 2, h * 0.72, w * 0.44, "#d18f1c");
           disc(pen, w / 2, h * 0.72, w * 0.38, INK.marigold);
-          pen.beginPath();
-          for (let i = 0; i < 10; i++) {
-            const [r, a] = [w * (i % 2 ? 0.11 : 0.25), -Math.PI / 2 + (i * Math.PI) / 5];
-            pen.lineTo(w / 2 + Math.cos(a) * r, h * 0.72 + Math.sin(a) * r);
-          }
           pen.fillStyle = "#c27f12";
-          pen.fill();
+          for (const side of [-1, 1])
+            for (let i = 0; i < 6; i++) {
+              const angle = Math.PI / 2 + side * (0.3 + i * 0.4);
+              pen.beginPath();
+              pen.ellipse(w / 2 + Math.cos(angle) * w * 0.28, h * 0.72 + Math.sin(angle) * w * 0.28, w * 0.07, w * 0.028, angle + side * 1.05, 0, 7);
+              pen.fill();
+            }
+          pen.textAlign = "center";
+          pen.font = `${w * 0.2}px ${fonts.poster}`;
+          pen.fillText("2023", w / 2, h * 0.72 + w * 0.07);
+          pen.textAlign = "left";
         },
       },
       {

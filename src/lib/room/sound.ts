@@ -37,9 +37,14 @@ const LOUD: Record<Noise, number> = {
   needle: 0.4,
   spin: 0.26,
   clasp: 0.36,
+  land: 0.2,
+  meow: 0.3,
 };
 /** Noises that have been recorded more than once, so that no two in a row are the same. */
 const TAKES: Partial<Record<Noise, number>> = { step: 3, keys: 4 };
+
+/** How loud Muezza purrs close by. */
+const PURR = 0.45;
 
 /** What is outside the window. */
 const OUTSIDE = new Vector3(-4.5, 2.2, -0.6);
@@ -78,6 +83,8 @@ interface Heard {
   /** The record player as a whole: the music and the crackle under it. */
   record: GainNode;
   noises: GainNode;
+  /** Muezza's purring, which runs all the time and is mostly too quiet to hear. */
+  purr: { source: AudioBufferSourceNode; loud: GainNode; side: StereoPannerNode };
 }
 
 /** Everything that can be heard: the music, the things in the room and what is outside the window. */
@@ -162,7 +169,17 @@ export class Sound {
     around.buffer = roomSound(context, 0.8);
     noises.connect(into);
     noises.connect(around).connect(new GainNode(context, { gain: 0.5 })).connect(into);
-    this.heard = { context, bank, music, record, noises };
+    this.heard = { context, bank, music, record, noises, purr: this.purring(context, bank, noises) };
+  }
+
+  private purring(context: AudioContext, bank: Bank, into: GainNode) {
+    const start = bank.notes.purr.at + bank.shift;
+    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, loop: true, loopStart: start, loopEnd: start + bank.notes.purr.long });
+    const loud = new GainNode(context, { gain: 0 });
+    const side = new StereoPannerNode(context);
+    source.connect(loud).connect(side).connect(into);
+    source.start(0, start);
+    return { source, loud, side };
   }
 
   /** Runs the sound only while it is wanted and the page can be seen. */
@@ -175,21 +192,24 @@ export class Sound {
   };
 
   private sounds(name: string, at: Vector3, strength: number, rate = 1) {
-    const { heard, world } = this;
+    const { heard } = this;
     if (!heard || heard.context.state !== "running" || !this.state.get().on) return;
     const { context, bank, noises } = heard;
     const note = bank.notes[name];
     if (!note) return;
-    const { camera } = world.stage;
+    const { near, pan } = this.from(at);
+    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, playbackRate: rate * (0.96 + Math.random() * 0.08) });
+    source.connect(new GainNode(context, { gain: strength * near })).connect(new StereoPannerNode(context, { pan })).connect(noises);
+    source.start(0, note.at + bank.shift, note.long);
+  }
+
+  /** How much of a noise reaches the camera from a place, and from which side. */
+  private from(at: Vector3) {
+    const { camera } = this.world.stage;
     const way = this.to.copy(at).sub(camera.position);
     const far = way.length();
     const side = way.dot(this.right.set(1, 0, 0).applyQuaternion(camera.quaternion)) / Math.max(far, 0.8);
-    const source = new AudioBufferSourceNode(context, { buffer: bank.buffer, playbackRate: rate * (0.96 + Math.random() * 0.08) });
-    source
-      .connect(new GainNode(context, { gain: strength / (1 + (far / 4.5) ** 1.5) }))
-      .connect(new StereoPannerNode(context, { pan: clamp(side, -1, 1) * 0.7 }))
-      .connect(noises);
-    source.start(0, note.at + bank.shift, note.long);
+    return { near: 1 / (1 + (far / 4.5) ** 1.5), pan: clamp(side, -1, 1) * 0.7 };
   }
 
   private play(noise: Noise, at?: Vector3, strength = 1, rate = 1) {
@@ -227,6 +247,13 @@ export class Sound {
       this.playing = mix;
       music.mix(world.inPaper ? SMALL : MIXES[id], 2.4, world.inPaper);
     }
+
+    // Somebody small hears a giant.
+    const { source, loud, side } = heard.purr;
+    const { near, pan } = this.from(world.cat.eyesAt());
+    loud.gain.setTargetAtTime(world.cat.purring ? PURR * near : 0, now, world.cat.purring ? 0.5 : 0.25);
+    side.pan.setTargetAtTime(pan, now, 0.1);
+    source.playbackRate.setTargetAtTime(world.inPaper ? 0.68 : 1, now, 0.1);
 
     // Birds by day, crickets by night.
     this.outside -= dt;

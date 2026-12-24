@@ -2,11 +2,11 @@ import { Vector3 } from "three";
 import { readingTime, THINGS, type Stop, type StopId, type ThingId } from "@/constants/tour";
 import { ACTS, Cast } from "./acts";
 import type { Orbit } from "./camera";
-import { Cut, Take } from "./clock";
+import { Cut, quiet, Take } from "./clock";
 import type { Wall } from "./interior";
 import { clamp, mix, smooth, wrap } from "./numbers";
 import type { Spot } from "./path";
-import { PLACES, pressed, THING_IDS, USE } from "./things";
+import { BEFORE, now, PLACES, pressed, THING_IDS, USE } from "./things";
 import type { World } from "./world";
 
 /** What the page has to know to draw its controls. */
@@ -163,6 +163,7 @@ export class Director {
     this.lamps = this.sign = null;
     this.light();
     world.hostDoes("work");
+    world.catDoes("roam");
     world.rig.take(MIDDLE);
     world.rig.face(WIDE);
     this.ready = false;
@@ -208,10 +209,13 @@ export class Director {
     if ("stop" in thing) return id === "receipt" ? this.chapter("claude", 3) : this.chapter(thing.stop);
     if (scene.get().mode === "tour") this.explore();
     const again = scene.get().card === id;
-    const { spot, look, view, mark } = PLACES[id];
+    const { spot, look, view } = PLACES[id];
     scene.set({ card: id });
-    const [yaw, pitch, far] = view;
-    world.rig.face({ yaw, pitch, far });
+    const watch = () => {
+      const [yaw, pitch, far] = now(view, world);
+      world.rig.face({ yaw, pitch, far });
+    };
+    watch();
     this.steered = false;
     this.run(
       async (t) => {
@@ -222,11 +226,16 @@ export class Director {
           world.handOnNeedle = true;
           t.last(() => (world.handOnNeedle = false));
         }
+        const waits = quiet(BEFORE[id]?.(t, world) ?? Promise.resolve());
         await c.ready();
         this.ready = true;
-        const place = world.floor.nearest(spot);
-        await c.go(place, Math.atan2(look.x - place.x, look.z - place.z), 1.25);
-        guest.look(typeof mark === "function" ? () => world.host.figure.spot("head", 0, 1.53, 0.05, new Vector3()) : look);
+        await waits;
+        // Muezza may have gone a little further.
+        if (BEFORE[id]) watch();
+        const place = world.floor.nearest(now(spot, world));
+        const goal = now(look, world);
+        await c.go(place, Math.atan2(goal.x - place.x, goal.z - place.z), 1.25);
+        guest.look(typeof look === "function" ? () => look(world) : look);
         await USE[id]?.(t, world, c, again);
         world.handOnNeedle = false;
         if (again && id === "lamp") this.lamps = !scene.get().lamps;
@@ -244,7 +253,7 @@ export class Director {
   mark(id: ThingId): { x: number; y: number } | null {
     const { mark, wall } = PLACES[id];
     if (wall && this.hidden(wall)) return null;
-    const { x, y, z } = this.world.stage.onScreen(typeof mark === "function" ? mark(this.world) : mark, this.eyes);
+    const { x, y, z } = this.world.stage.onScreen(now(mark, this.world), this.eyes);
     return z < 1 && x > 0 && x < 1 && y > 0 && y < 1 ? { x, y: 1 - y } : null;
   }
 
@@ -252,7 +261,7 @@ export class Director {
   turnTo(id: ThingId) {
     const at = this.mark(id);
     if (at && at.x > 0.1 && at.x < 0.9 && at.y > 0.08 && at.y < 0.85) return;
-    const [yaw, pitch] = PLACES[id].view;
+    const [yaw, pitch] = now(PLACES[id].view, this.world);
     this.world.rig.face({ yaw, pitch: Math.max(pitch, 0.3), far: 7 });
   }
 
@@ -261,7 +270,7 @@ export class Director {
     const { camera } = this.world.stage;
     const from = camera.position.clone();
     const way = new Vector3(x, y, 0.5).unproject(camera).sub(from).normalize();
-    const thing = pressed(from, way, this.hidden);
+    const thing = pressed(from, way, this.world, this.hidden);
     if (thing) return { thing: thing.id };
     if (way.y > -0.02) return null;
     const far = -from.y / way.y;
@@ -294,7 +303,7 @@ export class Director {
   /** Walks by the keys, around what is in the way. */
   private steer() {
     const { keys, world } = this;
-    const { guest, floor, rig, host } = world;
+    const { guest, floor, rig, host, cat, perch } = world;
     if (!keys.x && !keys.y) {
       if (this.steered) guest.drive(null);
       this.steered = false;
@@ -307,12 +316,14 @@ export class Director {
       guest.look(null);
       this.scene.set({ card: null });
     }
+    // Nobody walks while they squat.
+    if (guest.low > 0.35) return;
     const [sin, cos] = [Math.sin(rig.heading), Math.cos(rig.heading)];
     const way = Math.atan2(cos * keys.x - sin * keys.y, -sin * keys.x - cos * keys.y);
     const free = (turn: number) =>
       [0.16, 0.34].every((far) => {
         const spot = { x: guest.x + Math.sin(way + turn) * far, z: guest.z + Math.cos(way + turn) * far };
-        return floor.clear(spot) > 0.19 && Math.hypot(spot.x - host.x, spot.z - host.z) > 0.42;
+        return floor.clear(spot) > 0.19 && Math.hypot(spot.x - host.x, spot.z - host.z) > 0.42 && (perch !== null || Math.hypot(spot.x - cat.x, spot.z - cat.z) > 0.28);
       });
     const turn = [0, 0.45, -0.45, 0.9, -0.9, 1.3, -1.3].find(free);
     guest.drive(turn === undefined ? null : wrap(way + turn));
@@ -327,26 +338,33 @@ export class Director {
     const near = 1 - clamp((rig.distance - 3.4) / 6.5);
     world.guestAt(this.pivot).setY(0.95);
     if (card) {
-      const { mark, look } = PLACES[card];
-      const place = typeof mark === "function" ? mark(world) : look;
-      this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), 0.55);
-      this.pivot.y = mix(0.95, Math.min(place.y, 2.5), 0.6);
+      const { mark, look, close } = PLACES[card];
+      const place = typeof mark === "function" ? mark(world) : now(look, world);
+      if (close) this.pivot.copy(place);
+      else {
+        this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), 0.55);
+        const high = Math.min(place.y, 2.5);
+        this.pivot.y = Math.min(high, mix(0.95, high, 0.6));
+      }
     } else this.pivot.lerp(MIDDLE, 1 - mix(0.3, 1, near));
     rig.pivot.copy(this.pivot);
+    rig.near = card ? 0.35 : 0;
     // Zuhayr turns to somebody who comes close.
     const far = Math.hypot(guest.x - host.x, guest.z - host.z);
     if (card === "chair" || (far < 1.25 && !guest.busy)) world.hostDoes("listen");
     else if (far > 1.6) world.hostDoes("work");
+    // Muezza stays with whoever strokes her, until they turn to something else.
+    if (card !== "cat") world.catDoes("roam");
   }
 
-  /** The thing that is nearest to the visitor, if they stand close enough to use it. */
+  /** The thing that is nearest to the visitor, if they stand close enough to use it. Muezza often is, and comes after the others. */
   get near(): ThingId | null {
-    const { guest } = this.world;
+    const { guest, cat } = this.world;
     let best: ThingId | null = null;
     let least = 0.75;
     for (const id of THING_IDS) {
       const { spot } = PLACES[id];
-      const far = Math.hypot(spot.x - guest.x, spot.z - guest.z);
+      const far = typeof spot === "function" ? Math.hypot(cat.x - guest.x, cat.z - guest.z) - 0.2 : Math.hypot(spot.x - guest.x, spot.z - guest.z);
       if (far < least) [best, least] = [id, far];
     }
     return best;

@@ -42,7 +42,7 @@ The site has a casual look and a professional one, and visitors can switch. `?lo
 
 ## The 3D tour
 
-`/room` is a page of its own, where a visitor walks through Zuhayr's room. Its words are in `src/constants/tour.ts`, the page is in `src/components/room` and the 3D is in `src/lib/room`. The model, the light, the people and the sounds are ready-made files in `public/room`. [scripts/room](scripts/room/README.md) says how to make them again, and [DESIGN.md](DESIGN.md#the-tour) explains the idea.
+`/room` is a page of its own, where a visitor walks through Zuhayr's room. Its words are in `src/constants/tour.ts`, the page is in `src/components/room` and the 3D is in `src/lib/room`. The model, the light, the people, the cat and the sounds are ready-made files in `public/room`. [scripts/room](scripts/room/README.md) says how to make them again, and [DESIGN.md](DESIGN.md#the-tour) explains the idea.
 
 ## Scripts
 

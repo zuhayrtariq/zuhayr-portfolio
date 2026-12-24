@@ -1,7 +1,8 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, Mesh, PlaneGeometry, Vector3, type Texture } from "three";
 import { chapters, cutOut, FINE, TOWERS, towerSkin, type Piece } from "./cv-art";
 import { clamp, ease, mix, smooth } from "./numbers";
-import { flat, paper, paperMaterial, paperShadow, PAPER_SHADOWS, pictureOf, type PaperLight } from "./paper";
+import { PAPER_SHADOWS } from "./layers";
+import { flat, paper, paperMaterial, paperShadow, pictureOf, type PaperLight } from "./paper";
 import { grain, INK, sheet, type Fonts } from "./pen";
 import type { RoomAbout } from "./types";
 
@@ -53,6 +54,8 @@ export class PaperCV {
   unfolded = 0;
   /** Where the visitor stands in each chapter. */
   readonly stands: { x: number; z: number }[] = [];
+  /** One of the birds over the last chapter, for somebody who would like to catch it. */
+  readonly bird = new Vector3();
   private readonly leaves: Leaf[] = [];
   private readonly covers: { left: Group; right: Group };
   private readonly flock: { mesh: Mesh<BufferGeometry>; birds: { r: number; speed: number; phase: number; up: number; size: number; tilt: number }[] };
@@ -335,6 +338,7 @@ export class PaperCV {
       const spot = (angle: number, target: Vector3) =>
         target.set(middle.x + Math.cos(angle) * bird.r * swell * 1.25, 2.55 + bird.up * 0.75 + Math.sin(angle * 2 + this.time * 0.6) * 0.22, -0.75 + Math.sin(angle) * bird.r * 0.62);
       spot(a, here).lerp(start.set(middle.x + 1.3, 0.9, -0.3), 1 - out);
+      if (!i) this.bird.copy(here);
       spot(a + 0.05, ahead).lerp(start, 1 - out).sub(here).normalize();
       side.set(-ahead.z, 0, ahead.x).normalize();
       const flap = Math.sin(this.time * 11 * (0.8 + bird.tilt * 0.4) + bird.phase * 3) * 0.6;

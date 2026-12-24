@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "three";
-import { Figure, SIDES, type BoneNote, type HandTurn, type Side } from "./figure";
+import type { BoneNote } from "./bones";
+import { Figure, SIDES, type HandTurn, type Side } from "./figure";
 import { catchUp, clamp, drift, ease, mix, smooth, Spring, wrap } from "./numbers";
 
 /** Somewhere to sit: the middle of the seat, how high it is, and the way that the person faces on it. */
@@ -124,6 +125,7 @@ export class Person {
   private gaze: (() => Vector3 | null) | null = null;
   private readonly head = { yaw: new Spring(0, 0.55), pitch: new Spring(0, 0.5), tilt: new Spring(0, 0.8) };
   private readonly body = { lean: new Spring(0, 0.7), twist: new Spring(0, 0.7), side: new Spring(0, 0.9), weight: new Spring(0.6, 1.6), crouch: new Spring(0, 0.4) };
+  private crouchTime = 0.4;
   private nextShift = 4;
   private blinkAt = 1.5;
   private readonly seed: number;
@@ -200,6 +202,11 @@ export class Person {
 
   get busy() {
     return Boolean(this.walking ?? this.turning ?? this.driving);
+  }
+
+  /** Where they are walking to, or nothing while they stand. */
+  get goal(): { x: number; z: number } | null {
+    return this.walking ? this.walking.points[this.walking.points.length - 1] : null;
   }
 
   /** How fast they go, from 0 to 1 of a normal walk. */
@@ -386,14 +393,21 @@ export class Person {
     this.gaze = at instanceof Vector3 ? () => at : at;
   }
 
+  /** How far the knees are bent just now. */
+  get low() {
+    return this.body.crouch.value;
+  }
+
   lean(forward: number, twist = 0, side = 0) {
     this.body.lean.goal = forward;
     this.body.twist.goal = twist;
     this.body.side.goal = side;
   }
 
-  crouch(amount: number) {
+  /** Bends the knees: 1 is ready to jump, and 2 is down on the heels. */
+  crouch(amount: number, time = 0.4) {
     this.body.crouch.goal = amount;
+    this.crouchTime = time;
   }
 
   tilt(amount: number) {
@@ -536,7 +550,7 @@ export class Person {
       this.body.weight.goal = -Math.sign(this.body.weight.goal || 1) * (0.45 + 0.5 * Math.abs(drift(time * 1.7, this.seed)));
     }
     const { body } = this;
-    for (const spring of Object.values(body)) spring.step(dt);
+    for (const spring of Object.values(body)) spring.step(dt, spring === body.crouch ? this.crouchTime : undefined);
     const still = 1 - vigour;
 
     // Hips.

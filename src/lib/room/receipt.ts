@@ -4,7 +4,7 @@ import { billFor, cents, SAVINGS, whole, type Savings } from "@/lib/ai-bill";
 import { dyed } from "./books";
 import type { Interior } from "./interior";
 import type { Lighting } from "./lighting";
-import { clamp } from "./numbers";
+import { clamp, Spring } from "./numbers";
 import { pictureOf } from "./paper";
 import { grain, INK, lines, sheet, type Fonts } from "./pen";
 import { cubeUniform, surfaceMaterial } from "./surface";
@@ -36,6 +36,11 @@ export class Receipt {
   readonly mesh: Mesh<BufferGeometry>;
   /** How much has been printed, in metres. */
   out = 0;
+  /** How far it swings aside when somebody touches it. */
+  readonly swing = new Spring(0, 0.5);
+  /** Whether the printer is at work just now. */
+  printing = false;
+  private quiet = 0;
   private shown = -1;
   private readonly cube = { value: cubeUniform().value };
   private readonly light18 = new Float32Array(18);
@@ -130,10 +135,25 @@ export class Receipt {
     return canvas;
   }
 
+  /** Somebody has touched the paper: it swings aside and comes back. */
+  touch() {
+    this.swing.set(0.3);
+    this.swing.goal = 0;
+  }
+
+  /** The place on the paper that is this far from the printer. */
+  at(s: number, out: Vector3) {
+    const angle = 0.12 - s / CURL;
+    return this.mesh.localToWorld(out.set(0, CURL * (Math.sin(0.12) - Math.sin(angle)), CURL * (Math.cos(angle) - Math.cos(0.12))));
+  }
+
   /** Lays the paper out: it stands up from the printer and leans back as far as its curl takes it. */
-  update() {
+  update(dt: number) {
+    this.quiet = Math.abs(this.out - this.shown) > 1e-5 ? 0 : this.quiet + dt;
+    this.printing = this.out > 0.002 && this.quiet < 0.2;
     this.mesh.visible = this.out > 0.002;
     if (!this.mesh.visible) return;
+    this.mesh.rotation.y = 0.12 + this.swing.step(dt);
     this.lighting.cubeAt(this.slot.x, this.slot.y + 0.12, this.slot.z + 0.12, this.light18);
     // White paper is to look white under coloured lamps, so half of their colour is taken out.
     this.cube.value.forEach((side, i) => {

@@ -1,5 +1,8 @@
 The music of the 3D tour was written for this site. scripts/room/sounds.py makes the drums, the drone and the noises.
 
+Muezza's purr and meow in sounds.mp3 are recordings of other cats from Wikimedia Commons. Both were released into the
+public domain by their makers: "Purring cat.oga" by Mysid, and "Meow of a pleading cat.oga" by Heismark.
+
 The other single notes in sounds.mp3 (piano, dulcimer, flute, strings and bass) come from the Fluid (R3) SoundFont:
 
 Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>

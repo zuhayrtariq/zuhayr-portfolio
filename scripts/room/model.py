@@ -603,7 +603,7 @@ def picture(thing, width, height, middle=(0, 0)):
 def reviews():
     for name, (along, y, width, height) in FRAMES.items():
         framed(name, width, height, "front", (-along, y, FRONT), math.pi, wood="wood" if name == "degree" else "wine")
-    # The gold medal hangs from the degree on its ribbon.
+    # The gold medal hangs from the degree on its ribbon. Only its shadow on the wall is still seen: the page takes this one down and hangs a finer one in its place, in src/lib/room/keepsakes.ts.
     along, y, width, height = FRAMES["degree"]
     low = y - height / 2
     for side in (-1, 1):

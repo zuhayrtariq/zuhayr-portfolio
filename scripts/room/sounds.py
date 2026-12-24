@@ -1,9 +1,10 @@
 """Makes the notes and the noises of the room, and puts them one after the other into one file.
 
-python sounds.py FluidR3_GM.sf2 folder
+python sounds.py FluidR3_GM.sf2 Purring_cat.oga Meow_of_a_pleading_cat.oga folder
 
 The electric piano, the dulcimer, the bass, the strings and the flute are single notes from Fluid (R3), which Frank
-Wen released under the MIT licence. Everything else is worked out here. src/lib/room/music.ts plays the notes, and
+Wen released under the MIT licence. The purr and the meow are recordings from Wikimedia Commons that their makers gave
+to the public domain. Everything else is worked out here. src/lib/room/music.ts plays the notes, and
 src/lib/room/sound.ts the noises."""
 
 import json
@@ -301,7 +302,54 @@ def noises():
         t = seconds(0.09)
         put(x, np.sin(2 * np.pi * 4350 * t) * (0.5 - 0.5 * np.cos(2 * np.pi * 66 * t)) * np.sin(np.pi * t / 0.09), 0.02 + i * 0.13)
     out["cricket"] = x
+    # Soft paws after a jump, the front ones first.
+    x = np.zeros(int(0.32 * RATE))
+    for at, low, much in [(0, 118, 0.7), (0.012, 131, 0.5), (0.085, 104, 1.0), (0.094, 96, 0.8)]:
+        put(x, thud(low, 0.016, much), at)
+    out["land"] = put(x, rub(420, 1300, 0.2, lambda s: np.sin(np.pi * s**0.6) ** 2) * 0.22, 0.01)
     return out
+
+
+# ------------------------------------------------------------------------------------------ Muezza
+
+
+def recording(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).astype(float)
+
+
+def loudness(x, long):
+    """How loud it is around each moment."""
+    n = int(long * RATE) | 1
+    return np.sqrt(np.convolve(x**2, np.hanning(n) / np.hanning(n).sum(), "same") + 1e-9)
+
+
+def purr(path, long=5.2, over=0.45):
+    """A few breaths of purring that go over into themselves, so that they can run for ever."""
+    x = sosfiltfilt(butter(1, [45, 620], "band", fs=RATE, output="sos"), recording(path))
+    # The microphone was moved now and then. That is taken back, and the breaths stay.
+    x = x / loudness(x, 0.5) ** 0.85
+    # Between its beats a purr is quieter than the noise of the room in which it was recorded.
+    x *= (loudness(x, 0.013) / loudness(x, 0.1)) ** 1.3
+    x = np.tanh(x / (3 * np.sqrt((x**2).mean()))) * 3
+    start, n, m = int(1.2 * RATE), int(long * RATE), int(over * RATE)
+    # The end has to meet the start in step with the beats of the purr.
+    beat = loudness(x, 0.012)
+    first = beat[start : start + m] - beat[start : start + m].mean()
+    best = max(range(-int(0.03 * RATE), int(0.03 * RATE), 16), key=lambda d: float(np.dot(first, beat[start + n + d : start + n + d + m])))
+    n += best
+    out = x[start : start + n].copy()
+    t = np.linspace(0, np.pi / 2, m)
+    out[:m] = out[:m] * np.sin(t) + x[start + n : start + n + m] * np.cos(t)
+    return out
+
+
+def meow(path):
+    """The first and gentlest thing that this cat says."""
+    x = recording(path)[int(0.27 * RATE) : int(1.42 * RATE)]
+    x = band(x, 320, 3800)
+    t = seconds(len(x) / RATE)
+    return fade(x[: len(t)] * np.exp(-np.clip(t - 0.35, 0, None) / 0.5), 0.02, 0.25)
 
 
 # ------------------------------------------------------------------------------------------ all of it
@@ -315,7 +363,7 @@ PLUCKED = {
 HELD = {"strings": ["Strings E4L", "Strings A#4L", "Strings E5L", "Strings A#5L"], "flute": ["Flute E4(L)", "Flute G4(L)", "Flute B4(L)", "Flute D5(L)", "Flute F#5(L)"]}
 
 
-def main(source, folder):
+def main(source, purring, meowing, folder):
     fluid = Fluid(source)
     sheet, notes = [], {}
     # A click at the very start: programs that unpack the file shift it by a little, and the page measures by how much.
@@ -348,6 +396,8 @@ def main(source, folder):
     add("crackle", crackle(), 0.7)
     for name, x in noises().items():
         add(name, fade(x, 0.0004, 0.02), 0.9)
+    add("purr", purr(purring), 0.9)
+    add("meow", meow(meowing), 0.9)
 
     folder = Path(folder)
     wave = np.concatenate(sheet)
@@ -361,4 +411,4 @@ def main(source, folder):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:5])
