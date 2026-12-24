@@ -6,7 +6,10 @@ import math
 
 import numpy as np
 
+import hair
+import heads
 from clay import *
+from heads import in_front, ribbon, sided
 
 # ---------------------------------------------------------------- the skeleton, as it stands before it moves
 
@@ -15,6 +18,21 @@ ARM = np.array([math.cos(SLOPE), -math.sin(SLOPE), 0.0])
 SHOULDER = np.array([0.163, 1.276, -0.012])
 ELBOW = SHOULDER + ARM * 0.255
 WRIST = ELBOW + np.array([ARM[0], ARM[1], 0.07]) * 0.236
+#: How much broader the chest is than the plain one.
+CHEST = 1.0
+#: How each of the two is built: how far out the shoulders are, and how broad the chest is.
+BUILDS = {"host": (0.177, 1.07), "guest": (0.163, 1.0)}
+
+
+def stand(which):
+    """Sets the skeleton and the body for one of the two. Everything else in this file is worked out from them, so this comes first."""
+    global SHOULDER, ELBOW, WRIST, CHEST
+    wide, CHEST = BUILDS[which]
+    SHOULDER = np.array([wide, 1.276, -0.012])
+    ELBOW = SHOULDER + ARM * 0.255
+    WRIST = ELBOW + np.array([ARM[0], ARM[1], 0.07]) * 0.236
+
+
 HIP, KNEE, ANKLE = np.array([0.088, 0.885, 0.0]), np.array([0.097, 0.485, 0.012]), np.array([0.101, 0.085, -0.022])
 TOE, TIP = np.array([0.107, 0.03, 0.095]), np.array([0.112, 0.03, 0.17])
 
@@ -82,41 +100,6 @@ def skeleton():
 # ---------------------------------------------------------------- skin
 
 
-def sided(p):
-    """The points folded over to the left side, for shapes that both sides share."""
-    return np.abs(p[0]), p[1], p[2]
-
-
-def head(p, look):
-    q = sided(p)
-    wide = look.get("jaw", 1.0)
-    skull = ball(p, (0, 1.572, -0.008), (0.0965, 0.112, 0.117))
-    face = ball(p, (0, 1.508, 0.03), (0.0805 * wide, 0.096, 0.083))
-    d = melt(skull, face, 0.06)
-    d = melt(d, bone(p, (-0.014, 1.43, 0.0685), (0.014, 1.43, 0.0685), 0.0265), 0.05)
-    d = melt(d, ball(q, (0.043, 1.481, 0.068), (0.033, 0.031, 0.031)), 0.045)
-    # The jaw runs back to the ear.
-    d = melt(d, bone(q, (0.024, 1.4325, 0.055), (0.0725 * wide, 1.474, -0.002), 0.021, 0.0195), 0.048)
-    d = melt(d, bone(p, (0, 1.28, -0.024), (0, 1.45, -0.008), 0.0555, 0.0485), 0.03)
-    # Hollows for the eyes, then the brow over them.
-    d = carve(d, ball(q, (0.0365, 1.532, 0.131), (0.025, 0.018, 0.022)), 0.03)
-    d = melt(d, bone(q, (0.014, 1.5595, 0.101), (0.052, 1.561, 0.085), 0.011, 0.009), 0.022)
-    # The nose.
-    nose = bone(p, (0, 1.55, 0.1005), (0, 1.502, 0.1225), 0.0078, 0.0115)
-    nose = melt(nose, ball(p, (0, 1.4985, 0.1225), (0.0125, 0.011, 0.0115)), 0.01)
-    nose = melt(nose, ball(q, (0.0115, 1.4945, 0.1135), (0.0085, 0.0085, 0.0105)), 0.01)
-    d = melt(d, nose, 0.019)
-    # Lips are only hinted at, as the mouth is drawn on.
-    d = melt(d, ball(p, (0, 1.4575, 0.1015), (0.024, 0.011, 0.0095)), 0.022)
-    # Ears.
-    tilt = math.radians(20)
-    turn = np.array([[math.cos(tilt), 0, math.sin(tilt)], [0, 1, 0], [-math.sin(tilt), 0, math.cos(tilt)]])
-    e = turned(q, (0.1005, 1.517, -0.008), turn)
-    ear = ball(e, (0.002, 0, 0), (0.0105, 0.033, 0.0205))
-    ear = carve(ear, ball(e, (0.0115, 0.002, 0.003), (0.0075, 0.021, 0.0105)), 0.008)
-    return melt(d, ear, 0.012)
-
-
 def hand(p):
     """The left hand."""
     h = turned(p, WRIST, HAND)
@@ -178,25 +161,25 @@ def sleeve(p, radii, cuff, crease, seed):
 
 
 TORSO = [
-    # height, half width, half depth, middle of the depth
-    [0.80, 0.171, 0.121, 0.0],
-    [0.88, 0.170, 0.120, 0.002],
-    [0.96, 0.161, 0.112, 0.004],
-    [1.06, 0.164, 0.112, 0.004],
-    [1.16, 0.175, 0.117, 0.0],
-    [1.23, 0.173, 0.109, -0.006],
-    [1.285, 0.138, 0.09, -0.013],
-    [1.325, 0.086, 0.07, -0.016],
-    [1.36, 0.066, 0.064, -0.014],
+    # height, half width, half depth, middle of the depth, and how much of a broader chest shows here
+    [0.80, 0.171, 0.121, 0.0, 0.0],
+    [0.88, 0.170, 0.120, 0.002, 0.0],
+    [0.96, 0.161, 0.112, 0.004, 0.1],
+    [1.06, 0.164, 0.112, 0.004, 0.5],
+    [1.16, 0.175, 0.117, 0.0, 1.0],
+    [1.23, 0.173, 0.109, -0.006, 1.0],
+    [1.285, 0.138, 0.09, -0.013, 1.0],
+    [1.325, 0.086, 0.07, -0.016, 0.3],
+    [1.36, 0.066, 0.064, -0.014, 0.0],
 ]
 
 
 def torso(p, out=0.0, low=0.80, high=1.345, power=2.35):
-    table = [[y, w + out, d + out, z] for y, w, d, z in TORSO]
+    table = [[y, w * (1 + (CHEST - 1) * share) + out, d * (1 + (CHEST - 1) * share * 0.5) + out, z] for y, w, d, z, share in TORSO]
     field = tube(p[1], p[0], p[2], table, power)
     # The slope from the neck to the shoulder.
     q = sided(p)
-    field = melt(field, bone(q, (0.03, 1.316 + out * 0.4, -0.016), (0.142, 1.272 + out * 0.4, -0.012), 0.042 + out, 0.054 + out), 0.05)
+    field = melt(field, bone(q, (0.03, 1.316 + out * 0.4, -0.016), (SHOULDER[0] - 0.021, 1.272 + out * 0.4, -0.012), 0.042 + out, 0.054 + out), 0.05)
     return np.maximum(np.maximum(field, low - p[1]), p[1] - high)
 
 
@@ -289,132 +272,6 @@ def laces(p):
     return d
 
 
-# ---------------------------------------------------------------- hair
-
-
-def scalp(direction, out=0.0):
-    """The place on the head in a direction from its middle."""
-    middle = np.array([0, 1.572, -0.008])
-    d = np.asarray(direction, float)
-    d = d / np.linalg.norm(d)
-    radii = np.array([0.0965, 0.112, 0.117]) + out
-    return middle + d / np.sqrt(((d / radii) ** 2).sum())
-
-
-def lock(start, flow, long, lift, wave, turns, phase, width, steps=9):
-    """A lock of hair that leaves the head at `start`, rises, and comes down along `flow`."""
-    middle = np.array([0, 1.572, -0.008])
-    places, radii = [], []
-    here = np.asarray(start, float)
-    way = np.asarray(flow, float)
-    way = way / np.linalg.norm(way)
-    base = np.linalg.norm((here - middle) / np.array([0.0965, 0.112, 0.117]))
-    for i in range(steps + 1):
-        t = i / steps
-        up = (here - middle) / np.array([0.0965, 0.112, 0.117]) ** 2
-        up /= np.linalg.norm(up)
-        side = np.cross(up, way)
-        side /= np.linalg.norm(side) + 1e-9
-        height = lift * math.sin(math.pi * min(1, t * 0.95 + 0.08)) ** 0.8
-        swing = wave * math.sin(turns * math.tau * t + phase) * (0.35 + 0.65 * t)
-        places.append(here + up * (0.006 + height) + side * swing)
-        radii.append(width * (0.72 + 0.5 * math.sin(math.pi * min(1, t * 0.8 + 0.2))) * (1 - 0.82 * t**2.2))
-        # The next place, kept on the head.
-        way = way - up * (way @ up)
-        way /= np.linalg.norm(way) + 1e-9
-        ahead = here + way * long / steps
-        reach = np.linalg.norm((ahead - middle) / np.array([0.0965, 0.112, 0.117]))
-        here = middle + (ahead - middle) * (base / reach)
-    return places, radii
-
-
-def host_hair():
-    """Full, wavy hair that falls forward on top, and is short at the sides. As a list of locks."""
-    chance = np.random.default_rng(23)
-    locks = []
-    # The top, in rows from the crown to the forehead.
-    rows = ((-66, 6), (-46, 8), (-26, 9), (-6, 10), (14, 10), (32, 9), (45, 9))
-    for row, (tilt, count) in enumerate(rows):
-        for i in range(count):
-            across = (i / (count - 1) - 0.5) * 2
-            edge = abs(across) ** 3
-            swing = across * math.radians(54 - row * 1.0) + chance.uniform(-0.05, 0.05)
-            pitch = math.radians(tilt) + chance.uniform(-0.05, 0.05)
-            direction = np.array([math.sin(swing), math.cos(swing) * math.cos(pitch), math.cos(swing) * math.sin(pitch)])
-            start = scalp(direction, 0.001)
-            # Forward, and away from a parting on one side.
-            part = across + 0.32
-            flow = np.array([part * 0.62 + chance.uniform(-0.16, 0.16), -0.1, 1.0])
-            if row == 0:
-                flow = np.array([across * 0.5, -0.55, -0.7])
-            long = 0.074 + chance.uniform(-0.008, 0.014) - 0.026 * edge
-            if row >= 5:
-                long = 0.066 + 0.016 * math.sin((across + 0.9) * 2.6) + chance.uniform(-0.005, 0.005) - 0.02 * edge
-            lift = (0.02 + 0.010 * (row in (3, 4, 5, 6)) + chance.uniform(-0.003, 0.005)) * (1 - 0.62 * edge)
-            width = (0.0152 + chance.uniform(-0.0015, 0.0022)) * (1 - 0.2 * edge)
-            locks.append(lock(start, flow, long, lift, 0.007 + chance.uniform(0, 0.0035), 0.8 + chance.uniform(0, 0.4), chance.uniform(0, math.tau), width))
-    return locks
-
-
-def host_hair_field(p, locks):
-    d = None
-    for places, radii in locks:
-        low = np.min(places, 0) - 0.045
-        high = np.max(places, 0) + 0.045
-        piece = rope(p, places, radii)
-        d = piece if d is None else melt(d, piece, 0.0075)
-    # Short hair at the sides and the back, which thins out towards its edge.
-    grain = 0.0011 * np.sin(p[1] * 430 + np.sin(p[2] * 130) * 1.6 + np.sin(p[0] * 80))
-    edge = hairline(p)
-    thin = step(-0.016, 0.0, edge) * 0.0095
-    cap = ball(p, (0, 1.572, -0.0125), (0.1025, 0.118, 0.1225)) + grain + thin
-    cap = np.maximum(cap, edge - 0.004)
-    return melt(d, cap, 0.01)
-
-
-def hairline(p):
-    """Negative where hair grows: above the forehead, around the ears, and down to the nape."""
-    x, y, z = np.abs(p[0]), p[1], p[2]
-    front = 1.606 - 0.016 * step(0.03, 0.075, x) - y
-    # In front of the ear the hair comes down in a sideburn, behind it down to the nape.
-    burn = np.maximum(1.52 - y, z - 0.062 + (1.612 - y) * 0.42)
-    back = np.maximum(1.448 - y, z + 0.026)
-    ear = 0.029 - np.sqrt((y - 1.518) ** 2 + ((z + 0.006) * 1.15) ** 2)
-    low = np.minimum(np.maximum(burn, -(z + 0.026)), back)
-    low = np.maximum(low, ear)
-    return np.minimum(front, low)
-
-
-def guest_hair_field(p):
-    """Hair drawn back into a round bun on top."""
-    knot = np.array([0, 1.7, -0.045])
-    x, y, z = (p[i] - knot[i] for i in range(3))
-    # Strands run from the hairline to the knot, so the ridges depend on the angle around it.
-    axis = np.array([0, 0.83, -0.56])
-    side = np.array([1.0, 0, 0])
-    other = np.cross(axis, side)
-    around = np.arctan2(x * other[0] + y * other[1] + z * other[2], x)
-    cap = ball(p, (0, 1.573, -0.011), (0.1035, 0.119, 0.1235))
-    cap = cap - 0.0019 * np.abs(np.sin(around * 15 + 0.6 * np.sin(around * 3))) ** 1.4
-    x2, y2, z2 = np.abs(p[0]), p[1], p[2]
-    front = 1.612 - 0.03 * step(0.02, 0.085, x2) - y2
-    burn = np.maximum(1.535 - y2, z2 - 0.03)
-    back = np.maximum(1.45 - y2 + step(0.02, 0.07, x2) * 0.03, z2 + 0.03)
-    ear = 0.03 - np.sqrt((y2 - 1.518) ** 2 + ((z2 + 0.004) * 1.1) ** 2)
-    low = np.maximum(np.minimum(np.maximum(burn, -(z2 + 0.03)), back), ear)
-    edge = np.minimum(front, low)
-    cap = np.maximum(cap + step(-0.014, 0.0, edge) * 0.009, edge - 0.004)
-    # The bun: a ball of coils.
-    centre = knot + axis * 0.03
-    b = [p[i] - centre[i] for i in range(3)]
-    up = b[0] * axis[0] + b[1] * axis[1] + b[2] * axis[2]
-    turn = np.arctan2(b[0] * other[0] + b[1] * other[1] + b[2] * other[2], b[0])
-    bun = ball(p, centre, (0.0465, 0.0415, 0.0455))
-    bun = bun - 0.0042 * np.abs(np.sin(up * 105 + turn * 1.0 + 0.5)) ** 1.2
-    tie = np.sqrt((np.sqrt(np.maximum(b[0] ** 2 + b[1] ** 2 + b[2] ** 2 - up**2, 0)) - 0.0255) ** 2 + (up + 0.0335) ** 2) - 0.0075
-    return melt(cap, bun, 0.01), tie
-
-
 # ---------------------------------------------------------------- the host's clothes
 
 
@@ -436,14 +293,14 @@ def sweater(p):
 
 def collar(p):
     """Its collar stands up around the neck, leans out, and is open in front."""
-    x, z = p[0], p[2] + 0.014
+    x, z = p[0], p[2] + 0.021
     around = np.abs(np.arctan2(x, z)) / math.pi  # 0 in front, 1 behind
     ring = np.sqrt(x**2 + z**2)
-    front = 1 - step(0.12, 0.66, around)
-    foot = 1.31 - 0.052 * front**1.3
-    high = 0.064 + 0.004 * front
+    front = 1 - step(0.1, 0.6, around)
+    foot = 1.312 - 0.05 * front**1.3
+    high = 0.062 + 0.012 * front
     t = np.clip((p[1] - foot) / high, -0.3, 1.1)
-    out = 0.0745 + 0.012 * t + 0.016 * front**1.2 + 0.010 * t * front
+    out = 0.0668 * LOOKS["host"]["neck"] + 0.0075 + 0.012 * t + 0.014 * front**1.2 + 0.012 * t * front
     d = both(np.abs(ring - out) - 0.0062, np.maximum(foot - 0.02 - p[1], p[1] - foot - high), 0.01)
     # The two sides part from the zip upwards.
     gap = np.abs(x) - np.clip((p[1] - 1.212) * 0.47, 0.0, 1) - 0.002
@@ -451,14 +308,16 @@ def collar(p):
     return carve(d, gap, 0.006)
 
 
-def crewneck(p, high=1.35, rib=True):
-    """The plain top under it."""
+def crewneck(p, high=1.332, rib=True):
+    """The plain top under it, with a band that lies close around the neck."""
     d = torso(p, 0.0045, low=1.1, high=high)
     if rib:
-        y = p[1] - 1.349 - (p[2] + 0.014) * 0.3
-        ring = np.sqrt(p[0] ** 2 + (p[2] + 0.012) ** 2)
-        around = np.arctan2(p[2], p[0])
-        band = np.sqrt((ring - 0.0625) ** 2 + (np.maximum(np.abs(y) - 0.009, 0)) ** 2) - 0.0078
+        # The neck leans forward as it rises, and the band goes with it.
+        up = (p[1] - 1.26) / 0.195
+        ring = np.sqrt(p[0] ** 2 + (p[2] + 0.026 - 0.01 * up) ** 2)
+        wide = (0.0645 - 0.006 * up) * LOOKS["host"]["neck"] + 0.0035
+        y = p[1] - 1.341 + (p[2] - 0.03) * 0.22
+        band = np.sqrt((ring - wide) ** 2 + (np.maximum(np.abs(y) - 0.011, 0)) ** 2) - 0.0064
         d = melt(d, band, 0.012)
     return np.maximum(d, 0.0 - p[2])
 
@@ -543,127 +402,7 @@ def tee(p):
     return np.maximum(d, -p[2] - 0.02)
 
 
-# ---------------------------------------------------------------- faces: eyes, brows and a mouth that move
-
-
-def in_front(field, x, y, low=0.02, high=0.18):
-    """How far forward the face reaches at a place seen from the front."""
-    z = np.linspace(high, low, 900, dtype=np.float32)
-    d = field((np.full_like(z, x), np.full_like(z, y), z))
-    hit = np.argmax(d < 0)
-    return float(z[hit])
-
-
-def ribbon(places, radii, flat=0.5, around=10):
-    """A thin bar for a brow or a lip: a tube, flattened from front to back."""
-    places, radii = np.asarray(places, float), np.asarray(radii, float)
-    rings, normals = [], []
-    for i in range(len(places)):
-        way = places[min(i + 1, len(places) - 1)] - places[max(i - 1, 0)]
-        way /= np.linalg.norm(way)
-        side = np.cross(np.array([0, 0, 1.0]), way)
-        side /= np.linalg.norm(side)
-        front = np.cross(way, side)
-        for k in range(around):
-            a = k / around * math.tau
-            rings.append(places[i] + (side * math.cos(a) + front * math.sin(a) * flat) * radii[i])
-            normals.append(side * math.cos(a) * flat + front * math.sin(a))
-    faces = []
-    for i in range(len(places) - 1):
-        for k in range(around):
-            j = (k + 1) % around
-            a, b, c, d = i * around + k, i * around + j, (i + 1) * around + j, (i + 1) * around + k
-            faces += [(a, b, c), (a, c, d)]
-    normals = np.array(normals)
-    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
-    mesh = Mesh(np.array(rings, np.float32), np.array(faces, np.int32), normals.astype(np.float32))
-    a, b, c = (mesh.places[mesh.faces[:, i]] for i in range(3))
-    if np.mean(np.einsum("ij,ij->i", np.cross(b - a, c - a), mesh.normals[mesh.faces[:, 0]])) < 0:
-        mesh.faces = mesh.faces[:, ::-1].copy()
-    return mesh
-
-
-EYE = {"x": 0.0372, "y": 1.531, "wide": 0.0112, "high": 0.0158, "deep": 0.0062}
-
-
-def eyes(field, big=1.0):
-    """Two dark, glossy ovals that sit in the face."""
-    parts = []
-    for sign in (1, -1):
-        x, y = EYE["x"] * sign, EYE["y"]
-        z = in_front(field, x, y)
-        rows, columns = 12, 24
-        places, normals, faces = [], [], []
-        # The face curves away to the side, so the eye turns with it.
-        yaw = 0.34 * sign
-        for i in range(rows + 1):
-            a = i / rows * math.pi * 0.62
-            for k in range(columns):
-                b = k / columns * math.tau
-                n = np.array([math.sin(a) * math.cos(b), math.sin(a) * math.sin(b), math.cos(a)])
-                q = n * np.array([EYE["wide"], EYE["high"], EYE["deep"]]) * np.array([big, big, 1.0])
-                m = n / np.array([EYE["wide"], EYE["high"], EYE["deep"]])
-                m /= np.linalg.norm(m)
-                turn = np.array([[math.cos(yaw), 0, math.sin(yaw)], [0, 1, 0], [-math.sin(yaw), 0, math.cos(yaw)]])
-                places.append(turn @ q + np.array([x, y, z - 0.0026]))
-                normals.append(turn @ m)
-        for i in range(rows):
-            for k in range(columns):
-                j = (k + 1) % columns
-                a, b, c, d = i * columns + k, i * columns + j, (i + 1) * columns + j, (i + 1) * columns + k
-                faces += [(a, d, c), (a, c, b)] if i else [(a, d, c)]
-        mesh = Mesh(np.array(places, np.float32), np.array(faces, np.int32), np.array(normals, np.float32))
-        # Shut, an eye is a line that curves down a little.
-        shut = np.zeros_like(mesh.places)
-        shut[:, 1] = (y - mesh.places[:, 1]) * 0.9 - 0.0035 + ((mesh.places[:, 0] - x) / EYE["wide"]) ** 2 * 0.0028
-        mesh.values["shut"] = shut
-        parts.append(mesh)
-    return parts
-
-
-def brows(field, thick=0.0038, arch=1.0):
-    parts = []
-    for sign in (1, -1):
-        places, radii = [], []
-        for i in range(13):
-            t = i / 12
-            x = 0.0165 + t * 0.043
-            y = 1.5625 + 0.0068 * arch * math.sin(t**0.8 * math.pi * 0.86) - 0.0035 * t**2
-            places.append([x * sign, y, in_front(field, x * sign, y) + 0.0004])
-            radii.append(thick * (0.62 + 0.55 * math.sin(math.pi * min(1, t * 0.75 + 0.2))) * (1 - 0.62 * t**3))
-        parts.append(ribbon(places, radii, 0.55))
-    return parts
-
-
-def mouth(field):
-    """A closed smile. Its values say how far each point goes when it smiles more, and when it opens."""
-    places, radii = [], []
-    count = 25
-    thick = 0.0023
-    for i in range(count):
-        t = i / (count - 1) * 2 - 1
-        x = t * 0.0225
-        y = 1.4553 + 0.0052 * abs(t) ** 2.0
-        places.append([x, y, in_front(field, x, y) + 0.0004])
-        radii.append(thick * (1 - 0.5 * abs(t) ** 3))
-    mesh = ribbon(places, radii, 0.6, around=12)
-    t = mesh.places[:, 0] / 0.0225
-    line = 1.4553 + 0.0052 * np.abs(t) ** 2.0
-    below = np.clip((line - mesh.places[:, 1]) / thick, -1, 1)
-
-    def along_the_face(move):
-        """Keeps every point as far in front of the skin as it was, wherever it goes."""
-        for i, (x, y, z) in enumerate(mesh.places):
-            move[i, 2] = in_front(field, x + move[i, 0], y + move[i, 1]) - in_front(field, x, y)
-        return move
-
-    smile = np.zeros_like(mesh.places)
-    smile[:, 0] = t * 0.0072
-    smile[:, 1] = np.abs(t) ** 1.8 * 0.0078 - 0.0012
-    wide = np.zeros_like(mesh.places)
-    wide[:, 1] = -np.where(below > 0, below, below * 0.3) * 0.0125 * np.maximum(0, 1 - np.abs(t) ** 2.4)
-    mesh.values["smile"], mesh.values["open"] = along_the_face(smile), along_the_face(wide)
-    return mesh
+# ---------------------------------------------------------------- what the guest wears on her nose
 
 
 def glasses(field):
@@ -687,36 +426,76 @@ def glasses(field):
 # ---------------------------------------------------------------- the two of them
 
 PALETTE = {
-    "host": {"skin": "#d49a74", "hair": "#1f1411", "knit": "#3b2620", "under": "#d8c3a0", "cloth": "#f1e8d8", "leather": "#5a2f22", "sole": "#f4ead8", "lace": "#e8dcc6", "zip": "#c9c6c2", "brow": "#1d1210", "eye": "#1b0f0e", "mouth": "#7d2f2c"},
-    "guest": {"skin": "#9c613f", "hair": "#241512", "jacket": "#2b4fb8", "under": "#fbf0da", "cloth": "#46263a", "leather": "#fff8ec", "sole": "#f7b027", "lace": "#fff8ec", "tie": "#f7b027", "frame": "#e0b04a", "brow": "#1f1210", "eye": "#180d0c", "mouth": "#5c211f", "button": "#fbf0da"},
+    "host": {"skin": "#dfb391", "hair": "#1c1513", "knit": "#3b2620", "under": "#d8c3a0", "cloth": "#f1e8d8", "leather": "#5a2f22", "sole": "#f4ead8", "lace": "#e8dcc6", "zip": "#c9c6c2", "brow": "#2a1a14", "eye": "#f4ece2", "mouth": "#3a1412", "lash": "#1a0f0c"},
+    "guest": {"skin": "#9c613f", "hair": "#241512", "jacket": "#2b4fb8", "under": "#fbf0da", "cloth": "#46263a", "leather": "#fff8ec", "sole": "#f7b027", "lace": "#fff8ec", "tie": "#f7b027", "frame": "#e0b04a", "brow": "#1f1210", "eye": "#ece2d6", "mouth": "#33110f", "button": "#fbf0da", "lash": "#150c0a"},
 }
+
+#: What is mixed into the skin of each face: the colour that the cheeks multiply it by, and the colour of the lips.
+TINTS = {
+    "host": {"flush": "#ffd9cf", "lip": "#b3655c"},
+    "guest": {"flush": "#ffd2c4", "lip": "#8f4640"},
+}
+
+#: How each face differs from the plain one in heads.py.
+LOOKS = {
+    "host": {
+        "wide": 1.06,
+        "jaw": 1.05,
+        "chin": 1.06,
+        "neck": 1.1,
+        "lids": (0.0072, 0.0082),
+        "beard": 0.8,
+        "iris": ("#2e1d0f", "#7d5a2c", "#a37a3c"),
+        "brows": {"thick": 0.0068, "inner": 1.5515, "arch": 0.0022, "tail": 0.0046, "long": 0.059},
+    },
+    "guest": {
+        "wide": 0.975,
+        "jaw": 0.86,
+        "chin": 0.8,
+        "cheek": 1.12,
+        "lips": 1.18,
+        "nose": 0.88,
+        "lids": (0.0096, 0.0092),
+        "corners": (-0.0008, 0.0028),
+        "hood": 0.55,
+        "ridge": 0.45,
+        "neck": 0.86,
+        "ears": 17.0,
+        "shade": 0.6,
+        "iris": ("#1c100a", "#55331a", "#7a4f28"),
+        "brows": {"thick": 0.0036, "inner": 1.5575, "arch": 0.0078, "tail": 0.005, "long": 0.053},
+        "lash": 0.0023,
+    },
+}
+
+HEAD = ((-0.13, 1.25, -0.145), (0.13, 1.7, 0.15))
 
 
 def host():
-    """Each part as its field, the space it needs, the size of a step, the triangles it may have, and its colour."""
-    look = {"jaw": 1.02}
-    face = lambda p: head(p, look)
-    locks = host_hair()
+    """Each part as its field, the space it needs, the size of a step, the triangles it may have, and its colour. Hair also says which way it runs."""
+    look = {**heads.PLAIN, **LOOKS["host"]}
+    face = lambda p: heads.head(p, look)
+    locks = hair.host_locks()
     parts = [
-        ("head", face, ((-0.125, 1.3, -0.14), (0.125, 1.7, 0.15)), 0.0028, 3800, "skin"),
-        ("hand", hand, ((0.46, 0.76, -0.06), (0.68, 1.0, 0.12)), 0.002, 1500, "skin"),
-        ("hair", lambda p: host_hair_field(p, locks), ((-0.165, 1.43, -0.17), (0.165, 1.77, 0.18)), 0.0028, 5200, "hair"),
-        ("sweater", sweater, ((-0.56, 0.82, -0.16), (0.56, 1.37, 0.17)), 0.004, 5200, "knit"),
+        ("head", face, HEAD, 0.0016, 15000, "skin"),
+        ("hand", hand, (WRIST + (-0.038, -0.157, -0.065), WRIST + (0.182, 0.083, 0.115)), 0.002, 1500, "skin"),
+        ("hair", lambda p: hair.host_hair(p, locks), ((-0.2, 1.42, -0.22), (0.2, 1.8, 0.19)), 0.002, 24000, "hair", lambda mesh: hair.runs(mesh, locks)),
+        ("sweater", sweater, ((-0.58, 0.82, -0.16), (0.58, 1.37, 0.17)), 0.004, 5600, "knit"),
         ("collar", collar, ((-0.16, 1.2, -0.15), (0.16, 1.42, 0.17)), 0.0028, 1700, "knit"),
-        ("crewneck", crewneck, ((-0.13, 1.16, -0.02), (0.13, 1.39, 0.14)), 0.0032, 600, "under"),
+        ("crewneck", crewneck, ((-0.13, 1.16, -0.02), (0.13, 1.39, 0.14)), 0.0026, 900, "under"),
         ("trousers", lambda p: trousers(p, 0.0, 0.05, 0.0052, 0.4), ((-0.2, 0.03, -0.14), (0.2, 0.98, 0.14)), 0.004, 3600, "cloth"),
     ]
     return look, face, parts
 
 
 def guest():
-    look = {"jaw": 0.955}
-    face = lambda p: head(p, look)
+    look = {**heads.PLAIN, **LOOKS["guest"]}
+    face = lambda p: heads.head(p, look)
     parts = [
-        ("head", face, ((-0.125, 1.3, -0.14), (0.125, 1.7, 0.15)), 0.0028, 3800, "skin"),
-        ("hand", hand, ((0.46, 0.76, -0.06), (0.68, 1.0, 0.12)), 0.002, 1500, "skin"),
-        ("hair", lambda p: guest_hair_field(p)[0], ((-0.125, 1.43, -0.15), (0.125, 1.79, 0.14)), 0.0028, 3200, "hair"),
-        ("tie", lambda p: guest_hair_field(p)[1], ((-0.05, 1.66, -0.12), (0.05, 1.77, 0.02)), 0.0024, 260, "tie"),
+        ("head", face, HEAD, 0.0016, 15000, "skin"),
+        ("hand", hand, (WRIST + (-0.038, -0.157, -0.065), WRIST + (0.182, 0.083, 0.115)), 0.002, 1500, "skin"),
+        ("hair", lambda p: hair.guest_hair(p)[0], ((-0.125, 1.43, -0.15), (0.125, 1.79, 0.14)), 0.0024, 5200, "hair", hair.guest_runs),
+        ("tie", lambda p: hair.guest_hair(p)[1], ((-0.05, 1.66, -0.12), (0.05, 1.77, 0.02)), 0.0024, 260, "tie"),
         ("jacket", jacket, ((-0.56, 0.76, -0.17), (0.56, 1.38, 0.17)), 0.004, 6200, "jacket"),
         ("lapels", lapels, ((-0.18, 1.21, -0.16), (0.18, 1.4, 0.17)), 0.0028, 1500, "jacket"),
         ("tee", tee, ((-0.14, 0.83, -0.04), (0.14, 1.38, 0.15)), 0.0036, 800, "under"),
@@ -732,19 +511,49 @@ SHOES = [
 ]
 
 
+def creases(space, values, mesh, folded=False):
+    """How open each point is to the light close around it, from 0 to 1. The shade of a nostril, of a lip, and between two locks of hair."""
+    dark = np.zeros(len(mesh.places), np.float32)
+    for reach, share in ((0.003, 0.3), (0.007, 0.36), (0.016, 0.34), (0.035, 0.26)):
+        spots = mesh.places + mesh.normals * reach
+        if folded:
+            spots[:, 0] = np.abs(spots[:, 0])
+        dark += np.clip((reach - sample(space, values, spots)) / reach, 0, 1) * share
+    return np.clip(1 - dark, 0, 1)
+
+
 def sculpt(which):
-    """Every mesh of one of the two, as (name, colour, mesh)."""
+    """Every mesh of one of the two, as (name, colour, mesh). The meshes of a head bring their own colours, their shade, and how they move."""
     look, face, parts = host() if which == "host" else guest()
+    colours = {**PALETTE[which], **TINTS[which]}
     out = []
-    for name, field, (low, high), fine, target, color in [*parts, *SHOES]:
-        space = Space(low, high, fine)
-        mesh = surface(space, field(space.points), target)
+    for name, field, (low, high), fine, target, color, *more in [*parts, *SHOES]:
+        if name == "head":
+            mesh, space, values = halves(low, high, fine, field, target)
+            mesh.values.update(light=creases(space, values, mesh, True), dye=heads.skin(mesh.places, look, colours), mark=heads.beard(mesh.places, look))
+        else:
+            space = Space(low, high, fine)
+            values = field(space.points)
+            mesh = surface(space, values, target)
+            if name == "hair":
+                mesh = without_crumbs(mesh)
+                # Hair is lit as a soft mass: the light does not follow every groove of it.
+                mesh.normals = smooth_normals(space, values, mesh.places, 0.004)
+                flow, strand = more[0](mesh)
+                mesh.values.update(light=creases(space, values, mesh), flow=flow, strand=strand)
         out.append((name, color, mesh))
         if name in ("hand", "shoe", "sole", "laces"):
             out.append((f"{name}R", color, mesh.mirrored()))
-    seen = [("eye", "eye", m) for m in eyes(face, 1.0 if which == "host" else 1.04)]
-    seen += [("brow", "brow", m) for m in brows(face, 0.0043 if which == "host" else 0.0033, 0.85 if which == "host" else 1.15)]
-    seen += [("mouth", "mouth", mouth(face))]
+    seen = [("eye", "eye", m) for m in heads.eyeballs(look)]
+    seen += [("lash", "lash", m) for m in heads.lashes(look)]
+    seen += [("brow", "brow", m) for m in heads.brows(face, look)]
+    seen += [("mouth", "mouth", heads.mouth(face))]
+    for name, _, mesh in [*out, *seen]:
+        if name == "head" or name == "lash":
+            mesh.values["shut"] = heads.blink(mesh.places, look)
+        if name == "head" or name == "mouth":
+            mesh.values["smile"] = heads.smile(mesh.places, mesh.normals)
+            mesh.values["open"] = heads.gape(mesh.places, mesh.values.get("below"))
     if which == "guest":
         seen += [("glasses", "frame", m) for m in glasses(face)]
         for y in (1.10, 1.02, 0.94, 0.86):
