@@ -238,7 +238,7 @@ const bodyFragment = /* glsl */ `
     else {
       vec3 along_ = normalize(vAlong + n * 1e-5);
       #ifdef SHELL
-        color = coat(vPlace, n, v, along_, vTint * grain * mix(0.9, 1.08, vLayer), vMore.x * mix(0.5, 1.0, vLayer), vLayer * 0.7);
+        color = coat(vPlace, n, v, along_, vTint * grain * mix(vec3(0.8, 0.74, 0.66), vec3(1.08), vLayer), vMore.x * mix(0.5, 1.0, vLayer), vLayer * 0.7);
       #else
         // Short fur is nearly closed. Under long fur the skin is dark.
         color = coat(vPlace, n, v, along_, vTint * 0.94, vMore.x * mix(0.9, 0.54, smoothstep(0.003, 0.02, vMore.z)), 0.0);
@@ -267,14 +267,25 @@ const lockVertex = /* glsl */ `
   varying vec3 vTint;
   varying vec4 vMore;
   varying vec2 vOn;
+  varying float vFine;
+  /** A lock is not straight: it leans to one side as it grows, and it waves a little. Each does so in its own way, or she would look combed. */
+  vec3 lockAt(vec3 from, vec3 n, vec3 way, float t) {
+    vec3 p = hair(from, n, way, t, more.w);
+    if (more.w < 0.5) return p;
+    float long_ = length(way);
+    vec3 beside = normalize(cross(n, way) + 1e-6);
+    float own = fract(more.y * 13.71);
+    p += beside * long_ * ((own - 0.5) * 0.7 * t * t + 0.05 * sin(t * (3.0 + 4.0 * fract(more.y * 5.37)) + more.y * 40.0) * t);
+    return p + n * long_ * 0.045 * sin(t * (2.5 + 3.0 * own) + more.y * 23.0) * t;
+  }
   void main() {
     mat3x4 m = carried();
     vec3 from = inRoom(vec4(root, 1.0) * m);
     vec3 n = normalize(wayInRoom(vec4(facing, 0.0) * m));
     vec3 way = wayInRoom(vec4(lie, 0.0) * m);
     float t = position.y;
-    vec3 p = hair(from, n, way, t, more.w);
-    vec3 along_ = normalize(hair(from, n, way, min(t + 0.08, 1.08), more.w) - p + way * 1e-4);
+    vec3 p = lockAt(from, n, way, t);
+    vec3 along_ = normalize(lockAt(from, n, way, min(t + 0.08, 1.08)) - p + way * 1e-4);
     float turn = (more.y - 0.5) * 1.5;
     vec3 across = normalize(cross(along_, n) + 1e-5);
     vec3 up = cross(across, along_);
@@ -283,10 +294,15 @@ const lockVertex = /* glsl */ `
     float wide = more.x * uSize * (more.w > 0.5 ? (0.55 + 0.9 * t - 0.35 * t * t) * uWider : 1.0 - 0.85 * t);
     float pixel = uPixel * length(cameraPosition - p * vec3(1.0, uFlip, 1.0));
     // Nothing is narrower than what the picture can show. A page that smooths only the edges of shapes shows less of a whisker.
-    #ifdef OPEN
+    vFine = 1.0;
+    #ifdef ENDS
+      // Where a whisker is drawn see-through, it is one point wide and as faint as it is fine.
+      if (more.w < 0.5) vFine = clamp(wide / (pixel * 0.8), 0.55, 1.0);
+      wide = max(wide, pixel * (more.w > 0.5 ? 0.7 : 0.8));
+    #elif defined(OPEN)
       wide = max(wide, pixel * (more.w > 0.5 ? 0.7 : 0.28));
     #else
-      wide = max(wide, pixel * (more.w > 0.5 ? 0.7 : 0.5));
+      wide = max(wide, pixel * (more.w > 0.5 ? 0.7 : 0.36));
     #endif
     p += across * position.x * wide + up * (1.0 - abs(position.x)) * wide * 0.42;
     vPlace = p;
@@ -305,8 +321,12 @@ const lockFragment = /* glsl */ `
   varying vec3 vTint;
   varying vec4 vMore;
   varying vec2 vOn;
+  varying float vFine;
   uniform vec3 uTip;
+  uniform float uStrands;
   ${lit}
+  /** Where no half hair can be drawn, a hair is solid down to this much of itself. What is finer is drawn over it afterwards, see-through. */
+  const float SOLID = 0.7;
   void main() {
     if (uFade < 1.0 && dapple(gl_FragCoord.xy) > uFade) discard;
     float t = vOn.y;
@@ -316,27 +336,46 @@ const lockFragment = /* glsl */ `
     float shade = 1.0;
     if (vMore.w > 0.5) {
       // A lock parts into strands. Each has its own length and shade, and ends in a point.
-      float many = 3.0 + floor(own * 2.99);
+      // A lock that stands for more hair, because fewer are drawn, parts into more strands, so that her hair is as fine from far away and on a slow device.
+      float many = floor((4.0 + own * 3.99) * uStrands);
       float x = (vOn.x * 0.5 + 0.5) * many;
       float one = min(floor(x), many - 1.0);
       float number = fract(sin(one * 12.9898 + own * 78.233) * 43758.5453);
-      float reach = t / (0.66 + 0.34 * number);
-      float wide = pow(max(1.0 - reach * reach, 0.0), 0.7) * mix(1.04, 0.72, smoothstep(0.1, 0.6, t));
+      float reach = t / (0.6 + 0.4 * number);
+      float wide = pow(max(1.0 - reach * reach, 0.0), 0.7) * mix(1.04, 0.68, smoothstep(0.1, 0.6, t));
       float off = abs(x - one - 0.5) * 2.0;
       float blur = max(fwidth(vOn.x) * many, 1e-3);
       alpha = mix(clamp((wide - off) / blur + 0.5, 0.0, 1.0), wide, smoothstep(0.8, 2.0, blur)) * step(reach, 1.0);
+      // The ends of her hairs are so fine that one sees through them, which gives her a soft outline.
+      alpha *= 1.0 - 0.78 * smoothstep(0.45, 1.0, reach);
       #ifdef SOFT
-        if (alpha < 0.1) discard;
+        if (alpha < 0.08) discard;
+      #elif defined(ENDS)
+        if (alpha >= SOLID || alpha < 0.04) discard;
+        alpha /= SOLID;
       #else
-        if (alpha < 0.45) discard;
+        if (alpha < SOLID) discard;
         alpha = 1.0;
       #endif
-      shade = (0.93 + 0.12 * number) * (1.0 - 0.16 * off * off * (1.0 - smoothstep(1.0, 2.0, blur)));
+      shade = (0.93 + 0.12 * number) * (1.0 - 0.12 * off * off * (1.0 - smoothstep(1.0, 2.0, blur)));
     }
-    vec3 base = vTint * (0.92 + 0.14 * fract(own * 7.31)) * shade;
-    base = mix(base * mix(vec3(0.93, 0.89, 0.83), vec3(1.0), smoothstep(0.0, 0.5, t)), mix(base, uTip, 0.55), t * t * 0.8);
-    float open_ = vMore.z * mix(0.42, 1.0, smoothstep(0.0, 0.62, t));
-    if (vMore.w < 0.5) { base = uTip; open_ = vMore.z; }
+    // No two locks have quite the same colour: some are more golden, some paler.
+    float hue = fract(own * 7.31);
+    vec3 base = vTint * (0.9 + 0.2 * hue) * mix(vec3(1.0, 0.95, 0.86), vec3(1.0, 1.01, 1.03), fract(own * 3.17)) * shade;
+    // Close to the skin her fur is deeper in colour, and its ends are pale.
+    base = mix(base * mix(vec3(0.84, 0.76, 0.66), vec3(1.0), smoothstep(0.0, 0.55, t)), mix(base, uTip, 0.6), t * t * 0.85);
+    float open_ = vMore.z * mix(0.4, 1.0, smoothstep(0.0, 0.62, t));
+    if (vMore.w < 0.5) {
+      base = uTip;
+      open_ = vMore.z;
+      #ifdef SOFT
+        alpha = 0.9 - 0.5 * t;
+      #elif defined(ENDS)
+        alpha = (0.95 - 0.45 * t) * vFine * clamp(2.4 - 2.4 * abs(vOn.x), 0.0, 1.0);
+      #else
+        discard;
+      #endif
+    }
     gl_FragColor = vec4(coat(vPlace, normalize(vNormal), v, normalize(vAlong), base, open_, t), alpha);
     #include <colorspace_fragment>
   }
@@ -454,8 +493,9 @@ const eyeFragment = /* glsl */ `
     if (lid > 0.0) {
       float edge = smoothstep(0.1, 0.055, out_) * (1.0 - 0.35 * smoothstep(0.0, 1.0, shut));
       // Very short fur, which lies away from the middle of the lid.
-      float hairs = hash3(floor(vec3(a.x * 46.0 + a.y * 9.0, a.y * 13.0, side + 3.0))).x;
-      vec3 base = mix(uLid * (0.86 + 0.28 * hairs), uRim, edge);
+      vec2 fine = vec2(a.x * 118.0 + a.y * 31.0, a.y * 34.0);
+      float hairs = mix(hash3(floor(vec3(fine, side + 3.0))).x, hash3(floor(vec3(fine * 0.41 + 7.0, side + 5.0))).x, 0.4);
+      vec3 base = mix(uLid * (0.88 + 0.24 * hairs), uRim, edge);
       vec3 cover = coat(vPlace, n, v, normalize(cross(n, vec3(0.0, 1.0, 0.0)) + 1e-4), base, 0.8, 0.1);
       color = mix(color, cover, lid);
     }
@@ -620,7 +660,7 @@ export interface CoatLook {
   locks: number;
   /** How many points of the picture her body is long when all of the locks are drawn. When she is further away, fewer are. */
   near: number;
-  /** Whether the edges of the picture are smoothed, so that half a hair can be drawn. */
+  /** Whether the edges of the picture are smoothed, so that half a hair can be drawn. Where they are not, the fine ends of her hairs are drawn a second time, see-through. */
   smooth: boolean;
   /** Whether the sun shines on her without a window around it, and without shadows. */
   open?: boolean;
@@ -668,6 +708,7 @@ export class CatView {
       uSize: { value: 1 },
       uPixel: { value: 0.001 },
       uWider: { value: 1 },
+      uStrands: { value: 1 },
       uCube: { value: Array.from({ length: 18 }, () => new Vector3()) },
       uHeights: { value: new Vector3(0.05, 0.2, 0.35) },
       uFade: { value: 1 },
@@ -681,7 +722,7 @@ export class CatView {
       uGaze: { value: [0, 0] },
       uLid: { value: new Color() },
       uRim: { value: colour("rim") },
-      uIris: { value: [new Color("#d59c3a"), new Color("#94591c"), new Color("#241005")] },
+      uIris: { value: [new Color("#e0a23c"), new Color("#ad6520"), new Color("#2e1507")] },
     };
     const soft: Record<string, number> = look.smooth ? { SOFT: 1 } : {};
     const uniforms: Record<string, IUniform> = { ...light.uniforms, ...this.own };
@@ -731,6 +772,8 @@ export class CatView {
     this.singles = pack.numbers("thick").length / 2;
     this.locks = coat;
     add(coat, lockVertex, lockFragment, soft, { side: DoubleSide, alphaToCoverage: smooth });
+    // After everything that is solid, so that they lie over it, and they hide nothing from each other.
+    if (!smooth) add(coat, lockVertex, lockFragment, { ENDS: 1 }, { side: DoubleSide, transparent: true, depthWrite: false }).renderOrder = 4;
 
     // ------------------------------------------------ the short fur, from the outermost layer to the innermost
     const short = new InstancedBufferGeometry();
@@ -801,6 +844,7 @@ export class CatView {
   private draws(locks: number) {
     this.locks.instanceCount = this.singles + locks;
     this.own.uWider.value = Math.sqrt(this.look.locks / Math.max(locks, 1));
+    this.own.uStrands.value = Math.sqrt(FULL / Math.max(locks, 1));
   }
 
   /** Brings the light and the eyes up to date. */

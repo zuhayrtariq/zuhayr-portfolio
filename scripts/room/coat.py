@@ -138,7 +138,7 @@ def main(path):
     pack.about["gape"] = round(cat.GAPE, 5)
     count = pack.mesh(
         "skin", skin.places, skin.faces, skin.normals, low, high,
-        bone=(order, "u8"), weight=(whole, "u8"), light=(light, "u8", 0, 1), paint=(paint, "u8", 0, 1), bare=(bare, "u8", 0, 1), fur=(fur, "u8", -0.064, 0.064),
+        bone=(order, "u8"), weight=(whole, "u8"), light=(light, "u8", 0, 1), paint=(paint, "u8", 0, 1), bare=(bare, "u8", 0, 1), fur=(fur, "u8", -0.09, 0.09),
     )
     print("skin", count, "points", skin.triangles, "triangles")
 

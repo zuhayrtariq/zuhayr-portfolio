@@ -1023,7 +1023,7 @@ export class Cat {
     const slowly = smooth(0, 0.35, this.slow) * (1 - smooth(0.6, 1, this.slow));
     const shut = Math.max(lids, Math.sin(Math.PI * this.blink), slowly, this.mouth.value > 0.75 ? smooth(0.75, 0.95, this.mouth.value) : 0);
     eyes.left = eyes.right = mix(0.06, 1, shut);
-    if (!this.leap) this.pupil.goal = mix(0.45, 1, this.dark);
+    if (!this.leap) this.pupil.goal = mix(0.38, 0.82, this.dark);
     eyes.smile = clamp(this.pleased.value);
     eyes.pupil = this.pupil.step(dt);
   }

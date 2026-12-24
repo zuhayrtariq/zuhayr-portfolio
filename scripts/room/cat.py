@@ -241,9 +241,9 @@ def whole(p):
 
 #: From the two photos. The light in the room is warm and makes her more golden still.
 COLOURS = {
-    "deep": "#9d784c",
-    "gold": "#cca571",
-    "honey": "#e0c397",
+    "deep": "#a98862",
+    "gold": "#d6b488",
+    "honey": "#e6cca6",
     "cream": "#f1e0c3",
     "ivory": "#fdf4e4",
     "toe": "#ab9a86",
@@ -387,9 +387,9 @@ def combed(places, normals, share):
     chest = step(0.0, 0.6, n[:, 2]) * ruff
     # Around her neck it stands off, so that her chest is as wide as her face.
     collar = step(0.06, 0.12, p[2]) * step(0.15, 0.2, p[1])
-    long = 0.029 + 0.028 * step(0.2, 0.9, side) * step(0.24, 0.165, p[1]) + 0.022 * under + 0.017 * ruff * step(0.26, 0.21, p[1])
-    long += 0.012 * step(-0.15, -0.195, p[2]) + 0.013 * collar * side
-    lay(share["trunk"], (out * 0.18, -down - chest * 2.0, -1.0 + ruff * 0.35 + chest * 1.1), np.minimum(long, 0.063) + wave(p, 0.014, 2) * 0.004, 0.36 + 0.18 * under + 0.12 * chest + 0.34 * collar * side)
+    long = 0.036 + 0.034 * step(0.2, 0.9, side) * step(0.24, 0.165, p[1]) + 0.026 * under + 0.026 * ruff * step(0.26, 0.21, p[1])
+    long += 0.016 * step(-0.15, -0.195, p[2]) + 0.016 * collar * side
+    lay(share["trunk"], (out * 0.18, -down - chest * 2.0, -1.0 + ruff * 0.35 + chest * 1.1), np.minimum(long, 0.082) + wave(p, 0.014, 2) * 0.005, 0.5 + 0.16 * under + 0.14 * chest + 0.3 * collar * side)
     # Short in front of the legs and long behind them.
     behind = step(0.1, -0.7, n[:, 2])
     hind = step(-0.03, -0.06, p[2])
@@ -401,7 +401,7 @@ def combed(places, normals, share):
     # A tail like a feather duster.
     axis = (TAIL_END - TAIL_START) / np.linalg.norm(TAIL_END - TAIL_START)
     t = np.clip(((places - TAIL_START) @ axis) / np.linalg.norm(TAIL_END - TAIL_START), 0, 1)
-    lay(share["tail"], tuple(axis), 0.04 + 0.022 * np.sin(np.pi * np.clip(t * 0.9 + 0.12, 0, 1)) + wave(p, 0.012, 5) * 0.004, 0.82 - 0.3 * t)
+    lay(share["tail"], tuple(axis), 0.05 + 0.028 * np.sin(np.pi * np.clip(t * 0.9 + 0.12, 0, 1)) + wave(p, 0.012, 5) * 0.004, 0.86 - 0.3 * t)
     # On the face it starts at the nose and goes out from there.
     nose_ = np.array([0.0, -0.012, 0.062])
     away = h - nose_
@@ -409,8 +409,8 @@ def combed(places, normals, share):
     cheek = step(0.034, 0.052, np.abs(h[:, 0])) * step(0.028, 0.0, h[:, 1]) * step(0.05, 0.02, h[:, 2])
     nape = step(-0.01, -0.05, h[:, 2])
     chin = step(-0.034, -0.045, h[:, 1])
-    long = 0.002 + 0.0085 * step(0.022, 0.085, far) + 0.017 * cheek + 0.013 * nape + 0.004 * chin * step(0.05, 0.03, h[:, 2])
-    lay(share["head"], (away[:, 0], away[:, 1] - 0.02 * cheek - 0.03 * nape, away[:, 2]), long, 0.42 + 0.14 * cheek)
+    long = 0.002 + 0.0095 * step(0.022, 0.085, far) + 0.024 * cheek + 0.016 * nape + 0.005 * chin * step(0.05, 0.03, h[:, 2])
+    lay(share["head"], (away[:, 0], away[:, 1] - 0.02 * cheek - 0.03 * nape, away[:, 2]), long, 0.44 + 0.16 * cheek)
     # Outside the ears it is short and points at the tip.
     lay(share["ear"], tuple(np.stack([np.sign(places[:, 0]) * (EAR_TIP - EAR)[0], one * (EAR_TIP - EAR)[1], one * (EAR_TIP - EAR)[2]], 0)), 0.0042, 0.3)
 
@@ -430,7 +430,7 @@ def single_hairs():
                 long = 0.088 - 0.006 * abs(i - 1.4) - 0.007 * abs(row - 1)
                 rise = 0.1 - row * 0.2 + i * 0.03
                 way = np.array([1.0, rise, 0.12 - i * 0.16])
-                rows.append((sign * x, y, z, *(way / np.linalg.norm(way) * long * [sign, 1, 1]), 0.00036, 0))
+                rows.append((sign * x, y, z, *(way / np.linalg.norm(way) * long * [sign, 1, 1]), 0.00028, 0))
         for i in range(3):
             way = np.array([0.35 + 0.22 * i, 1.0, 0.25 - 0.1 * i])
             rows.append((sign * (0.0165 + i * 0.004), 0.0225 + i * 0.0008, 0.0475 - i * 0.0018, *(way / np.linalg.norm(way) * (0.036 - 0.004 * i) * [sign, 1, 1]), 0.0003, 0))
