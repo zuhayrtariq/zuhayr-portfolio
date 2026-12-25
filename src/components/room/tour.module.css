@@ -211,6 +211,50 @@
   padding-right: clamp(0.25rem, 1.4vw, 1.25rem);
 }
 
+/* The name of the record that plays hangs under the switch for the sound. */
+.tools {
+  position: relative;
+}
+
+.record {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1rem clamp(1.35rem, 1.4vw + 1.1rem, 2.35rem) 0.6rem 1.1rem;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.record span:last-child {
+  animation: record-name 0.5s ease-out both;
+}
+
+.disc {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bar) 0 16%, var(--color-sign) 17% 34%, currentColor 35% 100%);
+}
+
+@keyframes record-name {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record span:last-child {
+    animation: none;
+  }
+}
+
 .tool {
   display: inline-flex;
   min-height: 3.5rem;

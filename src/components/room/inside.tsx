@@ -22,7 +22,7 @@ const partOf = (hour: number) => HOURS[hour < 0.25 ? 0 : hour < 0.62 ? 1 : 2];
 const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops: Stop[]; ears: RefObject<AudioContext | undefined> }) => {
   const { director, sound, hands } = room;
   const { mode, stop, beat, playing, over, card, hour, lamps, sign } = useSyncExternalStore(director.scene.subscribe, director.scene.get);
-  const { on } = useSyncExternalStore(sound.state.subscribe, sound.state.get);
+  const { on, piece } = useSyncExternalStore(sound.state.subscribe, sound.state.get);
   const [pointed, setPointed] = useState<ThingId | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -122,6 +122,13 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           <Rocker on={on} onSwitch={(next) => sound.turn(next)} className={styles.tool}>
             Sound
           </Rocker>
+          {on && (
+            <p className={styles.record}>
+              <span aria-hidden="true" className={styles.disc} />
+              <span className="sr-only">The record that plays is </span>
+              <span key={piece}>{piece}</span>
+            </p>
+          )}
         </div>
       </div>
 
