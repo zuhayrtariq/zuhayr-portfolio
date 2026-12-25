@@ -97,12 +97,7 @@ const coverOf = ({ title, ground, text }: Lid) => {
 /** The stacking game. It reports each laptop that lands, and the moment the pile falls. */
 export const createStackScene = (
   canvas: HTMLCanvasElement,
-  {
-    lids,
-    onLand,
-    onFall,
-    pose,
-  }: { lids: Lid[]; onLand: (landing: Landing) => void; onFall: (height: number) => void; pose?: [number, number][] }
+  { lids, onLand, onFall }: { lids: Lid[]; onLand: (landing: Landing) => void; onFall: (height: number) => void }
 ): StackScene => {
   const { renderer, scene, sun, dress, dispose } = createStudio(canvas, { reach: 7 });
   const paints = createPaints();
@@ -186,16 +181,16 @@ export const createStackScene = (
   const place = () => {
     const { clientWidth: width, clientHeight: height } = canvas;
     // Wide windows leave the left side to the words. Narrow ones have them on top, and the pile goes below.
-    const wide = width >= (pose ? 900 : 1024);
-    const back = pose ? 17 : wide ? 21 : 25;
-    const topOf = pose ? pose.length * LAPTOP_HEIGHT * 0.42 : Math.max(0, pile.length * LAPTOP_HEIGHT - 1.1);
-    eye += (topOf - eye) * (pose ? 1 : 0.06);
+    const wide = width >= 1024;
+    const back = wide ? 21 : 25;
+    const topOf = Math.max(0, pile.length * LAPTOP_HEIGHT - 1.1);
+    eye += (topOf - eye) * 0.06;
     camera.position.set(back * 0.56, eye + back * 0.42, back * 0.76);
-    camera.lookAt(0, eye + (pose ? 0 : 0.5), 0);
+    camera.lookAt(0, eye + 0.5, 0);
     camera.aspect = width / height;
-    if (wide || pose) {
-      camera.fov = wide ? 26 : 26 * Math.min(1.35, Math.max(1, (height / width) * 0.62));
-      camera.setViewOffset(width, height, wide && !pose ? -width * 0.17 : 0, wide ? 0 : -height * 0.04, width, height);
+    if (wide) {
+      camera.fov = 26;
+      camera.setViewOffset(width, height, -width * 0.17, 0, width, height);
     } else {
       // For each pixel of size, the swinging laptop is this far above the middle of the view and the table this far below.
       const [above, below] = [0.142, 0.13];
@@ -285,17 +280,12 @@ export const createStackScene = (
     }
   };
 
-  if (pose) {
-    pileUp(pose);
-    resize();
-  } else {
-    // Something to look at before the first press.
-    pileUp(INTRO);
-    waiting = pile;
-    pile = [];
-    resize();
-    frame = requestAnimationFrame(tick);
-  }
+  // Something to look at before the first press.
+  pileUp(INTRO);
+  waiting = pile;
+  pile = [];
+  resize();
+  frame = requestAnimationFrame(tick);
 
   return {
     start: () => {
@@ -319,7 +309,7 @@ export const createStackScene = (
       renderer.render(scene, camera);
     },
     setActive: (nextActive) => {
-      if (pose || nextActive === active) return;
+      if (nextActive === active) return;
       active = nextActive;
       last = 0;
       if (active) frame = requestAnimationFrame(tick);

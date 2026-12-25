@@ -6,7 +6,7 @@ import Rocker from "@/components/site/rocker";
 import UrduName from "@/components/site/urdu-name";
 import type { PagedProject } from "@/constants/projects";
 import { hrefFor } from "@/lib/audience";
-import { timeThere } from "@/lib/islamabad";
+import { timeThere } from "@/lib/clock";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -95,7 +95,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
         cat: "My cat Muezza. Select her to stroke her",
         standard: `Turn the lamp ${scene?.isOn("standard") ? "off" : "on"}`,
         suitcase: "Where I have studied, lived and travelled",
-        lamp: `${timeThere()} in Islamabad. Turn the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
+        lamp: `${timeThere()} in Karachi. Turn the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
         medal: "Gold medal, BS in Computer Science",
         notebook: "Contact me",
         mini: "Mac mini",

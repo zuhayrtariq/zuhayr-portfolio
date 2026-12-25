@@ -2,7 +2,7 @@ import { QUESTIONS } from "@/constants/tour";
 import { about, whole } from "@/lib/ai-bill";
 import { INK, lines, round, sheet, write, type Fonts, type Pen } from "./pen";
 import { BILLS } from "./receipt";
-import { faisalMosque, hills } from "./scenery";
+import { hills, mazar } from "./scenery";
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
@@ -251,9 +251,10 @@ export const drawStills = (fonts: Fonts) => {
   sky.addColorStop(1, "#ffe9c4");
   pen.fillStyle = sky;
   pen.fillRect(0, 0, 360, 460);
-  hills(pen, 360, 460, [210, 270, 220, 280, 240], "#6f8fa6");
-  hills(pen, 360, 460, [120, 170, 150, 190, 130], "#3f6e58");
-  faisalMosque(pen, 180, 396, 230);
+  pen.fillStyle = "#4d8fb0";
+  pen.fillRect(0, 285, 360, 175);
+  hills(pen, 360, 460, [80, 104, 92, 108, 84], "#3f6e58");
+  mazar(pen, 180, 398, 270);
   hills(pen, 360, 460, [70, 52, 66, 48, 64], INK.pine);
   return { side: side.canvas, far: far.canvas, mini: mini.canvas, photo: photo.canvas };
 };

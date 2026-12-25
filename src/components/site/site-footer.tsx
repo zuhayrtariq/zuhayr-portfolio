@@ -23,7 +23,7 @@ const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
       </div>
     </div>
     <div className="shell flex flex-wrap items-baseline justify-between gap-x-10 gap-y-5 border-t border-white/20 pt-9 pb-24 text-small professional:pt-6">
-      <p>Zuhayr Tariq, Islamabad, {new Date().getFullYear()}</p>
+      <p>Zuhayr Tariq, Karachi, {new Date().getFullYear()}</p>
       <ul className="flex flex-wrap gap-x-7 gap-y-1">
         {NAV_LINKS.map(({ name, href }) => (
           <li key={href}>

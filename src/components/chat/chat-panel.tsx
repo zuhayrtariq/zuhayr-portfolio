@@ -25,7 +25,7 @@ const OFFERED = [
   "What do you do best?",
   "What is in the 3D tour?",
   "How does a project run?",
-  "How do you keep AI costs down?",
+  "How do you work with AI?",
   "Can I book a call with you?",
   "Can you build something in 3D for my product?",
   "What do you build?",
@@ -36,7 +36,8 @@ const OFFERED = [
   "How do I hire you?",
   "Where are you, and which hours do you work?",
   "What is the gold medal for?",
-  "Did you study abroad?",
+  "What do you do outside work?",
+  "Will you suggest improvements?",
   "What does the large lettering say?",
 ];
 
@@ -57,7 +58,6 @@ const linksIn = (answer: string) => {
   if (/\bpaper city\b/i.test(answer)) links.push({ name: "Walk through my CV in 3D", href: "/room#cv" });
   else if (/\b(3D tour|walk through my room)\b/i.test(answer)) links.push({ name: "Take the 3D tour", href: "/room" });
   if (/\bClaude Code and Cursor\b/i.test(answer)) links.push({ name: "Watch how I use Claude Code", href: "/room#claude" });
-  if (/\bsample bill\b/i.test(answer)) links.push({ name: "Try the sample bill", href: "/#ai-bill" });
   if (/\bBook a consultation\b/i.test(answer)) links.push({ name: "Pick a time", href: "/#call" });
   if (/\bform\b/i.test(answer)) links.push({ name: "Go to the form", href: "/#contact" });
   return links.slice(0, 3);

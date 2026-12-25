@@ -1,5 +1,5 @@
 import { BoxGeometry, Mesh, Quaternion, Vector3, type WebGLRenderer } from "three";
-import { timeThere } from "@/lib/islamabad";
+import { timeThere } from "@/lib/clock";
 import { Books, dyed } from "./books";
 import { Cat } from "./cat";
 import { inside, Rig, type Shot, type Solid } from "./camera";
@@ -203,7 +203,7 @@ export class World {
     return false;
   }
 
-  /** The hands of the clock on the wall. It shows the time in Islamabad. */
+  /** The hands of the clock on the wall. It shows the time in Karachi. */
   private clock({ group, own }: Interior) {
     const hand = (long: number, wide: number, up: number) => {
       const geometry = new BoxGeometry(wide, long, 0.004);

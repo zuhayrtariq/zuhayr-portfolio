@@ -42,6 +42,38 @@ const PICTURES: ((pen: Pen, w: number, h: number, fonts: Fonts) => void)[] = [
     round(pen, w * 0.35, h * 0.61, w * 0.2, h * 0.2, 4, INK.marigold);
     for (let i = 0; i < 3; i++) round(pen, w * 0.58, h * (0.62 + i * 0.065), w * [0.26, 0.2, 0.24][i], h * 0.03, 4, INK.pine);
   },
+  // Ideas: a lamp that has just been switched on.
+  (pen, w, h) => {
+    const [x, y, r] = [w * 0.5, h * 0.42, w * 0.25];
+    pen.strokeStyle = INK.crimson;
+    pen.lineWidth = w * 0.028;
+    pen.lineCap = "round";
+    for (let i = 0; i < 9; i++) {
+      const way = Math.PI * (0.92 + (i / 8) * 1.16);
+      pen.beginPath();
+      pen.moveTo(x + Math.cos(way) * r * 1.28, y + Math.sin(way) * r * 1.28);
+      pen.lineTo(x + Math.cos(way) * r * (i % 2 ? 1.5 : 1.66), y + Math.sin(way) * r * (i % 2 ? 1.5 : 1.66));
+      pen.stroke();
+    }
+    pen.fillStyle = INK.marigold;
+    pen.beginPath();
+    pen.arc(x, y, r, Math.PI * 0.75, Math.PI * 0.25);
+    pen.quadraticCurveTo(x + r * 0.42, y + r * 1.02, x + r * 0.4, y + r * 1.3);
+    pen.lineTo(x - r * 0.4, y + r * 1.3);
+    pen.quadraticCurveTo(x - r * 0.42, y + r * 1.02, x + Math.cos(Math.PI * 0.75) * r, y + Math.sin(Math.PI * 0.75) * r);
+    pen.fill();
+    pen.strokeStyle = INK.maroon;
+    pen.lineWidth = w * 0.018;
+    pen.beginPath();
+    pen.moveTo(x - r * 0.18, y + r * 1.28);
+    pen.lineTo(x - r * 0.36, y + r * 0.2);
+    pen.lineTo(x, y + r * 0.46);
+    pen.lineTo(x + r * 0.36, y + r * 0.2);
+    pen.lineTo(x + r * 0.18, y + r * 1.28);
+    pen.stroke();
+    for (let i = 0; i < 3; i++) round(pen, x - r * [0.44, 0.44, 0.26][i], y + r * (1.36 + i * 0.2), r * [0.88, 0.88, 0.52][i], r * 0.14, r * 0.07, INK.maroon);
+    pen.lineCap = "butt";
+  },
   // On time: a month with every date kept.
   (pen, w, h) => {
     round(pen, w * 0.1, h * 0.14, w * 0.8, h * 0.72, h * 0.03, INK.paper);
@@ -59,23 +91,6 @@ const PICTURES: ((pen: Pen, w: number, h: number, fonts: Fonts) => void)[] = [
       pen.lineTo(x + w * 0.09, y + h * 0.025);
       pen.stroke();
     }
-  },
-  // Keeping my word: what is agreed is written down.
-  (pen, w, h, fonts) => {
-    round(pen, w * 0.17, h * 0.12, w * 0.66, h * 0.76, h * 0.015, INK.paper);
-    pen.fillStyle = INK.maroon;
-    pen.font = `${w * 0.085}px ${fonts.poster}`;
-    ["What is included", "What it costs", "When it is due"].forEach((text, i) => {
-      pen.fillText(text, w * 0.23, h * (0.25 + i * 0.17));
-      round(pen, w * 0.23, h * (0.285 + i * 0.17), w * [0.5, 0.36, 0.44][i], h * 0.018, 4, INK.marigold);
-    });
-    pen.strokeStyle = INK.crimson;
-    pen.lineWidth = w * 0.014;
-    pen.beginPath();
-    pen.moveTo(w * 0.24, h * 0.79);
-    pen.bezierCurveTo(w * 0.34, h * 0.68, w * 0.36, h * 0.86, w * 0.46, h * 0.76);
-    pen.bezierCurveTo(w * 0.52, h * 0.7, w * 0.56, h * 0.82, w * 0.74, h * 0.74);
-    pen.stroke();
   },
   // Owning mistakes: the line that was wrong, and the line that is right.
   (pen, w, h) => {

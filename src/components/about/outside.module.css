@@ -1,0 +1,97 @@
+/* The suitcase from the room, seen from the front. The stickers are measured against its width, so a phone gets the same one, smaller. */
+.case {
+  position: relative;
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  padding-top: 9%;
+
+  /* The handle. */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 32%;
+    width: 36%;
+    height: 14%;
+    border: clamp(0.6rem, 2.2vw, 1rem) solid var(--color-ink);
+    border-bottom: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+}
+
+.side {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1 / 1.06;
+  border-radius: 7% / 6.6%;
+  background: repeating-linear-gradient(90deg, #0f5f48 0 5.4%, #0b4c39 5.4% 6.6%) #0f5f48;
+
+  & > li {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    display: grid;
+    place-items: center;
+    width: calc(var(--size) * 1cqw);
+    height: calc(var(--size) * 0.36cqw);
+    translate: -50% -50%;
+    rotate: calc(var(--turn) * 1deg);
+    background: var(--ground);
+    color: var(--print);
+    /* The pale edge that a sticker is cut out with. */
+    border: 0.8cqw solid #fffaf0;
+    border-radius: 1.4cqw;
+    font-family: var(--font-display);
+    font-size: calc(var(--size) * var(--letter) * 1cqw);
+    line-height: 1;
+    white-space: nowrap;
+    filter: drop-shadow(0 0.25cqw 0.2cqw rgb(28 4 9 / 0.32));
+  }
+
+  & > li[data-shape="round"] {
+    height: calc(var(--size) * 1cqw);
+    border-radius: 50%;
+  }
+}
+
+.racket {
+  flex: none;
+  width: clamp(7rem, 26vw, 9.5rem);
+  height: auto;
+  rotate: -8deg;
+}
+
+.rim {
+  fill: var(--color-ink);
+}
+
+.face {
+  fill: var(--color-sign);
+}
+
+.gap {
+  fill: var(--color-pale);
+}
+
+.hole {
+  fill: var(--color-ink);
+}
+
+.grip {
+  fill: #fff;
+}
+
+.wrap {
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+}
+
+.ball {
+  fill: #d8e04a;
+}
+
+.seam {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+}

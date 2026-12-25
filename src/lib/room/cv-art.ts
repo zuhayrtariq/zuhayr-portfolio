@@ -1,6 +1,6 @@
 import { CLIENTS } from "@/constants/record";
 import { grain, INK, round, sheet, type Fonts, type Pen } from "./pen";
-import { faisalMosque, galataTower, hills, mazar, ottomanMosque, palm, tree } from "./scenery";
+import { galataTower, hills, mazar, ottomanMosque, palm, tree } from "./scenery";
 
 /** Everything that is printed on or cut out of the paper of the CV. Sizes are in metres for a visitor who is as tall as a finger. */
 
@@ -534,7 +534,7 @@ export const chapters = (fonts: Fonts): Chapter[] => [
       { x: 3.42, z: 0.03, wide: 0.4, high: 0.7, wait: 0.95, move: "sway", edge: false, draw: (pen, w, h) => tree(pen, w / 2, h, h * 0.98, "#0f5f48", "#8a5230") },
     ],
   },
-  // ------------------------------------------------------------ Islamabad: today
+  // ------------------------------------------------------------ Karachi: today
   {
     stand: 1.95,
     back: (pen, w, h) => {
@@ -546,13 +546,13 @@ export const chapters = (fonts: Fonts): Chapter[] => [
     ground: (pen, w, h) => {
       fade(pen, w, h, "#24503f", "#3f7d57", "#6da36b");
       path(pen, w, h, "#e9e2b8");
-      label(pen, fonts, w, h, "Islamabad", "2026 to now", INK.deep);
+      label(pen, fonts, w, h, "Karachi", "2026 to now", INK.deep);
     },
     pieces: [
-      { x: 1.85, z: -1.72, wide: 3.7, high: 1.95, wait: 0.05, edge: false, draw: (pen, w, h) => hills(pen, w, h, [0.6, 0.92, 0.7, 0.98, 0.66, 0.85].map((v) => v * h), "#5a3a72") },
-      { x: 1.85, z: -1.4, wide: 3.7, high: 1.35, wait: 0.2, edge: false, draw: (pen, w, h) => hills(pen, w, h, [0.85, 0.6, 0.95, 0.62, 0.9, 0.7].map((v) => v * h), "#3d3f63") },
-      { x: 1.5, z: -1.05, wide: 2.35, high: 2.12, wait: 0.4, draw: (pen, w, h) => faisalMosque(pen, w / 2, h * 0.97, w * 0.88) },
-      { x: 1.85, z: -0.75, wide: 3.7, high: 0.55, wait: 0.3, edge: false, draw: (pen, w, h) => hills(pen, w, h, [0.7, 0.45, 0.6, 0.4, 0.75, 0.9].map((v) => v * h), "#1f5b47") },
+      { x: 1.85, z: -1.72, wide: 3.7, high: 1.3, wait: 0.05, edge: false, draw: (pen, w, h) => skyline(pen, w, h) },
+      { x: 1.85, z: -1.4, wide: 3.7, high: 0.62, wait: 0.2, move: "float", edge: false, draw: (pen, w, h) => waves(pen, w, h, "#3b4a86") },
+      { x: 1.28, z: -1.05, wide: 2.1, high: 1.88, wait: 0.4, draw: (pen, w, h) => mazar(pen, w / 2, h, w * 0.98, INK.paper, "#e6d3ad", "#3a2a5c") },
+      { x: 1.85, z: -0.75, wide: 3.7, high: 0.3, wait: 0.3, edge: false, draw: (pen, w, h) => hills(pen, w, h, [0.7, 0.45, 0.6, 0.4, 0.75, 0.9].map((v) => v * h), "#1f5b47") },
       {
         x: 3.12,
         z: -0.22,
@@ -561,10 +561,26 @@ export const chapters = (fonts: Fonts): Chapter[] => [
         wait: 0.75,
         draw: (pen, w, h) => sign(pen, fonts, w, h, ["Lead developer", "Starling MX"], "#e2803a", "#1f1109"),
       },
-      { x: 0.3, z: -0.2, wide: 0.46, high: 0.95, wait: 0.6, move: "sway", edge: false, draw: (pen, w, h) => tree(pen, w / 2, h, h * 0.98, "#2f7d55", "#6b3b2a") },
+      { x: 0.3, z: -0.2, wide: 0.75, high: 1.25, wait: 0.6, move: "sway", edge: false, draw: (pen, w, h) => palm(pen, w / 2, h, h * 0.98, "#2f7d55", "#6b3b2a") },
     ],
   },
 ];
+
+/** The towers of Karachi in the evening. */
+const skyline = (pen: Pen, w: number, h: number) => {
+  const tall = [0.42, 0.7, 0.5, 0.86, 0.6, 0.34, 0.3, 0.38, 0.55, 0.95, 0.66, 0.8, 0.46];
+  const step = w / tall.length;
+  tall.forEach((v, i) => {
+    pen.fillStyle = i % 2 ? "#4b3568" : "#5a3f78";
+    pen.fillRect(i * step, h * (1 - v), step * 1.02, h * v);
+    pen.fillStyle = "#ffd58a";
+    for (let row = 0; row < 9; row++)
+      for (let col = 0; col < 3; col++) {
+        const y = h * (1 - v) + h * (0.05 + row * 0.085);
+        if (y < h * 0.94 && (i * 7 + row * 5 + col * 3) % 4 < 2) pen.fillRect(i * step + step * (0.16 + col * 0.26), y, step * 0.13, h * 0.036);
+      }
+  });
+};
 
 const waves = (pen: Pen, w: number, h: number, fill: string) => {
   const count = 11;

@@ -1,5 +1,4 @@
 import { SiteLink } from "@/components/site/audience";
-import { RECORD } from "@/constants/record";
 import { STRENGTHS } from "@/constants/strengths";
 import styles from "./why.module.css";
 
@@ -18,14 +17,13 @@ const Why = () => (
           <p className="mt-4 text-lead">{first.says}</p>
           <p className="mt-6 lg:pb-10">
             {first.proof}{" "}
-            <a href={first.link!.href} className="link font-semibold">
+            <SiteLink href={first.link!.href} className="link font-semibold">
               {first.link!.name}
-            </a>
+            </SiteLink>
           </p>
           <p className="border-t border-ink/25 pt-6 max-lg:mt-10 lg:mt-auto">
-            I am Top Rated Plus on Upwork, with {RECORD.reviews} reviews that average {RECORD.rating}.{" "}
             <SiteLink href="/about" className="link font-semibold">
-              What I do best
+              What I do best, with the projects that show it
             </SiteLink>
           </p>
         </div>

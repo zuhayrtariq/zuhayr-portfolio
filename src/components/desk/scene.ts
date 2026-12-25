@@ -1,4 +1,4 @@
-import { isDark } from "@/lib/islamabad";
+import { isDark } from "@/lib/clock";
 import { createLights } from "@/lib/desk/lights";
 import { createPaints, show } from "@/lib/desk/parts";
 import { CHAIR_TURN, createFloorShadows, createRoom, type Room } from "@/lib/desk/room";
@@ -143,7 +143,7 @@ export const createDeskScene = async (
   const things = { ...desk.things, ...room.things };
   scene.add(desk.group, room.group);
 
-  // The lamp on the desk is on when it is dark in Islamabad, until somebody switches it.
+  // The lamp on the desk is on when it is dark in Karachi, until somebody switches it.
   const goals = { lamp: !still && isDark() ? 1 : 0, standard: 0, night: 0 };
   const lit = { lamp: 0, standard: 0, night: 0 };
 

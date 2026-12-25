@@ -1,9 +1,7 @@
 /** What a month of questions to an assistant costs, with and without the things that make it cheaper. */
 
-/** Dollars for a million tokens, from platform.claude.com/docs/en/about-claude/pricing. */
+/** Dollars for a million tokens, from platform.claude.com/docs/en/about-claude/pricing in December 2026. */
 export const PRICES = {
-  checked: "December 2026",
-  source: "https://platform.claude.com/docs/en/about-claude/pricing",
   large: { name: "Claude Opus 5.6", read: 4, store: 5, reread: 0.2, write: 20 },
   small: { name: "Claude Haiku 5.5", read: 0.1, store: 0.125, reread: 0.01, write: 0.5 },
 };
@@ -58,25 +56,11 @@ export const billFor = (count: number, { remember, small, written }: Savings): B
   return { ...bill, total: bill.instructions + bill.questions + bill.answers };
 };
 
-/** How many questions a month the slider stops at. */
-export const STOPS = [1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000];
-
-export const SAVINGS: { key: keyof Savings; name: string; says: string }[] = [
-  {
-    key: "remember",
-    name: "Store the instructions",
-    says: `Every question carries the same rules and documents. Claude can store them, and Opus rereads them for a twentieth of the price.`,
-  },
-  {
-    key: "small",
-    name: "Send simple questions to a smaller model",
-    says: `Haiku reads for a fortieth of what Opus charges. This example counts ${EASY} questions in 10 as simple.`,
-  },
-  {
-    key: "written",
-    name: "Write the common answers in advance",
-    says: `This example counts ${COMMON} questions in 10 as common ones. The suggested questions in the chat on this site work this way and cost nothing.`,
-  },
+/** What brings the bill down, in the order in which the printer in the tour adds them. */
+export const SAVINGS: { key: keyof Savings; name: string }[] = [
+  { key: "remember", name: "Store the instructions" },
+  { key: "small", name: "Send simple questions to a smaller model" },
+  { key: "written", name: "Write the common answers in advance" },
 ];
 
 export const whole = new Intl.NumberFormat("en-US");
