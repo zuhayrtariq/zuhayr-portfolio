@@ -558,11 +558,11 @@ const welcome: Act[] = [
 /** The two of them on their way through the room, from a place that stays where it is. */
 const walking = ({ guest, host }: World, eye: Vector3): Shot => ({ eye, at: () => at((guest.x + host.x) / 2, 1.02, (guest.z + host.z) / 2), fov: 46, blur: 0.014, back: 0.6 });
 
-/** Watches them walk to a place, if it is far, and then looks at what is there. */
-const arrive = async (t: Take, w: World, spot: Spot, eye: Vector3, then: Shot, seconds = 2.4) => {
+/** Watches them walk to a place, if it is far and there is a place to watch from, and then looks at what is there. */
+const arrive = async (t: Take, w: World, spot: Spot, eye: Vector3 | null, then: Shot, seconds = 2.4) => {
   const { rig, guest } = w;
   const far = () => Math.hypot(guest.x - spot.x, guest.z - spot.z);
-  if (!w.inPaper && far() > 1.7) {
+  if (eye && !w.inPaper && far() > 1.7) {
     void rig.go(walking(w, eye), 1.8).catch(() => {});
     await t.until(() => far() < 1);
   }
@@ -687,7 +687,8 @@ const why: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
     })(),
   );
   // From the side while the book is taken, and over the shoulder when it is open.
-  void quiet(arrive(t, w, AT_SHELF, at(1.75, 1.72, -2.05), { eye: at(1.3, 1.62, -1.8), at: at(2.1, 1.34, -0.42), fov: 44, blur: 0.02, back: 0.6 }));
+  // Somebody who has only just come in is at the shelf already, and the door would be in the way.
+  void quiet(arrive(t, w, AT_SHELF, w.guest.z < -1.8 ? null : at(1.75, 1.72, -2.05), { eye: at(1.3, 1.62, -1.8), at: at(2.1, 1.34, -0.42), fov: 44, blur: 0.02, back: 0.6 }));
   await c.ready("book");
   const taking = quiet(c.takeBook(index));
   await t.until(() => prop.book === index && prop.out > 0.55);
@@ -714,8 +715,9 @@ const withGiant = (w: World): Shot => ({ eye: () => w.paperPlace(w.pan.value - 0
 /** Higher still, to see her behind the whole of the last chapter, with the birds around her. */
 const overEdge = (w: World): Shot => ({ eye: () => w.paperPlace(w.pan.value - 1.5, 2.5, 11.4), at: () => w.paperPlace(w.pan.value - 1, 3.0, -0.3), fov: 38, blur: 0.012, back: 0.8, crop: 0.35, hand: 0.35 });
 
-/** Where Zuhayr stands at the table with the CV, and watches the visitor in it. */
+/** Where Zuhayr stands to show the CV on the table, and then to watch the visitor in it, where nobody inside the paper sees them. */
 const BY_TABLE: Spot = { x: 0.35, z: 0.55 };
+const OVER_PAPER: Spot = { x: 0.34, z: 1.02 };
 
 const cv: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
   const c = new Cast(t, w);
@@ -725,9 +727,12 @@ const cv: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
   g.attend();
   void quiet(
     (async () => {
-      await g.go(BY_TABLE, towards(BY_TABLE, { x: 1.22, z: 0.98 }));
-      if (!w.inPaper && w.prop.small <= 0) await g.show(at(1.1, 0.8, 0.95), 2.4);
-      await t.until(() => w.inPaper);
+      if (!w.inPaper) {
+        await g.go(BY_TABLE, towards(BY_TABLE, { x: 1.22, z: 0.98 }));
+        if (w.prop.small <= 0) await g.show(at(1.1, 0.8, 0.95), 2.4);
+        await t.until(() => w.inPaper);
+      }
+      await g.go(OVER_PAPER, HALF);
       // From here on the visitor is as small as a finger, and Zuhayr looks down at them.
       w.host.look(() => w.guestAt(new Vector3()));
       w.host.lean(0.16);
