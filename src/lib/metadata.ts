@@ -63,7 +63,7 @@ export const PAGES = {
   room: {
     title: "Walk through my work in 3D",
     description:
-      "Follow a visitor through Zuhayr Tariq’s room in 3D: five live products, a CV that unfolds into a city made of paper, client reviews on the wall, and how Zuhayr works with Claude.",
+      "Walk through Zuhayr Tariq’s room in 3D, with Zuhayr as your guide: five live products, a CV that unfolds into a city made of paper, client reviews on the wall, and how Zuhayr works with Claude.",
     path: "/room",
   },
 } satisfies Record<string, PageMetadata>;

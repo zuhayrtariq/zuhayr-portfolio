@@ -66,7 +66,7 @@ export const tourFor = (audience: Audience): Stop[] => [
     beats: [
       {
         title: "Welcome to my room",
-        text: "This is the room I work in, in 3D. A visitor has come to find out whether I’m the right person for their project. Follow them, or look around by yourself at any time.",
+        text: "This is the room I work in, in 3D. A visitor wants to know whether I’m the right person for their project, so I show them around. Come along, or explore the room yourself at any time.",
       },
       {
         title: "I’m Zuhayr Tariq",
@@ -78,7 +78,7 @@ export const tourFor = (audience: Audience): Stop[] => [
       },
       {
         title: "This is Muezza",
-        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you look around by yourself, press her name to stroke her.",
+        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you explore the room yourself, press her name to stroke her.",
       },
     ],
   },
@@ -181,12 +181,12 @@ export const THINGS = {
   books: { name: "Why hire me", stop: "why", title: "", text: "" },
   table: { name: "My CV", stop: "cv", title: "", text: "" },
   frames: { name: "What clients say", stop: "clients", title: "", text: "" },
-  chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. If you want to know something about my work, ask me here." },
+  chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. I’m listening, so ask me anything about my work." },
   cat: { name: "Muezza", title: "Muezza", text: "This is my Persian cat, modelled on photos of her. She walks around the room as she likes, and she stays when somebody strokes her." },
   desk: { name: "My desk", title: "My desk", text: "I work on a Mac mini with two monitors, and on three laptops. When I leave the desk, it is usually to play padel or to travel." },
   receipt: { name: "The AI bill", stop: "claude", title: "", text: "" },
   window: { name: "Window", title: "The view", text: "This is Karachi, the city I live in: the white dome of the Mazar-e-Quaid, and the Arabian Sea behind it. Change the time of day below to see the light move through the room." },
-  player: { name: "Record player", title: "The music", text: "The music was made for this room. Press the record player again to hear the next piece." },
+  player: { name: "Record player", title: "The music", text: "I have six records, and each part of the tour has its own: Afternoon sun, Evening flute, Night shift, Mountain road, Waltz for Muezza and Departures. They were made for this room. Press the record player again to hear the next one." },
   pinboard: { name: "How a project runs", title: "How a project runs", text: "You tell me what you need. I research the problem, write down what is included, what it costs and when each part is due, and build in stages that you can try. After launch I fix bugs in my work for 30 days at no charge." },
   degree: { name: "My degree", title: "My degree", text: "I finished my bachelor’s degree in computer science at the top of my class, with 3.8 out of 4. My master’s degree is from FAST NUCES, with a GPA of 3.89 out of 4." },
   medal: {

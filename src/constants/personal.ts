@@ -94,13 +94,13 @@ export const PERSONAL: PersonalAnswer[] = [
   {
     question: "Where does the music in the 3D tour come from?",
     asked: /\b(music|songs?|soundtrack|melody)\b/i,
-    answer: "It was written for this site with Claude Code, in three pieces that follow the time of day in the room. Your browser plays it live, from recordings of single notes.",
+    answer: "It was written for this site with Claude Code, as six records for the different parts of the tour. Your browser plays it live, from recordings of single notes. The record player in the room changes the record.",
   },
   {
     question: "What is in the 3D tour?",
     asked: /\btour\b|\b3d\b.*\b(walk|room|experience)\b|\bwalk through (your|the) (room|work)\b/i,
     answer:
-      "A walk through my room that takes about eight minutes. A visitor meets me and my cat Muezza, tries five of my products, reads why to hire me, walks through my CV as a city made of paper, and sees how I work with Claude and what clients say. You can start at any part, or look around by yourself.",
+      "I show a visitor around my room for about eight minutes. They meet my cat Muezza, try five of my products, read why to hire me, walk through my CV as a city made of paper, and see how I work with Claude and what clients say. You can start at any part, or explore the room yourself, and I come along.",
   },
   {
     question: "What is the difference between Casual and Professional?",
