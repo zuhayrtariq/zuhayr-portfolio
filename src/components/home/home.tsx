@@ -1,6 +1,4 @@
 import Desk, { type ScreenProject } from "@/components/desk/desk";
-import Contracts from "@/components/plain/contracts";
-import MoreWork from "@/components/plain/more-work";
 import Process from "@/components/plain/process";
 import Reviews from "@/components/plain/reviews";
 import Showcase from "@/components/plain/showcase";
@@ -8,19 +6,16 @@ import Toolbox from "@/components/plain/toolbox";
 import Who from "@/components/plain/who";
 import Reasons from "@/components/plain/reasons";
 import { SiteLink } from "@/components/site/audience";
-import ProjectRows from "@/components/work/project-rows";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
 import { RECORD } from "@/constants/record";
 import { HIRE_LABEL, SHORT_HIRE_LABEL } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import About from "./about";
-import AiBill from "./ai-bill";
 import BookCall from "./book-call";
 import Clients from "./clients";
 import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
-import LabTeaser from "./lab-teaser";
 import Letter from "./letter";
 import RoomTeaser from "./room-teaser";
 import Tools from "./tools";
@@ -36,7 +31,6 @@ const ON_THE_DESK = ["starling-mx", "runes", "analytra", "hypecaster", "yip"];
 const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
   const order = [...new Set([...(focus?.order ?? []), ...ON_THE_DESK])];
   const products = order.map((slug) => CASES.find((project) => project.slug === slug)!);
-  const others = CASES.filter(({ slug }) => !order.includes(slug));
   const screens = products.map(({ slug, title, summary, image, page }): ScreenProject => ({ slug, title, summary, image: image!, picture: page!.src }));
 
   return (
@@ -99,32 +93,14 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       <Why />
       <Reasons />
 
-      <section data-only="casual" data-part="more" aria-labelledby="more-title" className="bg-white">
-        <div className="shell py-20 lg:py-32">
-          <h2 id="more-title" className="mb-12 max-w-[18ch] text-h2 lg:mb-16">
-            More of my work
-          </h2>
-          <ProjectRows projects={others} audience={audience} />
-          <p className="border-t border-ink/25 pt-8">
-            <SiteLink href="/work" className="link font-semibold">
-              See all the work
-            </SiteLink>
-          </p>
-        </div>
-      </section>
-      <MoreWork projects={others} />
-
-      <Contracts />
       <Clients />
       <Reviews />
       <Process />
       <Tools />
       <Toolbox />
-      <AiBill />
       <Letter audience={audience} />
       <About />
       <Who />
-      <LabTeaser />
       <BookCall />
       {audience === "upwork" ? <ContactUpwork /> : <Contact />}
     </main>

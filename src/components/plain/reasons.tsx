@@ -1,5 +1,4 @@
 import { SiteLink } from "@/components/site/audience";
-import { RECORD } from "@/constants/record";
 import { STRENGTHS } from "@/constants/strengths";
 
 const [first, ...others] = STRENGTHS;
@@ -18,9 +17,9 @@ const Reasons = () => (
         </div>
         <p className="text-muted lg:col-span-4 lg:pb-1.5">
           {first.proof}{" "}
-          <a href={first.link!.href} className="link font-semibold text-ink">
+          <SiteLink href={first.link!.href} className="link font-semibold text-ink">
             {first.link!.name}
-          </a>
+          </SiteLink>
         </p>
       </div>
       <ul className="mt-14 lg:mt-20">
@@ -40,9 +39,8 @@ const Reasons = () => (
         ))}
       </ul>
       <p className="border-t border-ink/20 pt-7">
-        I am Top Rated Plus on Upwork, with {RECORD.reviews} reviews that average {RECORD.rating}.{" "}
         <SiteLink href="/about" className="link font-semibold">
-          What I do best
+          What I do best, with the projects that show it
         </SiteLink>
       </p>
     </div>

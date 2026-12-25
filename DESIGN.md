@@ -4,11 +4,13 @@
 
 **Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has a sticker for each city in the story on the About page. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
+The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
 Right after the products, both looks show a silent film of the 3D tour, with a way into each of its seven parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then both say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
 
-The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is a story with a map, a chat to ask things in, a planner that writes the first lines of a message, a sample bill that shows how AI costs are kept down, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
+The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is the story of how Zuhayr got here, a suitcase with a sticker for every country they have been to, a chat to ask things in, a planner that writes the first lines of a message, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
+
+Each thing is said in one place. A section that repeats another one, or that needs explaining before it helps a client, is left out.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -21,7 +23,7 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the other projects, every contract drawn to scale, the reviews, how a project runs, the tools in sentences and the AI bill as one bar. Everything shown is the real thing: a page, a date, an amount.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the reviews with the record on Upwork, how a project runs and the tools in sentences. Everything shown is the real thing: a page, a date, an amount.
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
@@ -30,7 +32,7 @@ How it works:
 - `src/themes/casual.mjs` and `professional.mjs` hold everything that differs in colour, type and size. They are an [Astryx](https://github.com/meta/astryx) theme family, and `npm run looks` writes them out as `looks.css`. Changing `data-astryx-theme` on the page changes the look. `globals.css` hands the values to Tailwind, so a class such as `bg-ground` is right in both.
 - `src/components/site/look.tsx` is the switch. It also has `useLook`, for the parts that a script draws.
 - `src/components/plain` has the sections that only the professional look uses. `data-only` keeps a part to one look, and `data-part` names what it is about. When somebody switches in the middle of a page, the part with the same name in the other look takes its place, so they go on from there.
-- What a visitor fills in is shared: the bill, the call, the contact form and the chat. Tailwind has `professional:` and `casual:` for the classes that differ.
+- What a visitor fills in is shared: the call, the contact form and the chat. Tailwind has `professional:` and `casual:` for the classes that differ.
 - The room on the home page is casual only. `desk.tsx` doesn't fetch three.js in the professional look, and starts when somebody switches. `ROOM_COLOURS` in `src/lib/desk/colours.ts` has the 3D on the Lab page in both.
 
 Something new has to be looked at in both. Zuhayr's photos stay small in both: a print or a portrait, never a whole opening or half a section.
@@ -46,8 +48,8 @@ The colours are those of a hand-painted shop sign. The site itself has seven, an
 | Marigold | `#f7b027` | `ground` | The ground of the site |
 | Cream | `#ffe5ae` | `pale` | Quiet sections |
 | Maroon | `#3d0a1c` | `ink` | Text, the main button, the contact section, the table |
-| Pine | `#0d5742` | `strong` | How it is to work with Zuhayr, the timeline bars, the lamp |
-| Pink | `#f4a0b7` | `second` | The second colour: the AI bill, the shade of the standing lamp, dark sections and the Lab |
+| Pine | `#0d5742` | `strong` | How it is to work with Zuhayr, the suitcase, the lamp |
+| Pink | `#f4a0b7` | `second` | The second colour: the shade of the standing lamp, dark sections and the Lab |
 | Crimson | `#d6233d` | `sign` | The name in Urdu, and nothing else |
 | White | `#ffffff` | `white` | Lists |
 | Night | `#270812` | `night` | The ground of the opening with the lights off, and nothing else |
@@ -62,9 +64,9 @@ The professional look is maroon and white with one red. Maroon is the ground of 
 | --- | --- | --- | --- |
 | Maroon | `#3d0a1c` | `ink` | Text, the opening, the contact section |
 | White | `#ffffff` | `white` | The ground of most sections |
-| Chalk | `#f0f2f0` | `pale` | Sections with a chart |
+| Chalk | `#f0f2f0` | `pale` | Quiet sections |
 | Mist | `#e3e7e4` | `second`, `ground` | How a project runs, and empty squares |
-| Garnet | `#8f1330` | `strong` | The one thing in a section that matters most, such as the contracts still running |
+| Garnet | `#8f1330` | `strong` | The one thing in a section that matters most |
 
 ## Type
 
@@ -89,7 +91,7 @@ This is the room on the home page. The tour has one of its own, which the next c
 
 Dragging looks around the room. On a wide window the view comes back far enough that nothing stands behind the words, and on a phone a sideways drag looks around while an upward one still scrolls. The switch turns the lights off, and then the lamps do the work.
 
-Things in the room answer to being pressed. `createDesk` and `createRoom` list them, `scene.ts` moves them and `desk.tsx` writes the tag beside the mouse. The lamp on the desk follows the clock in Islamabad and is on from six in the evening until six in the morning. None of it is the only way to anything: the photo and the notebook lead to pages that the menu has too.
+Things in the room answer to being pressed. `createDesk` and `createRoom` list them, `scene.ts` moves them and `desk.tsx` writes the tag beside the mouse. The lamp on the desk follows the clock in Karachi and is on from six in the evening until six in the morning. None of it is the only way to anything: the photo and the notebook lead to pages that the menu has too.
 
 With reduced motion turned on, without JavaScript or without WebGL, the still stays and the five products are a list under it.
 
@@ -104,7 +106,7 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 | Welcome | They come in, stroke Muezza, who is Zuhayr's cat, and meet Zuhayr, who is at the desk |
 | My work | They sit down at the window with the travel laptop and try five products |
 | Why hire me | They take six books from the shelf, one after the other. Each is one strength, with its proof on the page |
-| My CV | They open it on the round table, where it becomes a world of folded paper. They jump in and walk from Karachi to Islamabad |
+| My CV | They open it on the round table, where it becomes a world of folded paper. They jump in and walk from the first degree in Karachi to the work Zuhayr does there today |
 | How I use Claude | They look over Zuhayr's shoulder at the two monitors: research and a plan, small steps, a review. Then the printer on the desk prints the AI bill |
 | What clients say | They read the framed reviews, and the wall chart with every contract |
 | Work with me | Zuhayr gets up and they shake hands. The card has the button to get in touch, and both wave goodbye |
@@ -112,7 +114,7 @@ A visitor in a blue jacket comes in through the door and explores the room witho
 - **The words.** `src/constants/tour.ts` has all of them, and takes its facts from the other files in that folder. Each text stays for as long as it takes to read it. One can stop, go back, go on, or choose a part from the strip below.
 - **The people.** Both are cartoons, modelled for this page. Zuhayr's figure was shaped after photos of them, which are not in the repository: the round jaw, the thick brows, the hazel-brown eyes, the loose dark curls (`heads.py`, `hair.py`). Large eyes, soft shapes and even skin keep both faces friendly. An earlier version with realistic lids, painted shade and stubble looked stern, so none of that comes back. It sits in the chair from the photo. They walk, sit, reach and turn pages by working out where a hand or a foot has to be, so every step lands on the floor and every hand is on what it holds. Their eyes go to what they look at before the head follows, and the lids come down with them.
 - **The cat.** Muezza was modelled from two photos of her, which are not in the repository. Her coat is short fur in layers with thousands of single locks over it, and every lock follows the body under it (`fur.ts`). The ends of her hairs are see-through, which is what makes her outline soft. She has something to do in every part: she lies on Zuhayr's lap, looks over the paper CV like a giant, watches the bill come out of the printer and sleeps under the reviews. When somebody looks around by themselves, she follows them or goes to one of her places (`prowl.ts`), and anybody can stroke her.
-- **The light.** Each of the ten lights in the room was worked out on its own in Blender. The page adds them up again, each as strong and in the colour that the hour asks for (`hours.ts`). The tour starts in the afternoon and ends at night, and the lamps come on as it gets dark. The window shows the Margalla Hills, the Faisal Mosque and the lights of Islamabad.
+- **The light.** Each of the ten lights in the room was worked out on its own in Blender. The page adds them up again, each as strong and in the colour that the hour asks for (`hours.ts`). The tour starts in the afternoon and ends at night, and the lamps come on as it gets dark. The window shows Karachi: the dome of the Mazar-e-Quaid, the towers, the ships on the Arabian Sea and the lights of the city at night.
 - **The music.** Three pieces were written for this page, each on a raga for its time of the day, and the page plays them note by note (`music.ts`). Every part of the tour has its own mix of the instruments, and inside the CV the bells take over. The needle goes down after somebody has pressed the button, never before, and the switch at the top turns all sound off.
 - **The camera.** It goes around things and not through them. When it looks over somebody's shoulder, it changes sides in front of their face, so what they look at fills the picture for a moment. If there is no room for that, or something else is in the way, the next picture comes up through the old one instead. With reduced motion it always does that.
 - **Looking around.** Anybody can take over and walk the visitor around: with the arrow keys, by pressing the floor, or by choosing one of the names in the room. The time of day has a slider. The names are buttons in the page, so all of it works with the keyboard, and a screen reader can read them out.
@@ -134,26 +136,26 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, smaller projects, reviews and contracts, the tools, the AI bill, a letter about working with Zuhayr, who that is, the way into the Lab, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, more work, contracts, reviews, how a project runs, the tools, the AI bill, who that is, booking a call, contact |
+| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, reviews, the tools and how AI is used, a letter about working with Zuhayr, who that is, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, reviews, how a project runs, the tools, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal and the semester in Istanbul. Casual: their background, with a small map. Professional: where Zuhayr studied and worked, as a line through four places |
+| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal and the semester in Istanbul. Then where Zuhayr studied and worked, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 
-The timeline of contracts is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
+The wall chart of contracts in the tour is drawn to scale from the dates on Zuhayr's Upwork profile. Clients are not named.
 
 ## The bill and the call
 
-The AI bill is worked out in `src/lib/ai-bill.ts` from Anthropic's published prices, which sit at the top of that file with the month they were checked. It is an example and says so. The site's own chat does two of the three things on it: `/api/chat` stores its instructions, and the suggested questions are answered by hand.
+The receipt that the printer in the tour prints is worked out in `src/lib/ai-bill.ts` from Anthropic's published prices, which sit at the top of that file with the month they were checked. It is an example, and it is the only place on the site that goes into the cost of AI. Everywhere else the message is short: the best models, set up well, and Zuhayr reads every change.
 
-A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts` has the rate and the lengths, and everything that names a price reads it from there. The form asks for a time in the next ten days, starting between ten in the morning and eleven at night in Islamabad, and shows it in the visitor's own time. Nothing is charged on the site. On the Upwork copy the same section writes a message to send on Upwork.
+A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts` has the rate and the lengths, and everything that names a price reads it from there. The lengths and prices are all that shows at first, and the form opens when somebody chooses one. It asks for a time in the next ten days, starting between ten in the morning and eleven at night in Karachi, and shows it in the visitor's own time. Nothing is charged on the site. On the Upwork copy the same section writes a message to send on Upwork.
 
 ## Small things
 
 - Zuhayr's name in the header turns into Urdu under the mouse, wiped from right to left.
 - The page you are on has a brush stroke under it in the menu.
-- The contact section gives the time in Islamabad, how far that is from the visitor, and when to expect an answer. A message that has not been sent waits in the tab.
+- The contact section gives the time in Karachi, how far that is from the visitor, and when to expect an answer. A message that has not been sent waits in the tab.
 - The end of each project shows the next one.
 - The gold medal from university hangs at the top of its section and swings when it comes into view, and again when somebody brushes past it (`medal.tsx`). It was drawn for this site, and is not a picture of the real one.
 - In the professional opening the page inside a strip follows the mouse down, so the rest of it can be seen without leaving.
@@ -164,7 +166,7 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - Muezza watches the mouse and whatever moves on the desk. She closes her eyes when she is stroked, and stays on the chair while somebody spins it.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
-- In the 3D tour the clock on the wall shows the time in Islamabad, the tea on the side table steams, and pressing the record player twice plays the next piece. The lamps and the sign can be switched on and off, and the globe turns. The gold medal under the degree swings out and knocks against the wall when somebody lifts its edge, and a picture of Istanbul stands on the shelf beside a glass of tea, for the semester there (`keepsakes.ts`). Muezza purrs when she is stroked, and louder the closer the camera is.
+- In the 3D tour the clock on the wall shows the time in Karachi, the tea on the side table steams, and pressing the record player twice plays the next piece. The lamps and the sign can be switched on and off, and the globe turns. The gold medal under the degree swings out and knocks against the wall when somebody lifts its edge, and a picture of Istanbul stands on the shelf beside a glass of tea, for the semester there (`keepsakes.ts`). Muezza purrs when she is stroked, and louder the closer the camera is.
 - The four laptops above the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.

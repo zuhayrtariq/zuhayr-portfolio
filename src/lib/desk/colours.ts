@@ -36,7 +36,7 @@ export const DESK_COLOURS = {
   rugLine: "#fff0d2",
   rugShapes: ["#7a2434", "#fff6e6", "#0f5f48"],
   /** The stickers on the suitcase: the ground of each and its letters. */
-  stickers: { Istanbul: ["#7a2434", "#fffaf2"], Paris: ["#f2a3b8", "#24060f"], Karachi: ["#ffb92e", "#24060f"], Islamabad: ["#fff3dc", "#7a2434"] },
+  stickers: { Istanbul: ["#7a2434", "#fffaf2"], Paris: ["#f2a3b8", "#24060f"], Karachi: ["#ffb92e", "#24060f"], Dubai: ["#fff3dc", "#7a2434"] },
   /** Lamplight on the floor. */
   pool: "#c8671d",
   /** What the room gives back to them, from above and from below. */
@@ -87,7 +87,7 @@ const MODEL: RoomColours = {
     Istanbul: ["#ffffff", "#8d9792"],
     Paris: ["#ffffff", "#8d9792"],
     Karachi: ["#ffffff", "#8d9792"],
-    Islamabad: ["#ffffff", "#8d9792"],
+    Dubai: ["#ffffff", "#8d9792"],
   },
   pool: "#ffd9a0",
   above: "#ffffff",

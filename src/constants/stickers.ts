@@ -1,6 +1,3 @@
-import { version as ai } from "ai/package.json";
-import { version as next } from "next/package.json";
-import { version as react } from "react/package.json";
 import {
   siClaude,
   siClaudecode,
@@ -50,7 +47,7 @@ const sticker = (
 
 /** The tools Zuhayr builds with, as stickers on the lid of a laptop. The first is the one that is talked about at the start. */
 export const STICKERS: Sticker[] = [
-  sticker(siClaudecode, "Claude Code", "I use it every day to work faster. I read, test and understand every change before it goes live.", "#d97757", "#26100a", "strip", [24, 19, 38, -5]),
+  sticker(siClaudecode, "Claude Code", "I use it every day, with skills and instructions that I keep improving. I read and test every change before it goes live.", "#d97757", "#26100a", "strip", [24, 19, 38, -5]),
   sticker(siSupabase, "Supabase", "Database, sign-in and files in one place, with access rules that keep each customer’s data private.", "#1c1c1c", "#3fcf8e", "strip", [73, 16, 35, 4]),
   sticker(siVercel, "Vercel", "Hosting. Every change gets its own preview link, so you can review it before it goes live.", "#ffffff", "#000000", "round", [52, 37, 17, -8]),
   sticker(siClaude, "Claude", "Assistants, answers from your own documents, and agents that use your tools.", "#f0eee6", "#26100a", "round", [12, 47, 18, 9], "#d97757"),
@@ -67,15 +64,3 @@ export const STICKERS: Sticker[] = [
   sticker(siCursor, "Cursor", "The code editor I use beside Claude Code.", "#111111", "#ffffff", "square", [93, 26, 11, 12]),
   sticker(siTailwindcss, "Tailwind CSS", "Styling, on this site and most of my projects.", "#0b3b48", "#38bdf8", "square", [48, 13, 12, 8]),
 ];
-
-const short = (version: string) => version.split("-")[0];
-
-/** What this copy of the site was built with, read from the packages themselves. */
-export const RUNS_ON = [
-  { name: "Next.js", version: short(next) },
-  { name: "React", version: short(react) },
-  { name: "the AI SDK", version: short(ai) },
-];
-
-/** The day the site’s packages were last updated. */
-export const UPDATED = "2026-12-23";

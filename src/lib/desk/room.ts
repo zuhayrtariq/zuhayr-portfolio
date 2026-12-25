@@ -139,7 +139,7 @@ const createSuitcase = (paints: Paints) => {
   sticker("Istanbul", 2.1, -0.45, 1.55, 0.12);
   sticker("Paris", 1.65, 0.72, 0.62, -0.16);
   sticker("Karachi", 1.95, -0.55, -0.35, -0.07);
-  sticker("Islamabad", 2.2, 0.4, -1.45, 0.09);
+  sticker("Dubai", 1.75, 0.5, -1.45, 0.09);
 
   const handle = new Group();
   for (const side of [-1, 1]) {

@@ -2,7 +2,7 @@ import { MEDAL } from "@/constants/history";
 import styles from "./award.module.css";
 import Medal from "./medal";
 
-/** The gold medal and the exchange semester. The medal hangs from the edge of the section above, in front of the wall. */
+/** The gold medal. It hangs from the edge of the section above, in front of the wall. */
 const Award = () => (
   <section id="medal" aria-labelledby="medal-title" className="overflow-clip bg-ink text-white">
     <div className={`shell ${styles.award}`}>
@@ -18,10 +18,6 @@ const Award = () => (
           <a href={MEDAL.report} target="_blank" rel="noopener noreferrer" className="link font-semibold">
             Read the university’s report
           </a>
-        </p>
-        <h3 className="mt-12 text-h3 lg:mt-16">A semester in Istanbul, on a scholarship</h3>
-        <p className="mt-3 max-w-[54ch]">
-          In spring 2022 I was an exchange student at Istanbul Aydin University in Turkey, where I took web development and software testing.
         </p>
       </div>
       <Medal alt="A gold medal on a red ribbon, drawn in 3D, with laurel around the words 2023 and Computer Science." sizes="(min-width: 1024px) 340px, 150px" className={styles.medal} />

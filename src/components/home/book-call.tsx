@@ -4,7 +4,7 @@ import { useAudience } from "@/components/site/audience";
 import { CALLS, HOURLY, priceOf } from "@/constants/call";
 import { SITE } from "@/constants/site";
 import { callInWords, dayOf, daysFrom, timeOf } from "@/lib/call";
-import { aheadOf, timeThere } from "@/lib/islamabad";
+import { aheadOf, timeThere } from "@/lib/clock";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -36,7 +36,8 @@ const BookCall = () => {
   const form = useRef<HTMLFormElement>(null);
   const hour = useHour();
   const days = useMemo(() => (hour ? daysFrom(new Date(hour)).filter(({ starts }) => starts.length) : []), [hour]);
-  const [minutes, setMinutes] = useState<number>(60);
+  /** Nothing below the lengths is shown until one is chosen. */
+  const [minutes, setMinutes] = useState<number>();
   const [day, setDay] = useState(0);
   const [start, setStart] = useState<number>();
   const [problems, setProblems] = useState<Partial<Record<Field | "at", string>>>({});
@@ -44,7 +45,7 @@ const BookCall = () => {
   const [copied, setCopied] = useState(false);
 
   const at = start ? new Date(start) : undefined;
-  const wanted = at && callInWords(minutes, at);
+  const wanted = at && minutes && callInWords(minutes, at);
 
   const check = (field: Field, value: string) => {
     const problem = problemWith[field](value);
@@ -95,7 +96,7 @@ const BookCall = () => {
         </legend>
         <RadioGroup
           aria-labelledby="call-length"
-          value={minutes}
+          value={minutes ?? null}
           onValueChange={(value) => setMinutes(value as number)}
           className="mt-3 border-b border-ink/25"
         >
@@ -120,53 +121,55 @@ const BookCall = () => {
         </RadioGroup>
       </fieldset>
 
-      <fieldset className="min-h-[27rem] sm:min-h-[21rem]">
-        <legend id="call-day" className="font-semibold">
-          Date and time
-        </legend>
-        {days.length > 0 && (
-          <>
-            <RadioGroup
-              aria-labelledby="call-day"
-              value={day}
-              onValueChange={(value) => {
-                setDay(value as number);
-                setStart(undefined);
-              }}
-              className="mt-3 flex flex-wrap gap-2"
-            >
-              {days.map(({ date }, index) => (
-                <Radio.Root key={date.getTime()} value={index} nativeButton render={<button type="button" />} className={`${chip} px-3.5`}>
-                  {shortDay.format(date)}
-                </Radio.Root>
-              ))}
-            </RadioGroup>
-            <p id="call-time" className="mt-7">
-              {dayOf(days[day].date)}, in your time. I’m {aheadOf(days[day].date)}.
-            </p>
-            <RadioGroup
-              data-times=""
-              aria-labelledby="call-time"
-              aria-describedby={problems.at ? "call-at-problem" : undefined}
-              value={start ?? null}
-              onValueChange={(value) => {
-                setStart(value as number);
-                setCopied(false);
-                setProblems((current) => ({ ...current, at: undefined }));
-              }}
-              className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2"
-            >
-              {days[day].starts.map((time) => (
-                <Radio.Root key={time.getTime()} value={time.getTime()} nativeButton render={<button type="button" />} className={`${chip} px-1`}>
-                  <span className="font-bold">{timeOf(time)}</span>
-                  {timeOf(time) !== timeThere(time) && <span className="text-[1rem]">{timeThere(time)} for me</span>}
-                </Radio.Root>
-              ))}
-            </RadioGroup>
-            {problem("at")}
-          </>
-        )}
-      </fieldset>
+      {minutes && (
+        <fieldset className="min-h-[27rem] sm:min-h-[21rem]">
+          <legend id="call-day" className="font-semibold">
+            Date and time
+          </legend>
+          {days.length > 0 && (
+            <>
+              <RadioGroup
+                aria-labelledby="call-day"
+                value={day}
+                onValueChange={(value) => {
+                  setDay(value as number);
+                  setStart(undefined);
+                }}
+                className="mt-3 flex flex-wrap gap-2"
+              >
+                {days.map(({ date }, index) => (
+                  <Radio.Root key={date.getTime()} value={index} nativeButton render={<button type="button" />} className={`${chip} px-3.5`}>
+                    {shortDay.format(date)}
+                  </Radio.Root>
+                ))}
+              </RadioGroup>
+              <p id="call-time" className="mt-7">
+                {dayOf(days[day].date)}, in your time. I’m {aheadOf(days[day].date)}.
+              </p>
+              <RadioGroup
+                data-times=""
+                aria-labelledby="call-time"
+                aria-describedby={problems.at ? "call-at-problem" : undefined}
+                value={start ?? null}
+                onValueChange={(value) => {
+                  setStart(value as number);
+                  setCopied(false);
+                  setProblems((current) => ({ ...current, at: undefined }));
+                }}
+                className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2"
+              >
+                {days[day].starts.map((time) => (
+                  <Radio.Root key={time.getTime()} value={time.getTime()} nativeButton render={<button type="button" />} className={`${chip} px-1`}>
+                    <span className="font-bold">{timeOf(time)}</span>
+                    {timeOf(time) !== timeThere(time) && <span className="text-[1rem]">{timeThere(time)} for me</span>}
+                  </Radio.Root>
+                ))}
+              </RadioGroup>
+              {problem("at")}
+            </>
+          )}
+        </fieldset>
+      )}
     </>
   );
 
@@ -178,14 +181,14 @@ const BookCall = () => {
             Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            Bring me a question about your plan, your code or your AI setup. You leave with a clear recommendation and the reasons for it. The
+            Bring me a question about your plan, your code or your use of AI. You leave with a clear recommendation and the reasons for it. The
             rate is ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">
             {upwork
-              ? "Choose a time and the message is written for you. Send it to me on Upwork, where the call is booked and paid for."
-              : "Choose a time and I’ll reply to confirm it and explain how to pay. Nothing is charged on this site."}
+              ? "Choose a length and a time, and the message is written for you. Send it to me on Upwork, where the call is booked and paid for."
+              : "Choose a length and a time, and I’ll reply to confirm it and explain how to pay. Nothing is charged on this site."}
           </p>
           {!upwork && (
             <p className="mt-5 max-w-[44ch]">
@@ -202,27 +205,29 @@ const BookCall = () => {
           {upwork ? (
             <div className="grid gap-9">
               {picker}
-              <div>
-                <p aria-live="polite" className="max-w-[52ch] text-lead">
-                  {wanted ? `I’d like to book ${wanted}. Does that time work for you?` : "Choose a time, and your message appears here."}
-                </p>
-                <p className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
-                  <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="button">
-                    Message me on Upwork
-                  </a>
-                  {wanted && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void navigator.clipboard.writeText(`I’d like to book ${wanted}. Does that time work for you?`).then(() => setCopied(true))
-                      }
-                      className="link py-3 font-semibold"
-                    >
-                      {copied ? "Copied. Paste it there" : "Copy this message"}
-                    </button>
-                  )}
-                </p>
-              </div>
+              {minutes && (
+                <div>
+                  <p aria-live="polite" className="max-w-[52ch] text-lead">
+                    {wanted ? `I’d like to book ${wanted}. Does that time work for you?` : "Choose a time, and your message appears here."}
+                  </p>
+                  <p className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+                    <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="button">
+                      Message me on Upwork
+                    </a>
+                    {wanted && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void navigator.clipboard.writeText(`I’d like to book ${wanted}. Does that time work for you?`).then(() => setCopied(true))
+                        }
+                        className="link py-3 font-semibold"
+                      >
+                        {copied ? "Copied. Paste it there" : "Copy this message"}
+                      </button>
+                    )}
+                  </p>
+                </div>
+              )}
             </div>
           ) : state === "sent" ? (
             <div role="status">
@@ -237,38 +242,42 @@ const BookCall = () => {
           ) : (
             <form ref={form} onSubmit={(event) => void send(event)} noValidate className="grid gap-9">
               {picker}
-              <div>
-                <label htmlFor="call-message" className="font-semibold">
-                  What would you like to discuss?
-                </label>
-                <textarea {...field("message")} rows={3} required placeholder="A sentence or two, and a link if there is one" />
-                {problem("message")}
-                <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              {minutes && (
+                <>
                   <div>
-                    <label htmlFor="call-name">Your name</label>
-                    <input {...field("name")} autoComplete="name" required />
-                    {problem("name")}
+                    <label htmlFor="call-message" className="font-semibold">
+                      What would you like to discuss?
+                    </label>
+                    <textarea {...field("message")} rows={3} required placeholder="A sentence or two, and a link if there is one" />
+                    {problem("message")}
+                    <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="call-name">Your name</label>
+                        <input {...field("name")} autoComplete="name" required />
+                        {problem("name")}
+                      </div>
+                      <div>
+                        <label htmlFor="call-email">Email</label>
+                        <input {...field("email")} type="email" autoComplete="email" spellCheck={false} required />
+                        {problem("email")}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="call-email">Email</label>
-                    <input {...field("email")} type="email" autoComplete="email" spellCheck={false} required />
-                    {problem("email")}
+                  {state === "failed" && (
+                    <p role="alert" className="text-alarm">
+                      Your request could not be sent. Try again, or email me at {SITE.email}.
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+                    <button type="submit" disabled={state === "sending"} className="button">
+                      {state === "sending" ? "Sending…" : "Request this time"}
+                    </button>
+                    <p aria-live="polite" className="max-w-[40ch] text-small">
+                      {wanted && `${wanted[0].toUpperCase()}${wanted.slice(1)}, for $${priceOf(minutes)}.`}
+                    </p>
                   </div>
-                </div>
-              </div>
-              {state === "failed" && (
-                <p role="alert" className="text-alarm">
-                  Your request could not be sent. Try again, or email me at {SITE.email}.
-                </p>
+                </>
               )}
-              <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-                <button type="submit" disabled={state === "sending"} className="button">
-                  {state === "sending" ? "Sending…" : "Request this time"}
-                </button>
-                <p aria-live="polite" className="max-w-[40ch] text-small">
-                  {wanted && `${wanted[0].toUpperCase()}${wanted.slice(1)}, for $${priceOf(minutes)}.`}
-                </p>
-              </div>
             </form>
           )}
         </div>

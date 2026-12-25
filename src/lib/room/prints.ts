@@ -1,6 +1,6 @@
 import { CLIENTS, RECORD, REVIEWS } from "@/constants/record";
 import { fit, grain, INK, inside, lines, round, sheet, write, type Fonts, type Pen } from "./pen";
-import { faisalMosque, hills } from "./scenery";
+import { mazar, palm, hills } from "./scenery";
 import type { RoomAbout } from "./types";
 
 const SIZE = 2048;
@@ -140,9 +140,15 @@ const poster = (pen: Pen, fonts: Fonts, wide: number, high: number) => {
   pen.fill();
   inside(pen, 0, 0, wide, high * 0.79, () => {
     const h = high * 0.79;
-    hills(pen, wide, h, [0.36, 0.45, 0.34, 0.43, 0.3, 0.41].map((v) => v * high), "#b43a55");
-    hills(pen, wide, h, [0.2, 0.3, 0.24, 0.33, 0.26, 0.2].map((v) => v * high), "#7c1f3f");
-    faisalMosque(pen, wide * 0.5, h - high * 0.045, wide * 0.6);
+    // The sea, with the sun on it.
+    pen.fillStyle = "#b43a55";
+    pen.fillRect(0, h * 0.62, wide, h * 0.38);
+    pen.fillStyle = "#ffcf8a";
+    for (let i = 0; i < 5; i++) pen.fillRect(wide * (0.36 + i * 0.022), h * (0.645 + i * 0.032), wide * (0.28 - i * 0.044), high * 0.007);
+    hills(pen, wide, h, [0.12, 0.17, 0.14, 0.17, 0.13, 0.16].map((v) => v * high), "#7c1f3f");
+    mazar(pen, wide * 0.5, h - high * 0.05, wide * 0.62, INK.paper, "#e3cfa6", INK.maroon);
+    palm(pen, wide * 0.13, h, high * 0.34, INK.pine, INK.maroon);
+    palm(pen, wide * 0.89, h, high * 0.27, INK.pine, INK.maroon);
     hills(pen, wide, h, [0.08, 0.05, 0.07, 0.045, 0.075, 0.06].map((v) => v * high), INK.pine);
   });
   pen.fillStyle = INK.maroon;
@@ -150,7 +156,7 @@ const poster = (pen: Pen, fonts: Fonts, wide: number, high: number) => {
   pen.fillStyle = INK.paper;
   pen.textAlign = "center";
   pen.font = `${wide * 0.2}px ${fonts.poster}`;
-  pen.fillText("Islamabad", wide / 2, high * 0.92);
+  pen.fillText("Karachi", wide / 2, high * 0.92);
   pen.textAlign = "left";
 };
 

@@ -17,8 +17,8 @@ const Letter = ({ audience }: { audience: Audience }) => (
           finished. If something is going to take longer or cost more, I tell you as soon as I know, and you decide how to go on.
         </p>
         <p>
-          You write to me directly{audience === "upwork" && " on Upwork"}, and you usually have an answer the same day. If I make a mistake, I
-          tell you about it and put it right.
+          You write to me directly{audience === "upwork" && " on Upwork"}, and you usually have an answer the same day. When I see a better way
+          to do something, I suggest it.
         </p>
         <p>
           When we launch, the code and the documentation are yours. I fix bugs in my work at no charge for the first 30 days, and after that I

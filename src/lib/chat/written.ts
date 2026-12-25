@@ -51,7 +51,7 @@ const toolAnswer = (question: string) => {
 
 /** What a product that uses AI costs to run, which is not a question about Zuhayr's own rate. */
 const AI = String.raw`\b(ai|claude|llm|tokens?|openai|gpt|models?)\b`;
-const LESS = String.raw`\b(bills?|cheap(er)?|optimi[sz]\w*|reduce|lower|cut|save|usage|caching|spend(ing)?|costs? (down|low))\b`;
+const LESS = String.raw`\b(bills?|cheap(er)?|optimi[sz]\w*|reduce|lower|cut|save|usage|caching|spend(ing)?|costs? (down|low|to run)|running costs?)\b`;
 const AI_COSTS = new RegExp(`${AI}.*${LESS}|${LESS}.*${AI}`, "i");
 
 /** Asking for a time to talk. */
@@ -65,9 +65,12 @@ const CODES_WITH_AI =
 /** Asking what sets Zuhayr apart. */
 const BEST = /\b(do|does|are you|is he|is zuhayr) .*\b(best|good at|great at)\b|\bspeciali[sz]\w*\b|\bexpert(ise)?\b/i;
 const WHY = /\bwhy\b.*\b(hire|choose|pick|work with|trust)\b|\bwhy (you|zuhayr)\b|\b(strengths?|stand out|set you apart|different from|reliable|trustworthy|work ethic|hard[- ]?working)\b/i;
+/** Where Zuhayr is, and when they work. */
+const WHERE = /\bwhere\b.*\b(you|he|zuhayr|they)\b.*\b(live|based|located|from|work)\b|\bwhere are you\b|\b(live|living|based|located) in\b|\btime ?zone\b|\b(your|working) hours\b/i;
 /** Promises about the work itself. */
 const ON_TIME = /\b(deadlines?|on time|late|punctual)\b/i;
 const MISTAKES = /\bmistakes?\b/i;
+const IDEAS = /\b(suggest\w*|ideas?|advice|advise|recommend\w*|improvements?|proactive|better way)\b/i;
 const HOW_TO_HIRE = /\bhow\b.*\bhire\b|\b(want|like) to hire\b/i;
 const RESEARCH = /\bresearch\w*\b/i;
 /** The document, and not "resume" as in going on with something. */
@@ -90,16 +93,18 @@ export const writtenAnswer = (question: string, audience: Audience) => {
   if (personal) return personal.answer;
   const about = (part: string) => faqFor(audience).find((item) => item.question.includes(part))!.answer;
   if (CV.test(question)) return about("your CV");
+  if (WHERE.test(question)) return about("Where are you");
   if (AI_COSTS.test(question)) return about("AI costs");
   if (RESEARCH.test(question)) return about("research a project");
   if (HOW_TO_HIRE.test(question)) return about("How do I hire");
   if (ON_TIME.test(question)) return about("deliver on time");
   if (MISTAKES.test(question)) return about("breaks after launch");
+  if (IDEAS.test(question)) return about("suggest improvements");
   if (WHY.test(question)) return about("Why should I");
   if (BEST.test(question)) return about("do best");
   if (CALL.test(question)) return about("book a call");
   if (PRICE.test(question)) return about("you charge");
-  if (CODES_WITH_AI.test(question)) return about("code with AI");
+  if (CODES_WITH_AI.test(question)) return about("work with AI");
   const tool = toolAnswer(question);
   if (tool) return tool;
   if (IN_3D.test(question)) return about("in 3D for my product");

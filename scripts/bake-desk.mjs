@@ -1,7 +1,7 @@
 // Draws the pictures of the desk that are made ahead of time, into public/desk: the soft shadows under
-// everything on it, the still view that shows until the 3D has loaded, the pile of laptops, and each product on a laptop.
+// everything on it, the still view that shows until the 3D has loaded, and each product on a laptop.
 // Run `npm run bake` again after changing anything in src/lib/desk or the products on the screens. It takes some minutes.
-// `npm run bake floor still` makes only those. The parts are desk, floor, still, pile and products.
+// `npm run bake floor still` makes only those. The parts are desk, floor, still and products.
 import { build } from "esbuild";
 import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
@@ -29,7 +29,7 @@ const bundle = async (entry) => {
   return outputFiles[0].text;
 };
 
-// The names on the lids of the pile are set in the site's own type.
+// The stickers on the suitcase are set in the site's own type.
 const fonts = `${await siteFonts()} :root{--font-poster:"Rakkas"}`;
 
 // The scene asks for its pictures the way it does on the site, so this answers in Next's place.
@@ -79,17 +79,6 @@ if (wants("still")) {
   const drawn = await page.locator("canvas").screenshot({ omitBackground: true });
   const still = await sharp(drawn).composite([{ input: Buffer.from(sides), blend: "dest-in" }]).webp({ quality: 88, alphaQuality: 90 }).toFile("public/desk/room.webp");
   console.log(`public/desk/room.webp, ${still.width} by ${still.height}, ${Math.round(still.size / 1000)} kB`);
-}
-
-if (wants("pile")) {
-  await page.setViewportSize({ width: 1400, height: 1400 });
-  await open("scripts/bake-desk.stills.ts");
-  await page.evaluate(() => document.fonts.load("100px Rakkas"));
-  await page.evaluate(() => window.pile());
-  const heap = await sharp(await page.locator("canvas").screenshot({ omitBackground: true }))
-    .webp({ quality: 88, alphaQuality: 90 })
-    .toFile("public/desk/pile.webp");
-  console.log(`public/desk/pile.webp, ${Math.round(heap.size / 1000)} kB`);
 }
 
 const products = [...(await readFile("src/constants/projects.ts", "utf8")).matchAll(/image: "\/work\/([\w-]+)\.jpg"/g)].map((match) => match[1]);
