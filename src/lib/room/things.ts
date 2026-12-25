@@ -3,7 +3,7 @@ import type { ThingId } from "@/constants/tour";
 import type { Cast } from "./acts";
 import type { Take } from "./clock";
 import type { Wall } from "./interior";
-import { mix, wrap } from "./numbers";
+import { clamp, mix, wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal } from "./person";
 import { besideHer } from "./prowl";
@@ -24,6 +24,8 @@ export interface Thing {
   mark: Now<Vector3>;
   /** What can be pressed. */
   box: Now<Box3>;
+  /** Something else that stands for it, when that is somewhere else. */
+  also?: Now<Box3>;
   /** The wall that it hangs on. It cannot be seen while that wall is hidden. */
   wall?: Wall;
   /** Where the visitor stands to look at it, and what they look at. */
@@ -64,12 +66,33 @@ const beside = (w: World): View => {
   return best;
 };
 
+/** Where Zuhayr stands to show the visitor something: beside them, where they hide it neither from the visitor nor from the camera. */
+export const besideThem = (w: World, visitor: Spot, thing: Vector3, yaw: number): Spot => {
+  const { floor, host, cat, perch } = w;
+  const way = Math.atan2(thing.x - visitor.x, thing.z - visitor.z);
+  const off = (a: number, b: number) => Math.abs(wrap(a - b));
+  let best: Spot = floor.nearest({ x: visitor.x - Math.sin(way) * 0.95, z: visitor.z - Math.cos(way) * 0.95 });
+  let least = Infinity;
+  for (const far of [0.85, 1, 1.2])
+    for (let i = 0; i < 24; i++) {
+      const turn = way + (i / 24) * 2 * Math.PI;
+      const spot = { x: visitor.x + Math.sin(turn) * far, z: visitor.z + Math.cos(turn) * far };
+      if (floor.clear(spot) < 0.24 || (!perch && Math.hypot(spot.x - cat.x, spot.z - cat.z) < 0.4)) continue;
+      const before = clamp(1 - off(turn, way) / 0.6);
+      // The camera stands in the direction of the yaw, as seen from the thing.
+      const seen = clamp(1 - off(Math.atan2(spot.x - thing.x, spot.z - thing.z), yaw) / 0.5) + clamp(1 - off(turn, yaw) / 0.6);
+      const cost = 4 * before + 2.5 * seen + 0.6 * Math.abs(off(turn, way) - HALF * 0.9) + 0.12 * Math.hypot(spot.x - host.x, spot.z - host.z);
+      if (cost < least) [best, least] = [spot, cost];
+    }
+  return best;
+};
+
 export const PLACES: Record<ThingId, Thing> = {
   laptop: { mark: at(-2, 0.86, 0.33), box: box(at(-2.2, 0.42, 0.08), at(-1.72, 0.76, 0.6)), spot: { x: -1.55, z: 0.2 }, look: at(-2, 0.6, 0.33), view: [0.9, 0.35, 4] },
   books: { mark: at(2.86, 1.92, -0.66), box: box(at(2.68, 1.42, -0.86), at(3, 1.8, -0.43)), wall: "right", spot: { x: 2.2, z: -0.62 }, look: at(2.86, 1.6, -0.65), view: [-1.1, 0.2, 3.6] },
   table: { mark: at(1.22, 1.16, 0.98), box: box(at(0.72, 0.7, 0.5), at(1.72, 1, 1.46)), spot: { x: 0.44, z: 1.5 }, look: at(1.22, 0.85, 0.98), view: [0.5, 0.5, 4] },
   frames: { mark: at(0.92, 2.22, 2.44), box: box(at(-1.02, 0.98, 2.4), at(2.54, 2.16, 2.52)), wall: "front", spot: { x: 0.45, z: 1.7 }, look: at(0.9, 1.7, 2.46), view: [Math.PI, 0.16, 4.4] },
-  chair: { mark: (w) => w.host.figure.spot("head", 0, 1.94, 0, new Vector3()), box: box(at(-0.85, 0, -1.6), at(-0.12, 1.55, -0.6)), spot: { x: 0.5, z: -0.72 }, look: at(-0.5, 1.3, -0.96), view: [0.75, 0.2, 3.6] },
+  chair: { mark: (w) => w.host.figure.spot("head", 0, 1.94, 0, new Vector3()), box: box(at(-0.85, 0, -1.6), at(-0.12, 1.55, -0.6)), also: ({ host: { x, z } }) => box(at(x - 0.26, 0, z - 0.26), at(x + 0.26, 1.75, z + 0.26)), spot: { x: 0.5, z: -0.72 }, look: at(-0.5, 1.3, -0.96), view: [0.75, 0.2, 3.6] },
   desk: { mark: at(-1.32, 1.36, -2.05), box: box(at(-1.66, 0.68, -2.42), at(0.62, 1.42, -1.56)), spot: { x: 0.34, z: -0.98 }, look: DESK, view: [0.42, 0.34, 3.7] },
   receipt: { mark: at(-0.12, 1.02, -1.98), box: box(at(-0.21, 0.73, -2.08), at(-0.03, 0.9, -1.88)), spot: { x: 0.42, z: -1.12 }, look: at(-0.12, 0.85, -1.98), view: [0.3, 0.3, 3] },
   window: { mark: at(-2.92, 2.42, -0.3), box: box(at(-3.06, 0.86, -1.8), at(-2.86, 2.5, 1.2)), wall: "left", spot: { x: -2, z: -0.72 }, look: at(-9, 1.7, -0.9), view: [HALF - 0.12, 0.14, 4.3] },
@@ -79,7 +102,7 @@ export const PLACES: Record<ThingId, Thing> = {
   // The visitor stands beside the medal, so that the camera can come close to it.
   medal: { mark: at(-1.52, 1.44, 2.47), box: box(at(-1.6, 1.2, 2.4), at(-1.44, 1.52, 2.52)), wall: "front", spot: { x: -1.2, z: 2.06 }, look: at(-1.52, 1.275, 2.485), view: [Math.PI + 0.15, 0.05, 0.62], close: true },
   exchange: { mark: at(2.9, 1.72, -1.03), box: box(at(2.72, 1.45, -1.2), at(3, 1.64, -0.86)), wall: "right", spot: { x: 2.24, z: -1.5 }, look: at(2.93, 1.52, -1.02), view: [-1.12, 0.08, 0.82], close: true },
-  suitcase: { mark: at(1.38, 0.9, -2.2), box: box(at(1.16, 0, -2.44), at(1.6, 0.78, -1.98)), spot: { x: 2.05, z: -1.62 }, look: at(1.38, 0.4, -2.2), view: [0.15, 0.32, 3.2] },
+  suitcase: { mark: at(1.38, 0.9, -2.2), box: box(at(1.16, 0, -2.44), at(1.6, 0.78, -1.98)), spot: { x: 2.05, z: -1.62 }, look: at(1.38, 0.4, -2.2), view: [0.15, 0.3, 4.3] },
   globe: { mark: at(2.86, 1.98, -0.06), box: box(at(2.7, 1.42, -0.24), at(3, 1.84, 0.1)), wall: "right", spot: { x: 2.2, z: -0.1 }, look: at(2.86, 1.62, -0.08), view: [-1.05, 0.2, 3.2] },
   clock: { mark: at(1.86, 2.52, -2.42), box: box(at(2.02, 2.32, -2.52), at(2.38, 2.68, -2.4)), wall: "back", spot: { x: 1.92, z: -1.36 }, look: at(2.2, 2.5, -2.46), view: [0.2, 0.05, 3.2] },
   sign: { mark: at(-0.62, 2.72, -2.42), box: box(at(-1.5, 2, -2.52), at(0.3, 2.68, -2.36)), wall: "back", spot: { x: 0.3, z: -0.4 }, look: at(-0.62, 2.3, -2.46), view: [0.08, 0.08, 4.4] },
@@ -103,13 +126,15 @@ export const pressed = (from: Vector3, way: Vector3, w: World, hidden: (wall: Wa
   ray.set(from, way);
   let best: { id: ThingId; far: number } | null = null;
   for (const id of THING_IDS) {
-    const { box: whole, wall } = PLACES[id];
-    const own = now(whole, w);
-    if ((wall && hidden(wall)) || !ray.intersectBox(own, hit)) continue;
-    // A small thing that stands in front of a large one, or on it, comes first.
-    const size = own.min.distanceTo(own.max);
-    const far = hit.distanceTo(from) + size * 0.25;
-    if (!best || far < best.far) best = { id, far };
+    const { box: whole, also, wall } = PLACES[id];
+    if (wall && hidden(wall)) continue;
+    for (const one of also ? [whole, also] : [whole]) {
+      const own = now(one, w);
+      if (!ray.intersectBox(own, hit)) continue;
+      // A small thing that stands in front of a large one, or on it, comes first.
+      const far = hit.distanceTo(from) + own.min.distanceTo(own.max) * 0.25;
+      if (!best || far < best.far) best = { id, far };
+    }
   }
   return best;
 };
