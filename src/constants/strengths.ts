@@ -26,7 +26,7 @@ export const STRENGTHS: Strength[] = [
   },
   {
     name: "I bring you ideas",
-    says: "You get my judgement along with my code. While I work, I look for what could be better: a simpler flow, a service that costs less, a feature your customers are likely to ask for. I tell you what I would do and why, and you decide.",
+    says: "You get my judgement along with my code. While I work, I look for what could be better: a simpler flow, a cheaper service, a feature your customers may want. I tell you what I would do and why, and you decide.",
     proof: "From another review: “Delivered on time, communicated excellently throughout, and went above & beyond with helpful suggestions.”",
   },
   {
