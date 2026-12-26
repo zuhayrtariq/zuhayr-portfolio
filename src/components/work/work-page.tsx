@@ -27,11 +27,11 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       <Scene
         part="work"
         still={tried}
-        alt="The visitor of the 3D tour sits at the window with a laptop on their lap."
+        alt="The visitor of the 3D tour sits at Zuhayr’s desk, with one of the products on both monitors."
         sizes="(min-width: 1024px) 46vw, 92vw"
         className="lg:col-span-6"
       >
-        Watch a visitor try five of them in 3D
+        See five of them on my desk in 3D
       </Scene>
     </div>
 

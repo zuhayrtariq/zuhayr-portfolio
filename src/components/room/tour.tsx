@@ -2,7 +2,7 @@
 
 import { useLook } from "@/components/site/look";
 import Rocker from "@/components/site/rocker";
-import type { Stop, StopId } from "@/constants/tour";
+import { DOORS, type Stop, type StopId } from "@/constants/tour";
 import type { Experience } from "@/lib/room/experience";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -16,7 +16,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 const TRIES = 2;
 
 /** The parts whose names do not read well after "Start with". */
-const STARTS: Partial<Record<StopId, string>> = { why: "Start with my strengths", contact: "Start with how to hire me" };
+const STARTS: Partial<Record<StopId, string>> = { contact: "Start with how to hire me" };
 
 /** The part of the address after the #, which only the browser knows. */
 const watchHash = (changed: () => void) => {
@@ -46,9 +46,8 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   // An address such as /room#cv starts with that part, and the button says so.
   const hash = useSyncExternalStore(watchHash, () => location.hash, () => "");
   const first = stops.find(({ id }, index) => index > 0 && `#${id}` === hash);
-  // The address /room#muezza leads to her, and leaves out the tour.
-  const cat = hash === "#muezza";
-  const start = cat ? "Meet Muezza" : first ? (STARTS[first.id] ?? `Start with ${first.name[0].toLowerCase()}${first.name.slice(1)}`) : "Start the tour";
+  const door = DOORS[hash.slice(1)];
+  const start = door ? door.start : first ? (STARTS[first.id] ?? `Start with ${first.name[0].toLowerCase()}${first.name.slice(1)}`) : "Start the tour";
 
   /** Fetches the room and starts to draw it. */
   const open = useCallback(async () => {
@@ -150,7 +149,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
           <div>
             {children}
             <div className={styles.start}>
-              <button type="button" className={`button ${styles.enter}`} aria-disabled={loading ? true : undefined} style={{ "--share": loading ? share : 1 } as React.CSSProperties} onClick={() => !loading && go(cat ? "free" : "tour")}>
+              <button type="button" className={`button ${styles.enter}`} aria-disabled={loading ? true : undefined} style={{ "--share": loading ? share : 1 } as React.CSSProperties} onClick={() => !loading && go(door ? "free" : "tour")}>
                 {loading ? `Loading the room, ${Math.round(share * 100)}%` : start}
               </button>
               <Rocker

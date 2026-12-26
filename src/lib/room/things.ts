@@ -160,6 +160,7 @@ export const USE: Partial<Record<ThingId, (t: Take, w: World, c: Cast, again: bo
   chair: async (_, w, c) => {
     w.hostDoes("listen");
     await c.wave("host", 1.1);
+    await c.cuddle();
   },
   globe: async (t, w) => {
     const { guest } = w;

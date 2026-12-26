@@ -10,8 +10,8 @@ const PLAYS: Partial<Mix> = { drone: 0.8, keys: 1, hold: 0.7, bass: 0.9, drums: 
 const FINALE: Partial<Mix> = { drone: 1, keys: 1, hold: 1, bass: 1, drums: 1, lead: 1 };
 const SMALL: Partial<Mix> = { bells: 1, drone: 0.4, keys: 0.35, hold: 0.6, lead: 0.4, drums: 0.3 };
 
-/** The record that plays at each stop of the tour. The last one is the first one again. */
-const RECORDS: Record<StopId, number> = { welcome: 0, work: 5, why: 4, cv: 3, claude: 2, clients: 1, contact: 0 };
+/** The record that plays at each stop of the tour. It ends with Muezza's own. */
+const RECORDS: Record<StopId, number> = { welcome: 0, work: 5, claude: 2, cv: 3, clients: 1, contact: 4 };
 /** After how many seconds the next record comes by itself while somebody walks around. */
 const SIDE_OF_A_RECORD = 150;
 

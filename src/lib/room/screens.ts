@@ -10,27 +10,30 @@ const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 interface Line {
   /** When it appears, in seconds from the start of its part. */
   at: number;
-  kind: "me" | "claude" | "tool" | "more" | "add" | "drop" | "good" | "head";
+  kind: "me" | "cat" | "claude" | "tool" | "more" | "add" | "drop" | "good" | "head";
   text: string;
 }
+
+/** What the visitor watches from Zuhayr's chair, up to the moment when Muezza walks over to the keyboard. */
+const WATCHED: Line[] = [
+  { at: 0.2, kind: "me", text: "Write the plan first. No code until I have approved it." },
+  { at: 1.3, kind: "head", text: "Plan" },
+  { at: 1.5, kind: "more", text: "1  Find contracts that end within 30 days" },
+  { at: 1.8, kind: "more", text: "2  Send each owner one reminder" },
+  { at: 2.5, kind: "me", text: "Approved. Build it in small steps, with tests." },
+  { at: 3.6, kind: "tool", text: "Write  jobs/expiring-contracts.ts" },
+  { at: 4.2, kind: "tool", text: "Run  npm test" },
+  { at: 4.9, kind: "good", text: "  6 passed" },
+];
+const PAWS: Line = { at: 0, kind: "cat", text: "jjjjjjjjjjhhhhh;;;;;;;;;;;;kkkkkkk" };
 
 /**
  * A working session with Claude Code, played back. It is an example: a small dashboard that warns people before a
  * contract expires, which is the kind of tool described on the site's own pages.
  */
-export const SESSION: Record<"research" | "plan" | "build" | "review", { lines: Line[]; long: number }> = {
-  research: {
-    long: 7,
-    lines: [
-      { at: 0.2, kind: "me", text: "Compare three ways to email people before a contract expires. List what each costs." },
-      { at: 1.6, kind: "tool", text: "Read  db/schema.sql, docs/contracts.md" },
-      { at: 2.4, kind: "tool", text: "Search  scheduled jobs, queues, database triggers" },
-      { at: 3.3, kind: "claude", text: "A daily job is enough here. It costs least and is the easiest to test." },
-      { at: 4.2, kind: "more", text: "Queue: adds a service to run." },
-      { at: 4.7, kind: "more", text: "Trigger: hard to test and to change." },
-      { at: 5.2, kind: "more", text: "Daily job: one file, no new service." },
-    ],
-  },
+export const SESSION: Record<"work" | "answer" | "plan" | "review", { lines: Line[]; long: number }> = {
+  work: { long: 5.5, lines: [...WATCHED, PAWS] },
+  answer: { long: 1.5, lines: [...[...WATCHED, PAWS].map((line) => ({ ...line, at: -9 })), { at: 0.3, kind: "claude", text: "I’m not sure I understand. Was that Muezza?" }] },
   plan: {
     long: 6,
     lines: [
@@ -41,21 +44,6 @@ export const SESSION: Record<"research" | "plan" | "build" | "review", { lines: 
       { at: 2.7, kind: "more", text: "3  Record what was sent, so nobody gets it twice" },
       { at: 3.1, kind: "more", text: "4  Test with a fixed date" },
       { at: 4.2, kind: "me", text: "Add a second reminder after 7 days. Then go ahead." },
-    ],
-  },
-  build: {
-    long: 7.5,
-    lines: [
-      { at: 0.2, kind: "tool", text: "Write  jobs/expiring-contracts.ts" },
-      { at: 0.7, kind: "add", text: "+ const due = await db.contract.findMany({" },
-      { at: 1.0, kind: "add", text: "+   where: { endsAt: { lte: addDays(today, 30) } }," },
-      { at: 1.3, kind: "add", text: "+ });" },
-      { at: 1.7, kind: "add", text: "+ for (const contract of due) await remind(contract);" },
-      { at: 2.6, kind: "tool", text: "Write  jobs/expiring-contracts.test.ts" },
-      { at: 3.5, kind: "tool", text: "Run  npm test" },
-      { at: 4.7, kind: "drop", text: "  1 failed: a reminder is sent twice" },
-      { at: 5.6, kind: "claude", text: "The log is written after the email. I will write it first." },
-      { at: 6.6, kind: "good", text: "  6 passed" },
     ],
   },
   review: {
@@ -76,6 +64,7 @@ export type Part = keyof typeof SESSION;
 
 const COLOUR: Record<Line["kind"], string> = {
   me: "#fff3dc",
+  cat: "#fff3dc",
   claude: "#ffd9b0",
   tool: "#8fd0ff",
   more: "#d9c5b4",
@@ -85,8 +74,8 @@ const COLOUR: Record<Line["kind"], string> = {
   head: "#f7b027",
 };
 
-/** Draws the session as it stands `t` seconds into one of its parts. */
-export const drawSession = (pen: Pen, part: Part, t: number, fonts: Fonts) => {
+/** Draws the session as it stands `t` seconds into one of its parts. `typed` is how much of her line Muezza has written, from 0 to 1. */
+export const drawSession = (pen: Pen, part: Part, t: number, fonts: Fonts, typed = 1) => {
   const { width: w, height: h } = pen.canvas;
   pen.fillStyle = "#1a0b12";
   pen.fillRect(0, 0, w, h);
@@ -107,12 +96,14 @@ export const drawSession = (pen: Pen, part: Part, t: number, fonts: Fonts) => {
   let y = h * 0.165;
   for (const line of SESSION[part].lines) {
     if (t < line.at) break;
+    if (line.kind === "cat" && !typed) continue;
     const since = t - line.at;
     const code = line.kind === "add" || line.kind === "drop" || line.kind === "good" || line.kind === "tool";
-    pen.font = `${line.kind === "me" || line.kind === "head" ? 700 : 500} ${code ? size * 0.8 : size}px ${code ? MONO : fonts.text}`;
+    pen.font = `${line.kind === "me" || line.kind === "cat" || line.kind === "head" ? 700 : 500} ${code ? size * 0.8 : size}px ${code ? MONO : fonts.text}`;
     // What I write is typed; the rest appears at once.
-    const text = line.kind === "me" ? line.text.slice(0, Math.floor(since * 60)) : line.text;
-    if (line.kind === "me") {
+    const text = line.kind === "me" ? line.text.slice(0, Math.floor(since * 60)) : line.kind === "cat" ? line.text.slice(0, Math.ceil(typed * line.text.length)) : line.text;
+    const asked = line.kind === "me" || line.kind === "cat";
+    if (asked) {
       const rows = lines(pen, line.text, wide).length;
       round(pen, w * 0.03, y - size * 1.12, w * 0.94, step * rows + size * 0.42, size * 0.3, "#3a1a27");
       pen.fillStyle = INK.marigold;
@@ -125,7 +116,7 @@ export const drawSession = (pen: Pen, part: Part, t: number, fonts: Fonts) => {
     }
     pen.fillStyle = COLOUR[line.kind];
     y = write(pen, text, left, y, wide, step);
-    if (line.kind === "me") y += size * 0.45;
+    if (asked) y += size * 0.45;
   }
   // The place where I write.
   pen.strokeStyle = "#5b2a3a";
