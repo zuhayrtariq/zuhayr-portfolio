@@ -23,7 +23,7 @@ const Why = () => (
           </p>
           <p className="border-t border-ink/25 pt-6 max-lg:mt-10 lg:mt-auto">
             <SiteLink href="/about" className="link font-semibold">
-              What I do best, with the projects that show it
+              See what I do best, with the projects behind it
             </SiteLink>
           </p>
         </div>

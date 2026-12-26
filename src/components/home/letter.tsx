@@ -9,20 +9,20 @@ const Letter = ({ audience }: { audience: Audience }) => (
       </h2>
       <div className="grid gap-5 bg-white px-[clamp(1.5rem,4.4vw,4.5rem)] py-[clamp(2rem,4.6vw,4.75rem)] text-lead text-ink lg:col-span-7 lg:-rotate-1">
         <p>
-          It starts with a message or a call in which you tell me what you need. I research the problem and the tools that fit, and come back
-          with a written plan: what is included, what it costs and when each part is due. Once we agree on it, I start, and I keep to it.
+          Everything starts with a message or a call about what you need. I research the problem and the right tools, then send you a written plan:
+          what’s included, what it costs and when each part is due. Once you approve it, I start work, and I keep to it.
         </p>
         <p>
-          Early on you get a first version to try, while changes are still cheap to make. After that you see each part as soon as it is
-          finished. If something is going to take longer or cost more, I tell you as soon as I know, and you decide how to go on.
+          Early on, you get a first version to try, while changes are still cheap. From then on, you see each part as soon as it’s ready. If
+          something will take longer or cost more, I tell you as soon as I know, and you decide what happens next.
         </p>
         <p>
-          You write to me directly{audience === "upwork" && " on Upwork"}, and you usually have an answer the same day. When I see a better way
-          to do something, I suggest it.
+          You write to me directly{audience === "upwork" && " on Upwork"} and usually hear back the same day. When I see a better way to do
+          something, I’ll suggest it.
         </p>
         <p>
-          When we launch, the code and the documentation are yours. I fix bugs in my work at no charge for the first 30 days, and after that I
-          can stay on with a monthly retainer.
+          When we launch, the code and documentation are yours. I fix bugs in my work free of charge for the first 30 days, and I can stay on
+          after that with a monthly retainer.
         </p>
         <p className="mt-2 font-display text-h3 tracking-tight">Zuhayr Tariq</p>
       </div>

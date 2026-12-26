@@ -114,8 +114,7 @@ const Contact = () => {
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[36ch] text-lead professional:max-w-[54ch]">
-            Select what applies, and the first lines of your message are written for you. I’ll look into it and reply with how I would
-            approach it. Work starts once we have agreed on what is included and what it costs.
+            Select what applies, and the first lines of your message are written for you. I’ll reply with how I’d approach the project. Work starts once we agree on the scope and the price.
           </p>
         </div>
         <div className="lg:col-span-5 professional:lg:order-last professional:lg:col-span-4 professional:lg:col-start-9">
@@ -146,8 +145,8 @@ const Contact = () => {
         <div className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 professional:lg:col-start-1 professional:lg:row-span-1 professional:lg:row-start-2">
           {state === "sent" ? (
             <div role="status">
-              <h3 className="text-h3">Your message is on its way to me</h3>
-              <p className="mt-4 max-w-[46ch]">I’ll reply to the email address you gave, usually the same day.</p>
+              <h3 className="text-h3">Thank you for your message</h3>
+              <p className="mt-4 max-w-[46ch]">I’ll reply by email, usually the same day.</p>
               <button type="button" onClick={() => setState("ready")} className="link mt-6 py-2 font-semibold">
                 Write another message
               </button>
@@ -198,7 +197,7 @@ const Contact = () => {
               </div>
               {state === "failed" && (
                 <p role="alert" className="text-[#ffb4a8]">
-                  Your message could not be sent. Try again, or email me at {SITE.email}.
+                  Your message couldn’t be sent. Try again, or email me at {SITE.email}.
                 </p>
               )}
               <div>

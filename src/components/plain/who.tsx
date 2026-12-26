@@ -16,21 +16,22 @@ const Who = () => (
       />
       <div className="min-w-[min(100%,26rem)] flex-1">
         <h2 id="who-title" className="text-h2">
-          Who you’ll be working with
+          Who you’ll work with
         </h2>
         <p className="mt-6 max-w-[52ch] text-lead">
-          You work with me from the first message to the launch. I do the research, write the code and take responsibility for the result, so
-          nothing gets lost in a handover.
+          You work with me directly, from your first message to launch day. The person who researches your project also builds it, so nothing gets
+          lost along the way.
         </p>
         <p className="mt-5 max-w-[62ch]">
-          I lead engineering at Starling MX and have built for clients since 2022. I live in Karachi and work with clients around the
-          world. Outside work I play padel and I travel. So far I have been to {TRAVELS.length} countries, and I stay reachable on the way.
+          I lead engineering at Starling MX and have been building for clients since 2022. I live in Karachi and work with clients around the
+          world. Away from my desk, I play padel and travel. I’ve been to {TRAVELS.length} countries so far, and clients can still reach me on the
+          road.
         </p>
         <dl className="mt-9 grid gap-x-10 gap-y-6 border-t border-ink/20 pt-7 sm:grid-cols-3">
           <div>
             <dt className="font-semibold">Gold medal</dt>
             <dd className="mt-1">
-              For the top of my class, in my bachelor’s degree in computer science.{" "}
+              Awarded for finishing my computer science degree at the top of my class.{" "}
               <SiteLink href={MEDAL.proof} className="link">
                 See my name on the university’s list
               </SiteLink>
@@ -38,11 +39,11 @@ const Who = () => (
           </div>
           <div>
             <dt className="font-semibold">Master’s degree</dt>
-            <dd className="mt-1">In computer science at FAST NUCES, with a GPA of 3.89 out of 4.</dd>
+            <dd className="mt-1">In computer science, from FAST NUCES, with a GPA of 3.89 out of 4.</dd>
           </div>
           <div>
             <dt className="font-semibold">A semester in Istanbul</dt>
-            <dd className="mt-1">As an exchange student at Istanbul Aydin University, on a scholarship.</dd>
+            <dd className="mt-1">An exchange at Istanbul Aydin University, on a scholarship.</dd>
           </div>
         </dl>
         <p className="mt-9 flex flex-wrap gap-x-7 gap-y-3">

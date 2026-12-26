@@ -36,7 +36,7 @@ const PaintPots = () => {
             Change the colour of this site
           </h2>
           <p className="mt-6 max-w-[40ch]">
-            Six combinations, each tested so that the text stays readable. Your choice is kept on this device for every page.
+            Choose from six combinations, all tested to keep the text readable. Your choice is saved on this device and applies to every page.
           </p>
         </div>
         <RadioGroup

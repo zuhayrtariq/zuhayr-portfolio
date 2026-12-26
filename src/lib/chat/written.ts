@@ -108,7 +108,7 @@ export const writtenAnswer = (question: string, audience: Audience) => {
   const tool = toolAnswer(question);
   if (tool) return tool;
   if (IN_3D.test(question)) return about("in 3D for my product");
-  if (HOW_IT_RUNS.test(question)) return about("project run");
+  if (HOW_IT_RUNS.test(question)) return about("project work");
   const asked = wordsOf(question);
   const ranked = faqFor(audience)
     .map((item) => {
@@ -121,6 +121,6 @@ export const writtenAnswer = (question: string, audience: Audience) => {
     .sort((a, b) => b.score - a.score);
   if (ranked[0].score >= 2) return ranked[0].answer;
   return audience === "upwork"
-    ? "I don’t have an answer to that here. Ask me on Upwork and I’ll reply, usually the same day."
-    : "I don’t have an answer to that here. Send it to me with the form at the bottom of the home page and I’ll reply, usually the same day.";
+    ? "I don’t have an answer to that here. Message me on Upwork and I’ll reply, usually the same day."
+    : "I don’t have an answer to that here. Send it to me through the form at the bottom of the home page, and I’ll reply, usually the same day.";
 };

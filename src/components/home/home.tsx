@@ -37,7 +37,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
     <main id="main">
       <Desk projects={screens}>
         <h1 className="text-h1">
-          Come in and see how I would build your&nbsp;product
+          Come in and see how I’d build your&nbsp;product
         </h1>
         <p className="mt-7 max-w-[28ch] text-lead max-sm:mt-5 lg:max-xl:max-w-[26ch]">
           {/* On a phone there are two lines for this, or it runs into the name on the wall. */}
@@ -49,7 +49,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
           ) : (
             <>
               I’m Zuhayr Tariq, a full-stack developer
-              <span className="max-sm:hidden"> for web apps and AI features. My Job Success Score on Upwork is {RECORD.jobSuccess}.</span>
+              <span className="max-sm:hidden">. I build web apps and AI features, and I have a {RECORD.jobSuccess} Job Success Score on Upwork.</span>
               <span className="sm:hidden"> with a {RECORD.jobSuccess} Job Success Score on Upwork.</span>
             </>
           )}
@@ -66,13 +66,13 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       </Desk>
       <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>
         <h1 className="text-h1">
-          I build your product <span className="whitespace-nowrap">from research</span> to&nbsp;launch
+          I take your product <span className="whitespace-nowrap">from research</span> to&nbsp;launch
         </h1>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-x-16 gap-y-7 lg:flex-nowrap">
           <p className="max-w-[52ch] text-lead">
-            I’m Zuhayr Tariq, a full-stack developer for web apps, AI features and internal tools. I’m Top Rated Plus on Upwork, with a{" "}
+            I’m Zuhayr Tariq, a full-stack developer. I build web apps, AI features and internal tools, and I’m Top Rated Plus on Upwork with a{" "}
             {RECORD.jobSuccess} Job Success Score.{" "}
-            {focus ? focus.intro : "Here are five products I’ve built or lead."}
+            {focus ? focus.intro : "These are five products I’ve built or lead."}
           </p>
           <p className="flex shrink-0 items-center gap-x-7 max-sm:gap-x-5">
             <a href="#contact" className="button">

@@ -11,8 +11,8 @@ const Award = () => (
           Top of my class, with the gold medal
         </h2>
         <p className="mt-7 max-w-[44ch] text-lead">
-          At its convocation in {MEDAL.when}, the Institute of Business Management in Karachi awarded me the gold medal for my degree in
-          computer science. It is one of {MEDAL.medals} gold medals among {MEDAL.graduates} graduates.
+          In {MEDAL.when}, the Institute of Business Management in Karachi awarded me the gold medal for my computer science degree. Of{" "}
+          {MEDAL.graduates} graduates that year, {MEDAL.medals} received one.
         </p>
         <figure id="medal-entry" className={styles.entry}>
           <blockquote cite={MEDAL.report} className={styles.paper}>
@@ -24,7 +24,7 @@ const Award = () => (
             </p>
           </blockquote>
           <figcaption className="mt-4 text-small">
-            From the university’s report, where my name is {MEDAL.place} of {MEDAL.medals} in the list near the end.{" "}
+            From the university’s report. My name is {MEDAL.place} of {MEDAL.medals} on the list, near the end of the page.{" "}
             <a href={MEDAL.row} target="_blank" rel="noopener noreferrer" className="link font-semibold">
               Open the report
             </a>

@@ -34,9 +34,9 @@ const Outside = () => (
         <h2 id="outside-title" className="text-h2">
           Outside work
         </h2>
-        <p className="mt-7 max-w-[32ch] text-lead">I play padel, and I like to travel. So far I have been to {TRAVELS.length} countries.</p>
+        <p className="mt-7 max-w-[32ch] text-lead">I play padel, and I like to travel. I’ve been to {TRAVELS.length} countries so far.</p>
         <p className="mt-5 max-w-[46ch]">
-          One of my laptops comes along, so clients can still reach me. At home in Karachi, my Persian cat Muezza keeps me company.
+          A laptop comes with me, so clients can still reach me. At home in Karachi, my Persian cat Muezza keeps me company.
         </p>
         <div data-only="casual" className="mt-10 flex items-end gap-10">
           <Racket />

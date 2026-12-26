@@ -14,35 +14,35 @@ export interface Strength {
 /** Why to hire Zuhayr. The first one leads, and gets the most room. */
 export const STRENGTHS: Strength[] = [
   {
-    name: "I research before I build",
-    says: "Every project starts with research, which is the part I enjoy most. I study how others have solved the same problem, compare the tools that fit, and work out what each would cost you to run. You get a clear recommendation with my reasons, and the decision is yours.",
-    proof: "For an oil and gas company I built a dashboard that brought missed contract deadlines down from about 20% to nearly zero.",
+    name: "Research comes first",
+    says: "Before I write any code, I look at how others have solved the same problem, which tools fit and what each would cost you to run. You get a clear recommendation, the reasoning behind it and the final say.",
+    proof: "A dashboard I built for an oil and gas company cut missed contract deadlines from about 20% to nearly zero.",
     link: { name: "Read about the dashboard", href: "/work/contract-monitoring" },
   },
   {
-    name: "I understand quickly",
-    says: "Explain your business once, in your own words, and I come back with a written plan. You don’t need a technical specification, or the vocabulary for one.",
-    proof: "A client wrote about my “ability to quickly understand requirements and translate them into clean, functional solutions.”",
+    name: "I learn quickly",
+    says: "Explain your business in everyday language, and I’ll turn it into a written plan. You never need to write a technical specification.",
+    proof: "One client praised my “ability to quickly understand requirements and translate them into clean, functional solutions.”",
   },
   {
-    name: "I bring you ideas",
-    says: "You get my judgement along with my code. While I work, I look for what could be better: a simpler flow, a cheaper service, a feature your customers may want. I tell you what I would do and why, and you decide.",
-    proof: "From another review: “Delivered on time, communicated excellently throughout, and went above & beyond with helpful suggestions.”",
+    name: "I bring ideas",
+    says: "As I work, I look for improvements: a simpler flow, a cheaper service, a feature your customers would use. I explain what I’d change and why, and you choose.",
+    proof: "Another client wrote: “Delivered on time, communicated excellently throughout, and went above & beyond with helpful suggestions.”",
   },
   {
-    name: "I deliver on time",
-    says: "Scope, price and dates are agreed in writing before I start, and I keep to them. If a date is ever at risk, you hear it from me early enough to decide what to do.",
-    proof: `My Job Success Score on Upwork is ${RECORD.jobSuccess}, and one client has worked with me since August 2025, for 1,490 hours so far.`,
+    name: "I keep my deadlines",
+    says: "We agree on the scope, price and dates in writing before work starts. If a date is ever at risk, I tell you early, while you still have options.",
+    proof: `My Job Success Score on Upwork is ${RECORD.jobSuccess}, and one client has stayed with me since August 2025, for 1,490 hours so far.`,
   },
   {
-    name: "I own my mistakes",
-    says: "I answer for everything I deliver. If I get something wrong, you hear it from me first: what happened, what it affects and how I am putting it right.",
-    proof: "For 30 days after launch I fix bugs in my work at no charge.",
+    name: "I stand behind my work",
+    says: "If something I built goes wrong, you hear it from me first. I explain what happened, tell you what it affects and put it right.",
+    proof: "For 30 days after launch, I fix bugs in my work free of charge.",
   },
   {
-    name: "I put in the hours",
-    says: "I work hard and I finish what I start. When a problem is difficult, I stay with it until it is solved.",
-    proof: `I finished my degree at the top of my class, with the gold medal, and I have logged more than ${RECORD.hours} hours for clients on Upwork since April 2025.`,
+    name: "I see things through",
+    says: "Some problems take longer than anyone expects. I put in the hours, stay with them until they are solved and finish what I start.",
+    proof: `I graduated at the top of my class, with the gold medal, and have logged more than ${RECORD.hours} hours for clients on Upwork since April 2025.`,
     link: { name: "See my name on the university’s list", href: MEDAL.proof },
   },
 ];
@@ -51,17 +51,17 @@ export const STRENGTHS: Strength[] = [
 export const ABILITIES: { name: string; says: string; slugs: string[] }[] = [
   {
     name: "Complete products",
-    says: "I take a product from the first research to the launch: the screens, the API, the database, payments, sign-in and hosting. You deal with one person, who is responsible for all of it.",
+    says: "I take a product from research to launch: the interface, API, database, payments, sign-in and hosting. One person handles all of it, so you always know who to ask.",
     slugs: ["runes", "yip"],
   },
   {
-    name: "AI features that earn their cost",
-    says: "I build assistants that answer from your company’s own documents and data. I choose the best model for each task and tune how it is used, so the answers are reliable and the running cost stays low.",
+    name: "Useful AI at a sensible cost",
+    says: "I build assistants that answer from your company’s own documents and data. I match the model to the task and refine how it is used, so the answers stay reliable and the running costs stay low.",
     slugs: ["starling-mx", "analytra"],
   },
   {
     name: "Tools that solve a business problem",
-    says: "I start from the result you need and work back to the tool that gets you there. At an oil and gas company, the dashboard I built took missed contract deadlines from about 20% to nearly zero.",
+    says: "I start with the result you need and work backwards to the right tool. For an oil and gas company, that was a dashboard that cut missed contract deadlines from about 20% to nearly zero.",
     slugs: ["contract-monitoring"],
   },
 ];

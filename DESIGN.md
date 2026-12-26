@@ -182,7 +182,7 @@ These keep the site from looking or reading like a template.
 - No small label above a heading, no numbered sections, no all-caps labels, no arrows on links.
 - No grid of matching rounded cards, no gradient text, no glass, no glow, no coloured stripe down the side of a box.
 - Nothing fades up as it enters the window.
-- Both looks are written in the voice of a consultant: first person, plain, complete sentences, no jokes and no slang.
+- Both looks are written in the voice of a consultant: first person, plain, complete sentences, no jokes and no slang. It should read as a fluent person would say it: contractions are welcome, and a sentence that sounds translated is rewritten.
 - Every page answers what a client asks: what do I get, how do I know, and what do I do next. Say what the client gets first, and Zuhayr's part in it after that.
 - Every page below the home page ends with a way to write to Zuhayr (`src/components/site/invite.tsx`, or the link on a project's page).
 - A strength is never stated alone. Beside it stands a number, a project or a client's own words.

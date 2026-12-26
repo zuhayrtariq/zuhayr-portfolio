@@ -5,9 +5,9 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 
 const QUESTIONS = [
-  { key: "kind", question: "What is it?", options: KINDS, multiple: false },
+  { key: "kind", question: "What kind of project is it?", options: KINDS, multiple: false },
   { key: "needs", question: "What does it need?", options: NEEDS, multiple: true },
-  { key: "time", question: "When would you start?", options: TIMES, multiple: false },
+  { key: "time", question: "When would you like to start?", options: TIMES, multiple: false },
 ] as const;
 
 /** Three questions to answer by pressing. The answers write the message for the visitor. */
