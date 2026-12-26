@@ -10,13 +10,12 @@ import { siteFonts } from "../fonts.mjs";
 
 /** The scene for each picture, after how many seconds it is taken, and from where if not from the scene's own camera. */
 const SCENES = {
-  welcome: { scene: ["welcome", 3, 25], look: { eye: [0.3, 1.16, 0.95], at: [-0.04, 1, -0.85], fov: 37 } },
-  work: { scene: ["work", 0, 13] },
-  why: { scene: ["why", 0, 8.6] },
+  welcome: { scene: ["welcome", 1, 8.4] },
+  work: { scene: ["work", 1, 18.4], look: { eye: [0.95, 1.55, 0.15], at: [-0.72, 1.02, -1.85], fov: 38 } },
   cv: { scene: ["cv", 5, 26] },
-  claude: { scene: ["claude", 3, 15.5], look: { eye: [-0.1, 1.15, -0.94], at: [-0.22, 0.99, -1.96], fov: 28 } },
+  claude: { scene: ["claude", 0, 27], look: { eye: [-0.86, 1.3, -1.02], at: [-0.62, 1.03, -2.08], fov: 46 } },
   clients: { scene: ["clients", 0, 8.6], look: { eye: [1.9, 1.56, -0.25], at: [2.0, 1.56, 2.48], fov: 38 } },
-  contact: { scene: ["contact", 0, 15] },
+  contact: { scene: ["contact", 1, 13.4] },
 };
 const parts = process.argv.slice(2);
 const wants = (part) => !parts.length || parts.includes(part);

@@ -13,14 +13,15 @@ export interface Clip {
 /** The film goes through the tour in its own order, and a part can have several pieces. After a change here, `npm run trailer` has to film it again. */
 export const TRAILER: Clip[] = [
   { id: "welcome", beat: 0, from: 3.6, long: 4.2, aside: 0.24 },
+  { id: "welcome", beat: 0, from: 11, long: 2.6, aside: 0.24 },
   { id: "welcome", beat: 1, from: 8.4, long: 2.4, aside: 0.24 },
-  { id: "welcome", beat: 3, from: 16, long: 2.8, aside: 0.22 },
-  { id: "work", beat: 0, from: 7, long: 2.6, aside: 0.24 },
-  { id: "work", beat: 1, from: 5, long: 4, aside: 0.36 },
-  { id: "claude", beat: 0, from: 8, long: 3.4, aside: 0.3 },
+  { id: "work", beat: 0, from: 9.4, long: 2.6, aside: 0.24 },
+  { id: "work", beat: 1, from: 14.8, long: 4, aside: 0.36 },
+  { id: "claude", beat: 0, from: 23.4, long: 4, aside: 0.3 },
   { id: "cv", beat: 0, from: 11.4, long: 5, aside: 0.24 },
   { id: "clients", beat: 0, from: 8, long: 3, aside: 0.34 },
-  { id: "contact", beat: 0, from: 19.8, long: 3.4, aside: 0.34 },
+  { id: "contact", beat: 0, from: 11.4, long: 2.6, aside: 0.3 },
+  { id: "contact", beat: 1, from: 12, long: 3.4, aside: 0.34 },
 ];
 
 const together = (clips: Clip[]) => clips.reduce((sum, { long }) => sum + long, 0);

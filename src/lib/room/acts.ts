@@ -934,6 +934,9 @@ const takeChair = async (t: Take, w: World, c: Cast) => {
 };
 const FACING_DESK = Math.PI;
 
+/** Watches them come to the desk, if they are far from it, from over the shelf. */
+const toDesk = (t: Take, w: World, then: Shot) => arrive(t, w, w.seats.chair, at(1.35, 1.6, 1.15), then, 2.6);
+
 const desk: Act[] = [
   async (t, w) => {
     const c = new Cast(t, w);
@@ -970,14 +973,14 @@ const desk: Act[] = [
   async (t, w) => {
     const c = new Cast(t, w);
     const g = new Guide(t, w);
-    const { guest, rig, screens } = w;
+    const { guest, screens } = w;
     w.toMood({ hour: 0.15, ...DESK_LIGHT });
     g.attend(0.9);
     w.catDoes("desk");
     screens.fetch();
     await c.ready();
     const comes = quiet(g.go(AT_DESK, towards(AT_DESK, { x: -0.6, z: -1.4 })));
-    void rig.go(MONITORS, 2.6).catch(() => {});
+    void quiet(toDesk(t, w, MONITORS));
     await takeChair(t, w, c);
     guest.look(at(-0.62, 1.1, -2.16));
     guest.face.smile.goal = 0.8;
@@ -1003,7 +1006,7 @@ const claude: Act[] = [
     screens.session("work");
     await c.ready();
     const comes = quiet(g.go(AT_DESK, towards(AT_DESK, { x: -0.6, z: -1.4 })));
-    void rig.go({ eye: at(-0.14, 1.4, -1.02), at: at(-0.82, 1.08, -2.14), fov: 38, blur: 0.012, back: 0.1, crop: 0.38 }, 2.6).catch(() => {});
+    void quiet(toDesk(t, w, { eye: at(-0.14, 1.4, -1.02), at: at(-0.82, 1.08, -2.14), fov: 38, blur: 0.012, back: 0.1, crop: 0.38 }));
     await takeChair(t, w, c);
     guest.look(at(-0.95, 1.12, -2.15));
     void quiet(comes.then(() => g.show(at(-0.95, 1.12, -2.1), 2.4)));
@@ -1131,8 +1134,8 @@ const clients: Act[] = [
 /** Where the two of them meet at the end. */
 const MEET = { guest: { x: -0.077, z: 0.143 }, host: { x: -0.763, z: 0.697 } };
 
-/** From the window over the floor to the shelf and the door, with room for a game with Muezza. */
-const GAME: Shot = { eye: at(-2.15, 1.75, 1.35), at: at(0.45, 0.55, -0.5), fov: 48, blur: 0.01, back: 0.7 };
+/** From the window over the floor to the shelf and the door. It turns a little with Muezza, so that she stays in the picture when she runs after the ball. */
+const game = ({ cat }: World): Shot => ({ eye: at(-2.2, 1.85, 1.75), at: () => at(0.4, 0.74, -0.6).lerp(at(cat.x, 0.2, cat.z), 0.27), fov: 47, blur: 0.01, back: 0.7 });
 
 const contact: Act[] = [
   async (t, w) => {
@@ -1141,7 +1144,7 @@ const contact: Act[] = [
     const { host, hers, rig } = w;
     w.toMood({ hour: 0.88, pendant: 0.9, stand: 1, desk: 0.8, sign: 1, screens: 0.8 });
     g.attend(0.9);
-    void rig.go(GAME, 3).catch(() => {});
+    void rig.go(game(w), 3).catch(() => {});
     const aside = { x: 1.5, z: -0.75 };
     void quiet(
       (async () => {

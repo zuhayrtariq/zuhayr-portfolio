@@ -10,10 +10,10 @@ import work from "../../../public/room/work.webp";
 
 /** One picture for each part of the tour. scripts/room/stills.mjs takes them from the 3D. */
 const PICTURES: Record<Stop["id"], { image: StaticImageData; alt: string }> = {
-  welcome: { image: welcome, alt: "Zuhayr and a visitor in a blue jacket shake hands. Muezza, a golden Persian cat, sits between them and looks up." },
+  welcome: { image: welcome, alt: "Zuhayr and a visitor in a blue jacket shake hands in front of Zuhayr’s desk." },
   work: { image: work, alt: "The visitor sits on Zuhayr’s chair at the desk. The two monitors show one of the products, and Zuhayr stands beside them and points at it." },
   cv: { image: cv, alt: "The visitor, now very small, stands in front of Karachi made of paper. A sign says Lead developer, Starling MX. Muezza looks over the paper like a giant." },
-  claude: { image: claude, alt: "Muezza sits on the desk with a paw on the keyboard. On the monitor, Claude Code asks: I’m not sure I understand. Was that Muezza?" },
+  claude: { image: claude, alt: "Muezza, a golden Persian cat, sits on the desk next to the keyboard. On the monitor, Claude Code asks: I’m not sure I understand. Was that Muezza?" },
   clients: { image: clients, alt: "Zuhayr shows the visitor a red poster with their Upwork record: a 100% Job Success Score, Top Rated Plus, 13 reviews. Framed client reviews hang next to it." },
   contact: { image: contact, alt: "Zuhayr, the visitor and Muezza look into the camera for a photo. Zuhayr waves, and their name shines on the wall in Urdu." },
 };

@@ -44,7 +44,7 @@ const review = (index: number, title: string): Beat => ({ title, text: "", quote
 /** The last sentence of a review, word for word, for a scene that is over soon. */
 const lastWords = ({ quote, job, when }: (typeof REVIEWS)[number]) => ({ text: quote.slice(quote.lastIndexOf(". ") + 2), from: `${job}, ${when}` });
 
-const PLAN = "I usually reply the same day with how I would approach it. You will have a recommendation, a plan with dates and a price before any work begins.";
+const PLAN = "I usually reply the same day with how I’d approach it. You’ll have a recommendation, a plan with dates and a price before any work begins.";
 
 const contact: Record<Audience, Beat> = {
   direct: { title: "Tell me what you want to build", text: `Send me a few lines about your project. ${PLAN}`, link: { name: HIRE_LABEL.direct, href: "/#contact" } },
@@ -186,7 +186,7 @@ export const THINGS = {
       work("Runes", "runes", "Runes is a companion app for the card game Riftbound, with more than 60,000 players. I built its website on my own, including a search across more than 1,100 cards."),
       work("Analytra", "analytra", "Analytra brings all of a marketing team’s numbers together and answers questions about them in plain English. I built the assistant, the summaries on each dashboard and the reports."),
       work("Hypecaster", "hypecaster", "Hypecaster makes short video ads from start to finish: the script, the voiceover, the footage and the captions. I built it with Next.js, TypeScript and Supabase."),
-      work("Yip", "yip", "Yip helps people adopt a pet. Describe the animal you are hoping for, and it ranks more than 48,000 listings by how well they fit. I built all of it on my own."),
+      work("Yip", "yip", "Yip helps people adopt a pet. Describe the animal you’re hoping for, and it ranks more than 48,000 listings by how well they fit. I built all of it on my own."),
     ],
   },
   books: { name: "Why hire me", title: "Why hire me", text: "", items: STRENGTHS.map(strength) },
@@ -221,7 +221,7 @@ export const THINGS = {
   },
   window: { name: "Window", title: "The view", text: "Karachi, the city I live in: the white dome of the Mazar-e-Quaid, with the Arabian Sea behind it. Change the time of day below and watch the light move through the room." },
   player: { name: "Record player", title: "The music", text: "Six records, all made for this room: Afternoon sun, Evening flute, Night shift, Mountain road, Waltz for Muezza and Departures. Press the record player again for the next one." },
-  pinboard: { name: "How a project runs", title: "How a project runs", text: "You tell me what you need. I research it and write down what is included, what it costs and when each part is due. Then I build in stages that you can try, and after launch I fix any bug in my work for 30 days at no charge." },
+  pinboard: { name: "How a project runs", title: "How a project runs", text: "You tell me what you need. I research it and write down what is included, what it costs and when each part is due. Then I build in stages that you can try, and after launch I fix any bug in my work for 30 days free of charge." },
   degree: { name: "My degrees", title: "My degrees", text: "A bachelor’s in computer science from the Institute of Business Management, finished at the top of my class with a GPA of 3.8 out of 4, and a master’s from FAST NUCES with 3.89 out of 4." },
   medal: {
     name: "My gold medal",
