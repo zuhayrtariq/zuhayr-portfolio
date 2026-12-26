@@ -8,7 +8,8 @@ import type { Spot } from "./path";
 import { Guide, towards } from "./guide";
 import { explain, eyesOf, shake, wave } from "./manners";
 import type { HandGoal, Seat } from "./person";
-import { MEETING, stroking, type Prowling } from "./prowl";
+import { BALL, BOWL } from "./hers";
+import { EATING, MEETING, stroking, type Prowling } from "./prowl";
 import { BILL, BILLS } from "./receipt";
 import { SESSION } from "./screens";
 import { JUMP, type World } from "./world";
@@ -23,6 +24,37 @@ export const WHOLE: Shot = { eye: at(8.4, 5.4, 9.6), at: at(0, 0.95, 0), fov: 24
 
 /** Where the visitor stands to reach every book on the shelf. */
 const AT_SHELF: Spot = { x: 2.2, z: -0.62 };
+
+/** Where the visitor squats to feed her: behind the bowl, with the tin on their left. */
+export const FEEDING = { spot: { x: 2.24, z: 1.25 }, facing: 0.12 };
+
+/** A hand in front of somebody: how far to the right, how far above the chest, and how far out. */
+const inFront = (person: World["guest"], right: number, up: number, front: number) => (): HandGoal => {
+  const [sin, cos] = [Math.sin(person.facing), Math.cos(person.facing)];
+  const chest = person.figure.place[person.figure.at.chest];
+  return { at: at(chest.x + front * sin - right * cos, chest.y + up, chest.z + front * cos + right * sin), along: at(sin, 0.25, cos).normalize(), back: at(0.25 * sin, -1, 0.25 * cos).normalize() };
+};
+
+/** A place on the floor with room around it, far enough from the visitor for Muezza to run, and not behind them. */
+const somewhere = ({ guest, floor, host }: World): Spot => {
+  let best = floor.nearest({ x: 0, z: 0.4 });
+  let most = -Infinity;
+  for (let i = 0; i < 90; i++) {
+    const spot = { x: -2.2 + Math.random() * 4.6, z: -1.3 + Math.random() * 3.4 };
+    const far = Math.hypot(spot.x - guest.x, spot.z - guest.z);
+    const clear = floor.clear(spot);
+    if (clear < 0.3 || far < 1.2) continue;
+    let open = 1;
+    for (let k = 1; k < 10; k++) {
+      const on = { x: mix(guest.x, spot.x, k / 10), z: mix(guest.z, spot.z, k / 10) };
+      if (floor.clear(on) < 0.12 || Math.hypot(on.x - host.x, on.z - host.z) < 0.35) open = 0;
+    }
+    const ahead = Math.cos(Math.atan2(spot.x - guest.x, spot.z - guest.z) - guest.facing);
+    const good = 3 * open + Math.min(far, 2.6) + 0.6 * ahead + Math.min(clear, 0.8);
+    if (good > most) [best, most] = [spot, good];
+  }
+  return best;
+};
 
 /** What the visitor does from scene to scene. */
 export class Cast {
@@ -335,6 +367,166 @@ export class Cast {
     stop();
     guest.look(() => cat.eyesAt());
     await t.until(() => guest.low < 0.1);
+  }
+
+  /** Squats down behind her bowl, shakes the tin until she comes, pours, and strokes her when she has eaten. */
+  async feed() {
+    const { t, w } = this;
+    const { guest, cat, hers } = w;
+    await this.go(FEEDING.spot, FEEDING.facing, 1.25);
+    t.last(() => {
+      hers.held = false;
+      guest.look(null);
+      guest.release("L", 0.6);
+      guest.relax("L");
+      guest.lean(0);
+      guest.crouch(0, 0.9);
+    });
+    guest.look(() => hers.tinAt());
+    guest.face.smile.goal = 0.8;
+    guest.crouch(2.05, 0.9);
+    guest.lean(0.5);
+    guest.grip("L", 0.18, 0.3);
+    await t.wait(0.4);
+    await t.for(guest.hand("L", hers.grip, 0.8, 0.05));
+    guest.grip("L", 0.5, 0.5);
+    await t.wait(0.2);
+    hers.raise(true);
+    await t.until(() => hers.raised > 0.95);
+    const near = () => !w.perch && !cat.flying && Math.hypot(cat.x - EATING.spot.x, cat.z - EATING.spot.z) < 0.12;
+    // She hears it wherever she is.
+    for (let round = 0; round < 4 && !near(); round++) {
+      hers.rattle();
+      for (let i = 0; i < 6; i++) {
+        hers.shakeOnce(i % 2 ? -1 : 1);
+        await t.wait(0.09);
+      }
+      hers.shakeOnce(0);
+      guest.look(() => cat.eyesAt());
+      const until = w.time + 2.6;
+      await t.until(() => near() || w.time > until);
+    }
+    const until = w.time + 6;
+    await t.until(() => (near() && !cat.busy) || w.time > until);
+    guest.look(at(BOWL.x, 0.03, BOWL.z));
+    w.play("pour", at(BOWL.x, 0.05, BOWL.z));
+    hers.pour(true);
+    const enough = w.time + 4;
+    await t.until(() => hers.food >= 1 || w.time > enough);
+    hers.pour(false);
+    await t.wait(0.4);
+    hers.raise(false);
+    await t.until(() => hers.raised < 0.04);
+    hers.held = false;
+    hers.heard = false;
+    guest.release("L", 0.6);
+    guest.relax("L");
+    guest.look(() => cat.eyesAt());
+    await t.until(() => hers.food <= 0);
+    await t.wait(1.6);
+    await this.pet(14, false);
+  }
+
+  /** Goes to the ball and picks it up. */
+  async pickUp() {
+    const { t, w } = this;
+    const { guest, floor, hers, cat } = w;
+    const { ball } = hers;
+    if (ball.held) return;
+    guest.look(() => ball.at);
+    await t.until(() => ball.still);
+    // From the nearest side on which there is room.
+    const spots = Array.from({ length: 16 }, (_, i) => (i / 16) * 2 * Math.PI).map((turn) => ({ x: ball.at.x + Math.sin(turn) * 0.4, z: ball.at.z + Math.cos(turn) * 0.4 }));
+    const free = spots.filter((spot) => floor.clear(spot) >= 0.2 && (w.perch || Math.hypot(spot.x - cat.x, spot.z - cat.z) > 0.34));
+    const far = (spot: Spot) => Math.hypot(spot.x - guest.x, spot.z - guest.z);
+    const spot = free.sort((a, b) => far(a) - far(b))[0] ?? floor.nearest(ball.at);
+    if (far(spot) > 0.12 || Math.hypot(ball.at.x - guest.x, ball.at.z - guest.z) > 0.5) await this.go(spot, Math.atan2(ball.at.x - spot.x, ball.at.z - spot.z), 1.25);
+    else await t.for(guest.turnTo(Math.atan2(ball.at.x - guest.x, ball.at.z - guest.z)));
+    t.last(() => {
+      guest.crouch(0, 0.8);
+      guest.lean(0);
+    });
+    guest.crouch(1.9, 0.7);
+    guest.lean(0.42);
+    guest.grip("R", 0.2, 0.25);
+    const over = (): HandGoal => {
+      const way = at(ball.at.x - guest.x, 0, ball.at.z - guest.z).normalize();
+      return { at: ball.at.clone().addScaledVector(way, -0.085).add(at(0, 0.055, 0)), along: way.clone().setY(-0.35).normalize(), back: way.clone().multiplyScalar(0.35).setY(1).normalize() };
+    };
+    await t.for(guest.hand("R", over, 0.75, 0.05));
+    guest.grip("R", 0.5, 0.45);
+    ball.hold(() => guest.figure.palm("R", 0.095, BALL + 0.012));
+    await t.wait(0.18);
+    guest.crouch(0, 0.7);
+    guest.lean(0);
+    await this.showBall();
+  }
+
+  /** Holds the ball up in front of them, ready to be thrown. */
+  private async showBall() {
+    const { t, w } = this;
+    const { guest, cat } = w;
+    guest.look(() => cat.eyesAt());
+    guest.face.smile.goal = 0.8;
+    await t.for(guest.hand("R", inFront(guest, 0.17, -0.12, 0.3), 0.6));
+  }
+
+  /** Throws the ball to a place on the floor. Without one, somewhere in the room where there is space to run. */
+  async toss(to?: Spot) {
+    const { t, w } = this;
+    const { guest, hers } = w;
+    const { ball } = hers;
+    w.catDoes("chase");
+    await t.until(() => !ball.thrown);
+    // When the scene is cut, the ball falls out of the hand.
+    t.last(() => {
+      if (!ball.keep) {
+        ball.free();
+        guest.release("R", 0.5);
+        guest.relax("R");
+      }
+      ball.keep = false;
+      guest.look(null);
+    });
+    await this.pickUp();
+    const goal = to ?? somewhere(w);
+    const way = Math.atan2(goal.x - guest.x, goal.z - guest.z);
+    guest.look(at(goal.x, 0.3, goal.z));
+    await t.for(guest.turnTo(way));
+    // From below: the arm swings back, and the ball leaves the hand in front.
+    const swing = { value: 0 };
+    const arm = (): HandGoal => {
+      const angle = mix(-0.75, 1.25, swing.value);
+      const [sin, cos] = [Math.sin(guest.facing), Math.cos(guest.facing)];
+      const shoulder = guest.figure.place[guest.figure.at.armR];
+      const out = (front: number, up: number) => at(front * sin, up, front * cos);
+      const hand = out(Math.sin(angle) * 0.5, -Math.cos(angle) * 0.5);
+      return { at: shoulder.clone().add(hand).add(at(-0.05 * cos, 0, 0.05 * sin)), along: hand.clone().normalize(), back: out(-Math.cos(angle), -Math.sin(angle)).normalize() };
+    };
+    await t.for(guest.hand("R", arm, 0.4));
+    guest.lean(0.12);
+    await t.move(0.26, (v) => (swing.value = v), (v) => v * v);
+    guest.lean(0);
+    const from = ball.at;
+    const long = Math.max(0.4, Math.hypot(goal.x - from.x, goal.z - from.z));
+    // It bounces and rolls for the last part of the way, so it comes down where it will end up nearest to that place.
+    const air = mix(0.5, 0.72, clamp(long / 4));
+    const throws = [0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66].map((part) => {
+      const speed = (part * long) / air;
+      const start = at(((goal.x - from.x) / long) * speed, (4.9 * air * air - from.y + BALL) / air, ((goal.z - from.z) / long) * speed);
+      const end = ball.ends(start);
+      return { start, off: Math.hypot(end.x - goal.x, end.z - goal.z) };
+    });
+    ball.free(throws.sort((a, b) => a.off - b.off)[0].start);
+    ball.thrown = true;
+    guest.grip("R", 0.1, 0.1);
+    await t.wait(0.3);
+    guest.release("R", 0.6);
+    guest.relax("R");
+    guest.look(() => ball.at);
+    // Muezza brings it back, or as near as she can.
+    await t.until(() => !ball.thrown);
+    await this.pickUp();
   }
 
   /** Inside the paper CV Muezza is a giant. She puts her head over its edge, and the small visitor reaches up to stroke her chin. */

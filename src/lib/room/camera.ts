@@ -315,15 +315,27 @@ export class Rig {
     this.apply(time, dt);
   }
 
+  /** Sets the camera up for one picture of a shot, without the visitor's hand on it and with nothing beside it. The next step puts it back. */
+  once(shot: Shot) {
+    this.aim(poseOf(shot, this.test), this.clock, true);
+  }
+
   private apply(time: number, dt: number) {
-    const { now, camera, look, film, frame } = this;
     this.walls += ((this.free ? 0 : 1) - this.walls) * catchUp(dt, 0.3);
+    this.frame.x.step(dt);
+    this.frame.y.step(dt);
+    this.aim(this.now, time);
+  }
+
+  private aim(now: Pose, time: number, alone = false) {
+    const { camera, look, film, frame } = this;
+    const steered = !this.free && !alone;
     const { away, wider } = this.narrow(now);
     const way = v0.copy(now.eye).sub(now.at);
     const far = way.length() * away;
     const hand = this.still ? 0 : now.hand;
-    const yaw = Math.atan2(way.x, way.z) + (this.free ? 0 : look.yaw.value) + drift(time * 0.21, 3) * 0.012 * hand;
-    const pitch = clamp(Math.asin(clamp((way.y * away) / far, -1, 1)) + (this.free ? 0 : look.pitch.value) + drift(time * 0.17, 8) * 0.008 * hand, -0.35, 1.45);
+    const yaw = Math.atan2(way.x, way.z) + (steered ? look.yaw.value : 0) + drift(time * 0.21, 3) * 0.012 * hand;
+    const pitch = clamp(Math.asin(clamp((way.y * away) / far, -1, 1)) + (steered ? look.pitch.value : 0) + drift(time * 0.17, 8) * 0.008 * hand, -0.35, 1.45);
     camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(now.at);
     if (now.at.y > 0) camera.position.y = Math.max(camera.position.y, 0.05);
     camera.lookAt(now.at);
@@ -331,10 +343,8 @@ export class Rig {
     camera.far = Math.max(40, far + 14);
     camera.fov = (2 * Math.atan(Math.tan((now.fov * Math.PI) / 360) * wider) * 180) / Math.PI;
     camera.updateProjectionMatrix();
-    frame.x.step(dt);
-    frame.y.step(dt);
-    camera.projectionMatrix.elements[8] = -frame.x.value;
-    camera.projectionMatrix.elements[9] = -frame.y.value;
+    camera.projectionMatrix.elements[8] = alone ? 0 : -frame.x.value;
+    camera.projectionMatrix.elements[9] = alone ? 0 : -frame.y.value;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     film.haze = now.haze;
     film.focus.at = now.sharp * away;

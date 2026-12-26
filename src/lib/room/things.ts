@@ -1,12 +1,13 @@
 import { Box3, Ray, Vector3 } from "three";
 import type { ThingId } from "@/constants/tour";
-import type { Cast } from "./acts";
+import { FEEDING, type Cast } from "./acts";
 import type { Take } from "./clock";
 import type { Wall } from "./interior";
 import { clamp, mix, wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal } from "./person";
 import { besideHer } from "./prowl";
+import { BOWL, RACKET } from "./hers";
 import type { World } from "./world";
 
 const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
@@ -113,6 +114,9 @@ export const PLACES: Record<ThingId, Thing> = {
     look: ({ cat }) => cat.eyesAt(),
     view: (w) => (w.perch ? HER[w.perch] : beside(w)),
   },
+  // Pressing these two leads to something that the visitor does for Muezza. See `care` in director.ts.
+  bowl: { mark: at(BOWL.x, 0.26, BOWL.z), box: box(at(BOWL.x - 0.12, 0, BOWL.z - 0.3), at(BOWL.x + 0.4, 0.16, BOWL.z + 0.12)), spot: FEEDING.spot, look: at(BOWL.x, 0.05, BOWL.z), view: [0.42, 0.34, 3] },
+  padel: { mark: at(RACKET.x, 0.66, RACKET.z), box: box(at(RACKET.x - 0.17, 0, RACKET.z - 0.12), at(RACKET.x + 0.17, 0.56, RACKET.z + 0.4)), spot: { x: 0.72, z: -1.42 }, look: at(RACKET.x, 0.3, RACKET.z), view: [0.3, 0.3, 3] },
   lamp: { mark: at(0.93, 1.92, -2.1), box: box(at(0.68, 1.1, -2.36), at(1.18, 1.82, -1.84)), spot: { x: 0.98, z: -1.5 }, look: at(0.93, 1.4, -2.1), view: [0.5, 0.26, 3.6] },
 };
 
@@ -122,7 +126,7 @@ const ray = new Ray();
 const hit = new Vector3();
 
 /** The first thing that a line of sight meets, and how far away it is. */
-export const pressed = (from: Vector3, way: Vector3, w: World, hidden: (wall: Wall) => boolean): { id: ThingId; far: number } | null => {
+export const pressed = (from: Vector3, way: Vector3, w: World, hidden: (wall: Wall) => boolean, wide = 0): { id: ThingId; far: number } | null => {
   ray.set(from, way);
   let best: { id: ThingId; far: number } | null = null;
   for (const id of THING_IDS) {
@@ -130,6 +134,8 @@ export const pressed = (from: Vector3, way: Vector3, w: World, hidden: (wall: Wa
     if (wall && hidden(wall)) continue;
     for (const one of also ? [whole, also] : [whole]) {
       const own = now(one, w);
+      // Muezza is small and does not stay where she is, so a finger does not have to meet her exactly.
+      if (id === "cat" && wide) own.expandByScalar(wide);
       if (!ray.intersectBox(own, hit)) continue;
       // A small thing that stands in front of a large one, or on it, comes first.
       const far = hit.distanceTo(from) + own.min.distanceTo(own.max) * 0.25;

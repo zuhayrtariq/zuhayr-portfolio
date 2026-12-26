@@ -78,7 +78,7 @@ export const tourFor = (audience: Audience): Stop[] => [
       },
       {
         title: "This is Muezza",
-        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you explore the room yourself, press her name to stroke her.",
+        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you explore the room yourself, you can also feed her or throw a ball for her.",
       },
     ],
   },
@@ -182,7 +182,9 @@ export const THINGS = {
   table: { name: "My CV", stop: "cv", title: "", text: "" },
   frames: { name: "What clients say", stop: "clients", title: "", text: "" },
   chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. I’m listening, so ask me anything about my work." },
-  cat: { name: "Muezza", title: "Muezza", text: "This is my Persian cat, modelled on photos of her. She walks around the room as she likes, and she stays when somebody strokes her." },
+  cat: { name: "Muezza", title: "Muezza", text: "This is my Persian cat, modelled on photos of her. She walks around the room as she likes, and she stays when you stroke her." },
+  bowl: { name: "Muezza’s bowl", title: "Feed Muezza", text: "" },
+  padel: { name: "My padel racket", title: "My padel racket", text: "When I’m not working, I’m often on a padel court. In this room the ball belongs to Muezza. Throw it, and she runs after it." },
   desk: { name: "My desk", title: "My desk", text: "I work on a Mac mini with two monitors, and on three laptops. When I leave the desk, it is usually to play padel or to travel." },
   receipt: { name: "The AI bill", stop: "claude", title: "", text: "" },
   window: { name: "Window", title: "The view", text: "This is Karachi, the city I live in: the white dome of the Mazar-e-Quaid, and the Arabian Sea behind it. Change the time of day below to see the light move through the room." },
@@ -208,3 +210,16 @@ export const THINGS = {
 } as const satisfies Record<string, ThingWords>;
 
 export type ThingId = keyof typeof THINGS;
+
+/** What a visitor can do for Muezza, and what the page says meanwhile. */
+export const CARE = {
+  stroke: { name: "Stroke her", title: THINGS.cat.title, text: THINGS.cat.text },
+  feed: { name: "Feed her", title: "Feeding Muezza", text: "She hears the tin from anywhere in the room, and comes running. The bowl has her name on it." },
+  play: { name: "Throw the ball", title: "Playing with Muezza", text: "Choose a place on the floor to throw the ball there. She runs after it and pats it back to you." },
+} as const satisfies Record<string, { name: string; title: string; text: string }>;
+
+export type Care = keyof typeof CARE;
+
+/** After how many bowls she has had enough for now, and what the page says then. */
+export const HELPINGS = 3;
+export const FULL = "She has had three bowls and is full for now. You can still stroke her or throw the ball.";

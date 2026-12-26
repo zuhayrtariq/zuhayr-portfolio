@@ -6,6 +6,7 @@ import { inside, Rig, type Shot, type Solid } from "./camera";
 import { Cut, Take } from "./clock";
 import { PaperCV, TINY } from "./cv";
 import { CatView, type CatAbout } from "./fur";
+import { Hers } from "./hers";
 import { LAMPS, type LampName } from "./hours";
 import { Keepsakes } from "./keepsakes";
 import { LIFE, type Living } from "./life";
@@ -25,7 +26,7 @@ import { Stage, type Tier } from "./stage";
 import type { PeopleAbout } from "./people";
 
 /** The sounds that things in the room make. The page plays them, if the visitor wants to hear anything. */
-export type Noise = "step" | "tap" | "door" | "switch" | "book" | "page" | "paper" | "pop" | "laptop" | "keys" | "print" | "hop" | "sit" | "roll" | "needle" | "spin" | "clasp" | "land" | "meow";
+export type Noise = "step" | "tap" | "door" | "switch" | "book" | "page" | "paper" | "pop" | "laptop" | "keys" | "print" | "hop" | "sit" | "roll" | "needle" | "spin" | "clasp" | "land" | "meow" | "rattle" | "pour" | "crunch" | "bounce" | "shutter";
 export type Play = (noise: Noise, at?: Vector3, strength?: number) => void;
 
 export interface Loaded {
@@ -111,6 +112,8 @@ export class World {
   readonly books: Books;
   readonly receipt: Receipt;
   readonly keepsakes: Keepsakes;
+  /** Muezza's bowl, her food and the ball. */
+  readonly hers: Hers;
   readonly screens: Screens;
   readonly prop: Props = { door: 0, lap: 0, lid: 0, book: 0, out: 0, open: 0, small: 0, near: 0, needle: 0 };
   /** What the light goes to. */
@@ -140,7 +143,7 @@ export class World {
   private readonly laptopTurn = new Quaternion();
   private clockAt = -1;
   /** What Zuhayr shows to somebody who walks around alone, where they stand for it, and where the visitor does. */
-  shows: { look: Vector3 | (() => Vector3); spot: Spot; visitor: Spot } | null = null;
+  shows: { look: Vector3 | (() => Vector3); spot: Spot; visitor: Spot; kneels?: boolean } | null = null;
   private living: Living = "scene";
   private life = new Take();
   private prowling: Prowling = "scene";
@@ -176,6 +179,7 @@ export class World {
     this.receipt = new Receipt(about, interior, lighting, fonts);
     this.keepsakes = new Keepsakes(about, interior, lighting, fonts, detail, tier.taps);
     this.keepsakes.medal.onKnock = (hard) => this.play("tap", new Vector3(...this.keepsakes.medal.middle), 0.2 + 0.5 * hard);
+    this.hers = new Hers(interior, lighting, fonts, tier.taps, this.floor, (noise, at, strength) => this.play(noise, at, strength));
     this.screens = new Screens(interior, fonts, detail);
     this.hands = this.clock(interior);
 
@@ -233,6 +237,11 @@ export class World {
     LIFE[what](take, this).catch((why: unknown) => {
       if (!(why instanceof Cut)) throw why;
     });
+  }
+
+  /** What Muezza does just now. */
+  get catIs() {
+    return this.prowling;
   }
 
   /** Tells Muezza what to do with herself. */
@@ -328,7 +337,7 @@ export class World {
       cat.carry(cat.pose === "stand" ? { ...lap, facing: cat.facing } : lap);
     }
     this.cat.dark = 0.35 + 0.65 * smooth(0.1, 0.5, hour.value);
-    this.cat.free = this.wayOf();
+    this.cat.free = this.wayOf() * this.cat.eager;
     this.views.cat.calm = smooth(0.12, 0.42, hour.value);
     this.cat.step(dt);
     this.placeGuest();
@@ -340,6 +349,7 @@ export class World {
     this.books.light();
     this.receipt.update(dt);
     this.keepsakes.update(dt, this.time);
+    this.hers.update(dt);
     this.screens.step(dt);
     if (this.inPaper) this.pan.goal = guest.x;
     this.pan.step(dt);

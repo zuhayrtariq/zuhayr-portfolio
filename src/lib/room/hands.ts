@@ -51,9 +51,12 @@ export class Hands {
     this.onUse = use;
   }
 
-  private place({ clientX, clientY }: { clientX: number; clientY: number }) {
+  private place({ clientX, clientY, pointerType }: PointerEvent) {
     const { left, top, width, height } = this.canvas.getBoundingClientRect();
-    return this.director.at(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
+    const under = this.director.at(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2, pointerType === "mouse" ? 0.02 : 0.12);
+    // During the tour only Muezza answers, wherever she is.
+    if (this.director.scene.get().mode === "free") return under;
+    return under && "thing" in under && under.thing === "cat" && !this.director.world.inPaper ? under : null;
   }
 
   private readonly down = (event: PointerEvent) => {
@@ -73,7 +76,7 @@ export class Hands {
     const { director } = this;
     const finger = this.fingers.get(event.pointerId);
     if (!finger) {
-      if (event.pointerType !== "mouse" || director.scene.get().mode !== "free") return;
+      if (event.pointerType !== "mouse") return;
       const under = this.place(event);
       this.onPoint(under && "thing" in under ? under.thing : null);
       return;
@@ -94,7 +97,7 @@ export class Hands {
   private readonly up = (event: PointerEvent) => {
     if (!this.fingers.delete(event.pointerId)) return;
     this.apart = this.spread();
-    if (this.fingers.size || this.moved > 8 || event.type === "pointercancel" || this.director.scene.get().mode !== "free") return;
+    if (this.fingers.size || this.moved > 8 || event.type === "pointercancel") return;
     const under = this.place(event);
     if (!under) return;
     if ("thing" in under) this.onUse(under.thing);

@@ -308,6 +308,32 @@ def noises():
     for at, low, much in [(0, 118, 0.7), (0.012, 131, 0.5), (0.085, 104, 1.0), (0.094, 96, 0.8)]:
         put(x, thud(low, 0.016, much), at)
     out["land"] = put(x, rub(420, 1300, 0.2, lambda s: np.sin(np.pi * s**0.6) ** 2) * 0.22, 0.01)
+    # Muezza's food: shaken in its tin, poured into the bowl, and eaten.
+    x = np.zeros(int(0.62 * RATE))
+    for beat in (0.02, 0.2, 0.38):
+        for _ in range(16):
+            put(x, click(900, 4800, 0.0022, rng.uniform(0.2, 0.8)), beat + rng.gamma(2.2, 0.012))
+        put(x, drum([(610, 0.5, 0.02), (1340, 0.3, 0.014), (2210, 0.16, 0.01)], 0.1), beat + 0.02, 0.5)
+    out["rattle"] = x
+    x = np.zeros(int(1.5 * RATE))
+    for at in np.sort(rng.beta(1.3, 1.8, 62)) * 1.3:
+        ring = rng.uniform(0.9, 1.15)
+        put(x, drum([(1900 * ring, 0.4, 0.016), (3350 * ring, 0.5, 0.012), (5200 * ring, 0.25, 0.007)], 0.07, 0.5, (1400, 6500)), at, rng.uniform(0.25, 1) * (1 - 0.45 * at / 1.3))
+    out["pour"] = x
+    for i in range(3):
+        x = np.zeros(int(0.24 * RATE))
+        for at in np.sort(rng.uniform(0, 0.12, 5)):
+            put(x, click(700, 3600, rng.uniform(0.004, 0.009), rng.uniform(0.4, 1)), at)
+        out[f"crunch{i}"] = put(x, rub(500, 1500, 0.14, lambda s: np.sin(np.pi * s) ** 2) * 0.35, 0.03)
+    # A padel ball on a stone floor, and a camera.
+    x = np.zeros(int(0.26 * RATE))
+    put(x, drum([(1, 1, 0.03), (2.7, 0.34, 0.014), (5.1, 0.16, 0.007)], 0.2, 0.5, (900, 3800), lambda t: 176 + 60 * np.exp(-t / 0.008)), 0)
+    out["bounce"] = x
+    x = np.zeros(int(0.3 * RATE))
+    put(x, click(1500, 5200, 0.0032, 0.9), 0)
+    put(x, thud(230, 0.008, 0.5), 0.001)
+    put(x, rub(2400, 5200, 0.09, lambda s: np.sin(np.pi * s) ** 2) * 0.3, 0.02)
+    out["shutter"] = put(x, click(1200, 4400, 0.0042, 1.0), 0.105)
     return out
 
 

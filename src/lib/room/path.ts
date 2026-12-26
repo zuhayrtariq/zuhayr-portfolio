@@ -16,15 +16,26 @@ export class Floor {
   private readonly cell: number;
   private readonly low: [number, number];
   /** How far each square is from the nearest thing, in metres. */
-  private readonly room: Float32Array;
+  private room: Float32Array;
+  /** 1 where something stands. */
+  private readonly taken: Uint8Array;
 
   constructor(pack: RoomPack) {
     const { cell, low, count } = pack.about.walk;
     [this.wide, this.deep] = count;
     this.cell = cell;
     this.low = low;
-    const taken = pack.whole("walk");
-    this.room = this.measure(taken);
+    this.taken = Uint8Array.from(pack.whole("walk"));
+    this.room = this.measure(this.taken);
+  }
+
+  /** Puts something small on the floor that was not there when the room was made. */
+  block(spot: Spot, r: number) {
+    for (let i = 0; i < this.taken.length; i++) {
+      const at = this.middle(i % this.wide, Math.floor(i / this.wide));
+      if (Math.hypot(at.x - spot.x, at.z - spot.z) < r) this.taken[i] = 1;
+    }
+    this.room = this.measure(this.taken);
   }
 
   /** Two sweeps over the floor find the distance to the nearest taken square, closely enough. */

@@ -3,13 +3,13 @@ import type { Look } from "@/constants/looks";
 import type { Stop } from "@/constants/tour";
 import { WHOLE } from "./acts";
 import type { Shot } from "./camera";
-import { Director } from "./director";
+import { Director, PHOTO } from "./director";
 import type { CatAbout } from "./fur";
 import { Hands } from "./hands";
 import { LIGHTS } from "./hours";
 import { loadFiles } from "./interior";
 import { Pack } from "./pack";
-import type { Fonts } from "./pen";
+import { sheet, type Fonts } from "./pen";
 import type { PeopleAbout } from "./people";
 import { Sound } from "./sound";
 import { TIERS, type Tier } from "./stage";
@@ -212,6 +212,23 @@ export class Experience {
   picture() {
     this.world.stage.draw();
     for (const watcher of this.watchers) watcher();
+  }
+
+  /** Takes a photo of everybody in the room, in a size of its own. The window goes on with its picture at once. */
+  photo(wide: number, high: number) {
+    const { stage, rig } = this.world;
+    const { canvas, pen } = sheet(wide, high);
+    const { held } = stage.film;
+    stage.film.held = 0;
+    stage.exactly(wide, high);
+    rig.once(PHOTO);
+    stage.draw();
+    pen.drawImage(this.canvas, 0, 0);
+    stage.film.held = held;
+    stage.save(this.pace.level);
+    rig.step(0, stage.time);
+    this.picture();
+    return canvas;
   }
 
   /** Calls a function after every picture until the one that it gives back is called. */

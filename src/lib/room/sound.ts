@@ -36,9 +36,14 @@ const LOUD: Record<Noise, number> = {
   clasp: 0.36,
   land: 0.2,
   meow: 0.3,
+  rattle: 0.3,
+  pour: 0.26,
+  crunch: 0.2,
+  bounce: 0.3,
+  shutter: 0.34,
 };
 /** Noises that have been recorded more than once, so that no two in a row are the same. */
-const TAKES: Partial<Record<Noise, number>> = { step: 3, keys: 4 };
+const TAKES: Partial<Record<Noise, number>> = { step: 3, keys: 4, crunch: 3 };
 
 /** How loud Muezza purrs close by. */
 const PURR = 0.45;

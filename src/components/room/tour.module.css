@@ -375,6 +375,23 @@
   transition: background-color 160ms var(--ease-out);
 }
 
+/* What one can do in the room, for somebody who has not pressed anything yet. */
+.ideas .control:not(:disabled) {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 500px) {
+  .ideas {
+    justify-content: space-between;
+    margin-inline: -0.5rem;
+    font-size: 1rem;
+  }
+
+  .ideas .control {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* The parts of the tour. A stroke of the brush under the one of now gets longer with each of its scenes. */
 .strip {
   position: relative;
@@ -468,6 +485,28 @@
   border-radius: 50%;
   background: var(--color-white);
   transition: scale 160ms var(--ease-out);
+}
+
+/* Muezza has a paw where everything else has a dot. */
+.paw {
+  width: 1.9rem;
+  height: 1.9rem;
+  overflow: visible;
+  fill: var(--color-white);
+  stroke: var(--color-ink);
+  stroke-width: 3.4;
+  paint-order: stroke;
+  transition: scale 160ms var(--ease-out);
+}
+
+.tag:is([aria-current], [data-near]) .paw {
+  fill: var(--color-ground);
+  scale: 1.15;
+}
+
+/* During the tour her name only says what a press does. The press itself goes to the picture. */
+.inside:not([data-free]) .tag {
+  pointer-events: none;
 }
 
 .label {
@@ -597,6 +636,77 @@
   }
 }
 
+/* ------------------------------------------------------------------ the photo */
+
+.inside[data-posing] > :is(.top, .panel, .strip) {
+  visibility: hidden;
+}
+
+.inside[data-posing] > .tags {
+  display: none;
+}
+
+.posing {
+  position: absolute;
+  inset: auto 0 max(2.5rem, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.ask {
+  padding: 0.6rem 1.1rem;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-weight: 700;
+}
+
+.count {
+  display: grid;
+  width: 6.5rem;
+  height: 6.5rem;
+  place-items: center;
+  background: var(--bar);
+  color: var(--bar-text);
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-weight: var(--look-weight, 400);
+  line-height: 1;
+  animation: count 850ms var(--ease-out) both;
+}
+
+@keyframes count {
+  from {
+    scale: 1.35;
+  }
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: #fff;
+  pointer-events: none;
+  animation: flash 700ms ease-out both;
+}
+
+@keyframes flash {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count,
+  .flash {
+    animation: none;
+  }
+
+  .flash {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------------------------ small windows */
 
 /* The words above, and the room in all the space that is left under them. It reaches from 0.32 above the middle of its picture to 0.4 below it. */
@@ -676,7 +786,17 @@
 /* On a phone the button and the switch stay on one line, and so do the two links. */
 @media (max-width: 500px) {
   .top {
+    gap: 0;
     background: var(--bar);
+  }
+
+  /* The switch for the sound looks like one, and its word is still there for whoever cannot see it. */
+  .short {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .words h1 + p {
@@ -757,6 +877,126 @@
   .name {
     padding-block: 0.8rem 0.7rem;
   }
+}
+
+/* ------------------------------------------------------------------ the full screen */
+
+/* As in a film, the words stand at the foot of the picture. Everything else goes away until somebody moves. */
+.inside[data-wide] .panel {
+  --read: 0;
+  width: min(46rem, 100% - 2rem);
+  max-height: 55%;
+  margin: 0 auto 0.75rem;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: var(--bar-text);
+  font-size: clamp(1.0625rem, 0.85rem + 0.6vw, 1.375rem);
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+.inside[data-wide] .panel::before {
+  display: none;
+}
+
+.inside[data-wide] .says {
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.inside[data-wide] .says :is(h2, p, footer) {
+  margin: 0;
+  max-width: 100%;
+}
+
+.inside[data-wide] .says h2 {
+  padding: 0.35rem 0.8rem 0.25rem;
+  background: var(--stroke);
+  color: var(--color-ink);
+  font-size: clamp(1.375rem, 1.1rem + 0.7vw, 1.875rem);
+}
+
+:global(html[data-astryx-theme="professional"]) .inside[data-wide] .says h2 {
+  color: var(--color-white);
+}
+
+.inside[data-wide] .says :is(p, footer) {
+  max-width: 34em;
+  padding: 0.4rem 1rem;
+  text-wrap: pretty;
+  background: var(--bar);
+  color: var(--bar-text);
+}
+
+.inside[data-wide] :is(.controls, .link) {
+  width: fit-content;
+  margin: 0.35rem auto 0;
+  padding: 0.25rem 0.5rem;
+  background: var(--card);
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.inside[data-wide] .controls {
+  justify-content: center;
+}
+
+/* Without the controls the words go down to the edge of the picture. */
+.inside[data-wide] .panel {
+  transition: translate 420ms var(--ease-out);
+}
+
+.inside[data-idle] .panel {
+  translate: 0 calc(var(--strip) + 2.75rem);
+}
+
+@media (max-height: 500px) {
+  .inside[data-wide] .panel {
+    max-height: none;
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .inside[data-wide] .says {
+    gap: 0;
+  }
+
+  .inside[data-wide] .says h2 {
+    padding: 0.2rem 0.7rem 0.1rem;
+    font-size: 1.125rem;
+  }
+
+  .inside[data-wide] .says :is(p, footer) {
+    padding-block: 0.25rem;
+  }
+
+  .inside[data-wide] .controls {
+    padding: 0 0.25rem;
+  }
+}
+
+.inside[data-wide] :is(.hour, .mouse, .finger) {
+  display: none;
+}
+
+.inside[data-wide] :is(.top, .strip, .controls, .link, .tags, .ideas) {
+  transition: opacity 420ms var(--ease-out);
+}
+
+.inside[data-idle] :is(.top, .strip, .controls, .link, .tags),
+.inside[data-idle][data-free] .says:only-child:not(:has(p:not(.mouse, .finger))) {
+  opacity: 0;
+}
+
+.inside[data-idle] :is(.top, .strip, .controls, .link, .tags, .strip *, .controls *, .link *) {
+  pointer-events: none !important;
+}
+
+.tour[data-inside]:has([data-idle]) .canvas {
+  cursor: none;
 }
 
 @media (forced-colors: active) {
