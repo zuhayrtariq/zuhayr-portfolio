@@ -20,7 +20,7 @@ const shortDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "nume
 type Field = "message" | "name" | "email";
 const problemWith: Record<Field, (value: string) => string | undefined> = {
   message: (value) =>
-    value.trim().length < 10 ? "Write a sentence about it, so I can prepare." : value.length > 2000 ? "Use 2,000 characters or fewer." : undefined,
+    value.trim().length < 10 ? "Write a sentence or two, so I can prepare." : value.length > 2000 ? "Use 2,000 characters or fewer." : undefined,
   name: (value) => (value.trim().length < 2 ? "Enter your name." : value.length > 50 ? "Use 50 characters or fewer." : undefined),
   email: (value) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? undefined : "Enter an email address I can reply to."),
 };
@@ -181,14 +181,14 @@ const BookCall = () => {
             Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            Bring me a question about your plan, your code or your use of AI. You leave with a clear recommendation and the reasons for it. The
-            rate is ${HOURLY} an hour
+            Bring me a question about your plan, your code or how you use AI. You’ll leave with a clear recommendation and the reasons behind it.
+            The rate is ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">
             {upwork
-              ? "Choose a length and a time, and the message is written for you. Send it to me on Upwork, where the call is booked and paid for."
-              : "Choose a length and a time, and I’ll reply to confirm it and explain how to pay. Nothing is charged on this site."}
+              ? "Choose a length and a time, and your message is written for you. Send it to me on Upwork, where we book the call and you pay for it."
+              : "Choose a length and a time, and I’ll reply to confirm and explain how to pay. You won’t be charged on this site."}
           </p>
           {!upwork && (
             <p className="mt-5 max-w-[44ch]">
@@ -233,7 +233,7 @@ const BookCall = () => {
             <div role="status">
               <h3 className="text-h3">Your request has been sent</h3>
               <p className="mt-4 max-w-[46ch]">
-                You asked for {wanted}. I’ll reply to the email address you gave to confirm it, usually the same day.
+                You asked for {wanted}. I’ll confirm by email, usually the same day.
               </p>
               <button type="button" onClick={() => setState("ready")} className="link mt-6 py-2 font-semibold">
                 Choose another time
@@ -265,7 +265,7 @@ const BookCall = () => {
                   </div>
                   {state === "failed" && (
                     <p role="alert" className="text-alarm">
-                      Your request could not be sent. Try again, or email me at {SITE.email}.
+                      Your request couldn’t be sent. Try again, or email me at {SITE.email}.
                     </p>
                   )}
                   <div className="flex flex-wrap items-center gap-x-7 gap-y-4">

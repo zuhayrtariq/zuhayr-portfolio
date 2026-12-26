@@ -25,7 +25,7 @@ const OFFERED = [
   "Why should I hire you?",
   "What do you do best?",
   "What is in the 3D tour?",
-  "How does a project run?",
+  "How does a project work?",
   "How do you work with AI?",
   "Can I book a call with you?",
   "Can you build something in 3D for my product?",
@@ -35,7 +35,7 @@ const OFFERED = [
   "How can I check your track record?",
   "I have a prototype already. Can you finish it?",
   "How do I hire you?",
-  "Where are you, and which hours do you work?",
+  "Where are you based, and what hours do you work?",
   "What is the gold medal for?",
   "What do you do outside work?",
   "Will you suggest improvements?",
@@ -65,8 +65,8 @@ const linksIn = (answer: string) => {
 };
 
 const PROBLEM = {
-  busy: "There have been many questions in a short time. Please wait a few minutes and ask again.",
-  lost: "Your question could not be sent. Check your connection and ask again.",
+  busy: "I’ve had a lot of questions in a short time. Please try again in a few minutes.",
+  lost: "Your question couldn’t be sent. Check your connection and try again.",
 };
 
 const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
@@ -151,7 +151,7 @@ const ChatPanel = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open:
             <div className="min-w-0 flex-1">
               <Dialog.Title className="font-display text-[1.25rem] leading-tight">Ask a question</Dialog.Title>
               <Dialog.Description className="mt-1 text-[0.9375rem] leading-snug text-ground">
-                An AI answers for me, using what is on this site. It can make mistakes.
+                An AI answers for me, using what’s on this site. It can make mistakes.
               </Dialog.Description>
             </div>
             <Dialog.Close className="-m-1 self-start p-1 underline decoration-2 underline-offset-4 hover:text-ground">Close</Dialog.Close>

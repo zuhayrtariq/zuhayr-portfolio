@@ -30,10 +30,10 @@ const Clients = () => (
       </div>
 
       <p className="mt-14 max-w-[62ch] lg:mt-20">
-        These are four of my {RECORD.reviews} reviews on Upwork, which average {RECORD.rating} stars. My Job Success Score
-        there is {RECORD.jobSuccess}, over more than {RECORD.hours} hours of work, 1,490 of them for one client who has been with me since August 2025.{" "}
+        These are four of my {RECORD.reviews} Upwork reviews, which average {RECORD.rating} stars. I have a {RECORD.jobSuccess} Job Success Score
+        across more than {RECORD.hours} hours of work, 1,490 of them with one client who has stayed with me since August 2025.{" "}
         <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
-          Check it on my Upwork profile
+          See my Upwork profile
         </a>
       </p>
     </div>

@@ -53,7 +53,7 @@ export const STICKERS: Sticker[] = [
   sticker(siClaude, "Claude", "Assistants, answers from your own documents, and agents that use your tools.", "#f0eee6", "#26100a", "round", [12, 47, 18, 9], "#d97757"),
   sticker(siNextdotjs, "Next.js", "My main framework for web apps, from the pages to the server behind them.", "#000000", "#ffffff", "strip", [80, 41, 29, -6]),
   sticker(siReact, "React", "Every interface I build is in React, and in React Native on phones.", "#20232a", "#61dafb", "square", [33, 48, 16, 7]),
-  sticker(siTypescript, "TypeScript", "Nearly all my code is in TypeScript, so many errors are found before a customer sees them.", "#3178c6", "#ffffff", "square", [65, 62, 14, -10]),
+  sticker(siTypescript, "TypeScript", "Nearly all my code is in TypeScript, so many errors are caught before a customer sees them.", "#3178c6", "#ffffff", "square", [65, 62, 14, -10]),
   sticker(siPostgresql, "PostgreSQL", "My usual database. I design the tables and speed up slow queries.", "#4169e1", "#ffffff", "strip", [24, 74, 34, 4]),
   sticker(siStripe, "Stripe", "Checkout, subscriptions, billing by usage, and marketplaces that pay other people.", "#635bff", "#ffffff", "strip", [86, 64, 23, 8]),
   sticker(siModelcontextprotocol, "MCP", "Connects an AI model such as Claude to your product’s own data.", "#ffe5ae", "#3d0a1c", "square", [48, 65, 14, 5]),
@@ -61,6 +61,6 @@ export const STICKERS: Sticker[] = [
   sticker(siExpo, "Expo", "iPhone and Android apps from one codebase.", "#ffffff", "#1c2024", "strip", [79, 86, 24, -4]),
   sticker(siN8n, "n8n", "Automations between the tools you already use.", "#f4a0b7", "#3d0a1c", "strip", [40, 90, 19, -7]),
   sticker(siCloudflare, "Cloudflare", "Domains, file storage and small server functions.", "#f38020", "#1c0409", "round", [9, 86, 14, -12]),
-  sticker(siCursor, "Cursor", "The code editor I use beside Claude Code.", "#111111", "#ffffff", "square", [93, 26, 11, 12]),
+  sticker(siCursor, "Cursor", "The code editor I use alongside Claude Code.", "#111111", "#ffffff", "square", [93, 26, 11, 12]),
   sticker(siTailwindcss, "Tailwind CSS", "Styling, on this site and most of my projects.", "#0b3b48", "#38bdf8", "square", [48, 13, 12, 8]),
 ];

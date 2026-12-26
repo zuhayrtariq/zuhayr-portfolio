@@ -21,7 +21,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       <div className="lg:col-span-6">
         <h1 className="max-w-[14ch] text-h1">Products I’ve built or led</h1>
         <p className="mt-6 max-w-[40ch] text-lead">
-          Most of them are live, so you can try them yourself. Each page says what I did, and what that means for a project like yours.
+          Most of them are live, so you can try them yourself. Each page explains what I did and what I could do for a project like yours.
         </p>
       </div>
       <Scene
@@ -81,7 +81,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
         </div>
         {audience === "direct" && (
           <p className="pt-8 casual:border-t casual:border-ink/25">
-            More of my code is{" "}
+            You’ll find more of my code{" "}
             <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="link font-semibold">
               on my GitHub
             </a>
@@ -91,9 +91,8 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       </div>
     </section>
 
-    <Invite audience={audience} title="Do you need something like one of these?">
-      Tell me which one comes closest, and what has to be different. I’ll look into it and reply with how I would approach it, usually the same
-      day.
+    <Invite audience={audience} title="Do you need something similar?">
+      Tell me which project comes closest and what should be different. I’ll reply with how I’d approach it, usually the same day.
     </Invite>
   </main>
 );
