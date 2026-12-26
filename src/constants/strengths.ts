@@ -43,7 +43,7 @@ export const STRENGTHS: Strength[] = [
     name: "I put in the hours",
     says: "I work hard and I finish what I start. When a problem is difficult, I stay with it until it is solved.",
     proof: `I finished my degree at the top of my class, with the gold medal, and I have logged more than ${RECORD.hours} hours for clients on Upwork since April 2025.`,
-    link: { name: "See my name in the university’s report", href: MEDAL.row },
+    link: { name: "See my name on the university’s list", href: MEDAL.proof },
   },
 ];
 

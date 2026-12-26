@@ -35,9 +35,9 @@ const Why = () => (
               <p className="mt-1 text-small text-muted">
                 {proof}{" "}
                 {link && (
-                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="link font-semibold text-ink">
+                  <SiteLink href={link.href} className="link font-semibold text-ink">
                     {link.name}
-                  </a>
+                  </SiteLink>
                 )}
               </p>
             </li>

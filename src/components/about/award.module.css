@@ -16,7 +16,38 @@
   }
 }
 
+/* The row with Zuhayr's name, as the report prints it, under a highlighter. A link to it stops with the row in the middle. */
+.entry {
+  margin-top: 2.25rem;
+  max-width: 44rem;
+  scroll-margin-top: 34vh;
+}
+
+.paper {
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.row {
+  display: grid;
+  column-gap: 1.5rem;
+  margin-top: 0.9rem;
+  padding: 0.45rem 0.75rem;
+  background: #ffd84d;
+  font-weight: 600;
+
+  & mark {
+    background: none;
+    color: inherit;
+  }
+}
+
 @media (min-width: 768px) {
+  .paper {
+    padding: 1.5rem 1.75rem 1.9rem;
+  }
+
   .award {
     --medal: clamp(13rem, 24vw, 21rem);
     display: grid;
@@ -35,5 +66,9 @@
 @media (min-width: 1024px) {
   .award {
     padding-block: 7rem;
+  }
+
+  .row {
+    grid-template-columns: auto 1fr auto;
   }
 }

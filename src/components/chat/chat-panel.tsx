@@ -2,6 +2,7 @@
 
 import { SiteLink, useAudience } from "@/components/site/audience";
 import { faqFor } from "@/constants/faq";
+import { MEDAL } from "@/constants/history";
 import { PERSONAL } from "@/constants/personal";
 import { CASES } from "@/constants/projects";
 import type { Audience } from "@/lib/audience";
@@ -54,7 +55,7 @@ const linksIn = (answer: string) => {
   }));
   if (/\blab page\b/i.test(answer)) links.push({ name: "Open the Lab page", href: "/lab" });
   if (/\babout page\b/i.test(answer)) links.push({ name: "Open the About page", href: "/about" });
-  if (/\bgold medal/i.test(answer)) links.push({ name: "See the gold medal", href: "/about#medal" });
+  if (/\bgold medal/i.test(answer)) links.push({ name: "See the gold medal", href: MEDAL.proof });
   if (/\bpaper city\b/i.test(answer)) links.push({ name: "Walk through my CV in 3D", href: "/room#cv" });
   else if (/\b(3D tour|walk through my room)\b/i.test(answer)) links.push({ name: "Take the 3D tour", href: "/room" });
   if (/\bClaude Code and Cursor\b/i.test(answer)) links.push({ name: "Watch how I use Claude Code", href: "/room#claude" });

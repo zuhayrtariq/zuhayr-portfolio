@@ -1,7 +1,7 @@
 "use client";
 
 import LocalTime from "@/components/home/local-time";
-import { SiteLink, useAudience } from "@/components/site/audience";
+import { SiteLink } from "@/components/site/audience";
 import Rocker from "@/components/site/rocker";
 import { THINGS, type Stop, type ThingId, type ThingWords } from "@/constants/tour";
 import type { Experience } from "@/lib/room/experience";
@@ -29,7 +29,6 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
   const strip = useRef<HTMLElement>(null);
   const tags = useRef<HTMLDivElement>(null);
   const free = mode === "free";
-  const audience = useAudience();
 
   useEffect(() => {
     scrollTo({ top: 0, behavior: "instant" });
@@ -101,9 +100,9 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
 
   /** What pressing a thing a second time does. */
   const again = card && { player: on ? "Play the next record" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", cat: "Stroke Muezza", medal: "Turn the medal" }[card as string];
-  /** Where one can check what a thing says. The copy of the site for Upwork has no links that lead away from it. */
+  /** Where one can check what a thing says, on a page of this site. */
   const words: ThingWords | null = card ? THINGS[card] : null;
-  const proof = audience === "direct" ? words?.link : undefined;
+  const proof = words?.link;
 
   return (
     <div ref={root} className={styles.inside} data-pointed={free && pointed ? "" : undefined} data-free={free ? "" : undefined}>
@@ -168,9 +167,9 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           <>
             {proof && (
               <p className={styles.link}>
-                <a href={proof.href} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+                <SiteLink href={proof.href} className="link font-semibold">
                   {proof.name}
-                </a>
+                </SiteLink>
               </p>
             )}
             {card && (

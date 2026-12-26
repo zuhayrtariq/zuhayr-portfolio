@@ -30,9 +30,9 @@ const Reasons = () => (
             <p className="text-muted lg:col-span-4">
               {proof}{" "}
               {link && (
-                <a href={link.href} target="_blank" rel="noopener noreferrer" className="link font-semibold text-ink">
+                <SiteLink href={link.href} className="link font-semibold text-ink">
                   {link.name}
-                </a>
+                </SiteLink>
               )}
             </p>
           </li>
