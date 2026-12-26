@@ -64,7 +64,8 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
     const place = () => {
       const { left, right, top, width } = box.getBoundingClientRect();
       const below = innerHeight - strip.current!.getBoundingClientRect().top;
-      if (posing) room.frame(0, 0);
+      // Muezza sits at the lower edge of the photo, and the countdown stands under her. An upright phone has room for it anyway.
+      if (posing) room.frame(0, innerWidth < innerHeight * 0.65 ? 0.04 : 0.25);
       else if (wide) room.frame(0, ((innerHeight - top) / innerHeight) * (innerWidth < innerHeight || innerHeight < 500 ? 0.85 : 0.42));
       else if (width > innerWidth * 0.7) room.frame(0, (innerHeight - top) / innerHeight - 0.06);
       else room.frame(((left + right) / innerWidth) * 0.42 + 0.02, (below / innerHeight) * 0.35);

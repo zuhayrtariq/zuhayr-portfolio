@@ -648,7 +648,7 @@
 
 .posing {
   position: absolute;
-  inset: auto 0 max(2.5rem, env(safe-area-inset-bottom));
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom));
   display: grid;
   justify-items: center;
   pointer-events: none;
@@ -663,13 +663,13 @@
 
 .count {
   display: grid;
-  width: 6.5rem;
-  height: 6.5rem;
+  width: 5rem;
+  height: 5rem;
   place-items: center;
   background: var(--bar);
   color: var(--bar-text);
   font-family: var(--font-display);
-  font-size: 4.5rem;
+  font-size: 3.5rem;
   font-weight: var(--look-weight, 400);
   line-height: 1;
   animation: count 850ms var(--ease-out) both;

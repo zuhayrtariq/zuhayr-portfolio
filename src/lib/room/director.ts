@@ -506,7 +506,7 @@ export class Director {
       }
     } else this.pivot.lerp(MIDDLE, 1 - mix(0.3, 1, near));
     rig.pivot.copy(this.pivot);
-    rig.near = card && doing !== "play" ? 0.35 : 0;
+    rig.near = !card ? 0 : doing === "play" ? 0.18 : 0.35;
     // Zuhayr sits down for a question. Otherwise they come along.
     world.hostDoes(card === "chair" ? "listen" : "guide");
     // Muezza stays with whoever strokes her, until they turn to something else.
