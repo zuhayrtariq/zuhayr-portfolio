@@ -1,4 +1,5 @@
 import { MEDAL } from "./history";
+import { COUNTRIES } from "./outside";
 
 /** A question about Zuhayr rather than about hiring them, with the ways people ask it. */
 export interface PersonalAnswer {
@@ -44,7 +45,7 @@ export const PERSONAL: PersonalAnswer[] = [
   {
     question: "What are the stickers on the suitcase?",
     asked: /\b(suitcase|luggage)\b/i,
-    answer: "Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last.",
+    answer: `They are for places I know. I live in Karachi, I studied in Istanbul for a semester, and I like to travel. So far I have been to ${COUNTRIES}.`,
   },
   {
     question: "Do you have any pets?",
@@ -76,9 +77,14 @@ export const PERSONAL: PersonalAnswer[] = [
   },
   {
     question: "What do you do outside work?",
-    asked: /\b(not working|outside (of )?work|free time|spare time|for fun|hobb(y|ies)|travel(l?ing|s)?|paris|eiffel|photo|picture of you)\b/i,
-    answer:
-      "I travel, and one of my laptops comes with me so that clients can still reach me. The About page has the places where I have studied and worked.",
+    asked: /\b(not working|outside (of )?work|free time|spare time|for fun|hobb(y|ies)|sports?|padel|racket|photo|picture of you)\b/i,
+    answer: `I play padel and I travel. So far I have been to ${COUNTRIES}. One of my laptops comes with me, so clients can still reach me.`,
+  },
+  {
+    question: "Which countries have you been to?",
+    asked:
+      /\btravel(l?ing|l?ed|s)?\b|\b(countries|been to|visited)\b|\b(paris|eiffel|germany|switzerland|austria|belgium|netherlands|france|georgia|azerbaijan|dubai|malaysia|thailand|usa|america)\b/i,
+    answer: `${COUNTRIES[0].toUpperCase()}${COUNTRIES.slice(1)}. In Turkey I also studied for a semester, in Istanbul.`,
   },
   {
     question: "What is this site built with?",
@@ -88,13 +94,13 @@ export const PERSONAL: PersonalAnswer[] = [
   {
     question: "Where does the music in the 3D tour come from?",
     asked: /\b(music|songs?|soundtrack|melody)\b/i,
-    answer: "It was written for this site with Claude Code, in three pieces that follow the time of day in the room. Your browser plays it live, from recordings of single notes.",
+    answer: "It was written for this site with Claude Code, as six records for the different parts of the tour. Your browser plays it live, from recordings of single notes. The record player in the room changes the record.",
   },
   {
     question: "What is in the 3D tour?",
     asked: /\btour\b|\b3d\b.*\b(walk|room|experience)\b|\bwalk through (your|the) (room|work)\b/i,
     answer:
-      "A walk through my room that takes about eight minutes. A visitor meets me and my cat Muezza, tries five of my products, reads why to hire me, walks through my CV as a city made of paper, and sees how I work with Claude and what clients say. You can start at any part, or look around by yourself.",
+      "I show a visitor around my room for about eight minutes. They meet my cat Muezza, try five of my products, read why to hire me, walk through my CV as a city made of paper, and see how I work with Claude and what clients say. You can start at any part, or explore the room yourself, and I come along.",
   },
   {
     question: "What is the difference between Casual and Professional?",
@@ -111,6 +117,6 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "Who are you?",
     asked: /\bwho (are|is) (you|zuhayr|this)\b|\b(about|introduce) yourself\b|\btell me about (you|zuhayr)\b|^\s*(hi|hey|hello|salam|assalam.*|aoa)\b[\s!.,?]*$/i,
     answer:
-      "I’m Zuhayr Tariq, a full-stack developer in Islamabad. I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients. I research a problem before I build, and I take a product all the way to launch.",
+      "I’m Zuhayr Tariq, a full-stack developer in Karachi. I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients. I research a problem before I build, and I take a product all the way to launch.",
   },
 ];

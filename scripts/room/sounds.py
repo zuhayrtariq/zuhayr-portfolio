@@ -2,9 +2,10 @@
 
 python sounds.py FluidR3_GM.sf2 Purring_cat.oga Meow_of_a_pleading_cat.oga folder
 
-The electric piano, the dulcimer, the bass, the strings and the flute are single notes from Fluid (R3), which Frank
-Wen released under the MIT licence. The purr and the meow are recordings from Wikimedia Commons that their makers gave
-to the public domain. Everything else is worked out here. src/lib/room/music.ts plays the notes, and
+The electric piano, the piano, the guitar, the sitar, the marimba, the dulcimer, the bass, the strings, the flute, the
+accordion that stands in for a harmonium and the drums of the kit are single notes from Fluid (R3), which Frank Wen
+released under the MIT licence. The purr and the meow are recordings from Wikimedia Commons that their makers gave to
+the public domain. Everything else is worked out here. src/lib/room/music.ts plays the notes, and
 src/lib/room/sound.ts the noises."""
 
 import json
@@ -354,13 +355,22 @@ def meow(path):
 
 # ------------------------------------------------------------------------------------------ all of it
 
-#: Which recording is used, and how the note dies away: how long it is, and how soon it is half as loud.
+#: Which recording is used, and how the note dies away: how long it is, and how soon it is half as loud. A last number
+#: is by how many decibels the high part of a mellow instrument is raised, so that it is heard next to the others.
 PLUCKED = {
     "piano": (["Rhodes C4(L)", "Rhodes G4(L)", "Rhodes C5(L)", "Rhodes G5(L)", "Rhodes C6(L)", "Rhodes G6(L)"], 3, 1.4),
     "santoor": (["dulci_c3(L)", "dulci_g3(L)", "dulci_c4(L)", "dulci_g4(L)", "dulci_c5(L)"], 2.2, 0.5),
     "bass": (["Acoustic Bass F2", "Acoustic Bass C3", "Acoustic Bass F3", "Acoustic Bass A#3"], 1.7, 0.75),
+    "grand": (["P200 Piano D4(L)", "P200 Piano A#4(L)", "P200 Piano F#5(L)", "P200 Piano D6(L)", "P200 Piano C7(L)"], 2.6, 0.8),
+    "guitar": (["Nylon A3", "Nylon D4", "Nylon G4", "Nylon B4", "Nylon E5", "Nylon A5", "Nylon E6"], 1.6, 0.5, 5),
+    "sitar": (["sitar_e2(L)", "sitar_g2(L)", "sitar_c3(L)", "sitar_e3(L)", "sitar_c4(L)"], 1.8, 0.5),
+    "marimba": (["Marimba C 5(L)", "Marimba F# 5(L)", "Marimba C 6(L)", "Marimba F# 6(L)", "Marimba C 7(L)"], 1.0, 0.3, 4),
 }
 HELD = {"strings": ["Strings E4L", "Strings A#4L", "Strings E5L", "Strings A#5L"], "flute": ["Flute E4(L)", "Flute G4(L)", "Flute B4(L)", "Flute D5(L)", "Flute F#5(L)"]}
+#: A harmonium is held as well. Its recordings are long, so a second of each is made to go over into itself here.
+REEDS = {"harmonium": (["Accordian C5(L)", "Accordian F#5(L)", "Accordian C6(L)"], (0.7, 1.7))}
+#: The drums of a kit, and how much of each recording is kept.
+KIT = {"kick2": ("Std Kick 2(L)", 0.34), "rim": ("Rim Tap(L)", 0.22), "hat": ("Hi-Hat Closed(L)", 0.16), "clap": ("Clap(L)", 0.34), "tamb": ("Tambourine(L)", 0.3)}
 
 
 def main(source, purring, meowing, folder):
@@ -380,19 +390,28 @@ def main(source, purring, meowing, folder):
         sheet.extend([x, gap])
         at += len(x) + len(gap)
 
-    for kind, (names, long, half) in PLUCKED.items():
+    for kind, (names, long, half, *shine) in PLUCKED.items():
         for i, name in enumerate(names):
             x, a, b = fluid.note(name)
             f = pitch_of(x)
-            add(f"{kind}{i}", plucked(x, (a, b), long, half), 0.9, {"pitch": round(f, 3)})
+            x = plucked(x, (a, b), long, half)
+            if shine:
+                x = x + (10 ** (shine[0] / 20) - 1) * band(x, low=1300, order=1)
+            add(f"{kind}{i}", x, 0.9, {"pitch": round(f, 3)})
     for kind, names in HELD.items():
         for i, name in enumerate(names):
             x, a, b = held(*(lambda n: (n[0], (n[1], n[2])))(fluid.note(name)))
+            add(f"{kind}{i}", x, 0.8, {"pitch": round(pitch_of(x), 3), "repeat": [round(a, 5), round(b, 5)]})
+    for kind, (names, repeat) in REEDS.items():
+        for i, name in enumerate(names):
+            x, a, b = held(fluid.note(name)[0], repeat)
             add(f"{kind}{i}", x, 0.8, {"pitch": round(pitch_of(x), 3), "repeat": [round(a, 5), round(b, 5)]})
     for i, pitch in enumerate([SA / 2 * 1.5, SA]):
         add(f"tanpura{i}", tanpura(pitch), 0.8, {"pitch": round(pitch, 3)})
     for name, x in tabla().items():
         add(name, x, 0.9)
+    for name, (recorded, long) in KIT.items():
+        add(name, fade(fluid.note(recorded)[0][: int(long * RATE)], 0.0004, 0.05), 0.9)
     add("crackle", crackle(), 0.7)
     for name, x in noises().items():
         add(name, fade(x, 0.0004, 0.02), 0.9)

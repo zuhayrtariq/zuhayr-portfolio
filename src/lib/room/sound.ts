@@ -5,18 +5,15 @@ import { Music, PIECES, roomSound, type Bank, type Mix, type Notes } from "./mus
 import { clamp } from "./numbers";
 import type { Noise, World } from "./world";
 
-/** What plays at each stop, from 0 to 1. The visitor's walk along the CV has its own instruments. */
-const MIXES: Record<StopId | "free", Partial<Mix>> = {
-  welcome: { drone: 1, keys: 1, hold: 0.8, bass: 1, drums: 0.7, lead: 1 },
-  work: { drone: 0.8, keys: 1, hold: 0.5, bass: 1, drums: 1, lead: 0.55 },
-  why: { drone: 0.8, keys: 0.9, hold: 1, bass: 0.9, drums: 0.5, lead: 0.9 },
-  cv: { drone: 0.5, keys: 0.9, hold: 0.8, bass: 0.8, drums: 0.4, lead: 0.7 },
-  claude: { drone: 0.6, keys: 1, hold: 0.8, bass: 1, drums: 1, lead: 0.5 },
-  clients: { drone: 1, keys: 0.9, hold: 1, bass: 0.7, drums: 0.3, lead: 0.9 },
-  contact: { drone: 1, keys: 1, hold: 1, bass: 1, drums: 1, lead: 1 },
-  free: { drone: 0.8, keys: 1, hold: 0.7, bass: 0.9, drums: 0.85, lead: 0.85 },
-};
+/** How loud the layers of a record are, from 0 to 1. At the end of the tour everything plays, and the visitor's walk along the CV has its own instruments. */
+const PLAYS: Partial<Mix> = { drone: 0.8, keys: 1, hold: 0.7, bass: 0.9, drums: 0.85, lead: 0.85 };
+const FINALE: Partial<Mix> = { drone: 1, keys: 1, hold: 1, bass: 1, drums: 1, lead: 1 };
 const SMALL: Partial<Mix> = { bells: 1, drone: 0.4, keys: 0.35, hold: 0.6, lead: 0.4, drums: 0.3 };
+
+/** The record that plays at each stop of the tour. The last one is the first one again. */
+const RECORDS: Record<StopId, number> = { welcome: 0, work: 5, why: 4, cv: 3, claude: 2, clients: 1, contact: 0 };
+/** After how many seconds the next record comes by itself while somebody walks around. */
+const SIDE_OF_A_RECORD = 150;
 
 /** How loud each noise is. The recordings are all equally loud. */
 const LOUD: Record<Noise, number> = {
@@ -89,15 +86,18 @@ interface Heard {
 
 /** Everything that can be heard: the music, the things in the room and what is outside the window. */
 export class Sound {
-  readonly state = new Store<{ on: boolean }>({ on: false });
+  /** Whether anything can be heard, and the name of the record that plays. */
+  readonly state = new Store<{ on: boolean; piece: string }>({ on: false, piece: PIECES[0].name });
   private context: AudioContext | null = null;
   private out: GainNode | null = null;
   private heard: Heard | null = null;
   private bank: Promise<Bank> | null = null;
   private down = false;
   private playing = "";
-  /** By how many pieces the visitor has gone on at the record player. */
-  private skipped = 0;
+  /** Which record is on the player, where the tour was when it was put on, and for how long it has played. */
+  private record = 0;
+  private stop: StopId | "free" | "" = "";
+  private played = 0;
   private outside = 4;
   private readonly all = new AbortController();
   private readonly right = new Vector3();
@@ -109,7 +109,7 @@ export class Sound {
     private readonly director: Director,
   ) {
     world.play = (noise, at, strength) => this.play(noise, at, strength);
-    world.nextRecord = () => void this.skipped++;
+    world.nextRecord = () => this.put(this.record + 1);
     const steps = (who: "guest" | "host") => (_: unknown, x: number, z: number, hard: number) =>
       who === "guest" && world.inPaper ? this.play("step", undefined, hard * 0.55, 1.55) : this.play("step", this.to.set(x, 0, z), hard * (who === "host" ? 0.8 : 1));
     world.guest.onStep = steps("guest");
@@ -118,6 +118,13 @@ export class Sound {
     document.addEventListener("visibilitychange", this.wake, { signal });
     // A phone may have taken the sound away for a call.
     window.addEventListener("pointerdown", this.wake, { signal });
+  }
+
+  /** Puts a record on the player. */
+  private put(record: number) {
+    this.record = record % PIECES.length;
+    this.played = 0;
+    this.state.set({ piece: PIECES[this.record].name });
   }
 
   /** Gets the recordings, so that they are there when somebody wants to hear them. */
@@ -225,6 +232,16 @@ export class Sound {
     const now = context.currentTime;
     const hour = world.mood.hour.goal;
 
+    // Each stop of the tour has its record. Somebody who walks around hears one after the other, or chooses at the player.
+    const { mode, stop } = director.scene.get();
+    const id = mode === "free" ? "free" : director.stops[stop].id;
+    if (id !== this.stop) {
+      this.stop = id;
+      if (id !== "free" && RECORDS[id] !== this.record) this.put(RECORDS[id]);
+    }
+    if (id === "free" && this.played > SIDE_OF_A_RECORD) this.put(this.record + 1);
+    music.choice = this.record;
+
     // The music plays for as long as the needle is on the record.
     const down = world.prop.needle >= 1;
     if (down !== this.down) {
@@ -236,16 +253,15 @@ export class Sound {
         music.start(now + 0.7);
       } else music.stop();
     }
-    const piece = (hour < 0.22 ? 0 : hour < 0.6 ? 1 : 2) + this.skipped;
-    music.choice = piece % PIECES.length;
-    if (down) music.plan(now + 1);
+    if (down) {
+      this.played += dt;
+      music.plan(now + 1);
+    }
 
-    const { mode, stop } = director.scene.get();
-    const id = mode === "free" ? "free" : director.stops[stop].id;
-    const mix = world.inPaper ? "small" : id;
+    const mix = world.inPaper ? "small" : id === "contact" ? "finale" : "plays";
     if (mix !== this.playing) {
       this.playing = mix;
-      music.mix(world.inPaper ? SMALL : MIXES[id], 2.4, world.inPaper);
+      music.mix({ small: SMALL, finale: FINALE, plays: PLAYS }[mix], 2.4, world.inPaper);
     }
 
     // Somebody small hears a giant.

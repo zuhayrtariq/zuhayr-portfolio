@@ -1,5 +1,7 @@
 import { Vector3 } from "three";
 import { quiet, type Take } from "./clock";
+import { Guide, towards } from "./guide";
+import { chairTo } from "./manners";
 import type { HandGoal } from "./person";
 import type { World } from "./world";
 
@@ -20,27 +22,6 @@ const overKeys = (side: number, press: { value: number }) => (): HandGoal => ({
 const onMouse = (): HandGoal => ({ at: new Vector3(MOUSE.x + 0.02, MOUSE.y + 0.045, MOUSE.z + 0.115), along: new Vector3(-0.1, -0.22, -1).normalize(), back: down, elbow: new Vector3(0.75, -0.75, 0.35) });
 
 const some = (low: number, high: number) => low + Math.random() * (high - low);
-
-/** Brings the chair to a way of facing and to a place, and sits down on it if need be. */
-export const chairTo = async (t: Take, w: World, facing: number, near: number) => {
-  const { host, seats, prop } = w;
-  if (!host.seated) {
-    const place = host.before(seats.chair);
-    await t.for(host.walk(w.floor.way({ x: host.x, z: host.z }, place), seats.chair.facing));
-    await t.for(host.sit(seats.chair));
-  }
-  const from = prop.near;
-  const turn = Math.abs(Math.atan2(Math.sin(facing - seats.chair.facing), Math.cos(facing - seats.chair.facing)));
-  const out = async () => {
-    if (Math.abs(near - from) < 0.01) return;
-    w.play("roll", undefined, 0.6);
-    await t.move(0.9 * Math.abs(near - from) + 0.2, (v) => (prop.near = from + (near - from) * v));
-  };
-  // Away from the desk before turning, and turned before going to it.
-  if (near < from) await out();
-  if (turn > 0.02) await t.for(host.swivel(facing));
-  if (near > from) await out();
-};
 
 /** What Zuhayr does by themselves. Each one goes on until something else is asked of them. */
 export const LIFE = {
@@ -117,6 +98,51 @@ export const LIFE = {
       if (Math.abs(off) > 0.35 || w.prop.near > 0.02 || !host.seated) await chairTo(t, w, facing, 0);
       else await t.wait(0.5);
       void guest;
+    }
+  },
+  /**
+   * Shows somebody around who walks through the room alone. They come along to the thing that the visitor has picked and say
+   * something about it. In between they stay near the visitor, and make room for them.
+   */
+  guide: async (t: Take, w: World) => {
+    const { host, guest, cat, floor, shows } = w;
+    const g = new Guide(t, w, false);
+    g.attend(0.75);
+    const far = () => Math.hypot(guest.x - host.x, guest.z - host.z);
+    if (shows) {
+      // The visitor goes first.
+      await t.wait(0.5);
+      await g.go(shows.spot, towards(shows.spot, shows.visitor), 1.15);
+      await g.show(shows.look, 2.6);
+      await g.tell(3.4);
+    }
+    let next = w.time + some(5, 9);
+    for (;;) {
+      await t.wait(0.3);
+      if (guest.busy ? far() < 0.6 : far() < 0.62 || far() > 2.3) {
+        // Too near, or left behind: a place beside the visitor where nobody is in the way.
+        const to = guest.goal ?? guest;
+        const way = Math.atan2(host.x - to.x, host.z - to.z);
+        const spots = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI].map((turn) => ({ x: to.x + Math.sin(way + turn) * 1.15, z: to.z + Math.cos(way + turn) * 1.15 }));
+        const spot = spots.find((place) => floor.clear(place) > 0.24 && (w.perch !== null || Math.hypot(place.x - cat.x, place.z - cat.z) > 0.4));
+        if (spot) await g.go(spot, towards(spot, to));
+        else await t.wait(1);
+      } else if (!host.busy && !guest.busy) {
+        const facing = towards(host, guest);
+        const off = Math.atan2(Math.sin(facing - host.facing), Math.cos(facing - host.facing));
+        if (host.seated) await g.up(guest);
+        else if (Math.abs(off) > 0.7) await t.for(host.turnTo(facing));
+        else if (w.time > next) {
+          // Now and then a word, or a look at Muezza.
+          if (Math.random() < 0.5) await g.tell(some(2, 3.2));
+          else {
+            host.look(() => cat.eyesAt());
+            await t.wait(some(1.5, 2.5));
+            g.rest();
+          }
+          next = w.time + some(7, 13);
+        }
+      }
     }
   },
   /** Leaves the body to a scene of the tour. */

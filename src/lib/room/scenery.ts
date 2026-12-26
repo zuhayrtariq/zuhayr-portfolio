@@ -18,35 +18,6 @@ export const hills = (pen: Pen, wide: number, high: number, tops: number[], fill
   pen.fill();
 };
 
-/** The Faisal Mosque, `size` wide from minaret to minaret, standing on y. */
-export const faisalMosque = (pen: Pen, x: number, y: number, size: number, light: string = INK.paper, dark = "#e3cfa6") => {
-  const u = size / 100;
-  const shape = (points: [number, number][], fill: string) => {
-    pen.beginPath();
-    points.forEach(([a, b], i) => (i ? pen.lineTo(x + a * u, y - b * u) : pen.moveTo(x + a * u, y - b * u)));
-    pen.closePath();
-    pen.fillStyle = fill;
-    pen.fill();
-  };
-  for (const side of [-1, 1]) {
-    for (const [at, tall] of [[47, 88], [36, 78]] as const) {
-      shape([[side * at - 1.3, 0], [side * at - 1.1, tall * 0.82], [side * at, tall], [side * at + 1.1, tall * 0.82], [side * at + 1.3, 0]], light);
-      shape([[side * at, 0], [side * at, tall], [side * at + 1.1, tall * 0.82], [side * at + 1.3, 0]], dark);
-    }
-    // The outer sheets of the tent.
-    shape([[side * 6, 0], [side * 22, 25], [side * 34, 0]], side > 0 ? dark : light);
-    shape([[side * 22, 25], [side * 34, 0], [side * 27, 0]], side > 0 ? light : dark);
-  }
-  shape([[-24, 0], [0, 46], [24, 0]], light);
-  shape([[0, 46], [24, 0], [7, 0]], dark);
-  shape([[-24, 0], [0, 46], [-13, 0]], dark);
-  pen.fillStyle = INK.marigold;
-  pen.beginPath();
-  pen.arc(x, y - 48 * u, 1.4 * u, 0, 7);
-  pen.fill();
-  shape([[-56, 0], [56, 0], [56, -3], [-56, -3]], light);
-};
-
 /** A mosque of the Ottoman kind: a great dome on half domes, and thin minarets. */
 export const ottomanMosque = (pen: Pen, x: number, y: number, size: number, body: string, dome: string, trim: string) => {
   const u = size / 100;

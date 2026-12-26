@@ -1,5 +1,6 @@
 import Medal from "@/components/about/medal";
 import { SiteLink } from "@/components/site/audience";
+import { TRAVELS } from "@/constants/outside";
 import Image from "next/image";
 import sea from "../../../public/images/me.png";
 import paris from "../../../public/images/zuhayr-paris.jpg";
@@ -18,8 +19,11 @@ const About = () => (
         </p>
         <p className="mt-6 max-w-[52ch]">
           I lead engineering at Starling MX and have built for clients since 2022. I finished my bachelor’s degree at the top of my class, with
-          the gold medal, and spent a semester of it in Istanbul on a scholarship. I also have a master’s in computer science. I work from
-          Islamabad for clients around the world, and I stay reachable when I travel.
+          the gold medal, and spent a semester of it in Istanbul on a scholarship. I also have a master’s in computer science.
+        </p>
+        <p className="mt-5 max-w-[52ch]">
+          I live in Karachi and work with clients around the world. Outside work I play padel and I travel. So far I have been to{" "}
+          {TRAVELS.length} countries, and I stay reachable on the way.
         </p>
         <p className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
           <SiteLink href="/about" className="link font-semibold">

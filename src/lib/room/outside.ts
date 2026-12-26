@@ -3,7 +3,7 @@ import { common } from "./glsl";
 import type { Lighting } from "./lighting";
 import type { RoomAbout } from "./types";
 
-/** What the window looks out on: the Margalla Hills, the Faisal Mosque in front of them, and the lights of Islamabad at night. */
+/** What the window looks out on: Karachi, with the white dome of the Mazar-e-Quaid, the Arabian Sea behind it, and the lights of the city at night. */
 export const outside = (about: RoomAbout, lighting: Lighting) => {
   const { window: opening } = about;
   const own = {
@@ -59,33 +59,54 @@ export const outside = (about: RoomAbout, lighting: Lighting) => {
         float star = step(0.985, hash(cell)) * smoothstep(0.35, 0.05, length(fract(vec2(x, y) * 60.0) - 0.5 - 0.25 * (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5)));
         c += uStars * star * smoothstep(0.24, 0.5, y) * (0.5 + 0.5 * sin(uTime * (1.0 + 2.0 * hash(cell + 1.0)) + 20.0 * hash(cell))) * 0.9;
 
-        // Two rows of hills, paler the further away they are, with folds where the light does not reach.
-        float far = 0.15 + 0.13 * ridge(x * 0.9 + 4.0);
-        float mid = 0.075 + 0.125 * ridge(x * 1.2 + 21.0);
-        float fold = noise(x * 26.0 + (far - y) * 60.0) * 0.6 + noise(x * 61.0 - (far - y) * 90.0) * 0.4;
-        c = mix(c, mix(uHills[0], uSky[2], 0.42) * (0.93 + 0.12 * fold), below(y, far, soft));
-        fold = noise(x * 19.0 - (mid - y) * 75.0 + 5.0) * 0.6 + noise(x * 47.0 + (mid - y) * 120.0) * 0.4;
-        c = mix(c, mix(uHills[0], uHills[1], 0.45) * (0.82 + 0.34 * fold), below(y, mid, soft));
-
-        // The mosque: a tent of concrete between four thin minarets.
-        vec2 m = vec2(x - 0.1, y - 0.03) / 0.66;
-        float s = soft / 0.66;
-        float ax = abs(m.x);
-        float tent = below(m.y, 0.122 * (1.0 - ax / 0.108), s) * step(ax, 0.108);
-        tent = max(tent, below(m.y, 0.068 * (1.0 - abs(ax - 0.078) / 0.072), s) * step(abs(ax - 0.078), 0.072));
-        tent *= step(-0.02, m.y);
-        float tower = 0.0;
+        // The Arabian Sea: pale at the horizon, darker towards the shore, with small waves that the light runs along.
+        float level = 0.15;
+        float sea = below(y, level, soft);
+        float near = clamp((level - y) / 0.13, 0.0, 1.0);
+        vec3 water = mix(mix(uHills[0], uSky[2], 0.55), mix(uHills[0], uSky[1], 0.2) * 0.86, sqrt(near));
+        float swell = noise(y * mix(900.0, 330.0, near) + 5.0 * noise(x * 6.0) + 1.6 * noise(x * 27.0 + uTime * 0.05) - uTime * 0.25);
+        water *= 0.96 + 0.08 * swell;
+        water += (uSunLight * 0.045 + uSky[2] * 0.16) * smoothstep(0.55, 0.95, swell) * exp(-pow((x + 0.05) / 0.22, 2.0)) * (0.4 + 0.6 * noise(x * 90.0 + y * 200.0));
+        c = mix(c, water, sea);
+        // Two ships that wait for the harbour, and their lamps at night.
         for (int i = 0; i < 2; i++) {
-          float at = i == 0 ? 0.158 : 0.124;
-          float tall = i == 0 ? 0.245 : 0.215;
-          float w = 0.0052 * (m.y > tall * 0.86 ? max(0.0, (tall - m.y) / (tall * 0.14)) : 1.0);
-          tower = max(tower, (1.0 - smoothstep(w - s * 0.4, w + s, abs(ax - at))) * step(m.y, tall) * step(-0.02, m.y));
+          vec2 q = vec2(x - (i == 0 ? 0.02 : 0.46) - uTime * (i == 0 ? 0.00022 : -0.00016), y - level + 0.004) / (i == 0 ? 1.0 : 0.72);
+          float hull = step(abs(q.x), 0.034 + q.y * 0.5) * step(0.0, q.y) * step(q.y, 0.0085);
+          hull = max(hull, step(abs(q.x + 0.02), 0.007) * step(0.0, q.y) * step(q.y, 0.022));
+          c = mix(c, mix(uHills[1], uHills[0], 0.35) * 0.8, hull);
+          c += uCity * vec3(1.0, 0.75, 0.4) * smoothstep(0.005, 0.001, length(q - vec2(-0.02, 0.025)));
         }
-        vec3 stone = mix(vec3(0.98, 0.95, 0.9) * (uSky[1] * 0.8 + uSky[2] * 0.4), vec3(1.0, 0.86, 0.6) * 0.72, uCity * 0.9);
-        // The folds of the tent: one half of each looks away from the sun.
-        float side_ = ax < 0.04 ? step(0.0, m.x) : step(0.078, ax) * step(0.0, m.x) + step(ax, 0.078) * step(m.x, 0.0);
-        stone *= mix(1.0, 0.8, side_ * (1.0 - tower));
-        c = mix(c, stone, max(tent, tower));
+
+        // The towers of the city along the shore, on both sides of the dome, with some windows lit in the evening.
+        float lot = floor(x * 21.0);
+        float beside = smoothstep(0.2, 0.36, abs((lot + 0.5) / 21.0 + 0.24));
+        float tall = 0.055 + (0.02 + 0.17 * pow(hash(vec2(lot, 3.0)), 2.2)) * beside;
+        float wall_ = step(abs(fract(x * 21.0) - 0.5), 0.3 + 0.18 * hash(vec2(lot, 8.0))) * below(y, tall, soft);
+        vec3 tower = mix(mix(uHills[0], uSky[2], 0.5), uHills[1], 0.12 + 0.3 * hash(vec2(lot, 5.0)));
+        tower *= fract(x * 21.0) > 0.55 ? 0.86 : 1.0;
+        vec2 pane = floor(vec2(x * 168.0, y * 130.0));
+        vec2 inPane = abs(fract(vec2(x * 168.0, y * 130.0)) - 0.5);
+        float glass_ = step(inPane.x, 0.28) * step(inPane.y, 0.26);
+        tower *= 1.0 - 0.07 * (1.0 - uCity) * step(0.5, fract(y * 65.0));
+        tower += glass_ * step(0.62, hash(pane + 2.0)) * uCity * vec3(1.0, 0.72, 0.38) * 0.7;
+        c = mix(c, tower, wall_);
+
+        // The Mazar-e-Quaid: walls that lean inwards, a pointed arch and a white dome, on a wide terrace.
+        vec2 m = vec2(x + 0.24, y - 0.03) / 0.95;
+        float s = soft / 0.95;
+        float ax = abs(m.x);
+        float body = step(ax, 0.098 - 0.17 * m.y) * below(m.y, 0.108, s) * step(-0.03, m.y);
+        float dome = 1.0 - smoothstep(0.066 - s, 0.066 + s, length(vec2(m.x, max(0.0, m.y - 0.112) * 0.92)));
+        dome *= step(0.106, m.y);
+        float terrace = step(ax, 0.185 - m.y * 0.6) * below(m.y, 0.014, s) * step(-0.05, m.y);
+        float arch = step(ax, 0.032 * sqrt(clamp((0.086 - m.y) / 0.03, 0.0, 1.0))) * step(0.014, m.y) * step(m.y, 0.086);
+        vec3 stone = mix(vec3(0.98, 0.95, 0.9) * (uSky[1] * 0.8 + uSky[2] * 0.4), vec3(1.0, 0.86, 0.6) * 0.78, uCity * 0.9);
+        // The side that looks away from the sun, and the line under the dome.
+        vec3 lit_ = stone * mix(1.0, 0.8, dome * smoothstep(-0.01, 0.06, m.x) + body * step(0.052, m.x));
+        lit_ *= 1.0 - 0.14 * step(abs(m.y - 0.108), 0.0035) * step(ax, 0.082);
+        c = mix(c, stone * 0.9, terrace);
+        c = mix(c, lit_, max(body, dome));
+        c = mix(c, mix(stone * 0.34, vec3(1.0, 0.68, 0.3) * 0.85, uCity), arch);
 
         // The city: white houses between trees by day, lights at night.
         float edge = 0.045 + 0.018 * ridge(x * 3.0 + 53.0);
@@ -104,7 +125,7 @@ export const outside = (about: RoomAbout, lighting: Lighting) => {
         vec2 street = vec2(x, y) * vec2(30.0, 52.0);
         vec2 plot = floor(street);
         vec2 in_ = fract(street) - 0.5;
-        float house = step(0.74, hash(plot + 31.0)) * step(abs(in_.x), 0.3) * step(abs(in_.y), 0.22) * (1.0 - smoothstep(0.25, 0.6, depth_));
+        float house = step(0.62, hash(plot + 31.0)) * step(abs(in_.x), 0.3) * step(abs(in_.y), 0.22) * (1.0 - smoothstep(0.25, 0.6, depth_));
         green = mix(green, (uSky[2] * 0.7 + uSky[1] * 0.25) * (in_.y > 0.1 ? 0.75 : 1.0), house * (1.0 - uCity) * 0.8);
         c = mix(c, green, down);
         // Lamps stand along the roads, and windows are lit here and there.

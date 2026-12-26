@@ -200,6 +200,11 @@ export class Person {
     return this.sitting ? this.sitting.t : 0;
   }
 
+  /** What they sit on, or are about to sit on or leave. */
+  get seat() {
+    return this.sitting?.seat ?? null;
+  }
+
   get busy() {
     return Boolean(this.walking ?? this.turning ?? this.driving);
   }

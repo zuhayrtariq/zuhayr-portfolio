@@ -18,7 +18,7 @@ export const CALLS = [
   {
     minutes: 120,
     name: "Two hours",
-    says: "For your AI setup. We review what you send to the model, what it costs and what to change.",
+    says: "For a larger review, such as your whole codebase or how your product uses AI.",
     inText: "two hours",
   },
 ] as const;

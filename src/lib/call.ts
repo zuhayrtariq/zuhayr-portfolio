@@ -1,9 +1,9 @@
 import { CALLS, priceOf } from "@/constants/call";
-import { hourThere, timeThere } from "./islamabad";
+import { hourThere, timeThere } from "./clock";
 
 const DAY = 86_400_000;
 
-/** Calls start on the hour, between ten in the morning and eleven at night in Islamabad. */
+/** Calls start on the hour, between ten in the morning and eleven at night in Karachi. */
 const OPENS = 10;
 const CLOSES = 23;
 
@@ -22,7 +22,7 @@ export const daysFrom = (now: Date): CallDay[] =>
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + index + 1);
     const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
     const starts: Date[] = [];
-    // Some places are half an hour off, so the hours are counted in Islamabad's time.
+    // Some places are half an hour off, so the hours are counted in Karachi's time.
     for (let time = Math.ceil(date.getTime() / 3_600_000) * 3_600_000; time < next.getTime(); time += 3_600_000) {
       const start = new Date(time);
       if (hourThere(start) >= OPENS && hourThere(start) <= CLOSES) starts.push(start);
@@ -36,9 +36,9 @@ const timeIn = (zone?: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-di
 export const dayOf = (date: Date, zone?: string) => dayIn(zone).format(date);
 export const timeOf = (date: Date, zone?: string) => timeIn(zone).format(date);
 
-/** A call as the visitor would say it: "an hour on Tuesday 29 December at 14:00 (19:00 in Islamabad)". */
+/** A call as the visitor would say it: "an hour on Tuesday 29 December at 14:00 (19:00 in Karachi)". */
 export const callInWords = (minutes: number, at: Date) =>
-  `${CALLS.find((call) => call.minutes === minutes)!.inText} on ${dayOf(at)} at ${timeOf(at)} (${timeThere(at)} in Islamabad)`;
+  `${CALLS.find((call) => call.minutes === minutes)!.inText} on ${dayOf(at)} at ${timeOf(at)} (${timeThere(at)} in Karachi)`;
 
 export interface AskedCall {
   minutes: number;

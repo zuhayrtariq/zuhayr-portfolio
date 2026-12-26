@@ -14,12 +14,12 @@ export const FAQ = [
   {
     question: "Why should I hire you?",
     answer:
-      "You get the research, the plan and the finished product from one person who takes responsibility for it. I learn a business quickly and deliver on the dates we agree, and if I make a mistake, you hear it from me and I correct it. On Upwork I have a 100% Job Success Score and 13 reviews that average 5.0.",
+      "You get the research, the plan and the finished product from one person who takes responsibility for it. I learn a business quickly, suggest improvements while I work, and deliver on the dates we agree. If I make a mistake, you hear it from me first and I put it right. On Upwork I have a 100% Job Success Score and 13 reviews that average 5.0.",
   },
   {
     question: "What do you do best?",
     answer:
-      "Three things. I build complete products, from the screens to the database, payments and hosting. I add AI features that answer from a company’s own data, at a running cost you know in advance. And I build tools that solve a business problem, such as the dashboard that took missed contract deadlines from about 20% to nearly zero.",
+      "Three things. I build complete products, from the screens to the database, payments and hosting. I add AI features that answer from a company’s own data, with the best model for the task and a running cost that stays low. And I build tools that solve a business problem, such as the dashboard that took missed contract deadlines from about 20% to nearly zero.",
   },
   {
     question: "How do you research a project?",
@@ -66,7 +66,7 @@ export const FAQ = [
   {
     question: "How do you keep AI costs down?",
     answer:
-      "In three ways. The instructions that go with every question are stored, so the model rereads them for a fraction of the price. Simple questions go to a smaller model. The most common ones get an answer written in advance, which costs nothing. The home page has a sample bill that shows what each of these saves.",
+      "In three ways. The instructions that go with every question are stored, so the model rereads them for a fraction of the price. Simple questions go to a smaller model. The most common ones get an answer written in advance, which costs nothing. Before all of that, I test which model gives good answers for the least money.",
   },
   {
     question: "Can you build something in 3D for my product?",
@@ -74,9 +74,14 @@ export const FAQ = [
       "Yes. The 3D tour on this site is an example. It runs in the browser, on a phone too, without an app or a download. Tell me what your customers should see, and I’ll reply with how I would build it and what it would cost.",
   },
   {
-    question: "Do you write code with AI?",
+    question: "How do you work with AI?",
     answer:
-      "Yes, with Claude Code and Cursor, every day. They make me faster. I read, test and understand every change before it goes live, and I am responsible for all of the result.",
+      "I use the best models available, with Claude Code and Cursor every day, and I keep improving the instructions, tools and skills I give them. That makes me faster. I read, test and understand every change before it goes live, and I am responsible for all of the result.",
+  },
+  {
+    question: "Will you suggest improvements?",
+    answer:
+      "Yes. While I work, I look for what could be better, such as a simpler flow, a service that costs less or a feature your customers are likely to ask for. I tell you what I would do and why, and you decide. One client wrote that I “went above & beyond with helpful suggestions.”",
   },
   {
     question: "How can I check your track record?",
@@ -91,7 +96,7 @@ export const FAQ = [
   {
     question: "Where are you, and which hours do you work?",
     answer:
-      "I’m in Islamabad, Pakistan, which is five hours ahead of London in winter and ten ahead of New York. My clients are all over the world, and I usually reply the same day.",
+      "I’m in Karachi, Pakistan, which is five hours ahead of London in winter and ten ahead of New York. My clients are all over the world, and I usually reply the same day.",
   },
 ];
 

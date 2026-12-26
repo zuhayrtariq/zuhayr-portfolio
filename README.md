@@ -1,6 +1,6 @@
 # zuhayrr.com
 
-The portfolio of Zuhayr Tariq, a full-stack developer in Islamabad. It is a Next.js 16 app on Vercel. [DESIGN.md](DESIGN.md) explains how it looks and why.
+The portfolio of Zuhayr Tariq, a full-stack developer in Karachi. It is a Next.js 16 app on Vercel. [DESIGN.md](DESIGN.md) explains how it looks and why.
 
 ## Run it
 

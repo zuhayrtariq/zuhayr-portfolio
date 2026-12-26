@@ -1,9 +1,5 @@
-import { about, billFor } from "@/lib/ai-bill";
 import { MEDAL } from "./history";
 import { RECORD } from "./record";
-
-/** A month of the example in the AI bill, before and after the three decisions that bring it down. */
-const BILL = [false, true].map((on) => about(billFor(50_000, { remember: on, small: on, written: on }).total));
 
 /** Something Zuhayr is good at, in their own order of importance, with something on the record that bears it out. */
 export interface Strength {
@@ -19,9 +15,9 @@ export interface Strength {
 export const STRENGTHS: Strength[] = [
   {
     name: "I research before I build",
-    says: "Research is the part I enjoy most, and it is where your running costs are decided. Before I write any code, I look at how others have solved the same problem, compare the tools that fit, and work out what each would cost you every month after launch. You get a recommendation with my reasons, and the decision is yours.",
-    proof: `The AI cost calculator on this site is a small example: three decisions bring a bill of ${BILL[0]} a month down to ${BILL[1]}.`,
-    link: { name: "Try the calculator", href: "#ai-bill" },
+    says: "Every project starts with research, which is the part I enjoy most. I study how others have solved the same problem, compare the tools that fit, and work out what each would cost you to run. You get a clear recommendation with my reasons, and the decision is yours.",
+    proof: "For an oil and gas company I built a dashboard that brought missed contract deadlines down from about 20% to nearly zero.",
+    link: { name: "Read about the dashboard", href: "/work/contract-monitoring" },
   },
   {
     name: "I understand quickly",
@@ -29,23 +25,23 @@ export const STRENGTHS: Strength[] = [
     proof: "A client wrote about my “ability to quickly understand requirements and translate them into clean, functional solutions.”",
   },
   {
-    name: "I deliver on time",
-    says: "Every part has a date, and we agree on it before I start. If a date is ever at risk, you hear it from me early enough to decide what to do.",
+    name: "I bring you ideas",
+    says: "You get my judgement along with my code. While I work, I look for what could be better: a simpler flow, a cheaper service, a feature your customers may want. I tell you what I would do and why, and you decide.",
     proof: "From another review: “Delivered on time, communicated excellently throughout, and went above & beyond with helpful suggestions.”",
   },
   {
-    name: "I keep my word",
-    says: "Scope, price and dates are in writing before the work begins. What it says there is what you get and what you pay.",
+    name: "I deliver on time",
+    says: "Scope, price and dates are agreed in writing before I start, and I keep to them. If a date is ever at risk, you hear it from me early enough to decide what to do.",
     proof: `My Job Success Score on Upwork is ${RECORD.jobSuccess}, and one client has worked with me since August 2025, for 1,490 hours so far.`,
   },
   {
     name: "I own my mistakes",
-    says: "If something I built is wrong, you hear it from me first, together with what happened and how I corrected it.",
+    says: "I answer for everything I deliver. If I get something wrong, you hear it from me first: what happened, what it affects and how I am putting it right.",
     proof: "For 30 days after launch I fix bugs in my work at no charge.",
   },
   {
     name: "I put in the hours",
-    says: "I work hard, and I stay with a problem until it is solved.",
+    says: "I work hard and I finish what I start. When a problem is difficult, I stay with it until it is solved.",
     proof: `I finished my degree at the top of my class, with the gold medal, and I have logged more than ${RECORD.hours} hours for clients on Upwork since April 2025.`,
     link: { name: "See the university’s report", href: MEDAL.report },
   },
@@ -60,7 +56,7 @@ export const ABILITIES: { name: string; says: string; slugs: string[] }[] = [
   },
   {
     name: "AI features that earn their cost",
-    says: "I build assistants that answer from your company’s own documents and data. You know what one will cost to run before I build it, and I design it to keep that cost low.",
+    says: "I build assistants that answer from your company’s own documents and data. I choose the best model for each task and tune how it is used, so the answers are reliable and the running cost stays low.",
     slugs: ["starling-mx", "analytra"],
   },
   {

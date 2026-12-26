@@ -1,5 +1,6 @@
 import { SiteLink } from "@/components/site/audience";
 import { MEDAL } from "@/constants/history";
+import { TRAVELS } from "@/constants/outside";
 import Image from "next/image";
 import sea from "../../../public/images/me.png";
 
@@ -22,8 +23,8 @@ const Who = () => (
           nothing gets lost in a handover.
         </p>
         <p className="mt-5 max-w-[62ch]">
-          I lead engineering at Starling MX and have built for clients since 2022. I work from Islamabad for clients around the world, and I
-          stay reachable when I travel.
+          I lead engineering at Starling MX and have built for clients since 2022. I live in Karachi and work with clients around the
+          world. Outside work I play padel and I travel. So far I have been to {TRAVELS.length} countries, and I stay reachable on the way.
         </p>
         <dl className="mt-9 grid gap-x-10 gap-y-6 border-t border-ink/20 pt-7 sm:grid-cols-3">
           <div>

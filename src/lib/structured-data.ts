@@ -97,7 +97,7 @@ export const profileSchema = {
         "Vercel",
         "Stripe",
       ],
-      address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
+      address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
       email: SITE.email,
       sameAs: [SITE.upwork, SITE.linkedin, SITE.github],
       makesOffer: [

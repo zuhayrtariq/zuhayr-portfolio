@@ -1,6 +1,7 @@
-import { about, billFor, SAVINGS, type Savings } from "@/lib/ai-bill";
+import { about, billFor, type Savings } from "@/lib/ai-bill";
 import type { Audience } from "@/lib/audience";
 import { MEDAL } from "./history";
+import { COUNTRIES } from "./outside";
 import { CLIENTS, RECORD, REVIEWS } from "./record";
 import { HIRE_LABEL, SITE } from "./site";
 import { STRENGTHS } from "./strengths";
@@ -29,19 +30,12 @@ export const QUESTIONS = 50_000;
 const none: Savings = { remember: false, small: false, written: false };
 const all: Savings = { remember: true, small: true, written: true };
 
-/** A small number at the start of a sentence is written out. */
-const word = (count: number) => ["No", "One", "Two", "Three", "Four", "Five"][count] ?? String(count);
-
 const longest = CLIENTS.find(({ contracts }) => contracts.some(({ start, end }) => start.startsWith("2025-08") && !end));
 
 const work = (title: string, slug: string, text: string): Beat => ({ title, text, link: { name: `Read about ${title}`, href: `/work/${slug}` } });
 
-const says: Record<string, string> = {
-  [STRENGTHS[0].name]:
-    "Research is where your running costs are decided. Before I write any code, I look at how others have solved the same problem, compare the tools that fit, and tell you what each would cost you every month after launch.",
-};
-
-const strength = ({ name, says: text, proof }: (typeof STRENGTHS)[number]): Beat => ({ title: name, text: `${says[name] ?? text} ${name === STRENGTHS[0].name ? "" : proof}`.trim() });
+/** The first is long enough without its proof, which the visitor sees on the page of the book. */
+const strength = ({ name, says, proof }: (typeof STRENGTHS)[number], index: number): Beat => ({ title: name, text: index ? `${says} ${proof}` : says });
 
 const review = (index: number, title: string): Beat => ({ title, text: "", quote: { text: REVIEWS[index].quote, from: `${REVIEWS[index].job}, ${REVIEWS[index].when}` } });
 
@@ -72,11 +66,11 @@ export const tourFor = (audience: Audience): Stop[] => [
     beats: [
       {
         title: "Welcome to my room",
-        text: "This is the room I work in, in 3D. A visitor has come to find out whether I’m the right person for their project. Follow them, or look around by yourself at any time.",
+        text: "This is the room I work in, in 3D. A visitor wants to know whether I’m the right person for their project, so I show them around. Come along, or explore the room yourself at any time.",
       },
       {
         title: "I’m Zuhayr Tariq",
-        text: "I’m a full-stack developer in Islamabad. I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world.",
+        text: "I’m a full-stack developer in Karachi. I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world.",
       },
       {
         title: "What I do best",
@@ -84,7 +78,7 @@ export const tourFor = (audience: Audience): Stop[] => [
       },
       {
         title: "This is Muezza",
-        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you look around by yourself, press her name to stroke her.",
+        text: "Muezza is my Persian cat, modelled here on photos of her. She comes along on the rest of the tour. When you explore the room yourself, press her name to stroke her.",
       },
     ],
   },
@@ -128,8 +122,8 @@ export const tourFor = (audience: Audience): Stop[] => [
         text: `Each tower here is a client, as tall as the hours I have worked for them. Together they are more than ${RECORD.hours} hours since April 2025. The cranes stand on the contracts that are still running.`,
       },
       {
-        title: "Islamabad, 2026 to now",
-        text: "I’m the lead developer at Starling MX, and I work with clients around the world from here.",
+        title: "Karachi, 2026 to now",
+        text: "I live in Karachi, and I work with clients around the world from here. In April 2026 I became the lead developer at Starling MX.",
         link: audience === "direct" ? { name: "Download my CV", href: SITE.resume } : { name: "Read more about me", href: "/about" },
       },
     ],
@@ -139,8 +133,8 @@ export const tourFor = (audience: Audience): Stop[] => [
     name: "How I use Claude",
     beats: [
       {
-        title: "I start with research and a plan",
-        text: "I use Claude Code and Cursor every day. First I ask what the options are, how they work and what they cost. Then I write a plan, and no code is written until the plan is right. The screen shows an example.",
+        title: "The best models, set up well",
+        text: "I work with the best AI models there are, and I keep improving how I use them: the instructions, the tools and the skills they are given. Every feature starts with research and a plan, and no code is written until the plan is right.",
       },
       {
         title: "Claude writes in small steps",
@@ -149,8 +143,7 @@ export const tourFor = (audience: Audience): Stop[] => [
       { title: "I review every change", text: "I read, test and understand every change before it goes live. The tools make me faster, and I am responsible for everything you receive." },
       {
         title: "You know what AI will cost",
-        text: `This receipt is for an assistant that answers ${QUESTIONS.toLocaleString("en-US")} questions a month. ${word(SAVINGS.length)} decisions bring its bill down from ${about(billFor(QUESTIONS, none).total)} to about ${about(billFor(QUESTIONS, all).total)}: storing the instructions, sending simple questions to a smaller model, and writing the common answers in advance.`,
-        link: { name: "Try the sample bill", href: "/#ai-bill" },
+        text: `This receipt is for an assistant that answers ${QUESTIONS.toLocaleString("en-US")} questions a month. The right models and a good setup bring its bill down from ${about(billFor(QUESTIONS, none).total)} to about ${about(billFor(QUESTIONS, all).total)}. I plan your running costs in the same way before I build.`,
       },
     ],
   },
@@ -188,12 +181,12 @@ export const THINGS = {
   books: { name: "Why hire me", stop: "why", title: "", text: "" },
   table: { name: "My CV", stop: "cv", title: "", text: "" },
   frames: { name: "What clients say", stop: "clients", title: "", text: "" },
-  chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. If you want to know something about my work, ask me here." },
+  chair: { name: "Zuhayr", title: "My own chair", text: "The chair is modelled on a photo of my real one. I’m listening, so ask me anything about my work." },
   cat: { name: "Muezza", title: "Muezza", text: "This is my Persian cat, modelled on photos of her. She walks around the room as she likes, and she stays when somebody strokes her." },
-  desk: { name: "My desk", title: "My desk", text: "I work on a Mac mini with two monitors, and on three laptops. One of them travels with me." },
+  desk: { name: "My desk", title: "My desk", text: "I work on a Mac mini with two monitors, and on three laptops. When I leave the desk, it is usually to play padel or to travel." },
   receipt: { name: "The AI bill", stop: "claude", title: "", text: "" },
-  window: { name: "Window", title: "The view", text: "The hills and the mosque are the Margalla Hills and the Faisal Mosque in Islamabad, the city I live in. Change the time of day below to see the light move through the room." },
-  player: { name: "Record player", title: "The music", text: "The music was made for this room. Press the record player again to hear the next piece." },
+  window: { name: "Window", title: "The view", text: "This is Karachi, the city I live in: the white dome of the Mazar-e-Quaid, and the Arabian Sea behind it. Change the time of day below to see the light move through the room." },
+  player: { name: "Record player", title: "The music", text: "I have six records, and each part of the tour has its own: Afternoon sun, Evening flute, Night shift, Mountain road, Waltz for Muezza and Departures. They were made for this room. Press the record player again to hear the next one." },
   pinboard: { name: "How a project runs", title: "How a project runs", text: "You tell me what you need. I research the problem, write down what is included, what it costs and when each part is due, and build in stages that you can try. After launch I fix bugs in my work for 30 days at no charge." },
   degree: { name: "My degree", title: "My degree", text: "I finished my bachelor’s degree in computer science at the top of my class, with 3.8 out of 4. My master’s degree is from FAST NUCES, with a GPA of 3.89 out of 4." },
   medal: {
@@ -207,9 +200,9 @@ export const THINGS = {
     title: "A semester in Istanbul",
     text: "In spring 2022 I was an exchange student at Istanbul Aydin University in Turkey, on a scholarship. I took web development and software testing there.",
   },
-  suitcase: { name: "My suitcase", title: "My suitcase", text: "The stickers are from Karachi, Istanbul, Paris and Islamabad. I studied in the first two, visited the third and live in the last." },
+  suitcase: { name: "My suitcase", title: "My suitcase", text: `I like to travel. So far I have been to ${COUNTRIES}. One of my laptops comes along, so clients can still reach me.` },
   globe: { name: "Globe", title: "Clients around the world", text: "My clients are in many time zones. I’m five hours ahead of London in winter and ten hours ahead of New York, and I usually reply the same day." },
-  clock: { name: "Clock", title: "The time in Islamabad", text: "" },
+  clock: { name: "Clock", title: "The time in Karachi", text: "" },
   sign: { name: "The sign", title: "My name in Urdu", text: "The sign says Zuhayr Tariq. Press it again to switch it off or on." },
   lamp: { name: "Lamp", title: "The lamps", text: "Press the lamp again to switch all the lamps off or on." },
 } as const satisfies Record<string, ThingWords>;

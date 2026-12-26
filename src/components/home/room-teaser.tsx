@@ -10,7 +10,7 @@ const SAYS: Record<StopId, string> = {
   work: "Five live products, tried out on my laptop",
   why: "Six books, one for each reason",
   cv: "A city made of paper, from university to today",
-  claude: "A feature built in small steps, and what AI costs",
+  claude: "The best models, small steps and a review of every change",
   clients: "My reviews and every contract, on the wall",
   contact: "What you get after your first message",
 };
@@ -25,8 +25,8 @@ const RoomTeaser = () => (
       Walk through my work in&nbsp;3D
     </h2>
     <p className="mt-4">
-      A visitor has come to find out whether I’m the right person for their project. Follow them for eight minutes, or start with the part that
-      matters most to you.
+      I show a visitor around my room, from my work and my CV to what clients say about me. Come along for eight minutes, or start with the
+      part that matters most to you.
     </p>
     <p className="mt-7">
       <SiteLink href="/room" className="button">

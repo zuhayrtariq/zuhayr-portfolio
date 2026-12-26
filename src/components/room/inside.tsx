@@ -22,7 +22,7 @@ const partOf = (hour: number) => HOURS[hour < 0.25 ? 0 : hour < 0.62 ? 1 : 2];
 const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops: Stop[]; ears: RefObject<AudioContext | undefined> }) => {
   const { director, sound, hands } = room;
   const { mode, stop, beat, playing, over, card, hour, lamps, sign } = useSyncExternalStore(director.scene.subscribe, director.scene.get);
-  const { on } = useSyncExternalStore(sound.state.subscribe, sound.state.get);
+  const { on, piece } = useSyncExternalStore(sound.state.subscribe, sound.state.get);
   const [pointed, setPointed] = useState<ThingId | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -100,7 +100,7 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
   const last = stop === stops.length - 1 && beat === stops[stop].beats.length - 1;
 
   /** What pressing a thing a second time does. */
-  const again = card && { player: on ? "Play the next piece" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", cat: "Stroke Muezza", medal: "Turn the medal" }[card as string];
+  const again = card && { player: on ? "Play the next record" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", cat: "Stroke Muezza", medal: "Turn the medal" }[card as string];
   /** Where one can check what a thing says. The copy of the site for Upwork has no links that lead away from it. */
   const words: ThingWords | null = card ? THINGS[card] : null;
   const proof = audience === "direct" ? words?.link : undefined;
@@ -122,6 +122,13 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           <Rocker on={on} onSwitch={(next) => sound.turn(next)} className={styles.tool}>
             Sound
           </Rocker>
+          {on && (
+            <p className={styles.record}>
+              <span aria-hidden="true" className={styles.disc} />
+              <span className="sr-only">The record that plays is </span>
+              <span key={piece}>{piece}</span>
+            </p>
+          )}
         </div>
       </div>
 

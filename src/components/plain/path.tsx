@@ -55,7 +55,7 @@ const Path = ({ audience }: { audience: Audience }) => (
             Istanbul Aydin University in Turkey, on a scholarship. Web development and software testing.
           </Step>
         </Stay>
-        <Stay place="Karachi again" when="From August 2022">
+        <Stay place="Karachi again" when="August 2022 to 2024">
           <Step what="Full-stack developer" when="August 2022 to March 2023">
             <Out href="https://tfm.digital/">TFM Digital</Out>. Client web apps, front end and back end.
           </Step>
@@ -74,7 +74,7 @@ const Path = ({ audience }: { audience: Audience }) => (
             FAST NUCES, with a GPA of 3.89 out of 4.
           </Step>
         </Stay>
-        <Stay place="Islamabad" when="Now">
+        <Stay place="Karachi today" when="Since April 2025">
           <Step what="Freelance developer" when="Since April 2025">
             <Out href={SITE.upwork}>Upwork</Out>. More than 2,400 hours so far, 1,490 of them for one client.
           </Step>

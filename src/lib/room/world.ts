@@ -1,5 +1,5 @@
 import { BoxGeometry, Mesh, Quaternion, Vector3, type WebGLRenderer } from "three";
-import { timeThere } from "@/lib/islamabad";
+import { timeThere } from "@/lib/clock";
 import { Books, dyed } from "./books";
 import { Cat } from "./cat";
 import { inside, Rig, type Shot, type Solid } from "./camera";
@@ -60,6 +60,9 @@ const LAPTOP = new Vector3(-2.0, 0.491, 0.33);
 const LID = new Vector3(-1.892, 0.502, 0.33);
 const LID_OPEN = -1.92;
 
+/** Zuhayr's place on the window seat, beside the visitor and turned a little towards them. */
+const BESIDE: Seat = { x: -2.62, z: -0.84, high: 0.465, facing: Math.PI / 2 - 0.22, feet: 0.42 };
+
 /** Where the pointer of the record player rests, and where it plays. */
 const NEEDLE = { rest: 0, start: 0.42, end: 0.72 };
 
@@ -117,7 +120,7 @@ export class World {
   /** The two ends of the visitor's jump: on the floor, and on the paper. */
   readonly hop = { room: { ...JUMP } as Spot, paper: PaperCV.at(0, 0.5) as Spot };
   /** Somewhere to sit. */
-  readonly seats: { chair: Seat; window: Seat };
+  readonly seats: { chair: Seat; window: Seat; beside: Seat };
   /** How fast the record turns, in turns a second. */
   readonly record = new Spring(0, 1.6);
   readonly globe = { speed: 0.12, turn: 0 };
@@ -136,6 +139,8 @@ export class World {
   private readonly lidTurn = new Quaternion();
   private readonly laptopTurn = new Quaternion();
   private clockAt = -1;
+  /** What Zuhayr shows to somebody who walks around alone, where they stand for it, and where the visitor does. */
+  shows: { look: Vector3 | (() => Vector3); spot: Spot; visitor: Spot } | null = null;
   private living: Living = "scene";
   private life = new Take();
   private prowling: Prowling = "scene";
@@ -159,7 +164,7 @@ export class World {
       cat: new CatView(cat, this.cat, { uniforms: { ...lighting.uniforms, ...stage.key.uniforms }, cubeAt: (x, y, z, out) => lighting.cubeAt(x, y, z, out) }, { taps: Math.min(tier.taps, 6), layers: tier.layers, locks: tier.locks, near: 460, smooth: stage.film.look.smooth > 0 }),
     };
     for (const view of Object.values(this.views)) stage.add(view);
-    this.seats = { chair: { x: chair.x, z: chair.z, high: 0.47, facing: Math.PI, feet: 0.4, back: 0.1 }, window: { x: -2.62, z: -0.16, high: 0.465, facing: Math.PI / 2, feet: 0.42 } };
+    this.seats = { chair: { x: chair.x, z: chair.z, high: 0.47, facing: Math.PI, feet: 0.4, back: 0.1 }, window: { x: -2.62, z: -0.16, high: 0.465, facing: Math.PI / 2, feet: 0.42 }, beside: BESIDE };
     this.host.sitNow(this.seats.chair);
     this.guest.stand({ x: 2.24, z: -3.25, facing: 0 });
 
@@ -203,7 +208,7 @@ export class World {
     return false;
   }
 
-  /** The hands of the clock on the wall. It shows the time in Islamabad. */
+  /** The hands of the clock on the wall. It shows the time in Karachi. */
   private clock({ group, own }: Interior) {
     const hand = (long: number, wide: number, up: number) => {
       const geometry = new BoxGeometry(wide, long, 0.004);
@@ -220,8 +225,8 @@ export class World {
   }
 
   /** Tells Zuhayr what to do with themselves. */
-  hostDoes(what: Living) {
-    if (what === this.living) return;
+  hostDoes(what: Living, again = false) {
+    if (what === this.living && !again) return;
     this.life.end();
     this.living = what;
     const take = (this.life = new Take());

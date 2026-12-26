@@ -6,7 +6,7 @@ import { Cut, quiet, Take } from "./clock";
 import type { Wall } from "./interior";
 import { clamp, mix, smooth, wrap } from "./numbers";
 import type { Spot } from "./path";
-import { BEFORE, now, PLACES, pressed, THING_IDS, USE } from "./things";
+import { besideThem, BEFORE, now, PLACES, pressed, THING_IDS, USE } from "./things";
 import type { World } from "./world";
 
 /** What the page has to know to draw its controls. */
@@ -162,7 +162,8 @@ export class Director {
     scene.set({ mode: "free", card: null, hour: clamp(world.mood.hour.goal) });
     this.lamps = this.sign = null;
     this.light();
-    world.hostDoes("work");
+    world.shows = null;
+    world.hostDoes("guide");
     world.catDoes("roam");
     world.rig.take(MIDDLE);
     world.rig.face(WIDE);
@@ -234,6 +235,12 @@ export class Director {
         if (BEFORE[id]) watch();
         const place = world.floor.nearest(now(spot, world));
         const goal = now(look, world);
+        // Zuhayr comes along and shows it to them.
+        world.shows = null;
+        if (id !== "chair") {
+          world.shows = { look: typeof look === "function" ? () => look(world) : look, spot: besideThem(world, place, goal, now(view, world)[0]), visitor: place };
+          world.hostDoes("guide", true);
+        }
         await c.go(place, Math.atan2(goal.x - place.x, goal.z - place.z), 1.25);
         guest.look(typeof look === "function" ? () => look(world) : look);
         await USE[id]?.(t, world, c, again);
@@ -332,7 +339,7 @@ export class Director {
   private roam() {
     this.steer();
     const { world } = this;
-    const { guest, host, rig } = world;
+    const { rig } = world;
     const { card } = this.scene.get();
     // The camera follows the visitor, more closely the nearer it is.
     const near = 1 - clamp((rig.distance - 3.4) / 6.5);
@@ -349,10 +356,8 @@ export class Director {
     } else this.pivot.lerp(MIDDLE, 1 - mix(0.3, 1, near));
     rig.pivot.copy(this.pivot);
     rig.near = card ? 0.35 : 0;
-    // Zuhayr turns to somebody who comes close.
-    const far = Math.hypot(guest.x - host.x, guest.z - host.z);
-    if (card === "chair" || (far < 1.25 && !guest.busy)) world.hostDoes("listen");
-    else if (far > 1.6) world.hostDoes("work");
+    // Zuhayr sits down for a question. Otherwise they come along.
+    world.hostDoes(card === "chair" ? "listen" : "guide");
     // Muezza stays with whoever strokes her, until they turn to something else.
     if (card !== "cat") world.catDoes("roam");
   }
