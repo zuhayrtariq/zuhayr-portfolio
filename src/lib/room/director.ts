@@ -499,13 +499,14 @@ export class Director {
       const place = doing === "feed" ? FOOD : typeof mark === "function" ? mark(world) : now(look, world);
       if (close) this.pivot.copy(place);
       else {
-        this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), 0.55);
+        // She runs far while somebody plays with her, and must not run out of a narrow picture.
+        this.pivot.lerp(this.eyes.copy(place).clampLength(0, 4), doing === "play" ? 0.8 : 0.55);
         const high = Math.min(place.y, 2.5);
         this.pivot.y = Math.min(high, mix(0.95, high, 0.6));
       }
     } else this.pivot.lerp(MIDDLE, 1 - mix(0.3, 1, near));
     rig.pivot.copy(this.pivot);
-    rig.near = card ? 0.35 : 0;
+    rig.near = card && doing !== "play" ? 0.35 : 0;
     // Zuhayr sits down for a question. Otherwise they come along.
     world.hostDoes(card === "chair" ? "listen" : "guide");
     // Muezza stays with whoever strokes her, until they turn to something else.
