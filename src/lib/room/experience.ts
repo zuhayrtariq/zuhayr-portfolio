@@ -174,7 +174,10 @@ export class Experience {
 
   private fit() {
     const { clientWidth: wide, clientHeight: high } = this.canvas;
-    if (wide && high) this.world.stage.size(wide, high, devicePixelRatio);
+    if (!wide || !high) return;
+    this.world.stage.size(wide, high, devicePixelRatio);
+    // A canvas is empty after a change of its size, and this one comes too late for the next picture.
+    if (this.started && this.inView && !document.hidden) this.picture();
   }
 
   /** Draws from now on, whenever the picture can be seen. */
@@ -195,8 +198,9 @@ export class Experience {
     const seconds = Math.max(0, (now - this.last) / 1000);
     this.last = now;
     this.advance(Math.min(seconds, 0.12));
-    this.picture();
+    // This empties the canvas, so it has to come before the picture.
     if (this.pace.add(seconds)) this.world.stage.save(this.pace.level);
+    this.picture();
   };
 
   /** Moves everything on. Long steps are taken in pieces, so that nobody skips over the floor. */
