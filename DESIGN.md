@@ -140,7 +140,7 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 | `/` | Casual: the room, the film of the tour, why to hire Zuhayr, reviews, the tools and how AI is used, a letter about working with Zuhayr, who that is, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, reviews, how a project runs, the tools, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal and the semester in Istanbul. Then where Zuhayr studied and worked, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
+| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal, with the row from the university’s list, and the semester in Istanbul. Then where Zuhayr studied and worked, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 

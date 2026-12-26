@@ -102,7 +102,7 @@ export const tourFor = (audience: Audience): Stop[] => [
       {
         title: "Karachi, 2019 to 2023",
         text: "I studied computer science at the Institute of Business Management on a merit scholarship, and finished at the top of my class with 3.8 out of 4. That is what the gold medal is for. During the degree I also wrote reports in SAP, as an intern at Lucky Cement.",
-        link: audience === "direct" ? { name: "See the university’s report", href: MEDAL.report } : undefined,
+        link: { name: "See my name on the university’s list", href: MEDAL.proof },
       },
       {
         title: "Istanbul, spring 2022",
@@ -193,7 +193,7 @@ export const THINGS = {
     name: "My gold medal",
     title: "Gold medal, BS in Computer Science",
     text: `I finished at the top of my class at the Institute of Business Management in Karachi. In ${MEDAL.when} the university awarded me the gold medal for my programme, one of ${MEDAL.medals} gold medals among ${MEDAL.graduates} graduates.`,
-    link: { name: "See the university’s report", href: MEDAL.report },
+    link: { name: "See my name on the university’s list", href: MEDAL.proof },
   },
   exchange: {
     name: "Exchange in Istanbul",

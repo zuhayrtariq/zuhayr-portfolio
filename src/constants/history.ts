@@ -52,12 +52,26 @@ export const JOBS: Job[] = [
   },
 ];
 
+const REPORT = "https://iobm.edu.pk/iobm-hosts-its-26th-convocation-1446-graduates-received-degrees/";
+
 /** The gold medal from the first degree. The university's own report of the day names Zuhayr, and has the numbers. */
 export const MEDAL = {
   when: "December 2023",
   medals: 22,
   graduates: "1,446",
-  report: "https://iobm.edu.pk/iobm-hosts-its-26th-convocation-1446-graduates-received-degrees/",
+  /** Zuhayr's row in the report's list, word for word. Each medal is named after the company that gives it. */
+  list: "The Gold Medalists at the 26th Convocation of IoBM were:",
+  entry: ["Zuhayr Tariq", "(BS Computer Science)", "PayPak Gold Medal"],
+  /** Which row of the list it is. */
+  place: "12th",
+  report: REPORT,
+  /** Where the site shows that row. The links to the medal come here, because the row is easy to miss in the long report. */
+  proof: "/about#medal-entry",
+  /**
+   * The same report, opened at the row, which the browser marks. The university's site checks a new visitor's browser and
+   * then loads the page again without the address of the row, so the first visit still opens at the top.
+   */
+  row: `${REPORT}#:~:text=Zuhayr%20Tariq,Medal`,
 };
 
 export const EDUCATION = [
