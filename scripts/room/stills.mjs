@@ -15,7 +15,7 @@ const SCENES = {
   why: { scene: ["why", 0, 8.6] },
   cv: { scene: ["cv", 5, 26] },
   claude: { scene: ["claude", 3, 15.5], look: { eye: [-0.1, 1.15, -0.94], at: [-0.22, 0.99, -1.96], fov: 28 } },
-  clients: { scene: ["clients", 0, 12] },
+  clients: { scene: ["clients", 0, 8.6], look: { eye: [1.9, 1.56, -0.25], at: [2.0, 1.56, 2.48], fov: 38 } },
   contact: { scene: ["contact", 0, 15] },
 };
 const parts = process.argv.slice(2);

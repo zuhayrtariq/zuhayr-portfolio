@@ -716,7 +716,7 @@ const withGiant = (w: World): Shot => ({ eye: () => w.paperPlace(w.pan.value - 0
 const overEdge = (w: World): Shot => ({ eye: () => w.paperPlace(w.pan.value - 1.5, 2.5, 11.4), at: () => w.paperPlace(w.pan.value - 1, 3.0, -0.3), fov: 38, blur: 0.012, back: 0.8, crop: 0.35, hand: 0.35 });
 
 /** Where Zuhayr stands to show the CV on the table, and then to watch the visitor in it, where nobody inside the paper sees them. */
-const BY_TABLE: Spot = { x: 0.35, z: 0.55 };
+const BY_TABLE: Spot = { x: 0.1, z: 0.62 };
 const OVER_PAPER: Spot = { x: 0.34, z: 1.02 };
 
 const cv: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
