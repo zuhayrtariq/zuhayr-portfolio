@@ -52,12 +52,18 @@ export const JOBS: Job[] = [
   },
 ];
 
+const REPORT = "https://iobm.edu.pk/iobm-hosts-its-26th-convocation-1446-graduates-received-degrees/";
+
 /** The gold medal from the first degree. The university's own report of the day names Zuhayr, and has the numbers. */
 export const MEDAL = {
   when: "December 2023",
   medals: 22,
   graduates: "1,446",
-  report: "https://iobm.edu.pk/iobm-hosts-its-26th-convocation-1446-graduates-received-degrees/",
+  /** What the report calls it. Each medal is named after the company that gives it. */
+  name: "PayPak Gold Medal",
+  report: REPORT,
+  /** The same report, opened at the row with Zuhayr's name, which the browser marks. One that can't do that opens it at the top. */
+  row: `${REPORT}#:~:text=Zuhayr%20Tariq,Medal`,
 };
 
 export const EDUCATION = [

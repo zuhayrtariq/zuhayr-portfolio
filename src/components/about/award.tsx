@@ -12,11 +12,12 @@ const Award = () => (
         </h2>
         <p className="mt-7 max-w-[44ch] text-lead">
           At its convocation in {MEDAL.when}, the Institute of Business Management in Karachi awarded me the gold medal for my degree in
-          computer science. It is one of {MEDAL.medals} gold medals among {MEDAL.graduates} graduates.
+          computer science. It is one of {MEDAL.medals} gold medals among {MEDAL.graduates} graduates, and the
+          university’s report lists it as the {MEDAL.name}.
         </p>
         <p className="mt-6">
-          <a href={MEDAL.report} target="_blank" rel="noopener noreferrer" className="link font-semibold">
-            Read the university’s report
+          <a href={MEDAL.row} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+            See my name in the report
           </a>
         </p>
       </div>

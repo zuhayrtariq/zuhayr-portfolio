@@ -31,8 +31,8 @@ const Who = () => (
             <dt className="font-semibold">Gold medal</dt>
             <dd className="mt-1">
               For the top of my class, in my bachelor’s degree in computer science.{" "}
-              <a href={MEDAL.report} target="_blank" rel="noopener noreferrer" className="link">
-                The university’s report
+              <a href={MEDAL.row} target="_blank" rel="noopener noreferrer" className="link">
+                See my name in the university’s report
               </a>
             </dd>
           </div>
