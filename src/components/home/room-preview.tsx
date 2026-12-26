@@ -32,7 +32,7 @@ const RoomPreview = ({ parts, children }: { parts: Part[]; children: ReactNode }
       <div className={styles.screen}>
         <Film
           still={evening}
-          alt="Zuhayr’s room in 3D at sunset. Zuhayr works at the desk, a visitor in a blue jacket stands by the window, and Muezza, a golden Persian cat, sits on the table in front."
+          alt="Zuhayr’s room in 3D at sunset. Zuhayr and a visitor in a blue jacket stand between the window and the desk, and Muezza, a golden Persian cat, sits on the table in front."
           sizes="(min-width: 900px) 100vw, 160vw"
           part={held}
           onTime={paint}

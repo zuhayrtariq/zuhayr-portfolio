@@ -100,7 +100,7 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
   const last = stop === stops.length - 1 && beat === stops[stop].beats.length - 1;
 
   /** What pressing a thing a second time does. */
-  const again = card && { player: on ? "Play the next piece" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", cat: "Stroke Muezza", medal: "Turn the medal" }[card as string];
+  const again = card && { player: on ? "Play the next record" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", cat: "Stroke Muezza", medal: "Turn the medal" }[card as string];
   /** Where one can check what a thing says. The copy of the site for Upwork has no links that lead away from it. */
   const words: ThingWords | null = card ? THINGS[card] : null;
   const proof = audience === "direct" ? words?.link : undefined;

@@ -12,11 +12,11 @@ import work from "../../../public/room/work.webp";
 /** One picture for each part of the tour. scripts/room/stills.mjs takes them from the 3D. */
 const PICTURES: Record<Stop["id"], { image: StaticImageData; alt: string }> = {
   welcome: { image: welcome, alt: "Muezza, a golden Persian cat, lies on Zuhayr’s lap in front of the desk. A visitor in a blue jacket bends down to stroke her." },
-  work: { image: work, alt: "The visitor sits at the window with a laptop on their lap. Muezza lies next to them." },
+  work: { image: work, alt: "The visitor sits at the window with a laptop on their lap. Zuhayr sits on one side of them, and Muezza lies on the other." },
   why: { image: why, alt: "The visitor reads a book with the title I research before I build. It is one of six, and each is about one strength." },
   cv: { image: cv, alt: "The visitor, now very small, stands in front of Karachi made of paper. A sign says Lead developer, Starling MX. Muezza looks over the paper like a giant." },
   claude: { image: claude, alt: "A small printer on the desk prints a long bill, and Muezza looks at it. The monitor behind it shows what 50,000 questions a month cost: $1,700 before any planning, and $218 after three decisions." },
-  clients: { image: clients, alt: "Muezza sleeps on a bench. On the wall above her are framed client reviews and a chart of the contracts since April 2025." },
+  clients: { image: clients, alt: "Zuhayr shows the visitor a red poster with their Upwork record: a 100% Job Success Score, Top Rated Plus, 13 reviews. Framed client reviews hang next to it." },
   contact: { image: contact, alt: "The visitor and Zuhayr stand in the room in the evening and talk. Muezza sits between them." },
 };
 
