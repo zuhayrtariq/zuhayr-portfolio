@@ -11,19 +11,19 @@ const About = () => (
     <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:items-center lg:py-32">
       <div className="lg:col-span-7">
         <h2 id="about-title" className="max-w-[14ch] text-h2">
-          Who you will be working with
+          Who you’ll work with
         </h2>
         <p className="mt-7 max-w-[36ch] text-lead">
-          You work with me from the first message to the launch. I do the research, write the code and take responsibility for the result, so
-          nothing gets lost in a handover.
+          You work with me directly, from your first message to launch day. The person who researches your project also builds it, so nothing gets
+          lost along the way.
         </p>
         <p className="mt-6 max-w-[52ch]">
-          I lead engineering at Starling MX and have built for clients since 2022. I finished my bachelor’s degree at the top of my class, with
-          the gold medal, and spent a semester of it in Istanbul on a scholarship. I also have a master’s in computer science.
+          I lead engineering at Starling MX and have been building for clients since 2022. I graduated at the top of my class, with the gold
+          medal, and spent a semester in Istanbul on a scholarship. I also have a master’s in computer science.
         </p>
         <p className="mt-5 max-w-[52ch]">
-          I live in Karachi and work with clients around the world. Outside work I play padel and I travel. So far I have been to{" "}
-          {TRAVELS.length} countries, and I stay reachable on the way.
+          I live in Karachi and work with clients around the world. Away from my desk, I play padel and travel. I’ve been to {TRAVELS.length}{" "}
+          countries so far, and clients can still reach me on the road.
         </p>
         <p className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
           <SiteLink href="/about" className="link font-semibold">

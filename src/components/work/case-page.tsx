@@ -51,7 +51,7 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
           <p className="mt-4">Made with {list.format(project.tools)}.</p>
         </section>
         <section>
-          <h2 className="text-h3">What this means for your project</h2>
+          <h2 className="text-h3">What I can do for you</h2>
           <p className="mt-4">{project.forYou}</p>
           <p className="mt-4">
             <SiteLink href="/#contact" className="link font-semibold">

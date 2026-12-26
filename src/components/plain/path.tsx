@@ -66,7 +66,7 @@ const Path = ({ audience }: { audience: Audience }) => (
           <Step what="Business application developer" when="August 2023 to July 2024">
             <Out href="https://piogcl.com/">Prime International Oil and Gas</Out>. I built the{" "}
             <SiteLink href="/work/contract-monitoring" className="link">
-              dashboard that watches their contracts
+              dashboard that tracks their contracts
             </SiteLink>
             .
           </Step>
@@ -76,7 +76,7 @@ const Path = ({ audience }: { audience: Audience }) => (
         </Stay>
         <Stay place="Karachi today" when="Since April 2025">
           <Step what="Freelance developer" when="Since April 2025">
-            <Out href={SITE.upwork}>Upwork</Out>. More than 2,400 hours so far, 1,490 of them for one client.
+            <Out href={SITE.upwork}>Upwork</Out>. More than 2,400 hours so far, 1,490 of them with one client.
           </Step>
           <Step what="Lead developer" when="Since April 2026">
             <Out href="https://www.starlingmx.com">Starling MX</Out>. I lead engineering on the product.

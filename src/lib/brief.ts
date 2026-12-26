@@ -2,8 +2,8 @@
 
 export const KINDS = [
   { value: "new", label: "Something new", says: "I have an idea for a new product." },
-  { value: "feature", label: "A feature for my product", says: "I have a product already and want to add to it." },
-  { value: "stuck", label: "A project that has stalled", says: "I have a project that has stalled and needs finishing." },
+  { value: "feature", label: "A feature for my product", says: "I already have a product and want to add to it." },
+  { value: "stuck", label: "A project that has stalled", says: "I have a stalled project that needs finishing." },
 ] as const;
 
 export const NEEDS = [
@@ -20,7 +20,7 @@ export const NEEDS = [
 ] as const;
 
 export const TIMES = [
-  { value: "now", label: "Now", says: "I’d like to start as soon as we can." },
+  { value: "now", label: "Now", says: "I’d like to start as soon as possible." },
   { value: "soon", label: "In a month or two", says: "I’d like to start in the next month or two." },
   { value: "later", label: "No rush", says: "There’s no rush." },
 ] as const;

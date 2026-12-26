@@ -11,8 +11,8 @@ const Tools = () => (
           What I build with
         </h2>
         <p className="mt-7 max-w-[34ch] text-lead">
-          I use the best AI models there are, and I tune them until they do the work well: the instructions, the tools and the skills they are
-          given. I test new ones as they come out, and only what proves itself goes into your project.
+          I work with the best AI models available, and I keep refining the instructions, tools and skills I give them. I test new models as
+          they’re released, and only what proves itself goes into your project.
         </p>
       </Lid>
       <p className="mt-10">

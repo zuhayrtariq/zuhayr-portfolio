@@ -51,7 +51,7 @@ export const PAGES = {
   about: {
     title: "About",
     description:
-      "What Zuhayr Tariq does best for clients, the products that show it, and the background: a gold medal in computer science, a semester in Istanbul on a scholarship, work for clients since 2022, and life in Karachi.",
+      "What Zuhayr Tariq does best, with the products that prove it, and the story so far: a gold medal in computer science, a scholarship semester in Istanbul, and client work since 2022, from Karachi.",
     path: "/about",
   },
   lab: {

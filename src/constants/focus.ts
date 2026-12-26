@@ -17,21 +17,21 @@ export const FOCUSES: Focus[] = [
     slug: "ai-agents",
     title: "AI products",
     intro:
-      "The first three products here run on AI models, and I lead the development of one.",
+      "The first three products here run on AI models, and I’m the lead developer of one.",
     order: ["starling-mx", "hypecaster", "analytra"],
   },
   {
     slug: "web-apps",
     title: "Web apps",
     intro:
-      "I built the first product here alone, for an app with more than 60,000 players.",
+      "I built the first product here on my own, for an app with more than 60,000 players.",
     order: ["runes", "starling-mx", "analytra"],
   },
   {
     slug: "prototype-to-production",
     title: "From prototype to launch",
     intro:
-      "Share your prototype, and I’ll tell you what it still needs before launch.",
+      "Send me your prototype, and I’ll tell you what it needs before launch.",
     order: ["starling-mx", "runes", "analytra"],
   },
 ];

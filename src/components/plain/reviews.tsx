@@ -29,10 +29,10 @@ const Reviews = () => (
           <Quote key={review.job} {...review} />
         ))}
         <p>
-          I have {RECORD.reviews} reviews in all. They average {RECORD.rating} stars, and my Job Success Score is{" "}
-          {RECORD.jobSuccess}, over more than {RECORD.hours} hours of work.{" "}
+          These are four of my {RECORD.reviews} Upwork reviews, which average {RECORD.rating} stars. I have a {RECORD.jobSuccess} Job Success Score
+          across more than {RECORD.hours} hours of work.{" "}
           <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
-            Check it on my Upwork profile
+            See my Upwork profile
           </a>
         </p>
       </div>

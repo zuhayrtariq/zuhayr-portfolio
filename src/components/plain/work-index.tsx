@@ -33,7 +33,7 @@ const WorkIndex = ({ projects }: { projects: ListedProject[] }) => {
             )}
             <p className="mt-5 max-w-[64ch]">{summary}</p>
             <p className="mt-3 max-w-[64ch]">
-              <strong className="font-semibold">What this means for your project.</strong> {forYou}
+              <strong className="font-semibold">What I can do for you.</strong> {forYou}
             </p>
             <p className="mt-3 text-small text-muted">
               {role && `${role}. `}Made with {list.format(tools)}.
