@@ -33,7 +33,7 @@ After a change to the model, run everything from step 2 on. Two builds are never
 
 ## What is made on the page
 
-Zuhayr's gold medal, the picture of Istanbul and the glass of tea on the shelf are not in the model. `src/lib/room/keepsakes.ts` builds them when the page loads, so they can be changed without working out the light again. The model still has an older medal under the degree, because its shadow is part of the light on the wall. `src/lib/room/interior.ts` takes that one down.
+Zuhayr's gold medal, the picture of Istanbul and the glass of tea on the shelf are not in the model. `src/lib/room/keepsakes.ts` builds them when the page loads, so they can be changed without working out the light again. Muezza's bowl, her tin of food, the padel racket and the ball are made in `src/lib/room/hers.ts` in the same way. The model still has an older medal under the degree, because its shadow is part of the light on the wall. `src/lib/room/interior.ts` takes that one down.
 
 ## Muezza
 

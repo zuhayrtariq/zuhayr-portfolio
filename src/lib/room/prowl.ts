@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import type { Cat, PoseName } from "./cat";
 import { quiet, type Take } from "./clock";
 import { TINY } from "./cv";
+import { BALL, BOWL } from "./hers";
 import { clamp, mix, wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal, Person } from "./person";
@@ -603,11 +604,191 @@ export const PROWLS = {
       cat.slowBlink();
     }
   },
+  /** Hears the food in the tin, comes running, waits beside her bowl until it is full, and eats. */
+  eat: async (t: Take, w: World, p: Prowl) => {
+    const { cat, guest, hers } = w;
+    t.last(() => {
+      cat.nod = 0;
+      cat.eager = 1;
+      cat.glad = 0.7;
+      cat.mouth.goal = cat.tongue.goal = 0;
+    });
+    await t.until(() => !cat.flying);
+    cat.look(eyes(guest));
+    // Whoever sleeps goes on sleeping until there is something to hear.
+    await t.until(() => hers.heard || hers.food > 0);
+    if (cat.pose === "sleep") await p.rise();
+    cat.glad = 1;
+    cat.look(() => hers.tinAt());
+    await p.meow();
+    cat.eager = 1.35;
+    await p.walk(EATING.spot, EATING.facing, "trot");
+    cat.eager = 1;
+    if (hers.food < 0.97) {
+      await t.for(cat.be("sit"));
+      await p.meow();
+      await t.until(() => hers.food >= 0.97 || (hers.food > 0 && !hers.held));
+      await t.wait(0.3);
+    }
+    cat.look(null);
+    await t.for(cat.be("eat", 0.7));
+    while (hers.food > 0) {
+      // A mouthful: down to it, and then she chews.
+      await t.move(0.22, (v) => (cat.nod = 0.06 + 0.12 * v));
+      cat.mouth.goal = 0.4;
+      await t.wait(0.12);
+      hers.food = Math.max(0, hers.food - some(0.14, 0.18));
+      await t.move(0.2, (v) => (cat.nod = 0.18 - 0.12 * v));
+      for (let i = 0; i < 2; i++) {
+        w.play("crunch", cat.eyesAt(), some(0.6, 1));
+        cat.mouth.goal = 0.05;
+        await t.wait(0.13);
+        cat.mouth.goal = 0.22;
+        await t.wait(0.1);
+      }
+    }
+    hers.helpings++;
+    cat.nod = 0;
+    cat.mouth.goal = 0;
+    cat.look(eyes(guest));
+    await t.for(cat.be("sit"));
+    // She licks what is left from her nose.
+    for (let i = 0; i < 3; i++) {
+      cat.mouth.goal = 0.18;
+      cat.tongue.goal = 1;
+      await t.wait(0.2);
+      cat.tongue.goal = 0;
+      await t.wait(0.22);
+    }
+    cat.mouth.goal = 0;
+    for (;;) {
+      await t.wait(some(2, 4));
+      cat.slowBlink();
+    }
+  },
+  /** Waits for the ball to be thrown, runs after it, pats it once or twice, and sends it back to the visitor. */
+  chase: async (t: Take, w: World, p: Prowl) => {
+    const { cat, guest, floor, hers } = w;
+    const { ball } = hers;
+    t.last(() => {
+      cat.eager = 1;
+      cat.glad = 0.7;
+      cat.tilted.goal = 0;
+      ball.thrown = false;
+    });
+    await t.until(() => !cat.flying);
+    cat.look(() => ball.at);
+    if (cat.pose === "sleep") await p.rise();
+    const off = () => Math.hypot(ball.at.x - cat.x, ball.at.z - cat.z);
+    const way = () => Math.atan2(ball.at.x - cat.x, ball.at.z - cat.z);
+    /** A place on the floor from which the ball is just in front of her paws. */
+    const behindIt = () => ({ x: ball.at.x - Math.sin(way()) * 0.2, z: ball.at.z - Math.cos(way()) * 0.2 });
+    /** Runs after it for as long as it rolls, and further until it lies in front of her. */
+    const reach = async () => {
+      const until = w.time + 7;
+      cat.eager = 1.7;
+      let goal: Spot | null = null;
+      let there = true;
+      while (w.time < until && (off() > 0.3 || ball.speed.length() > 0.5)) {
+        // To where it will be in a moment. She only changes her mind when it goes somewhere else, because every change costs her a step.
+        const lead = { x: ball.at.x + ball.speed.x * 0.35, z: ball.at.z + ball.speed.z * 0.35 };
+        const next: Spot = floor.clear(lead) > 0.05 ? lead : { x: ball.at.x, z: ball.at.z };
+        if (!goal || Math.hypot(next.x - goal.x, next.z - goal.z) > (there ? 0.06 : 0.3)) {
+          goal = next;
+          const from = Math.atan2(goal.x - cat.x, goal.z - cat.z);
+          if (Math.hypot(goal.x - cat.x, goal.z - cat.z) > 0.24) {
+            there = false;
+            const mine = goal;
+            void quiet(p.walk({ x: goal.x - Math.sin(from) * 0.2, z: goal.z - Math.cos(from) * 0.2 }, undefined, "trot").then(() => {
+              if (goal === mine) there = true;
+            }));
+            await t.until(() => there || cat.walking);
+          } else there = true;
+        } else if (there && ball.speed.length() < 0.1) break;
+        const later = w.time + 0.25;
+        await t.until(() => w.time > later || (off() < 0.28 && ball.speed.length() < 0.4));
+      }
+      cat.eager = 1.2;
+      if (off() > 0.34) await p.walk(behindIt(), way());
+      await t.for(cat.turnTo(way()));
+    };
+    /** A place some way off with room around it, rather ahead of her than behind her. */
+    const onwards = (): Spot => {
+      let best: Spot = { x: ball.at.x, z: ball.at.z };
+      let most = -Infinity;
+      for (let i = 0; i < 40; i++) {
+        const [turn, far] = [cat.facing + some(-2.4, 2.4), some(0.5, 1)];
+        const spot = { x: ball.at.x + Math.sin(turn) * far, z: ball.at.z + Math.cos(turn) * far };
+        const open = Math.min(...[0.4, 0.7, 1].map((k) => floor.clear({ x: mix(ball.at.x, spot.x, k), z: mix(ball.at.z, spot.z, k) })));
+        const good = 3 * Math.min(open, 0.4) - 0.3 * Math.abs(wrap(turn - cat.facing)) + 0.3 * far;
+        if (good > most) [best, most] = [spot, good];
+      }
+      return best;
+    };
+    const pat = async (to: Spot) => {
+      const side = Math.sin(Math.atan2(to.x - cat.x, to.z - cat.z) - cat.facing) > 0 ? "R" : "L";
+      await p.pat(side, (out) => out.copy(ball.at).setY(BALL * 1.7), () => {
+        w.play("bounce", ball.at, 0.25);
+        ball.roll(to);
+      }, 1);
+    };
+    for (;;) {
+      if (!ball.thrown) {
+        // She sits where she can see it, and does not take her eyes off it.
+        await p.down();
+        if (Math.hypot(guest.x - cat.x, guest.z - cat.z) > 1.7) {
+          const from = Math.atan2(cat.x - guest.x, cat.z - guest.z);
+          await p.walk(floor.nearest({ x: guest.x + Math.sin(from) * 0.95, z: guest.z + Math.cos(from) * 0.95 }), from + Math.PI, "trot");
+        }
+        if (!ball.thrown) await t.for(cat.turnTo(way()));
+        if (!ball.thrown) await t.for(cat.be("sit"));
+        while (!ball.thrown) {
+          cat.tilted.goal = Math.random() < 0.5 ? 0 : some(-0.26, 0.26);
+          const next = w.time + some(0.8, 1.8);
+          await t.until(() => ball.thrown || w.time > next);
+        }
+        cat.tilted.goal = 0;
+      }
+      cat.glad = 1;
+      await p.down();
+      await reach();
+      // Down low, with a wiggle, and onto it: it slips away from under her.
+      for (let i = 0; i < 2; i++) {
+        await pat(onwards());
+        await reach();
+      }
+      // And back to whoever threw it.
+      const from = Math.atan2(ball.at.x - guest.x, ball.at.z - guest.z);
+      const home = floor.nearest({ x: guest.x + Math.sin(from) * 0.5, z: guest.z + Math.cos(from) * 0.5 });
+      if (Math.hypot(home.x - ball.at.x, home.z - ball.at.z) > 0.25) {
+        await pat(home);
+        await t.wait(0.35);
+        // She trots after it, and is there when they pick it up.
+        await p.walk(floor.nearest({ x: guest.x + Math.sin(from) * 0.95, z: guest.z + Math.cos(from) * 0.95 }), from + Math.PI, "trot");
+      }
+      await t.until(() => ball.still || ball.held);
+      ball.thrown = false;
+    }
+  },
+  /** Sits in front of the two people and looks into the camera. */
+  photo: async (t: Take, w: World, p: Prowl) => {
+    const { cat, stage } = w;
+    cat.look(() => stage.camera.position);
+    await p.walk(POSING.spot, POSING.facing, "trot");
+    await t.for(cat.be("sit"));
+    await t.until(() => false);
+  },
   /** Leaves her to a scene of the tour. */
   scene: async () => {},
 } as const;
 
 export type Prowling = keyof typeof PROWLS;
+
+/** Where she stands to eat, and the way she faces there. */
+export const EATING = { spot: { x: BOWL.x - 0.236, z: BOWL.z + 0.02 }, facing: HALF + 0.08 };
+
+/** Where she sits for the photo, in front of the two people. */
+export const POSING = { spot: { x: -0.59, z: 0.78 }, facing: 0 };
 
 /** Where the visitor stands when they have come in, and where they look. */
 export const MEETING = { spot: { x: 1.25, z: -0.5 }, facing: -1.78 };

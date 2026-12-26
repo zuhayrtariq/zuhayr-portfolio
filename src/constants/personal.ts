@@ -50,7 +50,7 @@ export const PERSONAL: PersonalAnswer[] = [
   {
     question: "Do you have any pets?",
     asked: /^(?!.*\b(adopt|platform|listing|apps?\b|site)).*\b(muezza|cats?|kittens?|pets?)\b/i,
-    answer: "I have a Persian cat with golden-brown fur. Her name is Muezza. She is in the 3D tour too, and she purrs when you stroke her.",
+    answer: "I have a Persian cat with golden-brown fur. Her name is Muezza. She is in the 3D tour too, where you can stroke her, feed her or throw a ball for her.",
   },
   {
     question: "What is the gold medal for?",
@@ -100,7 +100,7 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "What is in the 3D tour?",
     asked: /\btour\b|\b3d\b.*\b(walk|room|experience)\b|\bwalk through (your|the) (room|work)\b/i,
     answer:
-      "I show a visitor around my room for about eight minutes. They meet my cat Muezza, try five of my products, read why to hire me, walk through my CV as a city made of paper, and see how I work with Claude and what clients say. You can start at any part, or explore the room yourself, and I come along.",
+      "I show a visitor around my room for about eight minutes. They meet my cat Muezza, try five of my products, read why to hire me, walk through my CV as a city made of paper, and see how I work with Claude and what clients say. You can start at any part, or explore the room yourself, and I come along. Then you can also feed Muezza, throw a ball for her, or take a photo with the two of us.",
   },
   {
     question: "What is the difference between Casual and Professional?",

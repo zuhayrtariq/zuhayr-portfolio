@@ -46,7 +46,9 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
   // An address such as /room#cv starts with that part, and the button says so.
   const hash = useSyncExternalStore(watchHash, () => location.hash, () => "");
   const first = stops.find(({ id }, index) => index > 0 && `#${id}` === hash);
-  const start = first ? (STARTS[first.id] ?? `Start with ${first.name[0].toLowerCase()}${first.name.slice(1)}`) : "Start the tour";
+  // The address /room#muezza leads to her, and leaves out the tour.
+  const cat = hash === "#muezza";
+  const start = cat ? "Meet Muezza" : first ? (STARTS[first.id] ?? `Start with ${first.name[0].toLowerCase()}${first.name.slice(1)}`) : "Start the tour";
 
   /** Fetches the room and starts to draw it. */
   const open = useCallback(async () => {
@@ -148,7 +150,7 @@ const Tour = ({ stops, children }: { stops: Stop[]; children: ReactNode }) => {
           <div>
             {children}
             <div className={styles.start}>
-              <button type="button" className={`button ${styles.enter}`} aria-disabled={loading ? true : undefined} style={{ "--share": loading ? share : 1 } as React.CSSProperties} onClick={() => !loading && go("tour")}>
+              <button type="button" className={`button ${styles.enter}`} aria-disabled={loading ? true : undefined} style={{ "--share": loading ? share : 1 } as React.CSSProperties} onClick={() => !loading && go(cat ? "free" : "tour")}>
                 {loading ? `Loading the room, ${Math.round(share * 100)}%` : start}
               </button>
               <Rocker

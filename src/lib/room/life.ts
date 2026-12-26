@@ -113,6 +113,11 @@ export const LIFE = {
       // The visitor goes first.
       await t.wait(0.5);
       await g.go(shows.spot, towards(shows.spot, shows.visitor), 1.15);
+      if (shows.kneels) {
+        // For Muezza they come down to the floor as well.
+        await g.kneel(cat);
+        await t.until(() => false);
+      }
       await g.show(shows.look, 2.6);
       await g.tell(3.4);
     }

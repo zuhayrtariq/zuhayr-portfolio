@@ -89,18 +89,28 @@ export class Stage {
     this.size(wide, high, ratio);
   }
 
+  /** Makes the picture exactly so many points large, whatever has been given up. `size` with the measures of the window puts it back. */
+  exactly(wide: number, high: number) {
+    this.film.full = { mirror: true, lens: true, shafts: true };
+    this.fill(wide, high, wide / high);
+  }
+
   size(wide: number, high: number, ratio: number) {
     this.size0 = { wide, high, ratio };
     const { dense, most } = this.tier;
     const all = wide * high;
     const best = Math.min(ratio, dense, Math.sqrt(most / all));
     const by = Math.max(best * [1, 0.8, 0.8, 0.66, 0.5][this.saved], Math.min(0.6, Math.sqrt(LEAST / all)));
-    this.wide = Math.max(2, Math.round(wide * by));
-    this.high = Math.max(2, Math.round(high * by));
+    this.fill(Math.max(2, Math.round(wide * by)), Math.max(2, Math.round(high * by)), wide / high);
+  }
+
+  private fill(wide: number, high: number, aspect: number) {
+    this.wide = wide;
+    this.high = high;
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(this.wide, this.high, false);
     this.film.size(this.wide, this.high);
-    this.camera.aspect = wide / high;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
     this.interior.own.uView.value = [this.wide, this.high];
   }

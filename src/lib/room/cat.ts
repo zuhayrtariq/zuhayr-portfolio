@@ -126,6 +126,17 @@ const POSES = {
     foreR: [0.048, 0.012, 0.125, 0.1, 0.3, 0],
     tail: [0, 0.75, 0, 0.12],
   },
+  /** Eats from something on the floor: low in front, with her head down to it. */
+  eat: {
+    ...STAND,
+    hips: [0.196, -0.15, 0, -0.4, 0],
+    spine: [0.04, 0.12, 0.16, 0, 0],
+    head: [-0.95, 0, -0.62, 0, 0],
+    foreL: [0.056, 0.012, 0.115, 0.05, 0.5, 0],
+    foreR: [0.056, 0.012, 0.115, 0.05, 0.5, 0],
+    tail: [0.1, -0.35, 0.05, 0.2],
+    face: [0.12, 0.35],
+  },
   /** Looks over the edge of it, with both front paws up there. */
   peek: {
     ...STAND,
@@ -415,6 +426,8 @@ export class Cat {
   glad = 0.7;
   /** Whether she purrs. */
   purring = false;
+  /** How much of a hurry she is in: 1 is as always, and more when there is food or a ball. */
+  eager = 1;
   /** How free her way is: she lets people go first and waits at 0, and hurries when somebody is behind her. */
   free = 1;
   /** How far she bows her head, to wash herself or to sniff at something. */

@@ -79,6 +79,13 @@ export class Figure extends Bones {
     return frame(along, back, out).multiply(was);
   }
 
+  /** The place in front of the palm, for something that lies in the hand: how far from the wrist, and how far from the palm. */
+  palm(side: Side, far: number, off: number, out = new Vector3()) {
+    const { x, y, z } = this.start[this.at[`hand${side}`]];
+    const [along, back] = [REST.along[side], REST.back[side]];
+    return this.spot(`hand${side}`, x + along.x * far - back.x * off, y + along.y * far - back.y * off, z, out);
+  }
+
   /** Shares the turning of the forearm and of the shoulder along the arm, so that the sleeve does not wring. */
   untwist(side: Side) {
     const [collar, arm, armTwist, fore, foreTwist, hand] = [`collar${side}`, `arm${side}`, `armTwist${side}`, `fore${side}`, `foreTwist${side}`, `hand${side}`].map((name) => this.at[name]);
