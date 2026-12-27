@@ -3,6 +3,7 @@ import type { Cat, PoseName } from "./cat";
 import { quiet, type Take } from "./clock";
 import { TINY } from "./cv";
 import { BALL, BOWL } from "./hers";
+import { KEYS } from "./life";
 import { clamp, mix, wrap } from "./numbers";
 import type { Spot } from "./path";
 import type { HandGoal, Person } from "./person";
@@ -294,8 +295,10 @@ export const stroking = (cat: Cat, from: Person, { slow = 1.5, first = 0, last =
 /** Where she lies beside the visitor on the window seat, and where she sits to reach their laptop. */
 const BESIDE = { own: { x: -2.64, z: 0.36 }, facing: 1.3 };
 const CLOSE = { own: { x: -2.45, z: 0.24 }, facing: 1.9 };
-/** Where she sits when the two of them say goodbye. */
-const FAREWELL = { spot: { x: -0.16, z: 0.74 }, facing: 0.72 };
+/** How often she presses the keys for her line. */
+const PRESSES = 10;
+/** Where she sits on the desk to reach the keyboard. */
+const TYPING = { own: { x: -0.25, z: -1.8 }, facing: -HALF - 0.1 };
 
 /** Behind the chapter of the paper CV where the visitor is, as far as the table goes. */
 const behind = (w: World): Spot => {
@@ -531,6 +534,36 @@ export const PROWLS = {
       }
     }
   },
+  /** Goes to the keyboard and writes a line of her own with both paws. */
+  type: async (t: Take, w: World, p: Prowl) => {
+    const { cat, screens, guest, host } = w;
+    cat.look(KEYS);
+    await p.to("desk", "sit", TYPING);
+    await t.wait(0.3);
+    // Both paws lie on the keys, and she kneads them in turns.
+    const lift = { L: 1, R: 1 };
+    const sides = ["L", "R"] as const;
+    t.last(() => sides.forEach((side) => cat.lower(side)));
+    for (const side of sides) cat.reach(side, () => at(KEYS.x + (side === "L" ? 0.1 : 0.12) + 0.03 * lift[side], KEYS.y + 0.02 + 0.075 * lift[side], KEYS.z + (side === "L" ? 0.045 : -0.035)));
+    await t.wait(0.3);
+    for (let i = 0; i < PRESSES; i++) {
+      const side = sides[i % 2];
+      await t.move(0.13, (v) => (lift[side] = 1 - v));
+      screens.paw(1 / PRESSES);
+      w.play("keys", KEYS, 1);
+      await t.move(0.2, (v) => (lift[sides[1 - (i % 2)]] = v));
+    }
+    await t.wait(0.3);
+    for (const side of sides) cat.lower(side);
+    // And looks round for applause.
+    cat.look(eyes(guest));
+    await t.wait(1);
+    for (;;) {
+      cat.slowBlink();
+      cat.look(Math.random() < 0.5 ? eyes(host) : eyes(guest));
+      await t.wait(some(2, 3.5));
+    }
+  },
   /** Sleeps on the bench under the reviews. */
   sleep: async (t: Take, w: World, p: Prowl) => {
     w.cat.look(null);
@@ -551,19 +584,6 @@ export const PROWLS = {
     for (;;) {
       await t.wait(some(2, 4));
       cat.slowBlink();
-    }
-  },
-  /** Joins the two of them at the end, and looks at whoever watches. */
-  together: async (t: Take, w: World, p: Prowl) => {
-    const { cat, host } = w;
-    cat.look(eyes(host));
-    await p.down();
-    await p.walk(FAREWELL.spot, FAREWELL.facing, "trot");
-    await t.for(cat.be("sit"));
-    for (;;) {
-      await t.wait(some(3, 5));
-      cat.slowBlink();
-      cat.look(() => w.stage.camera.position);
     }
   },
   /** Goes where she likes while the visitor looks around alone: after them for a while, then to one of her places, and back. */

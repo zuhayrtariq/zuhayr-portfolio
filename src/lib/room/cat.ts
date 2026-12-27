@@ -1016,6 +1016,7 @@ export class Cat {
   /** What goes on by itself: blinking, and ears that hear something. */
   private feel(dt: number) {
     const { eyes, now, time, next } = this;
+    for (const side of SIDES) this.reaches[side].weight.step(dt);
     if (time > this.flickAt) {
       const side = SIDES[next() < 0.5 ? 0 : 1];
       this.ears[side].value = 0;

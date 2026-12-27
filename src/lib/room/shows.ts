@@ -2,7 +2,7 @@ import type { CanvasTexture } from "three";
 import { PROJECTS, type Project } from "@/constants/projects";
 import { canvasTexture, type Interior } from "./interior";
 import { clamp, ease, Spring } from "./numbers";
-import { INK, inside, round, sheet, type Fonts, type Pen } from "./pen";
+import { fit, INK, inside, round, sheet, write, type Fonts, type Pen } from "./pen";
 import { drawBills, drawDashboard, drawSession, drawStills, SESSION, type Part } from "./screens";
 
 /** The five products that are shown on the travel laptop. */
@@ -32,6 +32,13 @@ export class Screens {
   private readonly built = new Spring(1, 5);
   /** How many of the bills the right monitor shows. Without a number it shows the dashboard. */
   private counted: number | null = null;
+  /** The product that both monitors show, the one before it, and how far the new one has come in from the side. */
+  private shown = -1;
+  private before = -1;
+  private come = 1;
+  private stays = 0;
+  /** How much of her line Muezza has written, from 0 to 1. */
+  typed = 0;
   private drawn = { left: -1, right: -1, lid: "" };
   /** The page on the travel laptop: -1 is the overview of all of them. */
   private page = -1;
@@ -77,6 +84,8 @@ export class Screens {
 
   /** Plays one part of the working session on the left monitor. */
   session(part: Part) {
+    this.shown = -1;
+    if (part === "work") this.typed = 0;
     this.part = part;
     this.at = 0;
     this.running = true;
@@ -85,6 +94,8 @@ export class Screens {
 
   /** Shows a part of the session as it ends. */
   still(part: Part) {
+    this.shown = -1;
+    this.typed = 0;
     this.part = part;
     this.at = SESSION[part].long + 1;
     this.running = false;
@@ -93,7 +104,9 @@ export class Screens {
 
   /** Builds the dashboard on the right monitor up to here. */
   build(share: number, now = false) {
-    if (this.counted !== null) this.drawn.right = -1;
+    if (this.counted !== null || this.shown >= 0) this.drawn.right = -1;
+    if (this.shown >= 0) this.drawn.left = -1;
+    this.shown = -1;
     this.counted = null;
     this.built.goal = share;
     if (now) this.built.set(share);
@@ -101,8 +114,23 @@ export class Screens {
 
   /** Shows this many of the bills on the right monitor. */
   bills(count: number) {
-    if (count !== this.counted) this.drawn.right = -1;
+    if (count !== this.counted || this.shown >= 0) this.drawn.right = -1;
+    if (this.shown >= 0) this.drawn.left = -1;
+    this.shown = -1;
     this.counted = count;
+  }
+
+  /** Shows one of the products over both monitors: its page on the left one, and what it is on the right one. */
+  present(product: number) {
+    this.before = this.shown;
+    this.shown = product;
+    this.come = this.stays = 0;
+  }
+
+  /** Muezza writes some more of her line. */
+  paw(share: number) {
+    this.typed = clamp(this.typed + share);
+    this.drawn.left = -1;
   }
 
   /** Opens a page on the travel laptop. */
@@ -123,6 +151,8 @@ export class Screens {
       if (this.at > SESSION[this.part].long + 1) this.running = false;
     }
     this.slide = clamp(this.slide + dt / 0.55);
+    this.come = clamp(this.come + dt / 0.6);
+    this.stays += dt;
     this.since += dt;
     if (this.since < 1 / DRAWS_A_SECOND) return;
     this.since = 0;
@@ -134,10 +164,17 @@ export class Screens {
     const on = this.bright.value;
     for (const name of ["monitor-left", "monitor-right", "laptop-side", "laptop-far", "laptop-lid"]) panels[name].mesh.material.uniforms.uOn.value = on;
 
+    const lid = `${this.page} ${this.slide.toFixed(3)} ${this.scroll.value.toFixed(4)}`;
+    if (lid !== this.drawn.lid) {
+      this.drawn.lid = lid;
+      this.drawLid();
+      this.lid.texture.needsUpdate = true;
+    }
+    if (this.shown >= 0) return this.drawProduct();
     const left = Math.round(this.at * 20);
     if (left !== this.drawn.left) {
       this.drawn.left = left;
-      drawSession(this.left.pen, this.part, this.at, this.fonts);
+      drawSession(this.left.pen, this.part, this.at, this.fonts, this.typed);
       this.left.texture.needsUpdate = true;
     }
     const right = Math.round(this.built.value * 200);
@@ -147,12 +184,45 @@ export class Screens {
       else drawBills(this.right.pen, this.counted, this.fonts);
       this.right.texture.needsUpdate = true;
     }
-    const lid = `${this.page} ${this.slide.toFixed(3)} ${this.scroll.value.toFixed(4)}`;
-    if (lid !== this.drawn.lid) {
-      this.drawn.lid = lid;
-      this.drawLid();
-      this.lid.texture.needsUpdate = true;
+  }
+
+  /** The two monitors with one product. The next one pushes it out to the left. */
+  private drawProduct() {
+    const { left, right } = this;
+    const t = ease(this.come);
+    // The page goes down slowly while one looks at it.
+    const down = 0.22 * clamp((this.stays - 0.4) / 2.6);
+    for (const { pen, texture } of [left, right]) {
+      const { width: w, height: h } = pen.canvas;
+      const draw = (product: number, x: number) => (pen === left.pen ? this.drawPage(product, x, w, h, down, pen) : this.drawName(product, x, w, h));
+      if (t < 1 && this.before >= 0) draw(this.before, -w * t);
+      if (t < 1 && this.before < 0) {
+        pen.fillStyle = INK.deep;
+        pen.fillRect(0, 0, w, h);
+      }
+      draw(this.shown, w * (1 - t));
+      texture.needsUpdate = true;
     }
+  }
+
+  /** The name of a product in its own colours, and what it is. */
+  private drawName(product: number, x: number, w: number, h: number) {
+    const { pen } = this.right;
+    const { title, kind, ground, text } = SHOWN[product];
+    pen.save();
+    pen.translate(x, 0);
+    pen.fillStyle = ground ?? INK.maroon;
+    pen.fillRect(0, 0, w + 1, h);
+    pen.fillStyle = text ?? INK.cream;
+    pen.textBaseline = "alphabetic";
+    pen.textAlign = "left";
+    const font = (size: number) => `${size}px ${this.fonts.poster}`;
+    const size = fit(pen, title, font, w * 0.86, h * 0.4, h * 0.3, 1);
+    pen.font = font(size);
+    pen.fillText(title, w * 0.07, h * 0.5);
+    pen.font = `500 ${h * 0.082}px ${this.fonts.text}`;
+    write(pen, kind[0].toUpperCase() + kind.slice(1), w * 0.075, h * 0.66, w * 0.84, h * 0.1);
+    pen.restore();
   }
 
   private drawLid() {
@@ -163,8 +233,7 @@ export class Screens {
     this.drawPage(this.page, w * (1 - t), w, h, this.scroll.value);
   }
 
-  private drawPage(page: number, x: number, w: number, h: number, scroll: number) {
-    const { pen } = this.lid;
+  private drawPage(page: number, x: number, w: number, h: number, scroll: number, pen = this.lid.pen) {
     const { fonts } = this;
     const bar = h * 0.085;
     const project = SHOWN[page];

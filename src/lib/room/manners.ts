@@ -8,6 +8,8 @@ const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
 /** Brings the chair to a way of facing and to a place, and sits down on it if need be. */
 export const chairTo = async (t: Take, w: World, facing: number, near: number) => {
   const { host, seats, prop } = w;
+  // Whoever sits there gets up first.
+  await t.until(() => w.guest.seat !== seats.chair);
   if (!host.seated) {
     const place = host.before(seats.chair);
     await t.for(host.walk(w.floor.way({ x: host.x, z: host.z }, place), seats.chair.facing));

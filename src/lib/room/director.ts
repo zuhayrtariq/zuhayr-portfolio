@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { HELPINGS, readingTime, THINGS, type Care, type Stop, type StopId, type ThingId } from "@/constants/tour";
-import { ACTS, Cast, FEEDING } from "./acts";
-import type { Orbit, Shot } from "./camera";
+import { ACTS, Cast, FEEDING, OPENS, PHOTO, PORTRAIT } from "./acts";
+import type { Orbit } from "./camera";
 import { Cut, quiet, Take } from "./clock";
 import { Guide } from "./guide";
 import { BOWL } from "./hers";
@@ -24,6 +24,8 @@ export interface Scene {
   over: boolean;
   /** What is being looked at while walking around. */
   card: ThingId | null;
+  /** Which part of an opened thing is shown, such as one book from the shelf: -1 before one has been chosen, and nothing while no thing is open. */
+  item: number | null;
   /** What the visitor does for Muezza just now, or that everybody stands still for a photo. */
   doing: Care | "photo" | null;
   /** How many seconds are left until the photo is taken. */
@@ -53,7 +55,7 @@ export class Store<T extends object> {
   }
 }
 
-export const FIRST: Scene = { mode: "tour", stop: 0, beat: 0, playing: true, over: false, card: null, doing: null, count: 0, full: false, hour: 0.1, lamps: false, sign: false };
+export const FIRST: Scene = { mode: "tour", stop: 0, beat: 0, playing: true, over: false, card: null, item: null, doing: null, count: 0, full: false, hour: 0.1, lamps: false, sign: false };
 
 /** The lamps that people switch on themselves when it gets dark. */
 const lampsAt = (hour: number, on: boolean | null) => {
@@ -73,11 +75,6 @@ const HUNGRY = 150;
 /** From where the visitor's care for Muezza is watched: feeding from across the bowl, and playing from far enough to see her run. */
 const FEEDS: Orbit = { yaw: 0.36, pitch: 0.3, far: 3.7 };
 const PLAYS: Orbit = { yaw: 0.62, pitch: 0.44, far: 6.2 };
-
-/** Where they stand for the photo, with Zuhayr's name on the wall over them, and where the camera is. */
-const PORTRAIT = { host: { x: -0.94, z: 0.42 }, guest: { x: -0.24, z: 0.4 } };
-const PHOTO_EYE = new Vector3(-0.5, 1.74, 4.7);
-export const PHOTO: Shot = { eye: PHOTO_EYE, at: new Vector3(-0.6, 1.13, 0.4), fov: 32.5, blur: 0.012, back: 0.4, crop: 0.46, hand: 0, haze: 0.5 };
 
 /** Runs the tour, and lets the visitor walk around in the room. */
 export class Director {
@@ -103,7 +100,9 @@ export class Director {
   constructor(
     readonly world: World,
     readonly stops: Stop[],
-  ) {}
+  ) {
+    world.snap = () => this.onPhoto();
+  }
 
   private get beats() {
     return this.stops[this.scene.get().stop].beats;
@@ -137,7 +136,7 @@ export class Director {
     this.lamps = this.sign = null;
     this.keys.x = this.keys.y = 0;
     world.rig.give();
-    scene.set({ mode: "tour", stop, beat, card: null, doing: null, over: false });
+    scene.set({ mode: "tour", stop, beat, card: null, item: null, doing: null, over: false });
     this.waited = this.progress = 0;
     this.acted = this.ready = false;
     this.run(
@@ -184,7 +183,7 @@ export class Director {
   explore() {
     const { scene, world } = this;
     if (scene.get().mode === "free") return;
-    scene.set({ mode: "free", card: null, doing: null, hour: clamp(world.mood.hour.goal) });
+    scene.set({ mode: "free", card: null, item: null, doing: null, hour: clamp(world.mood.hour.goal) });
     this.lamps = this.sign = null;
     this.light();
     world.shows = null;
@@ -224,12 +223,44 @@ export class Director {
 
   /** Closes the text about a thing and shows the whole room again. */
   close() {
-    const { doing } = this.scene.get();
+    const { doing, item } = this.scene.get();
+    this.leave();
     this.scene.set({ card: null, doing: null });
     if (doing === "photo") this.world.rig.take(MIDDLE);
     this.world.rig.face(WIDE);
-    // Whoever feeds her or plays with her gets up again.
-    if (doing) this.idle();
+    // Whoever feeds her or plays with her gets up again, and whoever reads puts the book back.
+    if (doing || item !== null) this.idle();
+  }
+
+  /** Leaves the thing that was opened, and gives the camera back to the visitor. */
+  private leave() {
+    const { scene, world } = this;
+    if (scene.get().item === null) return;
+    scene.set({ item: null });
+    world.rig.take(MIDDLE);
+  }
+
+  /** Opens a thing that has several parts, or shows one of them. Until it is closed, the camera goes where there is something to see. */
+  open(id: ThingId, item?: number) {
+    const { scene, world } = this;
+    const { first, items } = OPENS[id]!;
+    if (scene.get().doing === "photo") return;
+    if (scene.get().mode === "tour") this.explore();
+    // Pressing it once more goes on to its next part.
+    const { card, item: now } = scene.get();
+    const again = card === id && now !== null && items.length > 0;
+    const next = item ?? (again ? (now + 1) % items.length : first ? -1 : 0);
+    scene.set({ card: id, item: next, doing: null });
+    this.steered = false;
+    this.ready = false;
+    world.shows = null;
+    world.rig.give();
+    this.run(
+      (t) => (next < 0 ? first! : items[next])(t, world),
+      () => {},
+    );
+    // The scenes come with their own hour. Here it stays as the visitor has set it.
+    this.light();
   }
 
   /** The visitor stands up, with nothing in their hands. */
@@ -249,6 +280,7 @@ export class Director {
     if (doing === "stroke") return this.look("cat");
     if (doing === "feed" && scene.get().full) return;
     if (scene.get().mode === "tour") this.explore();
+    this.leave();
     const goesOn = scene.get().doing === doing;
     // The ball stays in the hand from one throw to the next.
     hers.ball.keep = doing === "play" && hers.ball.held;
@@ -289,6 +321,7 @@ export class Director {
     const { scene, world } = this;
     if (scene.get().doing === "photo") return;
     if (scene.get().mode === "tour") this.explore();
+    this.leave();
     const { guest, host, rig, stage } = world;
     scene.set({ card: null, doing: "photo", count: 0 });
     this.steered = false;
@@ -308,7 +341,7 @@ export class Director {
         const there = quiet(rig.go(PHOTO, 2.4));
         await c.ready();
         const lens = () => stage.camera.position;
-        const facing = (spot: Spot) => Math.atan2(PHOTO_EYE.x - spot.x, PHOTO_EYE.z - spot.z) * 0.8;
+        const facing = (spot: Spot) => Math.atan2(PHOTO.eye.x - spot.x, PHOTO.eye.z - spot.z) * 0.8;
         const comes = quiet(g.go(PORTRAIT.host, facing(PORTRAIT.host) + 0.16, 1.2));
         await c.go(PORTRAIT.guest, facing(PORTRAIT.guest) - 0.16, 1.25);
         await comes;
@@ -349,8 +382,10 @@ export class Director {
   private look(id: ThingId) {
     const { scene, world } = this;
     const thing = THINGS[id];
-    if ("stop" in thing) return id === "receipt" ? this.chapter("claude", 3) : this.chapter(thing.stop);
+    if ("stop" in thing) return this.chapter(thing.stop);
+    if ("items" in thing) return this.open(id);
     if (scene.get().mode === "tour") this.explore();
+    this.leave();
     const again = scene.get().card === id;
     const { spot, look, view } = PLACES[id];
     scene.set({ card: id, doing: id === "cat" ? "stroke" : null });
@@ -434,6 +469,7 @@ export class Director {
     if (scene.get().doing === "photo") return;
     // While somebody plays with Muezza, the ball goes there and not the visitor.
     if (scene.get().doing === "play") return this.care("play", world.floor.nearest(spot));
+    this.leave();
     scene.set({ card: null, doing: null });
     this.steered = false;
     this.run(
@@ -461,6 +497,8 @@ export class Director {
       this.steered = false;
       return;
     }
+    // Whoever walks away puts down what they hold first.
+    if (this.scene.get().item !== null) this.close();
     if (!this.ready) return;
     if (!this.steered) {
       this.take.end();
@@ -485,12 +523,12 @@ export class Director {
     this.steer();
     const { world } = this;
     const { rig } = world;
-    const { card, doing, full } = this.scene.get();
+    const { card, item, doing, full } = this.scene.get();
     if (full && world.time > this.fullUntil) {
       world.hers.helpings = 0;
       this.scene.set({ full: false });
     }
-    if (doing === "photo") return;
+    if (doing === "photo" || item !== null) return;
     // The camera follows the visitor, more closely the nearer it is.
     const near = 1 - clamp((rig.distance - 3.4) / 6.5);
     world.guestAt(this.pivot).setY(0.95);
@@ -509,9 +547,9 @@ export class Director {
     rig.near = !card ? 0 : doing === "play" ? 0.18 : 0.35;
     // Zuhayr sits down for a question. Otherwise they come along.
     world.hostDoes(card === "chair" ? "listen" : "guide");
-    // Muezza stays with whoever strokes her, until they turn to something else.
+    // Then Muezza jumps onto their lap. She stays with whoever strokes her, until they turn to something else.
     // Whoever eats is left in peace.
-    if (card !== "cat" && !(world.catIs === "eat" && world.hers.food > 0 && !world.hers.held)) world.catDoes("roam");
+    if (card !== "cat" && !(world.catIs === "eat" && world.hers.food > 0 && !world.hers.held)) world.catDoes(card === "chair" ? "lap" : "roam");
   }
 
   /** The thing that is nearest to the visitor, if they stand close enough to use it. Muezza often is, and comes after the others. */

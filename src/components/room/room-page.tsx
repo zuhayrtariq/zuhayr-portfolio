@@ -1,4 +1,4 @@
-import { readingTime, tourFor } from "@/constants/tour";
+import { LENGTH, tourFor } from "@/constants/tour";
 import type { Audience } from "@/lib/audience";
 import Invite from "@/components/site/invite";
 import InWords from "./in-words";
@@ -7,15 +7,13 @@ import Tour from "./tour";
 /** The room to walk through in 3D, and the same tour to read under it. */
 const RoomPage = ({ audience }: { audience: Audience }) => {
   const stops = tourFor(audience);
-  const minutes = Math.round(stops.flatMap(({ beats }) => beats).reduce((sum, beat) => sum + readingTime(beat), 0) / 60);
 
   return (
     <main id="main">
       <Tour stops={stops}>
         <h1 className="text-h1">Walk through my work in&nbsp;3D</h1>
         <p className="mt-6 max-w-[30ch] text-lead">
-          See what I build and how I work, in about {minutes} minutes. You follow a visitor who tries five live products, walks through my CV
-          and reads what clients say.
+          Try my chair, walk through my CV and meet Muezza, my cat. The tour takes about {LENGTH}, and then the room is yours to explore.
         </p>
       </Tour>
       <InWords stops={stops} />

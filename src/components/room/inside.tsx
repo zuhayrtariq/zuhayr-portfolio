@@ -3,7 +3,7 @@
 import LocalTime from "@/components/home/local-time";
 import { SiteLink, useAudience } from "@/components/site/audience";
 import Rocker from "@/components/site/rocker";
-import { CARE, FULL, THINGS, type Care, type Stop, type ThingId, type ThingWords } from "@/constants/tour";
+import { CARE, DOORS, FULL, THINGS, type Beat, type Care, type Stop, type ThingId, type ThingWords } from "@/constants/tour";
 import type { Experience } from "@/lib/room/experience";
 import { printPhoto } from "@/lib/room/print";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
@@ -26,10 +26,23 @@ const HOURS = ["Afternoon", "Evening", "Night"];
 /** The part of the day in words, for people who cannot see the light change. */
 const partOf = (hour: number) => HOURS[hour < 0.25 ? 0 : hour < 0.62 ? 1 : 2];
 
+/** What is said about something, with the words of a client if there are any. */
+const Words = ({ text, quote }: Pick<Beat, "text" | "quote">) => (
+  <>
+    {text && <p>{text}</p>}
+    {quote && (
+      <blockquote>
+        <p>“{quote.text}”</p>
+        <footer>{quote.from}</footer>
+      </blockquote>
+    )}
+  </>
+);
+
 /** Everything around the picture while the visitor is in the room: the words, the controls, and the names of the things. */
 const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops: Stop[]; ears: RefObject<AudioContext | undefined> }) => {
   const { director, sound, hands } = room;
-  const { mode, stop, beat, playing, over, card, doing, count, full, hour, lamps, sign } = useSyncExternalStore(director.scene.subscribe, director.scene.get);
+  const { mode, stop, beat, playing, over, card, item, doing, count, full, hour, lamps, sign } = useSyncExternalStore(director.scene.subscribe, director.scene.get);
   const { on, piece } = useSyncExternalStore(sound.state.subscribe, sound.state.get);
   const [pointed, setPointed] = useState<ThingId | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -40,6 +53,8 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
   const { wide, idle, turn } = useCinema();
   const direct = useAudience() === "direct";
   const [print, setPrint] = useState<HTMLCanvasElement | null>(null);
+  /** The photo from the end of the tour. It waits until somebody asks for it. */
+  const [kept, keep] = useState<HTMLCanvasElement | null>(null);
   /** Everybody comes together for a photo, and nothing may stand in front of them. */
   const posing = doing === "photo" && !print;
 
@@ -49,8 +64,8 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
     if (ears.current) sound.turn(true, ears.current);
     if (way === "free") {
       director.explore();
-      // The address /room#muezza leads to her.
-      if (location.hash === "#muezza") director.use("cat");
+      const door = DOORS[location.hash.slice(1)];
+      if (door) director.use(door.thing);
       return;
     }
     // An address such as /room#claude starts with that part.
@@ -80,7 +95,9 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
   useEffect(() => {
     director.whenPhoto(() => {
       room.world.play("shutter");
-      setPrint(printPhoto(room, TITLE, direct ? "zuhayrr.com/room" : undefined));
+      const photo = printPhoto(room, TITLE, direct ? "zuhayrr.com/room" : undefined);
+      if (director.scene.get().mode === "free") setPrint(photo);
+      else keep(photo);
     });
     return () => director.whenPhoto(() => {});
   }, [room, director, direct]);
@@ -126,18 +143,21 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
 
   useEffect(() => hands.tell(setPointed, use), [hands, use]);
 
-  const { title, text, quote, link } = stops[stop].beats[beat];
+  const { title, text, quote, link, leave } = stops[stop].beats[beat];
   const last = stop === stops.length - 1 && beat === stops[stop].beats.length - 1;
 
   /** What pressing a thing a second time does. */
   const again = card && { player: on ? "Play the next record" : "Play the music", lamp: `Switch the lamps ${lamps ? "off" : "on"}`, sign: `Switch the sign ${sign ? "off" : "on"}`, globe: "Turn the globe", padel: "Throw the ball for Muezza", medal: "Turn the medal" }[card as string];
   /** Where one can check what a thing says, on a page of this site. */
   const words: ThingWords | null = card ? THINGS[card] : null;
-  const proof = words?.link;
+  /** What an opened thing has to choose from, and what is said about the part that is shown. */
+  const items = item === null ? [] : (words?.items ?? []);
+  const part = item === null || !words ? null : (items[item] ?? words);
+  const proof = (part ?? words)?.link;
   /** What the visitor does for Muezza while her card is open. */
   const care: Care | null = card !== "cat" ? null : doing === "feed" || doing === "play" ? doing : "stroke";
   /** During the tour only Muezza has a name in the picture, while somebody points at her. */
-  const names = free ? IDS : pointed === "cat" ? (["cat"] as const) : [];
+  const names = free ? (item === null ? IDS : []) : pointed === "cat" ? (["cat"] as const) : [];
 
   return (
     <div ref={root} className={styles.inside} data-pointed={pointed ? "" : undefined} data-free={free ? "" : undefined} data-wide={wide ? "" : undefined} data-idle={idle ? "" : undefined} data-posing={posing ? "" : undefined}>
@@ -175,9 +195,11 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
       <div ref={panel} tabIndex={-1} className={styles.panel}>
         <div aria-live="polite">
           {free ? (
-            <div key={care ?? card ?? "none"} className={styles.says}>
-              <h2 className="text-h3">{care ? CARE[care].title : card ? THINGS[card].title : "Look around"}</h2>
-              {care ? (
+            <div key={`${care ?? card} ${item}`} className={styles.says}>
+              <h2 className="text-h3">{part ? part.title : care ? CARE[care].title : card ? THINGS[card].title : "Look around"}</h2>
+              {part ? (
+                <Words {...part} />
+              ) : care ? (
                 <p>{care === "feed" && full ? FULL : CARE[care].text}</p>
               ) : card === "clock" ? (
                 <p>
@@ -195,13 +217,7 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           ) : (
             <div key={`${stop}-${beat}`} className={styles.says}>
               <h2 className="text-h3">{title}</h2>
-              {text && <p>{text}</p>}
-              {quote && (
-                <blockquote>
-                  <p>“{quote.text}”</p>
-                  <footer>{quote.from}</footer>
-                </blockquote>
-              )}
+              <Words text={text} quote={quote} />
             </div>
           )}
         </div>
@@ -214,6 +230,17 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
                   {proof.name}
                 </SiteLink>
               </p>
+            )}
+            {items.length > 0 && card && (
+              <ul aria-label={THINGS[card].name} className={styles.choices}>
+                {items.map(({ title }, index) => (
+                  <li key={title}>
+                    <button type="button" aria-current={index === item ? "true" : undefined} onClick={() => director.open(card, index)}>
+                      {title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
             {care ? (
               <p className={styles.controls}>
@@ -290,17 +317,26 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
                 )}
               </p>
             )}
+            {leave && (
+              <p className={styles.link}>
+                <button type="button" className="button" onClick={() => director.explore()}>
+                  {leave}
+                </button>
+              </p>
+            )}
             <p className={styles.controls}>
               <button type="button" className={styles.control} disabled={!stop && !beat} onClick={() => director.back()}>
                 Back
               </button>
               {last ? (
                 <>
-                  <button type="button" className={styles.control} disabled={!over} onClick={() => director.show(0)}>
-                    Watch again
-                  </button>
-                  <button type="button" className={styles.control} disabled={!over} onClick={() => director.photo()}>
-                    Take a photo with us
+                  {kept && (
+                    <button type="button" className={styles.control} onClick={() => setPrint(kept)}>
+                      See our photo
+                    </button>
+                  )}
+                  <button type="button" className={styles.control} disabled={!over && !kept} onClick={() => director.explore()}>
+                    Look around
                   </button>
                 </>
               ) : (
@@ -372,7 +408,7 @@ const Inside = ({ room, way, stops, ears }: { room: Experience; way: Way; stops:
           )}
         </div>
       )}
-      {print && <div aria-hidden="true" className={styles.flash} />}
+      {(print ?? kept) && <div key={kept && !print ? "kept" : "print"} aria-hidden="true" className={styles.flash} />}
       {print && (
         <Photo
           print={print}

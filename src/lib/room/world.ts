@@ -135,6 +135,8 @@ export class World {
   handOnNeedle = false;
   /** Puts on the next record. */
   nextRecord: () => void = () => {};
+  /** Takes a picture of everybody, at the end of the tour. */
+  snap: () => void = () => {};
   time = 0;
   private readonly cube = cubeUniform();
   private readonly hands: { hour: Mesh; minute: Mesh };
@@ -319,7 +321,7 @@ export class World {
     const roll = -0.27 * ease(prop.near);
     if (Math.abs(seats.chair.z - (chair.z + roll)) > 1e-5) {
       seats.chair.z = chair.z + roll;
-      host.roll();
+      for (const person of [host, guest]) if (person.seat === seats.chair) person.roll();
     }
     stage.interior.group("chair").position.z = roll;
     const seat = stage.interior.movers["chair-seat"].pivot;
