@@ -18,6 +18,7 @@ import {
   type Texture,
 } from "three";
 import {
+  createDeskMat,
   createFrame,
   createKeyboard,
   createLamp,
@@ -29,6 +30,7 @@ import {
   createMug,
   createNotebook,
   createPlant,
+  createRingLight,
   createTable,
   DESK,
   repaint,
@@ -39,8 +41,8 @@ import { DESK_COLOURS, type RoomColours } from "./colours";
 /** Where the main light stands, seen from the middle of the desk. The baked shadows use it too. */
 export const SUN = new Vector3(-7, 12, 9);
 
-/** The plane that carries the baked shadows reaches a little past the table on every side. */
-export const SHADOW_SIZE = { width: DESK.width, depth: DESK.depth };
+/** The plane that carries the baked shadows covers the whole L of the table. */
+export const SHADOW_SIZE = { width: DESK.width, depth: DESK.wing.length, x: 0, z: (DESK.wing.length - DESK.depth) / 2 };
 
 export interface Desk {
   group: Group;
@@ -53,7 +55,7 @@ export interface Desk {
   things: Record<"lamp" | "medal" | "plant" | "mug" | "notebook" | "mini", Group>;
 }
 
-/** Zuhayr's desk: a Mac mini, two monitors and three laptops, with a photo from Paris and the medal from his degree. */
+/** Zuhayr's white L-shaped desk: a Mac mini, two monitors on their arms and three laptops, with a photo from Paris and the medal from his degree. */
 export const createDesk = (paints: Paints): Desk => {
   const group = new Group();
   const left = createMonitor(paints);
@@ -69,19 +71,22 @@ export const createDesk = (paints: Paints): Desk => {
   const side = createLaptop(paints, 108);
   side.group.position.set(7.7, 0, 0.1);
   side.group.rotation.y = -0.42;
+  // The far laptop lives out on the wing of the L.
   const far = createLaptop(paints, 110);
-  far.group.position.set(-7.9, 0, 0.0);
-  far.group.rotation.y = 0.46;
+  far.group.position.set(-7.5, 0, 8.6);
+  far.group.rotation.y = 1.1;
 
+  const mat = createDeskMat(paints);
+  mat.position.set(2.6, 0, 2.3);
   const keyboard = createKeyboard(paints);
-  keyboard.position.set(1.7, 0, 1.75);
+  keyboard.position.set(1.7, 0.045, 1.75);
   const mouse = createMouse(paints);
-  mouse.position.set(3.95, 0, 1.8);
+  mouse.position.set(3.95, 0.045, 1.8);
   mouse.rotation.y = -0.12;
   const mini = createMini(paints);
   mini.position.set(-0.1, 0, -2.5);
   const mug = createMug(paints);
-  mug.position.set(5.5, 0, 2.6);
+  mug.position.set(8.4, 0, 2.8);
   mug.rotation.y = -0.7;
   const lamp = createLamp(paints);
   lamp.position.set(-9.2, 0, -3.0);
@@ -99,6 +104,9 @@ export const createDesk = (paints: Paints): Desk => {
   const notebook = createNotebook(paints);
   notebook.position.set(-6.3, 0, 2.9);
   notebook.rotation.y = 0.3;
+  const ring = createRingLight(paints);
+  ring.position.set(5.8, 0, -3.2);
+  ring.rotation.y = 0.4;
 
   group.add(
     createTable(paints),
@@ -114,7 +122,9 @@ export const createDesk = (paints: Paints): Desk => {
     lamp,
     plant,
     notebook,
-    frame.group
+    frame.group,
+    mat,
+    ring
   );
   return {
     group,
@@ -225,6 +235,6 @@ export const createShadows = (texture: Texture) => {
   );
   plane.name = "shadow";
   plane.rotation.x = -Math.PI / 2;
-  plane.position.y = 0.003;
+  plane.position.set(SHADOW_SIZE.x, 0.003, SHADOW_SIZE.z);
   return plane;
 };

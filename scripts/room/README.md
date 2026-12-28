@@ -20,7 +20,7 @@ alias py=$work/venv/bin/python
 | 2 | `py scripts/room/model.py $work/desk.glb $work/room.blend` | Builds the rest of the room around them. The sizes at the top of the file are in metres. |
 | 3 | `py scripts/room/gather.py $work/room.blend $work/gathered.blend` | Takes away what nobody can see and lays out where the light is stored. |
 | 4 | `py scripts/room/bake.py $work/gathered.blend $work/light 128` | Works out how each of the ten lights falls. The last number is how carefully. With 128 it takes about 45 minutes on four cores, and a lower number is quicker and grainier. Names of lights after it make only those. |
-| 5 | `py scripts/room/textures.py $work/out $work/room.blend` | Draws the patterns: terrazzo, wood, plaster, cane, and the prints on the cushions. |
+| 5 | `py scripts/room/textures.py $work/out $work/room.blend` | Draws the patterns: the floorboards, wood, plaster, cane, and the prints on the cushions. |
 | 6 | `py scripts/room/finish.py $work/gathered.blend $work/light $work/out` | Writes `room.bin` and the light as pictures. |
 | 7 | `cp $work/out/* public/room/` | |
 | 8 | `npm run stills` | Takes the pictures of the page and its link preview again. |

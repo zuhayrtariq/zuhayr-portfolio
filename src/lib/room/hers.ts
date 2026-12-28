@@ -147,21 +147,28 @@ const tinPrint = (fonts: Fonts) => {
 const racketPrint = () => {
   const size = 512;
   const { canvas, pen } = sheet(size, size);
-  pen.fillStyle = INK.crimson;
+  // A white NOX face, like the real one: pale silver chevrons crossing in an X, and the holes through the foam.
+  pen.fillStyle = "#f3f1ec";
   pen.fillRect(0, 0, size, size);
-  pen.strokeStyle = INK.marigold;
-  pen.lineWidth = size * 0.11;
+  pen.lineCap = "round";
+  pen.strokeStyle = "rgba(176,180,182,0.5)";
+  pen.lineWidth = size * 0.1;
   pen.beginPath();
-  pen.moveTo(-20, size * 0.78);
-  pen.quadraticCurveTo(size * 0.5, size * 0.9, size + 20, size * 0.36);
+  pen.moveTo(size * 0.16, size * 0.1);
+  pen.lineTo(size * 0.84, size * 0.8);
+  pen.moveTo(size * 0.84, size * 0.1);
+  pen.lineTo(size * 0.16, size * 0.8);
   pen.stroke();
-  pen.strokeStyle = INK.paper;
-  pen.lineWidth = size * 0.022;
+  pen.strokeStyle = "rgba(134,140,144,0.45)";
+  pen.lineWidth = size * 0.015;
   pen.beginPath();
-  pen.moveTo(-20, size * 0.88);
-  pen.quadraticCurveTo(size * 0.52, size * 1.0, size + 20, size * 0.46);
+  pen.moveTo(size * 0.09, size * 0.04);
+  pen.lineTo(size * 0.91, size * 0.86);
+  pen.moveTo(size * 0.91, size * 0.04);
+  pen.lineTo(size * 0.09, size * 0.86);
   pen.stroke();
-  pen.fillStyle = "#1d0409";
+  pen.lineCap = "butt";
+  pen.fillStyle = "#a7a5a0";
   const step = size * 0.092;
   for (let row = -3; row <= 3; row++)
     for (let i = -3; i <= 3; i++) {
@@ -210,11 +217,12 @@ const racket = () => {
   faces.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   faces.computeVertexNormals();
   const bar = (x: number) => new CapsuleGeometry(0.0125, 0.07, 4, 10).rotateZ(x > 0 ? 0.62 : -0.62).translate(x, head + 0.028, 0);
-  const frame = [made(rim, { colour: INK.deep, rough: 0.34 }), made(mergeGeometries([bar(0.028), bar(-0.028)])!, { colour: INK.deep, rough: 0.34 })];
+  const frame = [made(rim, { colour: "#efede7", rough: 0.4 }), made(mergeGeometries([bar(0.028), bar(-0.028)])!, { colour: "#efede7", rough: 0.4 })];
   const grip = turned([[0, 0], [0.0165, 0], [0.0172, 0.006], ...Array.from({ length: 9 }, (_, i) => [[0.0166, 0.012 + i * 0.0125], [0.0176, 0.018 + i * 0.0125]] as [number, number][]).flat(), [0.02, 0.127], [0.02, 0.133], [0, 0.135]], 20).translate(0, head + 0.045, 0);
   // The cord that goes round the wrist hangs down from the end of the grip.
   const cord = new TorusGeometry(0.034, 0.0022, 6, 28).scale(0.62, 1.5, 1).translate(0.022, head + 0.13, 0.016);
-  return { plain: mergeGeometries([...frame, made(grip, { colour: INK.paper, rough: 0.8 }), made(cord, { colour: INK.marigold, rough: 0.7 })])!, faces: made(faces, { colour: "#ffffff", rough: 0.32 }) };
+  // The grip is wrapped in red, and the wrist cord is white.
+  return { plain: mergeGeometries([...frame, made(grip, { colour: INK.crimson, rough: 0.8 }), made(cord, { colour: "#f6f3ec", rough: 0.7 })])!, faces: made(faces, { colour: "#ffffff", rough: 0.32 }) };
 };
 
 /** A padel ball: felt, with the white seam that winds around it. */

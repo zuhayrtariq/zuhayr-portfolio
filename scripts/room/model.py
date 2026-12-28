@@ -20,7 +20,7 @@ COLOURS = {
     "line": "#fff0d2",
     "ceiling": "#fff3dc",
     "cut": "#fff0d2",
-    "floor": "#ead9bd",
+    "floor": "#9a6a3e",
     "maroon": "#7a2434",
     "wine": "#4d0f20",
     "ink": "#24060f",
@@ -140,7 +140,7 @@ def shell():
     box("window-sill", (WINDOW["deep"] + 0.05, 0.035, 2.66), (LEFT - WINDOW["deep"] / 2 + 0.035, WINDOW["sill"] - 0.03, WINDOW["middle"]), colour("cream", 0.35), bevel=0.008, group="left")
 
     floor = box("floor", (WIDTH, 0.1, DEPTH), (0, -0.1, 0), colour("floor", 0.22), bevel=0, group="core")
-    floor["surface"] = "terrazzo"
+    floor["surface"] = "boards"
     ceiling = box("ceiling", (WIDTH + 0.28, 0.02, DEPTH + 0.28), (0, HEIGHT + 0.012, 0), colour("ceiling", 0.9), bevel=0, group="ceiling")
     ceiling["surface"] = "ceiling"
 
@@ -568,6 +568,11 @@ def poster():
     framed("poster", 0.86, 1.18, "right", (RIGHT, 1.62, 1.08), -math.pi / 2, wood="wine", border=0.024)
 
 
+def dervish():
+    """The whirling-dervish print from Zuhayr's real room, in a thin brass frame."""
+    framed("dervish", 0.56, 0.84, "right", (RIGHT, 1.66, 1.98), -math.pi / 2, wood="brass", border=0.018)
+
+
 # ---------------------------------------------------------------- the front wall: what clients say
 
 #: The frames, by the picture that goes in them: the middle along the wall as somebody facing it sees it, the height, and the size.
@@ -756,9 +761,9 @@ def from_home(path, things):
     return made
 
 
-def on_desk(x, z):
+def on_desk(x, z, up=0.0):
     """A place on the desk, from decimetres around its middle to metres in the room."""
-    return (DESK["x"] + x * 0.1, DESK["top"], DESK["z"] + z * 0.1)
+    return (DESK["x"] + x * 0.1, DESK["top"] + up, DESK["z"] + z * 0.1)
 
 
 def printer():
@@ -788,15 +793,17 @@ def furnish(path):
             "monitor-left": (on_desk(-3.35, -2.1), 0.16, "core"),
             "monitor-right": (on_desk(3.05, -2.1), -0.16, "core"),
             "laptop-side": (on_desk(7.9, -0.3), -0.42, "core"),
-            "laptop-far": (on_desk(-7.9, 0.0), 0.46, "core"),
-            "keyboard": (on_desk(0.9, 1.75), 0, "core"),
-            "mouse": (on_desk(3.1, 1.8), -0.12, "core"),
+            "laptop-far": (on_desk(-7.5, 8.6), 1.1, "core"),
+            "keyboard": (on_desk(0.9, 1.75, 0.0045), 0, "core"),
+            "mouse": (on_desk(3.1, 1.8, 0.0045), -0.12, "core"),
             "mini": (on_desk(-0.1, -2.5), 0, "core"),
             "mug": (on_desk(-3.0, 1.0), -0.7, "core"),
             "desk-lamp": (on_desk(-9.2, -3.0), -0.35, "core"),
             "plant": (on_desk(9.1, -3.1), 0, "core"),
             "notebook": (on_desk(-5.6, 2.7), 0.3, "core"),
             "photo": (on_desk(-0.2, -0.75), -0.1, "core"),
+            "desk-mat": (on_desk(1.9, 2.6), 0, "core"),
+            "ring-light": (on_desk(5.6, -2.9), 0.5, "core"),
             "chair": ((CHAIR["x"], 0.0, CHAIR["z"]), 0, "chair"),
             "standing-lamp": ((0.93, 0, -2.1), 0, "core"),
             "suitcase": ((1.38, 0, -2.22), -0.16, "core"),
@@ -825,6 +832,7 @@ def build(desk):
     record_player()
     shelf()
     poster()
+    dervish()
     reviews()
     round_table()
     round_rug()

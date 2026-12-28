@@ -26,7 +26,7 @@ const save = async () => {
   const desk = createDesk(paints);
   const room = createRoom(paints);
   const all = new Group();
-  const names = ["table", "monitor-left", "monitor-right", "laptop-front", "laptop-side", "laptop-far", "keyboard", "mouse", "mini", "mug", "desk-lamp", "plant", "notebook", "photo"];
+  const names = ["table", "monitor-left", "monitor-right", "laptop-front", "laptop-side", "laptop-far", "keyboard", "mouse", "mini", "mug", "desk-lamp", "plant", "notebook", "photo", "desk-mat", "ring-light"];
   [...desk.group.children].forEach((part, index) => all.add(label(part, names[index], paints)));
   all.add(label(room.things.chair, "chair", paints), label(room.things.standard, "standing-lamp", paints), label(room.things.suitcase, "suitcase", paints), label(room.rug, "rug", paints));
   all.add(label(createLaptop(paints, 0).group, "laptop", paints), label(createClosedLaptop(paints), "laptop-closed", paints));

@@ -149,7 +149,7 @@ def light_up(which):
         for x, turn, wide, high, y, z, power in ((-0.955, 0.16, 0.58, 0.33, 1.13, -2.1, 3.0), (-0.315, -0.16, 0.58, 0.33, 1.13, -2.1, 3.0)):
             sheet_of_light(f"screen{x}", (x + math.sin(turn) * 0.02, y, z + 0.03), (math.sin(turn), 0, math.cos(turn)), wide, high, power * math.pi)
         sheet_of_light("screen-side", (0.17, 0.86, -2.09), (-0.4, 0.12, 0.9), 0.3, 0.19, 0.7 * math.pi)
-        sheet_of_light("screen-far", (-1.45, 0.86, -2.06), (0.44, 0.12, 0.9), 0.3, 0.19, 0.7 * math.pi)
+        sheet_of_light("screen-far", (-1.45, 0.86, -1.16), (0.89, 0.12, 0.45), 0.3, 0.19, 0.7 * math.pi)
     elif which == "sign":
         material = bpy.data.materials["sign-light"]
         tree = material.node_tree

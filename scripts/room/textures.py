@@ -1,4 +1,4 @@
-"""Draws the patterns of the room: terrazzo, wood, plaster, cane, and the prints on the cushions. All of them repeat without a seam.
+"""Draws the patterns of the room: floorboards, wood, plaster, cane, and the prints on the cushions. All of them repeat without a seam.
 
 python textures.py folder [blend with the pictures from the home page]"""
 
@@ -218,50 +218,45 @@ def record():
     return grey(rings * 0.5 - 0.25 + gaps * 1.1, 0.6)
 
 
-def terrazzo(size=1024, metres=1.7):
-    """A polished chip floor: cream cement, with chips of maroon, pine, marigold, pink and white, and brass lines at the edge of each slab."""
-    from scipy.spatial import cKDTree
-
+def floorboards(size=1024, metres=1.7):
+    """A warm oak floor: twelve rows of boards running along the room, each its own shade, with staggered joints and dark seams."""
     chance = np.random.default_rng(8)
-    big = size * 2
-    image = np.empty((big, big, 3), np.float32)
-    ground = rgb("#efdfc3")
-    mottled = cloud(big, 5, 50, 4)[..., None]
-    image[:] = ground * (0.965 + 0.07 * mottled)
-    tones = [("#7a2434", 0.16), ("#0f5f48", 0.15), ("#f0a63a", 0.13), ("#e89aae", 0.1), ("#fffaf0", 0.24), ("#c9a77c", 0.14), ("#5b4a45", 0.08)]
-    names, odds = [rgb(t) for t, _ in tones], np.array([o for _, o in tones])
-    odds /= odds.sum()
-    canvas = Image.fromarray(image.astype(np.uint8))
-    draw = ImageDraw.Draw(canvas)
-    placed = []
-    for reach, count in ((0.021, 330), (0.0125, 900), (0.0065, 2400), (0.0032, 5200)):
-        r = reach / metres * big
-        for _ in range(count):
-            for _ in range(8):
-                x, y = chance.uniform(0, big, 2)
-                own = r * chance.uniform(0.65, 1.15)
-                near = [abs(((x - a + big / 2) % big) - big / 2) ** 2 + abs(((y - b + big / 2) % big) - big / 2) ** 2 < (own + c) ** 2 * 0.86 for a, b, c in placed[-2600:]] if reach > 0.006 else []
-                if not any(near):
-                    break
-            else:
-                continue
-            placed.append((x, y, own))
-            sides = chance.integers(5, 8)
-            turn = chance.uniform(0, math.tau)
-            squash = chance.uniform(0.62, 1.0)
-            tilt = chance.uniform(0, math.pi)
-            tone = names[chance.choice(len(names), p=odds)] * chance.uniform(0.9, 1.08)
-            points = []
-            for k in range(sides):
-                a = turn + (k + chance.uniform(-0.28, 0.28)) / sides * math.tau
-                u, w = math.cos(a) * own, math.sin(a) * own * squash
-                points.append((math.cos(tilt) * u - math.sin(tilt) * w, math.sin(tilt) * u + math.cos(tilt) * w))
-            fill = tuple(int(np.clip(t, 0, 255)) for t in tone)
-            for ox in (-big, 0, big):
-                for oy in (-big, 0, big):
-                    if -own * 2 < x + ox < big + own * 2 and -own * 2 < y + oy < big + own * 2:
-                        draw.polygon([(x + ox + u, y + oy + w) for u, w in points], fill=fill)
-    return np.asarray(canvas.resize((size, size), Image.LANCZOS), float)
+    rows = 12
+    image = np.empty((size, size, 3), np.float32)
+    ground = rgb("#9a6a3e")
+    # Long streaks of grain running along each board, with a soft mottle over the whole floor.
+    streaks = gaussian_filter(chance.normal(size=(size, size)), (0.7, 16), mode="wrap")
+    streaks /= max(streaks.std(), 1e-6)
+    fine = gaussian_filter(chance.normal(size=(size, size)), (0.5, 3), mode="wrap")
+    fine /= max(fine.std(), 1e-6)
+    mottle = cloud(size, 5, 50, 4) - 0.5
+    level = np.ones((size, size), np.float32)
+    warmth = np.ones((size, size), np.float32)
+    edges = [round(i * size / rows) for i in range(rows + 1)]
+    half = size // 2
+    for i in range(rows):
+        top, bottom = edges[i], edges[i + 1]
+        # Each row is two boards, cut half a repeat apart so the joints never line up.
+        joint = int(chance.uniform(0, size))
+        for piece in range(2):
+            tone = chance.uniform(0.8, 1.14)
+            warm = chance.uniform(0.94, 1.06)
+            start = (joint + piece * half) % size
+            columns = (np.arange(start, start + half) % size)
+            level[top:bottom, columns] = tone
+            warmth[top:bottom, columns] = warm
+            # The joint between the two boards of the row.
+            level[top:bottom, start] *= 0.55
+            level[top:bottom, (start - 1) % size] *= 0.78
+        # The seam between the rows, with a thin catch of light above it.
+        level[top % size, :] *= 0.55
+        level[(top - 1) % size, :] *= 0.8
+        level[(top + 1) % size, :] *= 1.06
+    level = level * (1 + 0.085 * streaks + 0.05 * fine + 0.1 * mottle)
+    image[..., 0] = ground[0] * level
+    image[..., 1] = ground[1] * level * (0.97 + 0.05 * warmth - 0.015 * streaks)
+    image[..., 2] = ground[2] * level * (0.92 + 0.11 * warmth - 0.03 * streaks)
+    return image
 
 
 def from_home(blend, folder):
@@ -297,7 +292,7 @@ def main(folder, blend):
     makers = {"plaster": plaster, "wood": wood, "weave": weave, "cane": cane, "stripe": stripe, "knit": knit, "record": record}
     stack = np.concatenate([own[name] if name in own else makers[name]() for name in SHEETS])
     Image.fromarray(np.clip(stack, 0, 255).astype(np.uint8)).save(folder / "sheets.webp", quality=84, method=6)
-    Image.fromarray(np.clip(terrazzo(), 0, 255).astype(np.uint8)).save(folder / "floor.webp", quality=80, method=6)
+    Image.fromarray(np.clip(floorboards(), 0, 255).astype(np.uint8)).save(folder / "floor.webp", quality=80, method=6)
     for path in sorted(folder.glob("*.webp")):
         print(path.name, Image.open(path).size, round(path.stat().st_size / 1024), "KB")
 
