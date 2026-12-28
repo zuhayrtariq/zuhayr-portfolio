@@ -1,10 +1,11 @@
-import { isDark } from "@/lib/clock";
+import { isDark, timeThere } from "@/lib/clock";
 import { createLights } from "@/lib/desk/lights";
 import { createPaints, show } from "@/lib/desk/parts";
 import { CHAIR_TURN, createFloorShadows, createRoom, type Room } from "@/lib/desk/room";
 import { createDesk, createShadows, createStudio, type Desk } from "@/lib/desk/studio";
 import { between, createWall, facing, isNarrow, look as aim, opening, type Pose, type Stage } from "@/lib/desk/view";
 import {
+  CanvasTexture,
   ImageBitmapLoader,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -50,6 +51,44 @@ export const loadPicture = async (src: string, narrow = false) => {
   texture.magFilter = LinearFilter;
   texture.needsUpdate = true;
   return texture;
+};
+
+/** The screens go dark and come back when the Mac mini is pressed. Each number is a time in seconds, or how long something takes. */
+const RESTART = { off: 0.3, light: 0.9, hello: 1.25, stays: 3.1, apart: 0.22, on: 0.35 };
+/** The order the products come back in: the two monitors, then the laptops from the nearest to the furthest. */
+const WAKES = [0, 1, 3, 2, 4];
+
+/** What the two monitors say while the desk starts: a greeting, by name for somebody who came by a link written for them. */
+const createGreeting = (visitor?: string) => {
+  const sides = [0, 1].map(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 575;
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    return { pen: canvas.getContext("2d")!, texture };
+  });
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-poster") || "serif";
+  const write = () => {
+    const words = visitor ? [["Hello,"], [visitor]] : [["Hello"], [`It’s ${timeThere()}`, "in Karachi"]];
+    sides.forEach(({ pen, texture }, side) => {
+      const lines = words[side];
+      pen.fillStyle = "#3d0a1c";
+      pen.fillRect(0, 0, 1024, 575);
+      pen.fillStyle = "#ffe5ae";
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      const size = lines.length > 1 ? 190 : 300;
+      pen.font = `${size}px ${family}`;
+      // A long name is set smaller, until it fits.
+      const widest = Math.max(...lines.map((line) => pen.measureText(line).width));
+      const fitted = Math.min(size, (size * 880) / widest);
+      pen.font = `${fitted}px ${family}`;
+      lines.forEach((line, row) => pen.fillText(line, 512, 287 + (row - (lines.length - 1) / 2) * fitted * 1.02 + fitted * 0.04));
+      texture.needsUpdate = true;
+    });
+  };
+  return { write, textures: sides.map(({ texture }) => texture) };
 };
 
 /** Something in the room that answers when it is pressed: a screen, by its number, or one of the other things. */
@@ -113,7 +152,7 @@ export interface DeskScene {
   comeBack: () => void;
   /** What is under a point of the window, if it does something. */
   thingAt: (x: number, y: number) => Thing | undefined;
-  /** Sets something moving, if it can. */
+  /** Sets something moving, if it can. Pressing the Mac mini starts the screens again, with a greeting on the monitors. */
   touch: (thing: Thing) => void;
   isOn: (lamp: Lamp) => boolean;
   switchLamp: (lamp: Lamp) => void;
@@ -131,7 +170,7 @@ export interface DeskScene {
 export const createDeskScene = async (
   canvas: HTMLCanvasElement,
   pictures: string[],
-  { still = false, unit, wall }: { still?: boolean; unit?: number; wall?: HTMLElement } = {}
+  { still = false, unit, wall, visitor }: { still?: boolean; unit?: number; wall?: HTMLElement; visitor?: string } = {}
 ): Promise<DeskScene> => {
   const studio = createStudio(canvas);
   const { renderer, scene, sun, dispose } = studio;
@@ -164,6 +203,12 @@ export const createDeskScene = async (
     show(screens[index], texture);
   });
 
+  /** Seconds since the Mac mini was pressed, while the screens are on their way back. */
+  let restarting: number | undefined;
+  const greeting = still ? undefined : createGreeting(visitor);
+  const power = (things.mini.getObjectByName("light") as Mesh<never, MeshBasicMaterial>).material;
+  const glasses = screens.map((screen) => screen.material as MeshBasicMaterial);
+
   let poses: Pose[] = [];
   let frame = 0;
   let last = 0;
@@ -192,6 +237,33 @@ export const createDeskScene = async (
     });
     renderer.render(scene, camera);
     if (wall && hang && now.progress < 1) wall.style.transform = hang(camera);
+  };
+
+  /** Where the screens are, `t` seconds after the Mac mini was pressed. True once they are all back. */
+  const restart = (t: number) => {
+    const { off, light, hello, stays, apart, on } = RESTART;
+    const back = hello + stays;
+    power.color.setScalar(t < off ? 1 - t / off : t < light ? 0 : 1);
+    glasses.forEach((glass, index) => {
+      const says = greeting!.textures[index] as CanvasTexture | undefined;
+      const greets = hello + index * 0.3;
+      const returns = back + 0.3 + WAKES.indexOf(index) * apart;
+      let map: Texture = textures[index];
+      let bright = 0;
+      if (t < off) bright = 1 - t / off;
+      else if (says && t >= greets && t < back) {
+        map = says;
+        bright = Math.min(1, (t - greets) / on, (back - t) / 0.2);
+      } else if (t >= returns) {
+        bright = Math.min(1, (t - returns) / on);
+        // Every page starts again from its top.
+        if (glass.userData.dark) clocks[index] = 0;
+      }
+      glass.userData.dark = t >= off && t < returns;
+      if (glass.map !== map) glass.map = map;
+      glass.color.setScalar(bright);
+    });
+    return t > back + 0.3 + (WAKES.length - 1) * apart + on;
   };
 
   const letCatIn = async () => {
@@ -236,6 +308,10 @@ export const createDeskScene = async (
       if (over) moving.delete(thing);
       else moving.set(thing, t);
       sun.shadow.needsUpdate = true;
+    }
+    if (restarting !== undefined) {
+      restarting += passed / 1000;
+      if (restart(restarting)) restarting = undefined;
     }
     // A page starts again from its top when the view comes to its screen.
     const nearest = Math.round(now.progress);
@@ -313,6 +389,13 @@ export const createDeskScene = async (
     },
     touch: (thing) => {
       if (thing === "cat") return cat?.stroke();
+      if (thing === "mini") {
+        if (restarting !== undefined) return;
+        greeting?.write();
+        restarting = 0;
+        cat?.notice(things.mini.getWorldPosition(new Vector3()));
+        return;
+      }
       if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && cat?.holdsChair)) return;
       moving.set(thing, 0);
       cat?.notice(things[thing as keyof typeof things].getWorldPosition(new Vector3()));

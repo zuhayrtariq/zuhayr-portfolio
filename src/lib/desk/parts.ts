@@ -290,6 +290,7 @@ export const createMini = (paints: Paints) => {
   const light = new Mesh(new CylinderGeometry(0.014, 0.014, 0.01, 12), new MeshBasicMaterial({ color: "#ffffff" }));
   light.rotation.x = Math.PI / 2;
   light.position.set(0.44, 0.2, 0.636);
+  light.name = "light";
   group.add(base, body, light);
   return group;
 };

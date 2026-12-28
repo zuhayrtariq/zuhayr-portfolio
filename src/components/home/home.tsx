@@ -2,6 +2,7 @@ import Desk, { type ScreenProject } from "@/components/desk/desk";
 import Showcase from "@/components/plain/showcase";
 import Who from "@/components/plain/who";
 import { SiteLink } from "@/components/site/audience";
+import Hello from "@/components/site/hello";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
 import { RECORD } from "@/constants/record";
@@ -34,6 +35,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </h1>
         <p className="mt-7 max-w-[28ch] text-lead max-sm:mt-5 lg:max-xl:max-w-[26ch]">
           {/* On a phone there are two lines for this, or it runs into the name on the wall. */}
+          <Hello className="max-sm:hidden" />
           {focus ? (
             <>
               <span className="max-sm:hidden">I’m a full-stack developer in Karachi. </span>
@@ -63,6 +65,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
         </h1>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-x-16 gap-y-7 lg:flex-nowrap">
           <p className="max-w-[52ch] text-lead">
+            <Hello />
             I’m the lead developer at Starling MX, and I’ve worked more than {RECORD.hours} hours for clients on Upwork since April 2025.{" "}
             {focus ? focus.intro : "All five of these are live."}
           </p>

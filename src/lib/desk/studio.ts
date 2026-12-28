@@ -84,7 +84,7 @@ export const createDesk = (paints: Paints): Desk => {
   mouse.position.set(3.95, 0.045, 1.8);
   mouse.rotation.y = -0.12;
   const mini = createMini(paints);
-  mini.position.set(-0.1, 0, -2.5);
+  mini.position.set(2.3, 0, -1.25);
   const mug = createMug(paints);
   mug.position.set(8.4, 0, 2.8);
   mug.rotation.y = -0.7;

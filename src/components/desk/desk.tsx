@@ -7,6 +7,7 @@ import UrduName from "@/components/site/urdu-name";
 import type { PagedProject } from "@/constants/projects";
 import { hrefFor } from "@/lib/audience";
 import { timeThere } from "@/lib/clock";
+import { nameFrom } from "@/lib/visitor";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -98,17 +99,19 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
         lamp: `${timeThere()} in Karachi. Turn the lamp ${scene?.isOn("lamp") ? "off" : "on"}`,
         medal: "Gold medal, BS in Computer Science",
         notebook: "Contact me",
-        mini: "Mac mini",
+        mini: "My Mac mini. Select it to restart the screens",
         plant: "Plant",
         mug: "Coffee mug",
       }[thing];
     };
 
+    const visitor = nameFrom(location.search);
+    let greets: ReturnType<typeof setTimeout> | undefined;
     let over: Thing | undefined;
     let fading: ReturnType<typeof setTimeout> | undefined;
     const point = (thing: Thing | undefined) => {
       over = thing;
-      root.style.cursor = thing === undefined ? (root.hasAttribute("data-opening") ? "grab" : "") : thing === "mini" ? "" : "pointer";
+      root.style.cursor = thing === undefined ? (root.hasAttribute("data-opening") ? "grab" : "") : "pointer";
       label.toggleAttribute("data-shown", thing !== undefined);
       if (thing !== undefined) label.textContent = nameOf(thing);
     };
@@ -203,11 +206,13 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       try {
         const { createDeskScene } = await import("./scene");
         if (left) return;
-        const made = await createDeskScene(surface, projects.map(({ picture }) => picture), { wall: wall.current! });
+        const made = await createDeskScene(surface, projects.map(({ picture }) => picture), { wall: wall.current!, visitor });
         if (left) return made.dispose();
         scene = room.current = made;
         scene.goTo(progress, true);
         root.dataset.live = "";
+        // Somebody who came by a link with their name in it is greeted on the monitors.
+        if (visitor && progress < 0.5) greets = setTimeout(() => scene?.touch("mini"), 900);
         resize.observe(surface);
         watch.observe(root);
         root.addEventListener("pointerdown", hold);
@@ -228,6 +233,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     return () => {
       left = true;
       clearTimeout(fading);
+      clearTimeout(greets);
       removeEventListener("scroll", read);
       root.removeEventListener("focusin", reveal);
       root.removeEventListener("pointerdown", hold);

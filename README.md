@@ -34,7 +34,7 @@ The chat reads the same files, so it learns a new fact as soon as the site has i
 
 ## Two looks
 
-The site has a casual look and a professional one, and visitors can switch. `?look=professional` at the end of any address opens it in that look. `src/themes` has what differs between them, and [DESIGN.md](DESIGN.md#two-looks) explains the rest.
+The site has a casual look and a professional one, and visitors can switch. `?look=professional` at the end of any address opens it in that look. `?for=Sarah` at the end of the home page's address greets whoever opens it by name, on the two monitors and in the opening line, and the two can be joined: `/?for=Sarah&look=professional`. `src/themes` has what differs between them, and [DESIGN.md](DESIGN.md#two-looks) explains the rest.
 
 ## Two copies of the site
 

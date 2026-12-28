@@ -27,6 +27,8 @@ A visitor can choose how the site is dressed. The switch says Casual and Profess
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
+A link can also carry a name. `/?for=Sarah` says “Hello Sarah” in the opening line of both looks, and in the casual one the two monitors say it before they show the products. It is meant for the link in a proposal. `src/lib/visitor.ts` keeps only letters and the marks that names have, at most 24 of them, so a link can't put anything else on the page.
+
 How it works:
 
 - `src/themes/casual.mjs` and `professional.mjs` hold everything that differs in colour, type and size. They are an [Astryx](https://github.com/meta/astryx) theme family, and `npm run looks` writes them out as `looks.css`. Changing `data-astryx-theme` on the page changes the look. `globals.css` hands the values to Tailwind, so a class such as `bg-ground` is right in both.
@@ -165,6 +167,7 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - A front page that is pressed grows from the spot under the pointer to the size it has in a browser, and can be dragged (`front-page.tsx`).
 - A phone knocks when a laptop lands on the stack, and a note in the console says what the site is made with.
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
+- The Mac mini stands beside the photo, where it can be seen. Pressing it restarts the desk: every screen goes dark, the monitors say hello and give the time in Karachi, and the products come back one after the other (`RESTART` in `scene.ts`).
 - Muezza watches the mouse and whatever moves on the desk. She closes her eyes when she is stroked, and stays on the chair while somebody spins it.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.

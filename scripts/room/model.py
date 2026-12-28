@@ -796,7 +796,7 @@ def furnish(path):
             "laptop-far": (on_desk(-7.5, 8.6), 1.1, "core"),
             "keyboard": (on_desk(0.9, 1.75, 0.0045), 0, "core"),
             "mouse": (on_desk(3.1, 1.8, 0.0045), -0.12, "core"),
-            "mini": (on_desk(-0.1, -2.5), 0, "core"),
+            "mini": (on_desk(2.3, -1.25), 0, "core"),
             "mug": (on_desk(-3.0, 1.0), -0.7, "core"),
             "desk-lamp": (on_desk(-9.2, -3.0), -0.35, "core"),
             "plant": (on_desk(9.1, -3.1), 0, "core"),
