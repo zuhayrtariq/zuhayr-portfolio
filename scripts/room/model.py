@@ -803,7 +803,7 @@ def furnish(path):
             "notebook": (on_desk(-5.6, 2.7), 0.3, "core"),
             "photo": (on_desk(-0.2, -0.75), -0.1, "core"),
             "desk-mat": (on_desk(1.9, 2.6), 0, "core"),
-            "ring-light": (on_desk(5.6, -2.9), 0.5, "core"),
+            "ring-light": (on_desk(9.9, -3.4), -0.65, "core"),
             "chair": ((CHAIR["x"], 0.0, CHAIR["z"]), 0, "chair"),
             "standing-lamp": ((0.93, 0, -2.1), 0, "core"),
             "suitcase": ((1.38, 0, -2.22), -0.16, "core"),

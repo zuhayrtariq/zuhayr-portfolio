@@ -105,8 +105,8 @@ export const createDesk = (paints: Paints): Desk => {
   notebook.position.set(-6.3, 0, 2.9);
   notebook.rotation.y = 0.3;
   const ring = createRingLight(paints);
-  ring.position.set(5.8, 0, -3.2);
-  ring.rotation.y = 0.4;
+  ring.position.set(10.0, 0, -3.5);
+  ring.rotation.y = -0.5;
 
   group.add(
     createTable(paints),

@@ -302,12 +302,13 @@ export const createKeyboard = (paints: Paints) => {
   return group;
 };
 
+/** A Magic Mouse: a low white pebble on a thin dark base. */
 export const createMouse = (paints: Paints) => {
-  const body = solid(new RoundedBoxGeometry(0.6, 0.32, 1.06, 8, 0.158), paints.white);
-  body.scale.y = 0.95;
-  body.position.y = 0.1;
   const group = new Group();
-  group.add(body);
+  const base = solid(slab(0.52, 1.06, 0.05, 0.24, 0.012), paints.ink);
+  const body = solid(slab(0.57, 1.13, 0.19, 0.27, 0.075), paints.white);
+  body.position.y = 0.03;
+  group.add(base, body);
   return group;
 };
 
@@ -581,40 +582,42 @@ export const createDeskMat = (paints: Paints) => {
   return group;
 };
 
-/** A ring light on its own little stand, for calls. */
+/** A ring light for calls, on a scissor boom arm clamped to the edge of the desk, like the real one. */
 export const createRingLight = (paints: Paints) => {
   const group = new Group();
-  const base = solid(
-    lathe([
-      [0, 0],
-      [0.72, 0],
-      [0.78, 0.05],
-      [0.74, 0.16],
-      [0.12, 0.22],
-      [0, 0.22],
-    ]),
-    paints.rubber
-  );
-  const pole = solid(new CylinderGeometry(0.06, 0.07, 3.3, 14), paints.rubber);
-  pole.position.y = 1.65;
-  const knuckle = solid(new CylinderGeometry(0.11, 0.11, 0.28, 14), paints.rubber);
-  knuckle.rotation.z = Math.PI / 2;
-  knuckle.position.y = 3.3;
+  const link = (a: Vector3, b: Vector3, thick: number) => {
+    const length = a.distanceTo(b);
+    const piece = solid(new RoundedBoxGeometry(thick, thick * 0.8, length + thick * 0.6, 2, thick * 0.3), paints.rubber);
+    piece.position.copy(a).add(b).multiplyScalar(0.5);
+    piece.lookAt(b);
+    return piece;
+  };
+  const joint = (at: Vector3) => {
+    const piece = solid(new CylinderGeometry(0.16, 0.16, 0.38, 16), paints.rubber);
+    piece.position.copy(at);
+    piece.rotation.z = Math.PI / 2;
+    return piece;
+  };
+  const clamp = solid(new RoundedBoxGeometry(0.56, 0.3, 0.56, 2, 0.06), paints.rubber);
+  clamp.position.y = 0.13;
+  const grip = solid(new RoundedBoxGeometry(0.4, 0.62, 0.36, 2, 0.06), paints.rubber);
+  grip.position.set(0, -0.24, -0.18);
+  const post = solid(new CylinderGeometry(0.09, 0.1, 1.0, 14), paints.rubber);
+  post.position.y = 0.6;
+  const shoulder = new Vector3(0, 1.05, 0);
+  const elbow = new Vector3(0, 2.75, 1.15);
+  const wrist = new Vector3(0, 4.1, 0.3);
   const head = new Group();
-  head.position.y = 3.3;
-  head.rotation.x = -0.14;
-  const stem = solid(new CylinderGeometry(0.05, 0.05, 1.5, 12), paints.rubber);
-  stem.position.y = 0.75;
-  const ring = solid(new TorusGeometry(1.42, 0.14, 12, 48), paints.white);
-  ring.position.y = 1.5 + 1.42;
+  head.position.copy(wrist).add(new Vector3(0, 0.3, -0.05));
+  head.rotation.x = -0.22;
+  const ring = solid(new TorusGeometry(1.5, 0.13, 14, 56), paints.rubber);
   const lit = new Mesh(
-    new TorusGeometry(1.42, 0.075, 10, 48),
-    new MeshStandardMaterial({ color: "#fff6e2", roughness: 0.4, emissive: "#ffedc4", emissiveIntensity: 0.4 })
+    new TorusGeometry(1.48, 0.08, 10, 56),
+    new MeshStandardMaterial({ color: "#fffbef", roughness: 0.35, emissive: "#fff3d2", emissiveIntensity: 0.55 })
   );
-  lit.position.set(0, 1.5 + 1.42, 0.08);
-  const holder = solid(new RoundedBoxGeometry(0.5, 0.9, 0.12, 2, 0.05), paints.rubber);
-  holder.position.set(0, 1.5 + 1.42, 0);
-  head.add(stem, ring, lit, holder);
-  group.add(base, pole, knuckle, head);
+  lit.position.z = 0.09;
+  const holder = solid(new RoundedBoxGeometry(0.42, 0.78, 0.12, 2, 0.05), paints.rubber);
+  head.add(ring, lit, holder);
+  group.add(clamp, grip, post, joint(shoulder), link(shoulder, elbow, 0.22), joint(elbow), link(elbow, wrist, 0.22), joint(wrist), head);
   return group;
 };
