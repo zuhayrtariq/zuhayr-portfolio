@@ -6,11 +6,11 @@
 
 The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then both say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
+Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then both say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has all six, for the tour, the chat, `llms.txt` and the CV. The home page shows four of them in a short form.
 
 The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is the story of how Zuhayr got here, a suitcase with a sticker for every country they have been to, a chat to ask things in, a planner that writes the first lines of a message, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
 
-Each thing is said in one place. A section that repeats another one, or that needs explaining before it helps a client, is left out.
+Each thing is said in one place, and in one or two sentences where that is enough. A section that repeats another one, or that needs explaining before it helps a client, is left out.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -23,7 +23,7 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the reviews with the record on Upwork, how a project runs and the tools in sentences. Everything shown is the real thing: a page, a date, an amount.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the reviews with the record on Upwork and how a project runs. Everything shown is the real thing: a page, a date, an amount.
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
@@ -139,10 +139,10 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, reviews, the tools and how AI is used, a letter about working with Zuhayr, who that is, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, reviews, how a project runs, the tools, who that is, booking a call, contact |
+| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, reviews, a letter about working with Zuhayr, who that is, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, reviews, how a project runs, who that is, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
 | `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal, with the row from the university’s list, and the semester in Istanbul. Then where Zuhayr studied and worked, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
+| `/about` | The gold medal, with the row from the university’s list. Then where Zuhayr studied and worked, the tools and how AI is used, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 

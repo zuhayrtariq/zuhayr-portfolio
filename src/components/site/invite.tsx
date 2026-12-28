@@ -16,7 +16,7 @@ interface InviteProps {
 /** The end of a page below the home page: what a client does next. */
 const Invite = ({ audience, title, children, band = "bg-ground professional:bg-second", tour = true }: InviteProps) => (
   <section aria-labelledby="invite-title" className={band}>
-    <div className="shell grid gap-x-16 gap-y-8 py-20 lg:grid-cols-12 lg:items-end lg:py-28">
+    <div className="shell grid gap-x-16 gap-y-8 py-16 lg:grid-cols-12 lg:items-end lg:py-28">
       <h2 id="invite-title" className="max-w-[16ch] text-h2 lg:col-span-7">
         {title}
       </h2>

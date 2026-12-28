@@ -280,7 +280,7 @@
 /* The scene that follows the scroll. */
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-js]) .desk:not([data-still]) {
-    height: 640svh;
+    height: 440svh;
 
     & .stage {
       position: sticky;

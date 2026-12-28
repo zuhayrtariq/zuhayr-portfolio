@@ -19,7 +19,7 @@ const ContactUpwork = () => {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="bg-ink text-white">
-      <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+      <div className="shell grid gap-x-16 gap-y-14 py-16 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-5">
           <h2 id="contact-title" className="text-h2">
             What do you need built?

@@ -1,6 +1,5 @@
 import Medal from "@/components/about/medal";
 import { SiteLink } from "@/components/site/audience";
-import { TRAVELS } from "@/constants/outside";
 import Image from "next/image";
 import sea from "../../../public/images/me.png";
 import paris from "../../../public/images/zuhayr-paris.jpg";
@@ -8,22 +7,17 @@ import paris from "../../../public/images/zuhayr-paris.jpg";
 /** Who does the work, with two small prints. The medal hangs over one of them. */
 const About = () => (
   <section data-only="casual" data-part="about" aria-labelledby="about-title" className="overflow-clip bg-ground">
-    <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:items-center lg:py-32">
+    <div className="shell grid gap-x-16 gap-y-12 py-16 lg:grid-cols-12 lg:items-center lg:py-24">
       <div className="lg:col-span-7">
         <h2 id="about-title" className="max-w-[14ch] text-h2">
           Who you’ll work with
         </h2>
         <p className="mt-7 max-w-[36ch] text-lead">
-          You work with me directly, from your first message to launch day. The person who researches your project also builds it, so nothing gets
-          lost along the way.
+          The person who researches your project also builds it, so nothing gets lost along the way.
         </p>
         <p className="mt-6 max-w-[52ch]">
-          I lead engineering at Starling MX and have been building for clients since 2022. I graduated at the top of my class, with the gold
-          medal, and spent a semester in Istanbul on a scholarship. I also have a master’s in computer science.
-        </p>
-        <p className="mt-5 max-w-[52ch]">
-          I live in Karachi and work with clients around the world. Away from my desk, I play padel and travel. I’ve been to {TRAVELS.length}{" "}
-          countries so far, and clients can still reach me on the road.
+          I lead engineering at Starling MX and have been building for clients since 2022. I graduated at the top of my class, with the gold medal.
+          I live in Karachi, and away from my desk I play padel and travel.
         </p>
         <p className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
           <SiteLink href="/about" className="link font-semibold">

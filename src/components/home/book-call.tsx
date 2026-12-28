@@ -175,20 +175,20 @@ const BookCall = () => {
 
   return (
     <section id="call" aria-labelledby="call-title" className="bg-white">
-      <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
+      <div className="shell grid gap-x-16 gap-y-12 py-16 lg:grid-cols-12 lg:py-24">
         <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
           <h2 id="call-title" className="max-w-[10ch] text-h2">
             Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            Bring me a question about your plan, your code or how you use AI. You’ll leave with a clear recommendation and the reasons behind it.
+            Bring me a question about your plan, your code or how you use AI. You’ll leave with a clear recommendation.
             The rate is ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">
             {upwork
-              ? "Choose a length and a time, and your message is written for you. Send it to me on Upwork, where we book the call and you pay for it."
-              : "Choose a length and a time, and I’ll reply to confirm and explain how to pay. You won’t be charged on this site."}
+              ? "Choose a length and a time, then send me the message on Upwork, where you book and pay."
+              : "I’ll reply to confirm and explain how to pay. You won’t be charged on this site."}
           </p>
           {!upwork && (
             <p className="mt-5 max-w-[44ch]">

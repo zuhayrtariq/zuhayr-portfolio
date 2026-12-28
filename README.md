@@ -21,7 +21,7 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | `history.ts` | Jobs, degrees and the gold medal. |
 | `places.ts` | The story on the About page, and where each part of it is on the map. |
 | `personal.ts` | What the chat says about Zuhayr as a person. |
-| `strengths.ts` | Why to hire Zuhayr, and what they do best. The home page, the About page, the chat and `llms.txt` use it. |
+| `strengths.ts` | Why to hire Zuhayr, and what they do best. The home page shows the reasons that have a `short` text. The chat, `llms.txt` and the books in the tour use all of them. |
 | `faq.ts` | The questions clients ask, for the chat and `llms.txt`. |
 | `tour.ts` | What is said in each part of the 3D tour, and on the cards of the things in the room. |
 | `trailer.ts` | The moments of the tour that its silent film shows, and how long each of them is. |

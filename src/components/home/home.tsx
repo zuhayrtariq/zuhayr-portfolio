@@ -2,7 +2,6 @@ import Desk, { type ScreenProject } from "@/components/desk/desk";
 import Process from "@/components/plain/process";
 import Reviews from "@/components/plain/reviews";
 import Showcase from "@/components/plain/showcase";
-import Toolbox from "@/components/plain/toolbox";
 import Who from "@/components/plain/who";
 import Reasons from "@/components/plain/reasons";
 import { SiteLink } from "@/components/site/audience";
@@ -18,7 +17,6 @@ import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
 import Letter from "./letter";
 import RoomTeaser from "./room-teaser";
-import Tools from "./tools";
 import Why from "./why";
 
 /** The products on the five screens, in the order the opening visits them. */
@@ -96,8 +94,6 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       <Clients />
       <Reviews />
       <Process />
-      <Tools />
-      <Toolbox />
       <Letter audience={audience} />
       <About />
       <Who />

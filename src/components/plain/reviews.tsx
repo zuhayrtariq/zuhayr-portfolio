@@ -1,7 +1,7 @@
 import { RECORD, REVIEWS, type Review } from "@/constants/record";
 import { SITE } from "@/constants/site";
 
-const [first, ...others] = REVIEWS;
+const [first, ...others] = REVIEWS.slice(0, 3);
 
 const Quote = ({ quote, job, when, className = "" }: Review & { className?: string }) => (
   <figure>
@@ -12,10 +12,10 @@ const Quote = ({ quote, job, when, className = "" }: Review & { className?: stri
   </figure>
 );
 
-/** What clients wrote on Upwork: the longest one large, and three more in a column beside it. */
+/** What clients wrote on Upwork: the longest one large, and two more in a column beside it. */
 const Reviews = () => (
   <section data-only="professional" data-part="reviews" aria-labelledby="reviews-title" className="bg-white">
-    <div className="shell grid gap-x-[clamp(3rem,7vw,9rem)] gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+    <div className="shell grid gap-x-[clamp(3rem,7vw,9rem)] gap-y-14 py-16 lg:grid-cols-12 lg:py-24">
       <div className="lg:col-span-7">
         <h2 id="reviews-title" className="text-h3">
           Clients say I deliver on time and communicate well
@@ -29,7 +29,7 @@ const Reviews = () => (
           <Quote key={review.job} {...review} />
         ))}
         <p>
-          These are four of my {RECORD.reviews} Upwork reviews, which average {RECORD.rating} stars. I have a {RECORD.jobSuccess} Job Success Score
+          These are three of my {RECORD.reviews} Upwork reviews, which average {RECORD.rating} stars. I have a {RECORD.jobSuccess} Job Success Score
           across more than {RECORD.hours} hours of work.{" "}
           <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
             See my Upwork profile

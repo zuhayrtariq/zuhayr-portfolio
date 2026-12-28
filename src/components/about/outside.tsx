@@ -28,8 +28,8 @@ const Racket = () => (
 
 /** What Zuhayr does when they are not working. The casual look has a suitcase with a sticker for every country, and the professional one a sentence. */
 const Outside = () => (
-  <section id="outside" aria-labelledby="outside-title" className="overflow-clip bg-pale professional:bg-white">
-    <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:items-center lg:py-32 professional:lg:items-start">
+  <section id="outside" aria-labelledby="outside-title" className="overflow-clip bg-pale">
+    <div className="shell grid gap-x-16 gap-y-14 py-16 lg:grid-cols-12 lg:items-center lg:py-24 professional:lg:items-start">
       <div className="lg:col-span-5">
         <h2 id="outside-title" className="text-h2">
           Outside work
