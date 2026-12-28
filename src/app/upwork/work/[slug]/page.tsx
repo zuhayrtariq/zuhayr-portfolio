@@ -1,6 +1,6 @@
 import CasePage from "@/components/work/case-page";
 import { CASES, getCase } from "@/constants/projects";
-import { caseMetadata } from "@/lib/metadata";
+import { caseMetadata, withoutCanonical } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -11,7 +11,7 @@ export const generateStaticParams = () => CASES.map(({ slug }) => ({ slug }));
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return caseMetadata((await params).slug, false);
+  return withoutCanonical(caseMetadata((await params).slug, false));
 }
 
 export default async function Page({ params }: Props) {
