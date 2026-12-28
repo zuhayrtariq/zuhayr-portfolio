@@ -15,6 +15,7 @@
     "film": "node scripts/film.mjs",
     "stills": "node scripts/room/stills.mjs",
     "trailer": "node scripts/room/trailer.mjs",
+    "voice": "node scripts/room/voice.mjs",
     "medal": "node scripts/medal.mjs",
     "looks": "astryx theme build --family src/themes/casual.mjs src/themes/professional.mjs --family-key looks"
   },
