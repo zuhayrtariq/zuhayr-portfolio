@@ -289,51 +289,40 @@ def runs(mesh, locks, plain=(0.0, -1.0, 0.0)):
 CORNERS, ROW = 0.05, 19
 
 
+#: The crown of the guest's head, which his hair grows away from.
+CROWN = np.array([0, 1.7, -0.045])
+
+
 def guest_hair(p):
-    """Hair drawn back into a round bun on top, and the band that holds it."""
-    knot = np.array([0, 1.7, -0.045])
-    x, y, z = (p[i] - knot[i] for i in range(3))
-    # Strands run from the hairline to the knot, so the ridges depend on the angle around it.
+    """Short hair, cut close at the sides and the neck, a little longer on top and brushed up off the forehead."""
+    x, y, z = (p[i] - CROWN[i] for i in range(3))
+    # Strands run from the crown to the hairline, so the ridges depend on the angle around it.
     axis = np.array([0, 0.83, -0.56])
-    side = np.array([1.0, 0, 0])
-    other = np.cross(axis, side)
+    other = np.cross(axis, np.array([1.0, 0, 0]))
     around = np.arctan2(x * other[0] + y * other[1] + z * other[2], x)
-    cap = ball(p, (0, 1.573, -0.011), (0.1035, 0.119, 0.1235))
-    cap = cap - 0.0019 * np.abs(np.sin(around * 15 + 0.6 * np.sin(around * 3))) ** 1.4
+    cap = ball(p, (0, 1.571, -0.008), (0.1065, 0.1175, 0.1195))
+    # More of it on top, and most over the forehead.
+    cap = melt(cap, ball(p, (0.008, 1.64, 0.03), (0.072, 0.052, 0.082)), 0.03)
+    cap = cap - 0.0017 * np.abs(np.sin(around * 24 + 0.8 * np.sin(around * 5))) ** 1.4
     x2, y2, z2 = np.abs(p[0]), p[1], p[2]
-    front = 1.612 - 0.03 * step(0.02, 0.085, x2) - y2
-    burn = np.maximum(1.535 - y2, z2 - 0.03)
-    back = np.maximum(1.45 - y2 + step(0.02, 0.07, x2) * 0.03, z2 + 0.03)
+    front = 1.62 - 0.03 * step(0.03, 0.09, x2) + 0.006 * np.sin(p[0] * 38 + 0.6) - y2
+    burn = np.maximum(1.522 - y2, z2 - 0.03)
+    back = np.maximum(1.47 - y2 + step(0.02, 0.07, x2) * 0.02, z2 + 0.03)
     ear = 0.03 - np.sqrt((y2 - 1.518) ** 2 + ((z2 + 0.004) * 1.1) ** 2)
     low = np.maximum(np.minimum(np.maximum(burn, -(z2 + 0.03)), back), ear)
     edge = np.minimum(front, low)
-    cap = np.maximum(cap + step(-0.014, 0.0, edge) * 0.009, edge - 0.004)
-    # The bun: a ball of coils.
-    centre = knot + axis * 0.03
-    b = [p[i] - centre[i] for i in range(3)]
-    up = b[0] * axis[0] + b[1] * axis[1] + b[2] * axis[2]
-    turn = np.arctan2(b[0] * other[0] + b[1] * other[1] + b[2] * other[2], b[0])
-    bun = ball(p, centre, (0.0465, 0.0415, 0.0455))
-    bun = bun - 0.0042 * np.abs(np.sin(up * 105 + turn * 1.0 + 0.5)) ** 1.2
-    tie = np.sqrt((np.sqrt(np.maximum(b[0] ** 2 + b[1] ** 2 + b[2] ** 2 - up**2, 0)) - 0.0255) ** 2 + (up + 0.0335) ** 2) - 0.0075
-    return melt(cap, bun, 0.01), tie
+    return np.maximum(cap + step(-0.014, 0.0, edge) * 0.009, edge - 0.004)
 
 
 def guest_runs(mesh):
-    """Which way the guest's hair runs: towards the knot on her head, and around the bun. With it, where each point is across and along the hair."""
-    knot = np.array([0, 1.7, -0.045])
+    """Which way the guest's hair runs: away from the crown of his head. With it, where each point is across and along the hair."""
     axis = np.array([0, 0.83, -0.56])
-    centre = knot + axis * 0.03
-    from_bun = mesh.places - centre
-    coiled = np.cross(axis, from_bun)
-    bun = np.linalg.norm(from_bun / np.array([0.0465, 0.0415, 0.0455]), axis=1) < 1.12
-    way = np.where(bun[:, None], coiled, knot - mesh.places)
+    way = CROWN - mesh.places
     way = way - mesh.normals * np.einsum("ij,ij->i", way, mesh.normals)[:, None]
     way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
-    # Around the knot for the hair that is drawn back, and up the bun for its coils.
-    off = mesh.places - knot
+    off = mesh.places - CROWN
     other = np.cross(axis, np.array([1.0, 0, 0]))
     around = np.arctan2(off @ other, off[:, 0])
     far = np.linalg.norm(off, axis=1)
-    strand = np.where(bun[:, None], np.stack([from_bun @ axis, np.zeros(len(far)), np.arctan2(from_bun @ other, from_bun[:, 0]) * 0.03 + 0.5], 1), np.stack([np.sin(around) * 0.09 + 0.2, np.cos(around) * 0.09 + 0.2, far], 1))
+    strand = np.stack([np.sin(around) * 0.09 + 0.2, np.cos(around) * 0.09 + 0.2, far], 1)
     return way.astype(np.float32), strand.astype(np.float32)

@@ -21,7 +21,7 @@ WRIST = ELBOW + np.array([ARM[0], ARM[1], 0.07]) * 0.236
 #: How much broader the chest is than the plain one.
 CHEST = 1.0
 #: How each of the two is built: how far out the shoulders are, and how broad the chest is.
-BUILDS = {"host": (0.177, 1.07), "guest": (0.163, 1.0)}
+BUILDS = {"host": (0.177, 1.07), "guest": (0.172, 1.0)}
 
 
 def stand(which):
@@ -402,38 +402,17 @@ def tee(p):
     return np.maximum(d, -p[2] - 0.02)
 
 
-# ---------------------------------------------------------------- what the guest wears on her nose
-
-
-def glasses(field):
-    """Round, thin-rimmed glasses."""
-    parts = []
-    z = 0.1165
-    for sign in (1, -1):
-        ring = []
-        for i in range(41):
-            a = i / 40 * math.tau
-            x = sign * 0.0385 + math.cos(a) * 0.0265
-            y = 1.529 + math.sin(a) * 0.0245
-            ring.append([x, y, z - 0.55 * max(0, abs(x) - 0.03) ** 1.15])
-        parts.append(ribbon(ring, [0.00165] * 41, 1.0, around=8))
-        x = sign * 0.065
-        parts.append(ribbon([[x, 1.535, z - 0.0125], [sign * 0.0785, 1.5355, z - 0.024], [sign * 0.0905, 1.532, z - 0.06], [sign * 0.1, 1.528, -0.004], [sign * 0.1015, 1.514, -0.03]], [0.0016] * 5, 1.0, around=8))
-    parts.append(ribbon([[-0.0125, 1.533, z + 0.0005], [-0.005, 1.5375, z + 0.006], [0.005, 1.5375, z + 0.006], [0.0125, 1.533, z + 0.0005]], [0.0016] * 4, 1.0, around=8))
-    return parts
-
-
 # ---------------------------------------------------------------- the two of them
 
 PALETTE = {
     "host": {"skin": "#e6bd9b", "hair": "#1c1513", "knit": "#3b2620", "under": "#d8c3a0", "cloth": "#f1e8d8", "leather": "#5a2f22", "sole": "#f4ead8", "lace": "#e8dcc6", "zip": "#c9c6c2", "brow": "#2a1a14", "eye": "#f4ece2", "mouth": "#3a1412", "lash": "#1a0f0c"},
-    "guest": {"skin": "#9c613f", "hair": "#241512", "jacket": "#2b4fb8", "under": "#fbf0da", "cloth": "#46263a", "leather": "#fff8ec", "sole": "#f7b027", "lace": "#fff8ec", "tie": "#f7b027", "frame": "#e0b04a", "brow": "#1f1210", "eye": "#ece2d6", "mouth": "#33110f", "button": "#fbf0da", "lash": "#150c0a"},
+    "guest": {"skin": "#f0c8ac", "hair": "#7d5532", "jacket": "#2b4fb8", "under": "#fbf0da", "cloth": "#bd9f72", "leather": "#fff8ec", "sole": "#f7b027", "lace": "#fff8ec", "brow": "#5a3b22", "eye": "#f2ebe2", "mouth": "#3a1412", "button": "#fbf0da", "lash": "#2e1d12"},
 }
 
 #: What is mixed into the skin of each face: the colour that the cheeks multiply it by, and the colour of the lips.
 TINTS = {
     "host": {"flush": "#ffd9cf", "lip": "#cf8274"},
-    "guest": {"flush": "#ffd2c4", "lip": "#94493f"},
+    "guest": {"flush": "#ffd0c6", "lip": "#cd8474"},
 }
 
 #: How each face differs from the plain one in heads.py.
@@ -448,17 +427,17 @@ LOOKS = {
         "brows": {"thick": 0.0074, "inner": 1.5585, "arch": 0.0042, "tail": 0.0085, "long": 0.052},
     },
     "guest": {
-        "wide": 0.99,
-        "lips": 1.05,
-        "nose": 0.92,
-        "corners": (-0.001, 0.0022),
-        "ridge": 0.4,
-        "neck": 0.84,
-        "ears": 17.0,
-        "shade": 0.1,
-        "iris": ("#1c100a", "#55331a", "#7a4f28"),
-        "brows": {"thick": 0.0044, "inner": 1.5615, "arch": 0.0058, "tail": 0.0105, "long": 0.047},
-        "lash": 0.0017,
+        "wide": 1.02,
+        "jaw": 1.07,
+        "chin": 1.08,
+        "nose": 1.03,
+        "lips": 0.92,
+        "ridge": 0.7,
+        "neck": 1.0,
+        "ears": 24.0,
+        "shade": 0.12,
+        "iris": ("#172634", "#4a7592", "#86aabf"),
+        "brows": {"thick": 0.0066, "inner": 1.5585, "arch": 0.004, "tail": 0.0075, "long": 0.051},
     },
 }
 
@@ -488,8 +467,7 @@ def guest():
     parts = [
         ("head", face, HEAD, 0.0016, 15000, "skin"),
         ("hand", hand, (WRIST + (-0.038, -0.157, -0.065), WRIST + (0.182, 0.083, 0.115)), 0.002, 1500, "skin"),
-        ("hair", lambda p: hair.guest_hair(p)[0], ((-0.125, 1.43, -0.15), (0.125, 1.79, 0.14)), 0.0024, 5200, "hair", hair.guest_runs),
-        ("tie", lambda p: hair.guest_hair(p)[1], ((-0.05, 1.66, -0.12), (0.05, 1.77, 0.02)), 0.0024, 260, "tie"),
+        ("hair", hair.guest_hair, ((-0.125, 1.43, -0.15), (0.125, 1.74, 0.14)), 0.0024, 5200, "hair", hair.guest_runs),
         ("jacket", jacket, ((-0.56, 0.76, -0.17), (0.56, 1.38, 0.17)), 0.004, 6200, "jacket"),
         ("lapels", lapels, ((-0.18, 1.21, -0.16), (0.18, 1.4, 0.17)), 0.0028, 1500, "jacket"),
         ("tee", tee, ((-0.14, 0.83, -0.04), (0.14, 1.38, 0.15)), 0.0036, 800, "under"),
@@ -549,7 +527,6 @@ def sculpt(which):
             mesh.values["smile"] = heads.smile(mesh.places, mesh.normals)
             mesh.values["open"] = heads.gape(mesh.places, mesh.values.get("below"))
     if which == "guest":
-        seen += [("glasses", "frame", m) for m in glasses(face)]
         for y in (1.10, 1.02, 0.94, 0.86):
             x = 0.022 + 0.03 * float(step(1.02, 0.78, np.float32(y))) + 0.011
             z = in_front(jacket, x, y, 0.05, 0.2)
