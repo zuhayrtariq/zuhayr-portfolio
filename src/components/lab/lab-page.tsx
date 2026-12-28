@@ -12,8 +12,7 @@ const LabPage = ({ audience }: { audience: Audience }) => (
       <div className="shell pt-36 lg:pt-44 professional:lg:pt-40">
         <h1 className="text-h1">Lab</h1>
         <p className="mt-6 max-w-[46ch] text-lead">
-          I try out new technology by building small things with it, so I know what it can do before I recommend it to a client. All of these run in
-          your browser.
+          Small things I built to try something out. They all run in your browser.
         </p>
         <h2 className="mt-14 text-h3 lg:mt-20">The largest one has its own page</h2>
         <Scene
@@ -29,8 +28,8 @@ const LabPage = ({ audience }: { audience: Audience }) => (
     <ShotMaker />
     <StackGame />
     <PaintPots />
-    <Invite audience={audience} title="Could 3D help you show your product?" band="bg-second professional:bg-white">
-      Tell me what your customers should see, and I’ll reply with how I’d build it and what it would cost.
+    <Invite audience={audience} title="Want your product in 3D?" band="bg-second professional:bg-white">
+      Tell me what people should see, and I’ll tell you how I’d build it and what it would cost.
     </Invite>
   </main>
 );

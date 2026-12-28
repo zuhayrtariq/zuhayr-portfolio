@@ -6,11 +6,11 @@
 
 The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk, a white L shape like Zuhayr's real one: a Mac mini, two monitors on their arms and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
 
-Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then both say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
+Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then comes the record: every Upwork contract since April 2025, drawn to scale, with what a client wrote under the contract it was written about. It stands where other sites have a list of reasons to hire somebody. `src/constants/record.ts` has it. The six strengths in `src/constants/strengths.ts` are for the tour, the chat, `llms.txt` and the CV.
 
-The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is the story of how Zuhayr got here, a suitcase with a sticker for every country they have been to, a chat to ask things in, a planner that writes the first lines of a message, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
+The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site is about a person, and says so in the first person. There is the story of how Zuhayr got here, a suitcase with a sticker for every country they have been to, a chat to ask things in, a planner that writes the first lines of a message, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
 
-Each thing is said in one place. A section that repeats another one, or that needs explaining before it helps a client, is left out.
+Each thing is said in one place, and in one or two sentences where that is enough. A section that repeats another one, or that needs explaining before it helps a client, is left out.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -23,7 +23,7 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the reviews with the record on Upwork, how a project runs and the tools in sentences. Everything shown is the real thing: a page, a date, an amount.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour and the record on Upwork. Everything shown is the real thing: a page, a date, an amount.
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
@@ -48,7 +48,7 @@ The colours are those of a hand-painted shop sign. The site itself has seven, an
 | Marigold | `#f7b027` | `ground` | The ground of the site |
 | Cream | `#ffe5ae` | `pale` | Quiet sections |
 | Maroon | `#3d0a1c` | `ink` | Text, the main button, the contact section, the table |
-| Pine | `#0d5742` | `strong` | How it is to work with Zuhayr, the suitcase, the lamp |
+| Pine | `#0d5742` | `strong` | Contracts that are still running, the suitcase, the lamp |
 | Pink | `#f4a0b7` | `second` | The second colour: the shade of the standing lamp, dark sections and the Lab |
 | Crimson | `#d6233d` | `sign` | The name in Urdu, and nothing else |
 | White | `#ffffff` | `white` | Lists |
@@ -139,10 +139,10 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, reviews, the tools and how AI is used, a letter about working with Zuhayr, who that is, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, reviews, how a project runs, the tools, who that is, booking a call, contact |
+| `/` | The room in the casual look and five products in the professional one. Then in both: the film of the tour, the Upwork contracts, a bit about Zuhayr, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
-| `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal, with the row from the university’s list, and the semester in Istanbul. Then where Zuhayr studied and worked, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
+| `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page, which opens at its real size when it is pressed |
+| `/about` | The gold medal, with the row from the university’s list. Then where Zuhayr studied and worked, the tools and how AI is used, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 
@@ -164,13 +164,11 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - In the professional opening the page inside a strip follows the mouse down, so the rest of it can be seen without leaving.
 - A front page that is pressed grows from the spot under the pointer to the size it has in a browser, and can be dragged (`front-page.tsx`).
 - A phone knocks when a laptop lands on the stack, and a note in the console says what the site is made with.
-- On the casual home page the reasons to hire Zuhayr stand in the notebook from the desk, lying open (`why.tsx`).
 - The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
 - Muezza watches the mouse and whatever moves on the desk. She closes her eyes when she is stroked, and stays on the chair while somebody spins it.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
 - In the 3D tour the clock on the wall shows the time in Karachi, the tea on the side table steams, and pressing the record player twice puts on the next record. The lamps and the sign can be switched on and off, and the globe turns. The gold medal under the degree swings out and knocks against the wall when somebody lifts its edge, and a picture of Istanbul stands on the shelf beside a glass of tea, for the semester there (`keepsakes.ts`). Muezza purrs when she is stroked, and louder the closer the camera is. Her bowl has her name on it, and the food in it goes down as she eats. In the picture she is marked with a paw, where everything else has a dot.
-- The four laptops above the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
 
@@ -181,8 +179,10 @@ These keep the site from looking or reading like a template.
 - No small label above a heading, no numbered sections, no all-caps labels, no arrows on links.
 - No grid of matching rounded cards, no gradient text, no glass, no glow, no coloured stripe down the side of a box.
 - Nothing fades up as it enters the window.
-- Both looks are written in the voice of a consultant: first person, plain, complete sentences, no jokes and no slang. It should read as a fluent person would say it: contractions are welcome, and a sentence that sounds translated is rewritten.
-- Every page answers what a client asks: what do I get, how do I know, and what do I do next. Say what the client gets first, and Zuhayr's part in it after that.
+- Both looks are written the way Zuhayr would say it to one person: first person, plain, short sentences, no slang. It should read as a fluent person would say it: contractions are welcome, and a sentence that sounds translated is rewritten.
+- No section that any developer could have: no list of reasons to hire, no steps of a process, no “What I can do for you”. Put a real contract, date, project or place there.
+- No headings that praise, such as “I stand behind my work”. A sentence that would fit on somebody else’s site is cut.
+- No lists of three for the sound of it.
 - Every page below the home page ends with a way to write to Zuhayr (`src/components/site/invite.tsx`, or the link on a project's page).
 - A strength is never stated alone. Beside it stands a number, a project or a client's own words.
 - No wordplay on Zuhayr's initial, and nothing about earlier versions of the site.
@@ -197,7 +197,6 @@ For the two looks:
 - [Astryx](https://github.com/meta/astryx), Meta's design system, for the theme family. Only its theme tools are used. Its components bring a stylesheet of about 340 kB, and the site has its own.
 - [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) for going through the professional look: one bright thing on a screen, and quiet weights.
 - [Hallmark](https://github.com/Nutlope/hallmark) for choosing typefaces that aren't on every other site, for the rule that two sections in a row are never built the same way, and its `sloplint` for the code.
-- [Hairline](https://github.com/lucasmarkes/hairline) for the four laptops. The figure was drawn and checked with its skill, and `src/lib/hairline.ts` has the part of its core that the site needs, with its licence.
 - [21st.dev](https://21st.dev) for two ideas, both built here from nothing: pictures that open up side by side, after its image accordions, and a picture that zooms from where it was pressed, after Zoomable Image by Fuma Nama.
 
 For the 3D tour:

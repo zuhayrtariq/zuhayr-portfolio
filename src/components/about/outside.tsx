@@ -28,15 +28,15 @@ const Racket = () => (
 
 /** What Zuhayr does when they are not working. The casual look has a suitcase with a sticker for every country, and the professional one a sentence. */
 const Outside = () => (
-  <section id="outside" aria-labelledby="outside-title" className="overflow-clip bg-pale professional:bg-white">
-    <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:items-center lg:py-32 professional:lg:items-start">
+  <section id="outside" aria-labelledby="outside-title" className="overflow-clip bg-pale">
+    <div className="shell grid gap-x-16 gap-y-14 py-16 lg:grid-cols-12 lg:items-center lg:py-24 professional:lg:items-start">
       <div className="lg:col-span-5">
         <h2 id="outside-title" className="text-h2">
           Outside work
         </h2>
-        <p className="mt-7 max-w-[32ch] text-lead">I play padel, and I like to travel. I’ve been to {TRAVELS.length} countries so far.</p>
+        <p className="mt-7 max-w-[32ch] text-lead">I play padel, and I’ve been to {TRAVELS.length} countries so far.</p>
         <p className="mt-5 max-w-[46ch]">
-          A laptop comes with me, so clients can still reach me. At home in Karachi, my Persian cat Muezza keeps me company.
+          I take a laptop with me, so clients can still reach me. At home in Karachi I have a Persian cat called Muezza.
         </p>
         <div data-only="casual" className="mt-10 flex items-end gap-10">
           <Racket />

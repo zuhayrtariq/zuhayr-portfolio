@@ -30,7 +30,7 @@ const Stay = ({ place, when, children }: { place: string; when: string; children
 /** Where Zuhayr studied and worked, from left to right. Each place has the line above it for as long as it has things to show. */
 const Path = ({ audience }: { audience: Audience }) => (
   <section data-only="professional" data-part="story" aria-labelledby="path-title" className="overflow-clip bg-pale">
-    <div className="shell py-20 lg:py-28">
+    <div className="shell py-14 lg:py-16">
       <div className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-4">
         <h2 id="path-title" className="text-h2">
           Where I studied and worked

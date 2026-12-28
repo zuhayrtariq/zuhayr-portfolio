@@ -1,10 +1,6 @@
 import Desk, { type ScreenProject } from "@/components/desk/desk";
-import Process from "@/components/plain/process";
-import Reviews from "@/components/plain/reviews";
 import Showcase from "@/components/plain/showcase";
-import Toolbox from "@/components/plain/toolbox";
 import Who from "@/components/plain/who";
-import Reasons from "@/components/plain/reasons";
 import { SiteLink } from "@/components/site/audience";
 import type { Focus } from "@/constants/focus";
 import { CASES } from "@/constants/projects";
@@ -13,13 +9,10 @@ import { HIRE_LABEL, SHORT_HIRE_LABEL } from "@/constants/site";
 import type { Audience } from "@/lib/audience";
 import About from "./about";
 import BookCall from "./book-call";
-import Clients from "./clients";
 import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
-import Letter from "./letter";
+import Record from "./record";
 import RoomTeaser from "./room-teaser";
-import Tools from "./tools";
-import Why from "./why";
 
 /** The products on the five screens, in the order the opening visits them. */
 const ON_THE_DESK = ["starling-mx", "runes", "analytra", "hypecaster", "yip"];
@@ -36,21 +29,21 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
   return (
     <main id="main">
       <Desk projects={screens}>
-        <h1 className="text-h1">
-          Come in and see how I’d build your&nbsp;product
+        <h1 className="max-w-[5.6em] text-h1 max-sm:max-w-none">
+          I’m Zuhayr. <span className="whitespace-nowrap">This is</span> <span className="whitespace-nowrap">my desk</span>
         </h1>
         <p className="mt-7 max-w-[28ch] text-lead max-sm:mt-5 lg:max-xl:max-w-[26ch]">
           {/* On a phone there are two lines for this, or it runs into the name on the wall. */}
           {focus ? (
             <>
-              <span className="max-sm:hidden">I’m Zuhayr Tariq, a full-stack developer. </span>
+              <span className="max-sm:hidden">I’m a full-stack developer in Karachi. </span>
               {focus.intro}
             </>
           ) : (
             <>
-              I’m Zuhayr Tariq, a full-stack developer
-              <span className="max-sm:hidden">. I build web apps and AI features, and I have a {RECORD.jobSuccess} Job Success Score on Upwork.</span>
-              <span className="sm:hidden"> with a {RECORD.jobSuccess} Job Success Score on Upwork.</span>
+              I’m a full-stack developer in Karachi.{" "}
+              <span className="max-sm:hidden">The screens show five products I built or lead.</span>
+              <span className="sm:hidden">I built or lead what’s on these screens.</span>
             </>
           )}
         </p>
@@ -66,13 +59,12 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       </Desk>
       <Showcase projects={products.map(({ slug, title, kind, page }) => ({ slug, title, kind, page: page! }))}>
         <h1 className="text-h1">
-          I take your product <span className="whitespace-nowrap">from research</span> to&nbsp;launch
+          I’m Zuhayr Tariq. I&nbsp;build web apps and AI&nbsp;products
         </h1>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-x-16 gap-y-7 lg:flex-nowrap">
           <p className="max-w-[52ch] text-lead">
-            I’m Zuhayr Tariq, a full-stack developer. I build web apps, AI features and internal tools, and I’m Top Rated Plus on Upwork with a{" "}
-            {RECORD.jobSuccess} Job Success Score.{" "}
-            {focus ? focus.intro : "These are five products I’ve built or lead."}
+            I’m the lead developer at Starling MX, and I’ve worked more than {RECORD.hours} hours for clients on Upwork since April 2025.{" "}
+            {focus ? focus.intro : "All five of these are live."}
           </p>
           <p className="flex shrink-0 items-center gap-x-7 max-sm:gap-x-5">
             <a href="#contact" className="button">
@@ -90,15 +82,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
 
       <RoomTeaser />
 
-      <Why />
-      <Reasons />
-
-      <Clients />
-      <Reviews />
-      <Process />
-      <Tools />
-      <Toolbox />
-      <Letter audience={audience} />
+      <Record />
       <About />
       <Who />
       <BookCall />

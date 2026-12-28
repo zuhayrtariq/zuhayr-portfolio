@@ -9,7 +9,6 @@ import styles from "./room-preview.module.css";
 interface Part extends Seconds {
   id: string;
   name: string;
-  says: string;
 }
 
 /**
@@ -49,7 +48,6 @@ const RoomPreview = ({ parts, children }: { parts: Part[]; children: ReactNode }
                 <span className={styles.name}>
                   <span>{part.name}</span>
                 </span>
-                <span className={styles.says}>{part.says}</span>
               </SiteLink>
             </li>
           ))}

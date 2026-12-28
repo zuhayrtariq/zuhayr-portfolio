@@ -108,13 +108,13 @@ const Contact = () => {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="bg-ink text-white">
-      <div className="shell grid gap-x-16 gap-y-10 py-20 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-32 professional:lg:gap-y-16">
+      <div className="shell grid gap-x-16 gap-y-10 py-16 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:py-24 professional:lg:gap-y-16">
         <div className="lg:col-span-5 professional:lg:col-span-12 professional:lg:flex professional:lg:items-end professional:lg:justify-between professional:lg:gap-16">
           <h2 id="contact-title" className="text-h2">
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[36ch] text-lead professional:max-w-[54ch]">
-            Select what applies, and the first lines of your message are written for you. I’ll reply with how I’d approach the project. Work starts once we agree on the scope and the price.
+            You’ll get a written plan with a price and dates. Once you approve it, I build an early version for you to try. After launch, I fix bugs in my work free for 30 days.
           </p>
         </div>
         <div className="lg:col-span-5 professional:lg:order-last professional:lg:col-span-4 professional:lg:col-start-9">
