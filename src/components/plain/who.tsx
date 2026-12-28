@@ -5,7 +5,7 @@ import sea from "../../../public/images/me.png";
 
 /** Who does the work: a small portrait, and what to know before a first call. */
 const Who = () => (
-  <section data-only="professional" data-part="about" aria-labelledby="who-title" className="bg-white">
+  <section data-only="professional" data-part="about" aria-labelledby="who-title" className="bg-pale">
     <div className="shell flex flex-wrap items-start gap-x-[clamp(2rem,4vw,5rem)] gap-y-9 py-16 lg:py-24">
       <Image
         src={sea}
@@ -15,21 +15,25 @@ const Who = () => (
       />
       <div className="min-w-[min(100%,26rem)] flex-1">
         <h2 id="who-title" className="text-h2">
-          Who you’ll work with
+          A bit about me
         </h2>
         <p className="mt-6 max-w-[52ch] text-lead">
-          The person who researches your project also builds it, so nothing gets lost along the way.
+          I lead development at Starling MX and take on clients through Upwork. They deal with me and nobody else.
         </p>
         <p className="mt-5 max-w-[62ch]">
-          I lead engineering at Starling MX and have been building for clients since 2022. I graduated at the top of my class,{" "}
+          Before that I spent a year at Prime, an oil and gas company. They were missing about 20% of their contract deadlines, so I built{" "}
+          <SiteLink href="/work/contract-monitoring" className="link">
+            a dashboard that got it to nearly zero
+          </SiteLink>
+          . I finished my computer science degree at the top of my class,{" "}
           <SiteLink href={MEDAL.proof} className="link">
             with the gold medal
           </SiteLink>
-          . I live in Karachi, and away from my desk I play padel and travel.
+          .
         </p>
         <p className="mt-7 flex flex-wrap gap-x-7 gap-y-3">
           <SiteLink href="/about" className="link font-semibold">
-            My background
+            More about me
           </SiteLink>
           <SiteLink href="/room#cv" className="link font-semibold">
             Walk through my CV in 3D

@@ -11,10 +11,10 @@ const PARTS = tourFor("direct").map(({ id, name }) => ({ id, name, ...secondsOf(
 const RoomTeaser = () => (
   <RoomPreview parts={PARTS}>
     <h2 id="tour-title" className={styles.title}>
-      Walk through my work in&nbsp;3D
+      Come and look around my&nbsp;room
     </h2>
     <p className="mt-4">
-      See my projects, my CV and what clients say, in about {LENGTH}.
+      It’s in 3D, with my own chair, the view over Karachi and my cat Muezza. I’ll show you around, which takes about {LENGTH}.
     </p>
     <p className="mt-7">
       <SiteLink href="/room" className="button">

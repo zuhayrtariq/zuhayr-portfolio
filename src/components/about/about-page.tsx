@@ -32,12 +32,7 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
           <h1 className="text-h1">I’m Zuhayr Tariq</h1>
           <p className="mt-5 font-semibold">Pronounced “zoo-HAIR”</p>
           <p className="mt-8 max-w-[38ch] text-lead professional:max-w-[50ch]">
-            I’m a full-stack developer who starts with research. I work out the best way to solve a problem, then I build the solution and stand
-            behind it.
-          </p>
-          <p className="mt-6 max-w-[54ch] professional:max-w-[62ch]">
-            I lead engineering at Starling MX, and I build web apps, AI features and internal tools for clients around the world. I live in
-            Karachi.
+            I’m a full-stack developer in Karachi. I lead development at Starling MX and build web apps for clients on Upwork.
           </p>
         </div>
         <Image
@@ -79,7 +74,7 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
               . I also completed a master’s at FAST NUCES, with a GPA of 3.89 out of 4.
             </Chapter>
             <Chapter place="Karachi today">
-              I live here and work with clients around the world. Since April 2025 I’ve logged more than 2,400 hours on{" "}
+              Since April 2025 I’ve worked more than 2,400 hours on{" "}
               <Out href={SITE.upwork}>Upwork</Out>, 1,490 of them with one client who is still with me. In 2026 I became lead
               developer at <Out href="https://www.starlingmx.com">Starling MX</Out>.
             </Chapter>
@@ -100,8 +95,8 @@ const AboutPage = ({ audience }: { audience: Audience }) => (
 
     <Outside />
 
-    <Invite audience={audience} title="Tell me what you want to build">
-      I’ll reply with how I’d approach it, usually the same day. Work starts once we agree on the scope and the price.
+    <Invite audience={audience} title="Have something to build?">
+      Send me a few lines about it. I usually reply the same day.
     </Invite>
   </main>
 );

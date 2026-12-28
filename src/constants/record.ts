@@ -47,7 +47,7 @@ interface Contract {
 }
 
 /** Every Upwork contract since April 2025, one row for each client. Clients are not named. */
-export const CLIENTS: { work: string; hours?: string; contracts: Contract[] }[] = [
+export const CLIENTS: { work: string; hours?: string; contracts: Contract[]; /** Word for word from the review of it. */ said?: string }[] = [
   {
     work: "Next.js app and its backend",
     contracts: [
@@ -55,8 +55,8 @@ export const CLIENTS: { work: string; hours?: string; contracts: Contract[] }[] 
       { start: "2025-07-03", end: "2025-07-14" },
     ],
   },
-  { work: "HTML, CSS and JavaScript pages", contracts: [{ start: "2025-04-23", end: "2025-05-20" }] },
-  { work: "Analytics product", hours: "210 hours", contracts: [{ start: "2025-04-28", end: "2025-08-15" }] },
+  { work: "HTML, CSS and JavaScript pages", contracts: [{ start: "2025-04-23", end: "2025-05-20" }], said: REVIEWS[2].quote },
+  { work: "Analytics product", hours: "210 hours", contracts: [{ start: "2025-04-28", end: "2025-08-15" }], said: REVIEWS[1].quote.slice(REVIEWS[1].quote.indexOf("Delivered on time")) },
   { work: "Website fixes", contracts: [{ start: "2025-05-06", end: "2025-05-27" }] },
   { work: "Next.js product", hours: "1,490 hours so far", contracts: [{ start: "2025-08-04" }] },
   {
@@ -70,6 +70,7 @@ export const CLIENTS: { work: string; hours?: string; contracts: Contract[] }[] 
     work: "Long-term product work",
     hours: "150 hours so far",
     contracts: [{ start: "2025-09-26" }],
+    said: REVIEWS[0].quote.slice(REVIEWS[0].quote.indexOf("Deadlines were")),
   },
   { work: "Web platform", hours: "504 hours", contracts: [{ start: "2026-03-05", end: "2026-09-11" }] },
   { work: "A one-hour consultation", contracts: [{ start: "2026-04-05", end: "2026-04-05" }] },

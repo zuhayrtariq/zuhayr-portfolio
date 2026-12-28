@@ -11,7 +11,7 @@ const Tools = () => (
           What I build with
         </h2>
         <p className="mt-7 max-w-[34ch] text-lead">
-          I work with the best AI models available and test new ones as they’re released. Only what proves itself goes into your project.
+          Mostly TypeScript and Next.js, with Supabase for the data. Pick a sticker to see what I use it for.
         </p>
       </Lid>
       <p className="mt-10">

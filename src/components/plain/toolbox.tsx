@@ -29,8 +29,8 @@ const Toolbox = () => (
           <T>PostgreSQL</T>, often through <T>Supabase</T>. <T>Stripe</T> takes care of payments, and <T>Vercel</T> of hosting.
         </p>
         <p>
-          For AI, I work with the best models available, starting with <T>Claude</T>, and I test new ones as they’re released.
-          Only what proves itself goes into your project.
+          I build AI features with <T>Claude</T> and OpenAI’s models. I also write code with <T>Claude Code</T> every day, and I read and test
+          every change before it goes live.
         </p>
       </div>
       <p className="mt-12">

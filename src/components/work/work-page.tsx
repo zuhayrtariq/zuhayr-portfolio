@@ -20,7 +20,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       <div className="lg:col-span-6">
         <h1 className="max-w-[14ch] text-h1">Products I’ve built or led</h1>
         <p className="mt-6 max-w-[40ch] text-lead">
-          Most of them are live, so you can try them yourself. Each page explains what I did and what I could do for you.
+          Most are live, so you can open them and try them.
         </p>
       </div>
       <Scene
@@ -85,8 +85,8 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       </div>
     </section>
 
-    <Invite audience={audience} title="Do you need something similar?">
-      Tell me which project comes closest and what should be different. I’ll reply with how I’d approach it, usually the same day.
+    <Invite audience={audience} title="Need something like one of these?">
+      Tell me which one, and what you’d change. I usually reply the same day.
     </Invite>
   </main>
 );

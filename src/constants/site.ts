@@ -4,7 +4,7 @@ export const SITE = {
   // Vercel serves www and redirects the bare domain to it.
   url: "https://www.zuhayrr.com",
   description:
-    "Zuhayr Tariq takes web apps, AI features and internal tools from research to launch for clients worldwide. Top Rated Plus on Upwork, with a 100% Job Success Score.",
+    "Zuhayr Tariq is a full-stack developer in Karachi who builds web apps and AI products. Lead developer at Starling MX, and Top Rated Plus on Upwork.",
   email: "zuhayrtariq4@gmail.com",
   phone: "+92 304 1420123",
   whatsapp: "https://wa.link/vk5n28",

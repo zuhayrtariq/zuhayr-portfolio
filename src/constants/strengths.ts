@@ -6,8 +6,6 @@ export interface Strength {
   name: string;
   /** What a client gets from it. */
   says: string;
-  /** The same in one or two short sentences, for the home page. Only those with one are shown there. */
-  short?: string;
   /** What can be checked. A quote is word for word from a review on Upwork. */
   proof: string;
   link?: { name: string; href: string };
@@ -17,44 +15,37 @@ export interface Strength {
 export const STRENGTHS: Strength[] = [
   {
     name: "Research comes first",
-    says: "Before I write any code, I look at how others have solved the same problem, which tools fit and what each would cost you to run. You get a clear recommendation, the reasoning behind it and the final say.",
-    short: "Before I write any code, I compare the ways to solve your problem and what each would cost you to run. You get a clear recommendation, and the final say.",
+    says: "Before I write any code, I look at how others have solved the problem and what each option would cost you to run. I tell you which one I’d pick and why, and you decide.",
     proof: "A dashboard I built for an oil and gas company cut missed contract deadlines from about 20% to nearly zero.",
     link: { name: "Read about the dashboard", href: "/work/contract-monitoring" },
   },
   {
     name: "I learn quickly",
-    says: "Explain your business in everyday language, and I’ll turn it into a written plan. You never need to write a technical specification.",
+    says: "Explain your business the way you’d explain it to a friend. I’ll write the technical part.",
     proof: "One client praised my “ability to quickly understand requirements and translate them into clean, functional solutions.”",
   },
   {
     name: "I bring ideas",
-    says: "As I work, I look for improvements: a simpler flow, a cheaper service, a feature your customers would use. I explain what I’d change and why, and you choose.",
+    says: "If I see a simpler way to do something, or a cheaper service, I tell you. You choose.",
     proof: "Another client wrote: “Delivered on time, communicated excellently throughout, and went above & beyond with helpful suggestions.”",
   },
   {
     name: "I keep my deadlines",
-    says: "We agree on the scope, price and dates in writing before work starts. If a date is ever at risk, I tell you early, while you still have options.",
-    short: "We agree on the scope, price and dates in writing. If a date is ever at risk, I tell you early.",
+    says: "We write down the price and the dates before I start. If I’m going to miss one, I tell you early.",
     proof: `My Job Success Score on Upwork is ${RECORD.jobSuccess}, and one client has stayed with me since August 2025, for 1,490 hours so far.`,
   },
   {
     name: "I stand behind my work",
-    says: "If something I built goes wrong, you hear it from me first. I explain what happened, tell you what it affects and put it right.",
-    short: "If something I built goes wrong, you hear it from me first, and I put it right.",
+    says: "If something I built breaks, I tell you what happened and fix it.",
     proof: "For 30 days after launch, I fix bugs in my work free of charge.",
   },
   {
     name: "I see things through",
-    says: "Some problems take longer than anyone expects. I put in the hours, stay with them until they are solved and finish what I start.",
-    short: "Some problems take longer than anyone expects. I stay with them until they are solved.",
+    says: "Some problems take longer than anyone expects. I keep at them until they’re solved.",
     proof: `I graduated at the top of my class, with the gold medal, and have logged more than ${RECORD.hours} hours for clients on Upwork since April 2025.`,
     link: { name: "See my name on the university’s list", href: MEDAL.proof },
   },
 ];
-
-/** The reasons on the home page. The other two rest on quotes that stand in the reviews right under them. */
-export const MAIN_STRENGTHS = STRENGTHS.filter((strength): strength is Strength & { short: string } => Boolean(strength.short));
 
 /** What Zuhayr does best, each with the projects that show it. */
 export const ABILITIES: { name: string; says: string; slugs: string[] }[] = [

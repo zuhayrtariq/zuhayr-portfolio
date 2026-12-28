@@ -25,7 +25,7 @@ const ContactUpwork = () => {
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[38ch] text-lead">
-            Reply to my proposal, or message me from my profile. I’ll reply with how I’d approach the project. Work starts once we agree on the scope and the price.
+            Reply to my proposal, or message me from my profile. You’ll get a written plan with a price and dates. Once you approve it, I build an early version for you to try. After launch, I fix bugs in my work free for 30 days.
           </p>
           <p className="mt-5 max-w-[42ch] text-ground">
             <LocalTime />

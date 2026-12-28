@@ -181,24 +181,22 @@ const BookCall = () => {
             Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            Bring me a question about your plan, your code or how you use AI. You’ll leave with a clear recommendation.
-            The rate is ${HOURLY} an hour
+            Ask me about your code, your plan or an AI feature. It’s ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">
-            {upwork
-              ? "Choose a length and a time, then send me the message on Upwork, where you book and pay."
-              : "I’ll reply to confirm and explain how to pay. You won’t be charged on this site."}
+            {upwork ? (
+              "Pick a length and a time, then send me the message on Upwork. You book and pay there."
+            ) : (
+              <>
+                I’ll email you to confirm the time and how to pay. You can also book it{" "}
+                <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+                  through Upwork
+                </a>
+                .
+              </>
+            )}
           </p>
-          {!upwork && (
-            <p className="mt-5 max-w-[44ch]">
-              You can also book through Upwork at the same rate,{" "}
-              <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
-                from my profile there
-              </a>
-              .
-            </p>
-          )}
         </div>
 
         <div className="lg:col-span-7">

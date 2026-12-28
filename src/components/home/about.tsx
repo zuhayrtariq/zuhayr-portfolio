@@ -10,18 +10,21 @@ const About = () => (
     <div className="shell grid gap-x-16 gap-y-12 py-16 lg:grid-cols-12 lg:items-center lg:py-24">
       <div className="lg:col-span-7">
         <h2 id="about-title" className="max-w-[14ch] text-h2">
-          Who you’ll work with
+          A bit about me
         </h2>
         <p className="mt-7 max-w-[36ch] text-lead">
-          The person who researches your project also builds it, so nothing gets lost along the way.
+          I lead development at Starling MX and take on clients through Upwork. They deal with me and nobody else.
         </p>
         <p className="mt-6 max-w-[52ch]">
-          I lead engineering at Starling MX and have been building for clients since 2022. I graduated at the top of my class, with the gold medal.
-          I live in Karachi, and away from my desk I play padel and travel.
+          Before that I spent a year at Prime, an oil and gas company. They were missing about 20% of their contract deadlines, so I built{" "}
+          <SiteLink href="/work/contract-monitoring" className="link">
+            a dashboard that got it to nearly zero
+          </SiteLink>
+          . The medal is from university, where I finished at the top of my class.
         </p>
         <p className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
           <SiteLink href="/about" className="link font-semibold">
-            My background
+            More about me
           </SiteLink>
           <SiteLink href="/room#cv" className="link font-semibold">
             Walk through my CV in 3D
