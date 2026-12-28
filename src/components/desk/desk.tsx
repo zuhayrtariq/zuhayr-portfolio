@@ -22,9 +22,10 @@ export type ScreenProject = Pick<PagedProject, "slug" | "title" | "summary"> & {
 const SLIP = 6;
 
 /**
- * The opening of the casual home page: Zuhayr's room, with a product on each of the five screens on the desk. Scrolling
- * walks from one screen to the next, and dragging looks around. Everything in the room answers to being pressed, and
- * a tag beside the mouse says what it is. Without scripts, 3D or motion it is a picture and a list.
+ * The opening of the casual home page: Zuhayr's room, with a product on each of the five screens on the desk. Pressing
+ * a screen or a product's name flies to that screen, and dragging looks around. Scrolling is left alone: it goes on
+ * to the rest of the page. Everything in the room answers to being pressed, and a tag beside the mouse says what it
+ * is. Without scripts, 3D or motion it is a picture and a list.
  */
 const Desk = ({ projects, children }: { projects: ScreenProject[]; children: ReactNode }) => {
   const section = useRef<HTMLElement>(null);
@@ -44,41 +45,32 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
     // The professional look has an opening of its own, so there the room is never fetched.
     if (!casual || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const stops = projects.length;
     const parts = [...root.querySelectorAll<HTMLElement>("[data-stop]")];
     const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+    const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
     let scene: DeskScene | undefined;
     let left = false;
-    let progress = 0;
-    let shown = -1;
+    /** Where the view is: 0 is the whole desk, 1 the first screen. */
+    let shown = 0;
 
-    /** Shows the words that belong to where the view is. In between two stops there are none. */
-    const mark = (at: number) => {
-      const nearest = Math.round(at);
-      const current = Math.abs(at - nearest) < 0.36 ? nearest : -1;
-      if (current === shown) return;
-      shown = current;
-      root.toggleAttribute("data-opening", current === 0);
-      for (const part of parts) part.toggleAttribute("data-shown", Number(part.dataset.stop) === current);
-      tabs.forEach((tab, index) => tab.setAttribute("aria-current", String(index + 1 === current)));
+    /** Goes to the desk or to one of the screens, and shows the words that belong there. The page itself stays where it is. */
+    const show = (stop: number, straightAway = false) => {
+      shown = stop;
+      root.toggleAttribute("data-opening", stop === 0);
+      for (const part of parts) part.toggleAttribute("data-shown", Number(part.dataset.stop) === stop);
+      tabs.forEach((tab, index) => tab.setAttribute("aria-current", String(index + 1 === stop)));
+      next.textContent = `Next: ${projects[stop % projects.length].title}`;
+      scene?.goTo(stop, straightAway);
     };
 
-    const read = () => {
-      const { top, height } = root.getBoundingClientRect();
-      progress = Math.min(1, Math.max(0, -top / (height - innerHeight))) * stops;
-      mark(progress);
-      scene?.goTo(progress);
-    };
-
-    const goTo = (stop: number) => {
-      const top = root.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + ((root.offsetHeight - innerHeight) * stop) / stops, behavior: "smooth" });
-    };
-
-    /** Tabbing to a link in words that are out of sight goes to the stop where they show. */
+    /** Tabbing to a link in words that are out of sight goes to where they show. */
     const reveal = ({ target }: FocusEvent) => {
-      const stop = Number((target as HTMLElement).closest<HTMLElement>("[data-stop]")?.dataset.stop ?? progress);
-      if (Math.abs(progress - stop) > 0.3) goTo(stop);
+      const stop = Number((target as HTMLElement).closest<HTMLElement>("[data-stop]")?.dataset.stop ?? shown);
+      if (stop !== shown) show(stop);
+    };
+
+    const leaveScreen = ({ key }: KeyboardEvent) => {
+      if (key === "Escape" && shown) show(0);
     };
 
     const under = ({ target, clientX, clientY }: MouseEvent) => {
@@ -89,7 +81,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
 
     /** What the tag beside the mouse says. */
     const nameOf = (thing: Thing) => {
-      if (typeof thing === "number") return thing + 1 === Math.round(progress) ? `Read about ${projects[thing].title}` : projects[thing].title;
+      if (typeof thing === "number") return thing + 1 === shown ? `Read about ${projects[thing].title}` : projects[thing].title;
       return {
         photo: "In Paris. More on the About page",
         chair: "My chair. Select it to turn it",
@@ -184,22 +176,39 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
         if (matchMedia("(hover: none)").matches) fading = setTimeout(leave, 2_200);
         return;
       }
-      if (thing + 1 === Math.round(progress)) {
+      if (thing + 1 === shown) {
         const link = root.querySelector<HTMLAnchorElement>(`[data-stop="${thing + 1}"] a`);
         if (link) router.push(link.pathname);
-      } else goTo(thing + 1);
+      } else show(thing + 1);
     };
 
-    read();
-    addEventListener("scroll", read, { passive: true });
-    root.addEventListener("focusin", reveal);
-    tabs.forEach((tab, index) => tab.addEventListener("click", () => goTo(index + 1)));
+    /** The buttons under the room: a product's name, the way in on a phone, the next product, and the way back. */
+    const steer = ({ target }: MouseEvent) => {
+      const button = (target as Element).closest<HTMLButtonElement>("[data-tab], [data-enter], [data-next], [data-back]");
+      if (!button) return;
+      const tab = tabs.indexOf(button);
+      // The name of the product that is showing leads back to the desk.
+      if (tab >= 0) show(tab + 1 === shown ? 0 : tab + 1);
+      else if ("back" in button.dataset) show(0);
+      else show((shown % projects.length) + 1);
+    };
 
-    const resize = new ResizeObserver(() => {
-      scene?.resize();
-      read();
-    });
-    const watch = new IntersectionObserver(([entry]) => scene?.setActive(entry.isIntersecting));
+    show(0);
+    root.addEventListener("focusin", reveal);
+    root.addEventListener("click", steer);
+    addEventListener("keydown", leaveScreen);
+
+    const resize = new ResizeObserver(() => scene?.resize());
+    // Whoever scrolls on and comes back finds the whole desk again. The chat stays away while the room fills the window.
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting && shown) show(0, true);
+        root.toggleAttribute("data-in-view", entry.intersectionRatio > 0.3);
+        scene?.setActive(entry.isIntersecting);
+      },
+      { threshold: [0, 0.3] }
+    );
+    watch.observe(root);
 
     // The scene is a large download, so it waits until the words and the still picture are on the page.
     const start = async () => {
@@ -209,12 +218,11 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
         const made = await createDeskScene(surface, projects.map(({ picture }) => picture), { wall: wall.current!, visitor });
         if (left) return made.dispose();
         scene = room.current = made;
-        scene.goTo(progress, true);
+        scene.goTo(shown, true);
         root.dataset.live = "";
         // Somebody who came by a link with their name in it is greeted on the monitors.
-        if (visitor && progress < 0.5) greets = setTimeout(() => scene?.touch("mini"), 900);
+        if (visitor && !shown) greets = setTimeout(() => scene?.touch("mini"), 900);
         resize.observe(surface);
-        watch.observe(root);
         root.addEventListener("pointerdown", hold);
         root.addEventListener("pointerup", letGo);
         root.addEventListener("pointercancel", letGo);
@@ -234,8 +242,9 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       left = true;
       clearTimeout(fading);
       clearTimeout(greets);
-      removeEventListener("scroll", read);
       root.removeEventListener("focusin", reveal);
+      root.removeEventListener("click", steer);
+      removeEventListener("keydown", leaveScreen);
       root.removeEventListener("pointerdown", hold);
       root.removeEventListener("pointerup", letGo);
       root.removeEventListener("pointercancel", letGo);
@@ -248,6 +257,7 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
       scene?.dispose();
       room.current = undefined;
       delete root.dataset.live;
+      root.removeAttribute("data-in-view");
     };
   }, [projects, router, about, casual]);
 
@@ -319,6 +329,9 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
             ))}
           </nav>
           <div data-stop="0" data-shown="" className={styles.controls}>
+            <button type="button" data-enter="" className={styles.enter}>
+              See the five products
+            </button>
             <Rocker on={!night} onSwitch={flip} className={styles.switch}>
               Lights
             </Rocker>
@@ -326,6 +339,14 @@ const Desk = ({ projects, children }: { projects: ScreenProject[]; children: Rea
             <p aria-hidden="true" className={styles.hint}>
               Drag to look around
             </p>
+          </div>
+          <div className={styles.away}>
+            <button type="button" data-back="">
+              Back to the desk
+            </button>
+            <button type="button" data-next="" className={styles.next}>
+              Next product
+            </button>
           </div>
         </div>
       </div>

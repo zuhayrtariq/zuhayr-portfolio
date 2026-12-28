@@ -24,8 +24,9 @@ import {
 import type { Muezza } from "@/lib/desk/muezza";
 
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
-/** Rests at each stop, and eases between them. */
-const settle = (t: number) => smooth(Math.min(1, Math.max(0, (t - 0.2) / 0.6)));
+
+/** The view takes this long from one place to the next, in seconds. */
+const FLIGHT = 1.15;
 
 /** A page takes this long to scroll from its top to its bottom on a screen, in seconds, and rests this long at each end. */
 const READING = 9;
@@ -143,8 +144,8 @@ const MOVES: Partial<Record<Thing, { lasts: number; to: (part: Object3D, t: numb
 export type Lamp = "lamp" | "standard";
 
 export interface DeskScene {
-  /** Sets which stop to look from. 0 is the whole desk, 1 the first screen. */
-  goTo: (progress: number, now?: boolean) => void;
+  /** Flies to a place to look from. 0 is the whole desk, 1 the first screen. */
+  goTo: (stop: number, now?: boolean) => void;
   lean: (x: number, y: number) => void;
   /** Walks around the room, in degrees. */
   turn: (across: number, up: number) => void;
@@ -214,10 +215,18 @@ export const createDeskScene = async (
   let last = 0;
   /** Seconds since each page started scrolling on its screen. */
   const clocks = pictures.map((_, index) => index * 1.7);
-  let visiting = 0;
   let active = true;
-  const now = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
-  const goal = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
+  const now = { x: 0, y: 0, across: 0, up: 0 };
+  const goal = { x: 0, y: 0, across: 0, up: 0 };
+  /** Where the view is, or is on its way to. It flies from one pose to the other, and `flown` is how far it has come. */
+  let at = 0;
+  let from = opening(stage);
+  let to = from;
+  let flown = 1;
+  /** How far into the desk the view was when it set off: 0 at the opening and 1 at a screen. */
+  let wasIn = 0;
+  const depth = () => MathUtils.lerp(wasIn, at ? 1 : 0, smooth(flown));
+  const pose = () => (flown < 1 ? between(from, to, smooth(flown)) : to);
   let hang: ReturnType<typeof createWall> | undefined;
 
   /** Zuhayr's cat, who comes in when everything else is there. */
@@ -228,15 +237,14 @@ export const createDeskScene = async (
   const moving = new Map<Thing, number>();
 
   const draw = () => {
-    const stop = Math.min(Math.floor(now.progress), poses.length - 2);
     // The further into the desk, the less is left of a walk around the room.
-    const stay = 1 - settle(now.progress);
-    aim(camera, between(poses[stop], poses[stop + 1], settle(now.progress - stop)), stage, {
+    const stay = 1 - depth();
+    aim(camera, pose(), stage, {
       x: now.x * 5 + now.across * stay,
       y: now.y * 3 + now.up * stay,
     });
     renderer.render(scene, camera);
-    if (wall && hang && now.progress < 1) wall.style.transform = hang(camera);
+    if (wall && hang && stay > 0) wall.style.transform = hang(camera);
   };
 
   /** Where the screens are, `t` seconds after the Mac mini was pressed. True once they are all back. */
@@ -281,11 +289,11 @@ export const createDeskScene = async (
     const passed = last ? Math.min(time - last, 60) : 16;
     last = time;
     const step = 1 - Math.exp(-passed / 110);
-    for (const key of ["progress", "x", "y", "across", "up"] as const) {
+    for (const key of ["x", "y", "across", "up"] as const) {
       const left = goal[key] - now[key];
       now[key] = Math.abs(left) < 0.0004 ? goal[key] : now[key] + left * step;
     }
-    if (now.progress > 1) goal.across = goal.up = 0;
+    if (flown < 1) flown = Math.min(1, flown + passed / 1000 / FLIGHT);
     let changed = false;
     for (const key of ["lamp", "standard", "night"] as const) {
       const left = goals[key] - lit[key];
@@ -311,17 +319,13 @@ export const createDeskScene = async (
     }
     // By the clock, so that it takes as long on a slow device as on a fast one.
     if (restarting !== undefined && restart((time - restarting) / 1000)) restarting = undefined;
-    // A page starts again from its top when the view comes to its screen.
-    const nearest = Math.round(now.progress);
-    if (nearest !== visiting && nearest > 0) clocks[nearest - 1] = 0;
-    visiting = nearest;
     textures.forEach((texture, index) => {
       clocks[index] += passed / 1000;
       const room = 1 - texture.repeat.y;
       if (room > 0) texture.offset.y = room * (1 - pageAt(clocks[index]));
     });
     // From the second screen on, the floor is out of sight.
-    if (now.progress < 1.2) cat?.step(passed / 1000);
+    if (at < 2 || flown < 1) cat?.step(passed / 1000);
     draw();
     frame = requestAnimationFrame(tick);
   };
@@ -332,6 +336,8 @@ export const createDeskScene = async (
     hang = createWall(stage);
     cat?.resize(stage);
     poses = [opening(stage), ...screens.slice(0, pictures.length).map((screen) => facing(screen, stage))];
+    from = to = poses[at];
+    flown = 1;
     draw();
   };
 
@@ -350,9 +356,17 @@ export const createDeskScene = async (
 
   const ray = new Raycaster();
   return {
-    goTo: (progress, straightAway) => {
-      goal.progress = progress;
-      if (straightAway) now.progress = progress;
+    goTo: (stop, straightAway) => {
+      if (stop !== at) {
+        wasIn = depth();
+        from = pose();
+        to = poses[stop];
+        at = stop;
+        flown = 0;
+        // A page starts again from its top when the view comes to its screen, and a walk around the room is over.
+        if (stop) clocks[stop - 1] = goal.across = goal.up = 0;
+      }
+      if (straightAway) flown = 1;
       if (still) draw();
     },
     lean: (x, y) => {
