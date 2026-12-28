@@ -203,7 +203,7 @@ export const createDeskScene = async (
     show(screens[index], texture);
   });
 
-  /** Seconds since the Mac mini was pressed, while the screens are on their way back. */
+  /** When the Mac mini was pressed, while the screens are on their way back. */
   let restarting: number | undefined;
   const greeting = still ? undefined : createGreeting(visitor);
   const power = (things.mini.getObjectByName("light") as Mesh<never, MeshBasicMaterial>).material;
@@ -309,10 +309,8 @@ export const createDeskScene = async (
       else moving.set(thing, t);
       sun.shadow.needsUpdate = true;
     }
-    if (restarting !== undefined) {
-      restarting += passed / 1000;
-      if (restart(restarting)) restarting = undefined;
-    }
+    // By the clock, so that it takes as long on a slow device as on a fast one.
+    if (restarting !== undefined && restart((time - restarting) / 1000)) restarting = undefined;
     // A page starts again from its top when the view comes to its screen.
     const nearest = Math.round(now.progress);
     if (nearest !== visiting && nearest > 0) clocks[nearest - 1] = 0;
@@ -392,7 +390,7 @@ export const createDeskScene = async (
       if (thing === "mini") {
         if (restarting !== undefined) return;
         greeting?.write();
-        restarting = 0;
+        restarting = performance.now();
         cat?.notice(things.mini.getWorldPosition(new Vector3()));
         return;
       }
