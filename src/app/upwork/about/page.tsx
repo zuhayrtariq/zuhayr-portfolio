@@ -1,7 +1,7 @@
 import AboutPage from "@/components/about/about-page";
-import { PAGES, pageMetadata } from "@/lib/metadata";
+import { PAGES, pageMetadata, withoutCanonical } from "@/lib/metadata";
 
-export const metadata = pageMetadata(PAGES.about);
+export const metadata = withoutCanonical(pageMetadata(PAGES.about));
 
 export default function Page() {
   return <AboutPage audience="upwork" />;

@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE.url}/work/${slug}`,
       ...(image && { images: [`${SITE.url}${image}`] }),
     })),
+    { url: `${SITE.url}/hire` },
     { url: `${SITE.url}/about` },
     { url: `${SITE.url}/lab` },
     { url: `${SITE.url}/room`, images: [`${SITE.url}/room/evening.webp`] },
