@@ -1,8 +1,10 @@
 import { Vector3 } from "three";
 import type { StopId } from "@/constants/tour";
 import { Store, type Director } from "./director";
+import { lineOf, spoken } from "./lines";
 import { Music, PIECES, roomSound, type Bank, type Mix, type Notes } from "./music";
 import { clamp } from "./numbers";
+import { lengthOf, Voice } from "./voice";
 import type { Noise, World } from "./world";
 
 /** How loud the layers of a record are, from 0 to 1. At the end of the tour everything plays, and the visitor's walk along the CV has its own instruments. */
@@ -87,6 +89,7 @@ interface Heard {
   noises: GainNode;
   /** Muezza's purring, which runs all the time and is mostly too quiet to hear. */
   purr: { source: AudioBufferSourceNode; loud: GainNode; side: StereoPannerNode };
+  voice: Voice;
 }
 
 /** Everything that can be heard: the music, the things in the room and what is outside the window. */
@@ -104,6 +107,9 @@ export class Sound {
   private stop: StopId | "free" | "" = "";
   private played = 0;
   private outside = 4;
+  /** The line that the page shows, and the ones that have been said to somebody who walks around. Those are said once. */
+  private line = "";
+  private readonly told = new Set<string>();
   private readonly all = new AbortController();
   private readonly right = new Vector3();
   private readonly to = new Vector3();
@@ -119,6 +125,8 @@ export class Sound {
       who === "guest" && world.inPaper ? this.play("step", undefined, hard * 0.55, 1.55) : this.play("step", this.to.set(x, 0, z), hard * (who === "host" ? 0.8 : 1));
     world.guest.onStep = steps("guest");
     world.host.onStep = steps("host");
+    // A moment of the tour lasts until Zuhayr has finished his sentence.
+    director.speech = (beat) => (this.heard && this.state.get().on ? lengthOf(spoken(beat)) : 0);
     const { signal } = this.all;
     document.addEventListener("visibilitychange", this.wake, { signal });
     // A phone may have taken the sound away for a call.
@@ -164,13 +172,17 @@ export class Sound {
     out.gain.cancelScheduledValues(context.currentTime);
     out.gain.setTargetAtTime(on ? VOLUME : 0, context.currentTime, on ? 0.08 : 0.12);
     if (on) this.wake();
-    else setTimeout(this.wake, 700);
+    else {
+      this.heard?.voice.hush();
+      setTimeout(this.wake, 700);
+    }
   }
 
   private listen(bank: Bank, into: GainNode) {
     const context = this.context as AudioContext;
     const record = new GainNode(context, { gain: 0 });
-    record.connect(into);
+    const under = new GainNode(context, { gain: 1 });
+    record.connect(under).connect(into);
     const music = new Music(context, bank, record);
     const { at, long } = bank.notes.crackle;
     const crackle = new AudioBufferSourceNode(context, { buffer: bank.buffer, loop: true, loopStart: at + bank.shift, loopEnd: at + bank.shift + long });
@@ -181,7 +193,10 @@ export class Sound {
     around.buffer = roomSound(context, 0.8);
     noises.connect(into);
     noises.connect(around).connect(new GainNode(context, { gain: 0.5 })).connect(into);
-    this.heard = { context, bank, music, record, noises, purr: this.purring(context, bank, noises) };
+    const voice = new Voice(this.base, context, into, under, this.all.signal);
+    this.heard = { context, bank, music, record, noises, purr: this.purring(context, bank, noises), voice };
+    // The line that is on the page when the sound arrives is said too.
+    this.line = "";
   }
 
   private purring(context: AudioContext, bank: Bank, into: GainNode) {
@@ -263,6 +278,8 @@ export class Sound {
       music.plan(now + 1);
     }
 
+    this.speak(heard.voice);
+
     const mix = world.inPaper ? "small" : id === "contact" ? "finale" : "plays";
     if (mix !== this.playing) {
       this.playing = mix;
@@ -287,6 +304,23 @@ export class Sound {
         this.outside = 0.9 + Math.random() * (Math.random() < 0.2 ? 4 : 0.5);
       } else this.outside = 2;
     }
+  }
+
+  /** Zuhayr reads out what the page shows. During the tour that is every line, and the next one is fetched meanwhile. */
+  private speak(voice: Voice) {
+    const { director, told } = this;
+    const scene = director.scene.get();
+    const line = lineOf(scene, director.stops);
+    if (line === this.line) return;
+    this.line = line;
+    const free = scene.mode === "free";
+    if (!line || (free && told.has(line))) return voice.hush();
+    if (free) told.add(line);
+    voice.say(line);
+    if (free) return;
+    const { stop, beat } = scene;
+    const next = director.stops[stop].beats[beat + 1] ?? director.stops[stop + 1]?.beats[0];
+    if (next) void voice.fetch(spoken(next));
   }
 
   dispose() {

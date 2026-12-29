@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { HELPINGS, readingTime, THINGS, type Care, type Stop, type StopId, type ThingId } from "@/constants/tour";
+import { HELPINGS, readingTime, THINGS, type Beat, type Care, type Stop, type StopId, type ThingId } from "@/constants/tour";
 import { ACTS, Cast, FEEDING, OPENS, PHOTO, PORTRAIT } from "./acts";
 import type { Orbit } from "./camera";
 import { Cut, quiet, Take } from "./clock";
@@ -83,6 +83,8 @@ export class Director {
   readonly keys = { x: 0, y: 0 };
   /** How much of the time for the text has gone by, from 0 to 1. */
   progress = 0;
+  /** For how long a moment of the tour is spoken, in seconds. Whatever makes the sound says so, and without sound it is nothing. */
+  speech: (beat: Beat) => number = () => 0;
   private take = new Take();
   private waited = 0;
   private acted = false;
@@ -572,7 +574,8 @@ export class Director {
     const { mode, playing, beat, stop } = this.scene.get();
     if (mode === "tour") {
       this.waited += dt;
-      const need = readingTime(this.stops[stop].beats[beat]);
+      const now = this.stops[stop].beats[beat];
+      const need = Math.max(readingTime(now), this.speech(now));
       this.progress = clamp(this.waited / need) * (this.acted ? 1 : 0.98);
       if (this.acted && this.waited >= need) {
         if (this.last) this.scene.set({ over: true });
