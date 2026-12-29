@@ -97,10 +97,10 @@ if (wants("preview")) {
   await page.evaluate(() => window.scene("welcome", 0, 3.5));
   await page.evaluate(() => window.seat({ perch: "bench", x: 0.1, z: 2.24, ground: 0.46, looks: [8.4, 4.4, 9.6] }));
   await page.evaluate(() => window.look({ eye: [8.4, 5.4, 9.6], at: [0, 0.95, 0], fov: 27 }));
-  const room = (await sharp(await picture(1200, 800, 1.5, "#f4a0b7")).png().toBuffer()).toString("base64");
+  const room = (await sharp(await picture(1200, 800, 1.5, "#cfdaf0")).png().toBuffer()).toString("base64");
   await page.evaluate(async (room) => {
     document.body.innerHTML = `
-      <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f4a0b7;color:#3d0a1c">
+      <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#cfdaf0;color:#14213d">
         <img src="data:image/png;base64,${room}" alt="" style="position:absolute;left:795px;top:322px;height:592px;translate:-50% -50%;mask-image:linear-gradient(90deg,transparent,#000 14%)">
         <p style="position:absolute;left:60px;top:56px;margin:0;font:400 92px/0.93 var(--font-poster)">Walk<br>through<br>my work<br>in 3D</p>
         <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Zuhayr Tariq,<br>full-stack developer</p>

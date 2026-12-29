@@ -3,21 +3,24 @@ import { defineTheme } from "@astryxdesign/core/theme";
 export const colorModes = ["light"];
 
 /**
- * The first of the site's two looks: the hand-painted shop sign. The tokens are named by what they are for,
+ * The first of the site's two looks: navy on warm paper, in the type of a hand-painted shop sign. The tokens are named by what they are for,
  * and globals.css hands them to Tailwind. Run `npm run looks` after a change here or in professional.mjs.
  */
 export const casualTheme = defineTheme({
   name: "casual",
   localTokens: {
     // A visitor can repaint these two on the Lab page.
-    "--look-ground": "var(--paint-ground, #f7b027)",
-    "--look-pale": "var(--paint-pale, #ffe5ae)",
-    "--look-strong": "#0d5742",
-    "--look-ink": "#3d0a1c",
-    "--look-muted": "#6e4450",
-    "--look-second": "#f4a0b7",
+    "--look-ground": "var(--paint-ground, #f4ecdc)",
+    "--look-pale": "var(--paint-pale, #fbf6ea)",
+    "--look-strong": "#2447b8",
+    "--look-ink": "#14213d",
+    "--look-muted": "#4b5570",
+    "--look-second": "#cfdaf0",
     "--look-sign": "#d6233d",
-    "--look-night": "#270812",
+    "--look-night": "#0b1428",
+    // The one bright thing on a page: the main button.
+    "--look-bright": "#f7b027",
+    "--look-bright-hover": "#ffc94d",
 
     "--look-display": 'var(--font-poster, serif), "Rockwell", Georgia, serif',
     "--look-weight": "400",

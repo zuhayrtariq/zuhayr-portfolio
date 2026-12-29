@@ -42,7 +42,7 @@ const MOMENTS: Moment[] = [
     hills: ["#7f9fae", "#3f6e58"],
     city: 0,
     stars: 0,
-    ground: { casual: "#f4a0b7", professional: "#e3e7e4" },
+    ground: { casual: "#cfdaf0", professional: "#e4e8ef" },
     exposure: 1.0,
   },
   {
@@ -81,7 +81,7 @@ const MOMENTS: Moment[] = [
     hills: ["#2f3568", "#1b2146"],
     city: 1,
     stars: 0.7,
-    ground: { casual: "#4a1a3c", professional: "#451c2e" },
+    ground: { casual: "#2f2452", professional: "#2a2748" },
     exposure: 1.2,
   },
   {
@@ -94,7 +94,7 @@ const MOMENTS: Moment[] = [
     hills: ["#121a3d", "#0b1029"],
     city: 1,
     stars: 1,
-    ground: { casual: "#270812", professional: "#260a14" },
+    ground: { casual: "#0b1428", professional: "#0d1730" },
     exposure: 1.2,
   },
 ];

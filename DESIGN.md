@@ -4,7 +4,7 @@
 
 **Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk, a white L shape like Zuhayr's real one: a Mac mini, two monitors on their arms and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
+The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk, a white L shape like Zuhayr's real one: a Mac mini, two monitors on their arms and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Each screen shows a different product. Pressing a screen or its name flies to it, and Escape or “Back to the desk” flies back. On a phone one button steps through the five. Scrolling only ever scrolls: it leaves the room for the next section, as it does on any page. No product gets more room than the others.
 
 Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then comes the record: every Upwork contract since April 2025, drawn to scale, with what a client wrote under the contract it was written about. It stands where other sites have a list of reasons to hire somebody. `src/constants/record.ts` has it. The six strengths in `src/constants/strengths.ts` are for the tour, the chat, `llms.txt` and the CV.
 
@@ -23,7 +23,7 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour and the record on Upwork. Everything shown is the real thing: a page, a date, an amount.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on navy with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour and the record on Upwork. Everything shown is the real thing: a page, a date, an amount.
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
 
@@ -43,32 +43,36 @@ Something new has to be looked at in both. Zuhayr's photos stay small in both: a
 
 This is the casual look. The professional one is at the end of this part.
 
-The colours are those of a hand-painted shop sign. The site itself has seven, and an eighth for when the lights are off. Every other colour on it belongs to a product.
+The colours are chosen for a client who has to trust the page before reading it: navy text on warm paper, and one marigold button. Navy is the colour that people already know from banks, contracts and letterheads. The room stays as colourful as it is, and the page around it steps back. The site itself has eight, and a ninth for when the lights are off. Every other colour on it belongs to a product or to the room.
 
 | Name | Value | Token | Used for |
 | --- | --- | --- | --- |
-| Marigold | `#f7b027` | `ground` | The ground of the site |
-| Cream | `#ffe5ae` | `pale` | Quiet sections |
-| Maroon | `#3d0a1c` | `ink` | Text, the main button, the contact section, the table |
-| Pine | `#0d5742` | `strong` | Contracts that are still running, the suitcase, the lamp |
-| Pink | `#f4a0b7` | `second` | The second colour: the shade of the standing lamp, dark sections and the Lab |
+| Paper | `#f4ecdc` | `ground` | The ground of the site |
+| Ivory | `#fbf6ea` | `pale` | Quiet sections |
+| Navy | `#14213d` | `ink` | Text, the contact section, the footer, the table |
+| Marigold | `#f7b027` | `bright` | The main button, and nothing else |
+| Blue | `#2447b8` | `strong` | Contracts that are still running, and the one thing in a section that matters most |
+| Sky | `#cfdaf0` | `second` | The second colour: the Lab and the ground behind the tour |
 | Crimson | `#d6233d` | `sign` | The name in Urdu, and nothing else |
 | White | `#ffffff` | `white` | Lists |
-| Night | `#270812` | `night` | The ground of the opening with the lights off, and nothing else |
+| Night | `#0b1428` | `night` | The ground of the opening with the lights off, and nothing else |
+
+Marigold is the only bright colour, so the button is the first thing anyone sees in a section, on paper, on white and on navy alike. `.button` in `globals.css` is that button. Nothing else on the page may be marigold, or the button stops standing out.
 
 A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`. The colours of the things on the desk are in `src/lib/desk/colours.ts`.
 
-A visitor can change Marigold and Cream on the Lab page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold. The professional look keeps its own colours, so the choice is not offered there.
+A visitor can change Paper and Ivory on the Lab page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Navy. Marigold is not one of them, because the button would disappear on it. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay paper. The professional look keeps its own colours, so the choice is not offered there.
 
-The professional look is maroon and white with one red. Maroon is the ground of the opening, the contact section and the footer, and it is what makes the white product pages stand out. The products bring the other colours.
+The professional look is navy and white with the same marigold button. Navy is the ground of the opening, the contact section and the footer, and it is what makes the white product pages stand out. The products bring the other colours.
 
 | Name | Value | Token | Used for |
 | --- | --- | --- | --- |
-| Maroon | `#3d0a1c` | `ink` | Text, the opening, the contact section |
+| Navy | `#14213d` | `ink` | Text, the opening, the contact section |
 | White | `#ffffff` | `white` | The ground of most sections |
-| Chalk | `#f0f2f0` | `pale` | Quiet sections |
-| Mist | `#e3e7e4` | `second`, `ground` | How a project runs, and empty squares |
-| Garnet | `#8f1330` | `strong` | The one thing in a section that matters most |
+| Chalk | `#f1f3f7` | `pale` | Quiet sections |
+| Mist | `#e4e8ef` | `second`, `ground` | How a project runs, and empty squares |
+| Blue | `#2447b8` | `strong` | The one thing in a section that matters most |
+| Marigold | `#f7b027` | `bright` | The main button, and nothing else |
 
 ## Type
 

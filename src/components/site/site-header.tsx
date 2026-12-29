@@ -34,7 +34,7 @@ const SiteHeader = () => {
     <header
       ref={header}
       data-state="top"
-      className="fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-300 ease-out focus-within:translate-y-0! data-[state=hidden]:-translate-y-full data-[state=hidden]:bg-ink data-[state=hidden]:text-white data-[state=shown]:bg-ink data-[state=shown]:text-white professional:not-data-[state=top]:bg-white professional:not-data-[state=top]:text-ink professional:data-[state=shown]:shadow-[0_1px_0_rgb(61_10_28/0.18)]"
+      className="fixed inset-x-0 top-0 z-50 transition-[translate,background-color,color] duration-300 ease-out focus-within:translate-y-0! data-[state=hidden]:-translate-y-full data-[state=hidden]:bg-ink data-[state=hidden]:text-white data-[state=shown]:bg-ink data-[state=shown]:text-white professional:not-data-[state=top]:bg-white professional:not-data-[state=top]:text-ink professional:data-[state=shown]:shadow-[0_1px_0_rgb(20_33_61/0.18)]"
     >
       <a
         href="#main"

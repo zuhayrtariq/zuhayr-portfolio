@@ -142,7 +142,7 @@ export const PROJECTS: Project[] = [
       "If your staff track dates or documents by hand, I can build a tool that does it for them. I start by learning how your business works, and I judge the tool by its results.",
     tools: ["React", "NestJS", "TypeScript", "SQL Server", "TypeORM", "Nodemailer"],
     ground: "#c3d08b",
-    text: "#3d0a1c",
+    text: "#14213d",
   },
   {
     title: "The Ticket Zone",

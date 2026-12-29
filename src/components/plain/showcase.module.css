@@ -1,7 +1,4 @@
 .opening {
-  --button: var(--color-white);
-  --button-text: var(--color-ink);
-  --button-hover: var(--color-second);
   padding-bottom: clamp(3rem, 4vw, 4.5rem);
   overflow: clip;
   background: var(--color-ink);

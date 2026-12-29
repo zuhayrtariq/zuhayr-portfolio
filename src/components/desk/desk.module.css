@@ -14,9 +14,6 @@
 .desk[data-night] {
   background: var(--color-night);
   color: var(--color-white);
-  --button: var(--color-ground);
-  --button-text: var(--color-ink);
-  --button-hover: var(--color-white);
 }
 
 .wall {

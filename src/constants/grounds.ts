@@ -1,6 +1,6 @@
-/** The colours a visitor can paint the casual look. The first is its own. Ink text is easy to read on every one. */
+/** The colours a visitor can paint the casual look. The first is its own. Ink text is easy to read on every one, and the marigold button shows on every one. */
 export const GROUNDS = [
-  { name: "Marigold", ground: "#f7b027", pale: "#ffe5ae" },
+  { name: "Paper", ground: "#f4ecdc", pale: "#fbf6ea" },
   { name: "Pistachio", ground: "#c3d08b", pale: "#e6ebc8" },
   { name: "Pink", ground: "#f59ab4", pale: "#fcd9e0" },
   { name: "Sky", ground: "#a8cbff", pale: "#dbe9ff" },

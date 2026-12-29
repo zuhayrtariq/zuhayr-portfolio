@@ -74,9 +74,9 @@ const createGreeting = (visitor?: string) => {
     const words = visitor ? [["Hello,"], [visitor]] : [["Hello"], [`It’s ${timeThere()}`, "in Karachi"]];
     sides.forEach(({ pen, texture }, side) => {
       const lines = words[side];
-      pen.fillStyle = "#3d0a1c";
+      pen.fillStyle = "#14213d";
       pen.fillRect(0, 0, 1024, 575);
-      pen.fillStyle = "#ffe5ae";
+      pen.fillStyle = "#fbf6ea";
       pen.textAlign = "center";
       pen.textBaseline = "middle";
       const size = lines.length > 1 ? 190 : 300;

@@ -47,7 +47,7 @@ const ContactUpwork = () => {
               href={SITE.upwork}
               target="_blank"
               rel="noopener noreferrer"
-              className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-ground)]"
+              className="button"
             >
               Message me on Upwork
             </a>

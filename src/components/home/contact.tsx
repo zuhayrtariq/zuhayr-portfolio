@@ -204,7 +204,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={state === "sending"}
-                  className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-ground)]"
+                  className="button"
                 >
                   {state === "sending" ? "Sending…" : "Send message"}
                 </button>
