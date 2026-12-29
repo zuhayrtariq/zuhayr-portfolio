@@ -38,6 +38,17 @@ export const palette = (about: PeopleAbout) => Object.entries(about.colours);
 /** How far in front of itself a garment is drawn, in metres, so that what is worn under it does not come through when somebody sits down or bends. */
 const OVER: Record<string, number> = { jacket: 0.022, button: 0.028, knit: 0.006, zip: 0.009 };
 
+/**
+ * Trousers go on under what is worn over them, up to the waist. From this height on they are taken in by this share,
+ * so that they stay under it when somebody sits down and the lap comes up. Below `full`, a jumper is drawn less far
+ * in front of itself, down to nothing at its hem, which then lies on the lap and does not come through it.
+ */
+const TUCKED = { from: 0.835, to: 0.875, by: 0.12, hem: 0.832, full: 0.872, wide: 0.2 };
+const eased = (low: number, high: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
+  return t * t * (3 - 2 * t);
+};
+
 const BONES = 64;
 
 /** How far apart the corners are in which each lock of hair keeps its numbers: the same as in scripts/room/hair.py. */
@@ -260,10 +271,19 @@ const colour = (geometry: BufferGeometry, which: Uint8Array | Uint16Array, entri
   const tint = new Float32Array(which.length * 3);
   const stuff = new Float32Array(which.length * 4);
   const dyed = new Color();
+  const place = geometry.getAttribute("position");
   which.forEach((n, i) => {
     (own ? dyed.setRGB(own[i * 3], own[i * 3 + 1], own[i * 3 + 2], SRGBColorSpace) : colours[n]).toArray(tint, i * 3);
     const [name] = entries[n];
-    stuff.set([...(STUFF[name] ?? [0.8, 0, 0]), OVER[name] ?? 0], i * 4);
+    let over = OVER[name] ?? 0;
+    const [x, y] = [place.getX(i), place.getY(i)];
+    if (name === "cloth" && y > TUCKED.from) {
+      const keep = 1 - TUCKED.by * eased(TUCKED.from, TUCKED.to, y);
+      place.setX(i, x * keep);
+      place.setZ(i, place.getZ(i) * keep);
+    }
+    if (name === "knit" && Math.abs(x) < TUCKED.wide) over *= eased(TUCKED.hem, TUCKED.full, y);
+    stuff.set([...(STUFF[name] ?? [0.8, 0, 0]), over], i * 4);
   });
   geometry.setAttribute("tint", new BufferAttribute(tint, 3));
   geometry.setAttribute("stuff", new BufferAttribute(stuff, 4));

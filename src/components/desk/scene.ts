@@ -126,8 +126,9 @@ const MOVES: Partial<Record<Thing, { lasts: number; to: (part: Object3D, t: numb
   chair: {
     lasts: 3.4,
     to: (part, t) => {
+      // Twice round from where it stood, so that it ends up as it was.
       const turn = 1 - (1 - Math.min(1, t / 3.4)) ** 3;
-      part.getObjectByName("seat")!.rotation.y = CHAIR_TURN + turn * Math.PI * 4;
+      part.getObjectByName("seat")!.rotation.y = ((part.userData.from as number | undefined) ?? CHAIR_TURN) + turn * Math.PI * 4;
     },
   },
   suitcase: {
@@ -319,8 +320,8 @@ export const createDeskScene = async (
       changed = true;
     }
     if (changed) light(lit);
-    // The chair looks where the mouse goes, unless Zuhayr is about to sit down on it or the cat is about to jump.
-    if (!moving.has("chair") && !cat?.holdsChair && !host?.holdsChair) {
+    // The chair looks where the mouse goes, unless the cat is about to jump. Once Zuhayr comes in, it is theirs to turn.
+    if (!moving.has("chair") && !cat?.holdsChair && !host?.holdsChair && !host?.seated) {
       const seat = things.chair.getObjectByName("seat")!;
       const left = MathUtils.euclideanModulo(CHAIR_TURN + now.x * 0.5 - seat.rotation.y + Math.PI, 2 * Math.PI) - Math.PI;
       seat.rotation.y += left * Math.min(1, step * 2.5);
@@ -343,6 +344,7 @@ export const createDeskScene = async (
     });
     if (host) {
       host.spinning = moving.has("chair");
+      host.kept = Boolean(cat?.holdsChair);
       host.step(passed / 1000);
     }
     // From the second screen on, the floor is out of sight. On Zuhayr's lap she goes where it goes.
@@ -438,6 +440,7 @@ export const createDeskScene = async (
         return;
       }
       if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && (cat?.holdsChair || host?.holdsChair))) return;
+      if (thing === "chair") things.chair.userData.from = things.chair.getObjectByName("seat")!.rotation.y;
       moving.set(thing, 0);
       const where = things[thing as keyof typeof things].getWorldPosition(new Vector3());
       cat?.notice(where);

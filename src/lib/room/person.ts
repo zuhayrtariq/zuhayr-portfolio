@@ -175,6 +175,14 @@ export class Person {
     this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, x, z, facing)));
   }
 
+  /** Stops a turn or a walk where it is, as when the chair they sit on is taken out of their hands. */
+  stay() {
+    const { walking, turning } = this;
+    this.halt();
+    walking?.done();
+    turning?.done();
+  }
+
   /** Stops them in the middle of a step: each foot stays where it is just now. */
   private halt() {
     const { walking, turning, driving } = this;
@@ -212,6 +220,11 @@ export class Person {
   /** Where they are walking to, or nothing while they stand. */
   get goal(): { x: number; z: number } | null {
     return this.walking ? this.walking.points[this.walking.points.length - 1] : null;
+  }
+
+  /** How many steps of a walk are still to come, with the last one, which only brings the feet together. */
+  get stepsLeft() {
+    return this.walking ? this.walking.steps + 1 - this.walking.u : 0;
   }
 
   /** How fast they go, from 0 to 1 of a normal walk. */
@@ -381,14 +394,15 @@ export class Person {
     return { x: seat.x + Math.sin(seat.facing) * out, z: seat.z + Math.cos(seat.facing) * out };
   }
 
-  /** Sits down. They have to stand in front of the seat already. */
+  /** Sits down. They have to stand in front of the seat already, and may still be turning round to it. */
   sit(seat: Seat, time = 1.25): Promise<void> {
     if (this.sitting?.seat === seat) {
       if (this.sitting.way === 1 && this.sitting.t >= 1) return Promise.resolve();
       const { sitting } = this;
       return new Promise((done) => Object.assign(sitting, { way: 1, time, done }));
     }
-    this.halt();
+    // Somebody who is still turning their back to the seat goes on with that on the way down.
+    if (!this.turning || this.turning.seat) this.halt();
     return new Promise((done) => {
       this.sitting = { seat, t: 0, way: 1, time, from: { x: this.x, z: this.z }, done };
     });

@@ -1,11 +1,13 @@
 import { Group, Vector3, Vector4, type Object3D, type PerspectiveCamera, type PointLight, type Ray } from "three";
 import type { Cat } from "@/lib/room/cat";
 import { catchUp, clamp, wrap } from "@/lib/room/numbers";
-import { Pack } from "@/lib/room/pack";
+import type { Pack } from "@/lib/room/pack";
 import type { Spot } from "@/lib/room/path";
 import { PersonView, type PeopleAbout } from "@/lib/room/people";
-import { Person, type HandGoal, type Seat } from "@/lib/room/person";
+import type { Side } from "@/lib/room/figure";
+import { Person, type Goal, type HandGoal, type Seat } from "@/lib/room/person";
 import { stroking } from "@/lib/room/stroke";
+import { hostPack } from "./host";
 import { BALLS, createShade, DAY, GROUND, HomeLight, SIZE, type Studio } from "./living";
 
 /** Cloth and skin take the light as the furniture does. In the dark a face needs a little more of it to be seen. */
@@ -13,15 +15,21 @@ const LIGHT = { sun: 1, dark: 1.35 };
 
 /** Zuhayr's chair, seen from the pole that it turns on: how high they sit on it, how far in front of it their feet stand, and how far they lean back. */
 const CHAIR = { high: 0.47, feet: 0.4, back: 0.1 };
-/** They come from the right and pass in front of the chair, in metres. */
+/** The pads of the armrests, seen from the pole of the chair, in decimetres: how far to each side, how high, and how far forward a wrist lies on one. */
+const ARMREST = { x: 3.06, y: 7.07, z: 0.85 };
+/** They come from the right, along the front of the chair, in metres. */
 const WAY: Spot[] = [
-  { x: 1.5, z: 1.74 },
-  { x: 0.86, z: 1.66 },
+  { x: 1.6, z: 1.46 },
+  { x: 1.15, z: 1.44 },
 ];
-/** How far the chair may turn before their feet go with it, in radians. */
-const PLANTED = 0.3;
-/** How fast the chair has to turn for their feet to leave the floor, in radians a second. */
-const FAST = 1.6;
+/** The way they like to sit once they have said hello: turned a little towards the words on the page, so that it shows that they sit. */
+const AT_EASE = -1.02;
+/** How far to each side of that they turn the chair after the pointer, in radians, and how far it has to be off before they do. */
+const TURNS = { reach: 0.42, off: 0.3, after: 0.7 };
+/** While somebody spins the chair, their legs trail this far behind it, in radians. */
+const TRAIL = 0.3;
+/** How fast the chair has to turn for their feet to stay off the floor, in radians a second. */
+const FAST = 0.5;
 
 /** The parts of them that a press can meet: from one joint to the next, and how thick, in metres. */
 const LIMBS: [string, string, number][] = [
@@ -56,6 +64,8 @@ export class Zuhayr {
   private readonly shade: ReturnType<typeof createShade>;
   private readonly turning: Object3D;
   private readonly seat: Seat;
+  /** Where the chair stands, in the measures of the figure. */
+  private readonly base = new Vector3();
   private readonly balls = Array.from({ length: BALLS }, () => new Vector4());
   /** Where the pointer is on the page, from -1 to 1, and when it last moved. */
   private readonly pointer = { x: 0, y: 0, at: -100 };
@@ -68,11 +78,16 @@ export class Zuhayr {
   private inside = false;
   private sits = false;
   private waving = false;
-  /** The way their feet point on the floor, while the chair turns above them. */
+  /** Whether the chair has to stand still for a moment, because Muezza is about to jump. */
+  kept = false;
+  /** The way their legs point while somebody spins the chair. */
   private feet = 0;
   private turned = 0;
   /** How far their feet are off the floor. */
   private up = 0;
+  private spun = false;
+  /** For how long the pointer has been off to one side of them. */
+  private aside = 0;
   /** Muezza, while she is on their lap, and until when they look at nothing but her. */
   private stroked: Cat | null = null;
   private watching = 0;
@@ -89,6 +104,9 @@ export class Zuhayr {
     this.view = new PersonView(pack, this.person, new HomeLight(studio, lamps, LIGHT), null, 1);
     this.shade = createShade(this.balls, lamps[0]);
     this.turning = chair.getObjectByName("seat")!;
+    chair.updateWorldMatrix(true, false);
+    chair.getWorldPosition(this.base).divideScalar(SIZE);
+    this.base.y -= GROUND / SIZE;
     this.seat = { x: chair.position.x / SIZE, z: chair.position.z / SIZE, high: CHAIR.high, facing: this.turning.rotation.y, feet: CHAIR.feet, back: CHAIR.back };
     this.arrived = new Promise((done) => (this.arrive = done));
     this.settled = new Promise((done) => (this.settle = done));
@@ -100,7 +118,7 @@ export class Zuhayr {
   }
 
   static async load(studio: Studio, camera: PerspectiveCamera, chair: Object3D, lamps: PointLight[]) {
-    return new Zuhayr(await Pack.load<PeopleAbout>("/room/host.bin"), studio, camera, chair, lamps);
+    return new Zuhayr(await hostPack(), studio, camera, chair, lamps);
   }
 
   /** Whether they sit on their chair, so that it is theirs and no longer Muezza's. */
@@ -187,10 +205,29 @@ export class Zuhayr {
     if (on) {
       person.grip("L", 0.16, 0.2);
       void person.hand("L", stroking(stroked!, person, { slow: 2.8, first: 0.42, behind: true }), 0.9);
-    } else {
-      person.release("L");
-      person.relax("L");
-    }
+    } else this.rest("L");
+  }
+
+  /** A forearm on its armrest, with the hand over the front of the pad. The chair may turn under it. */
+  private onArmrest(side: Side): Goal {
+    const sign = side === "L" ? 1 : -1;
+    return () => {
+      const { seat, base } = this;
+      const [sin, cos] = [Math.sin(seat.facing), Math.cos(seat.facing)];
+      const way = (x: number, y: number, z: number) => at(x * cos + z * sin, y, z * cos - x * sin);
+      return {
+        at: way((sign * ARMREST.x) / SIZE, (ARMREST.y + 0.32) / SIZE, ARMREST.z / SIZE).add(base),
+        along: way(-sign * 0.1, -0.26, 1).normalize(),
+        back: way(0, 1, 0.2).normalize(),
+        elbow: way(sign * 0.55, -0.55, -0.6),
+      };
+    };
+  }
+
+  /** Lays an arm on its armrest, which is where it is when it has nothing to do. */
+  private rest(side: Side, time = 0.7) {
+    this.person.relax(side);
+    void this.person.hand(side, this.onArmrest(side), time, 0.05);
   }
 
   /** Their eyes, in the room. */
@@ -226,6 +263,19 @@ export class Zuhayr {
     return new Promise<void>((done) => this.waiting.push({ until: this.person.time + seconds, done }));
   }
 
+  /** Turns the chair to where they like to sit, and after the pointer when it stays off to one side. The head is there first. */
+  private turnChair(dt: number) {
+    const { person, pointer, seat } = this;
+    if (person.busy || this.waving || this.kept) return void (this.aside = 0);
+    const follows = person.time - pointer.at < 4 && person.time >= this.noticed.until;
+    const goal = AT_EASE + (follows ? clamp(pointer.x, -1, 1) * TURNS.reach : 0);
+    const by = wrap(goal - seat.facing);
+    this.aside = Math.abs(by) > TURNS.off ? this.aside + dt : 0;
+    if (this.aside < TURNS.after) return;
+    this.aside = 0;
+    void person.swivel(goal, 0.75 + Math.abs(by) * 0.7);
+  }
+
   /** Where the floor leaves the window on the right, far enough for all of them. */
   private outside(z: number) {
     let x = 1;
@@ -251,8 +301,7 @@ export class Zuhayr {
     await person.hand("R", goal, 0.5);
     person.say(0.9);
     await this.wait(seconds);
-    person.release("R", 0.55);
-    person.relax("R");
+    this.rest("R", 0.6);
     person.face.smile.goal = 0.4;
     await this.wait(0.55);
     this.waving = false;
@@ -267,12 +316,20 @@ export class Zuhayr {
       // The chair waits for them as it stands.
       this.holdsChair = true;
       seat.facing = this.turning.rotation.y;
-      person.stand({ x: this.outside(WAY[0].z), z: WAY[0].z, facing: -Math.PI / 2 });
+      person.stand({ x: Math.max(this.outside(WAY[0].z), WAY[0].x + 0.3), z: WAY[0].z, facing: -Math.PI / 2 });
       person.look(() => this.visitor());
       this.group.visible = true;
-      await person.walk([...WAY, person.before(seat)], seat.facing);
+      // They walk up to the chair and turn their back to it with two steps. The first of them is the one that would have
+      // brought their feet together, and they are on their way down before the second one lands, with a hand on each armrest.
+      void person.walk([...WAY, person.before(seat)]);
+      await this.wait(0.4);
+      while (person.stepsLeft > 0.92) await this.wait(0);
+      const round = person.turnTo(seat.facing);
+      await this.wait(0.3);
       this.arrive();
-      await person.sit(seat);
+      this.rest("L", 1.05);
+      this.rest("R", 1.05);
+      await Promise.all([round, person.sit(seat, 1.2)]);
       this.feet = this.turned = seat.facing;
       this.sits = true;
       this.holdsChair = false;
@@ -291,17 +348,35 @@ export class Zuhayr {
     if (!this.group.visible) return;
     if (this.sits) {
       const spin = wrap(turning.rotation.y - this.turned) / Math.max(dt, 1e-3);
-      this.turned = seat.facing = turning.rotation.y;
-      // On a chair that spins, their feet come off the floor and closer to it.
-      const lifts = this.spinning && Math.abs(spin) > FAST;
-      person.tuck(lifts ? 1 : 0);
-      this.up += ((lifts ? 1 : 0) - this.up) * catchUp(dt, 0.25);
-      seat.feet = CHAIR.feet - 0.1 * this.up;
-      const off = wrap(seat.facing - this.feet);
-      if (Math.abs(off) > PLANTED) this.feet = seat.facing - Math.sign(off) * PLANTED;
-      person.roll(this.feet);
+      this.turned = turning.rotation.y;
+      if (this.spinning) {
+        // Somebody spins the chair, and they go round with it.
+        if (!this.spun) person.stay();
+        this.spun = true;
+        seat.facing = turning.rotation.y;
+      } else if (this.spun && this.up < 0.03) {
+        this.spun = false;
+        seat.facing = this.feet = wrap(seat.facing);
+        person.roll(seat.facing);
+      }
+      if (this.spun) {
+        // Their feet come off the floor and closer to the chair, and stay there until it has nearly stopped. The legs trail behind a little.
+        const lifts = this.spinning && Math.abs(spin) > FAST;
+        person.tuck(lifts ? 1 : 0);
+        this.up += ((lifts ? 1 : 0) - this.up) * catchUp(dt, lifts ? 0.18 : 0.3);
+        seat.feet = CHAIR.feet - 0.1 * this.up;
+        this.feet += wrap(seat.facing - this.feet) * catchUp(dt, 0.2);
+        const off = wrap(seat.facing - this.feet);
+        if (Math.abs(off) > TRAIL) this.feet = seat.facing - Math.sign(off) * TRAIL;
+        person.roll(this.feet);
+      } else {
+        // Otherwise the chair is theirs to turn, and their feet walk it round.
+        this.turnChair(dt);
+        turning.rotation.y = seat.facing;
+      }
     }
     person.step(dt);
+    if (this.sits && !this.spun) turning.rotation.y = seat.facing;
     for (let i = this.waiting.length - 1; i >= 0; i--) if (person.time >= this.waiting[i].until) this.waiting.splice(i, 1)[0].done();
     view.update();
     let count = view.balls(this.balls, 0);

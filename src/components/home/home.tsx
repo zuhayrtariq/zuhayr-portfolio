@@ -14,6 +14,7 @@ import Contact from "./contact";
 import ContactUpwork from "./contact-upwork";
 import Record from "./record";
 import RoomTeaser from "./room-teaser";
+import SmallMe from "./small-me";
 
 /** The products on the five screens, in the order the opening visits them. */
 const ON_THE_DESK = ["starling-mx", "runes", "analytra", "hypecaster", "yip"];
@@ -90,6 +91,7 @@ const Home = ({ audience, focus }: { audience: Audience; focus?: Focus }) => {
       <Who />
       <BookCall />
       {audience === "upwork" ? <ContactUpwork /> : <Contact />}
+      <SmallMe />
     </main>
   );
 };
