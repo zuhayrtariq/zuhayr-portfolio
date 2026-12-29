@@ -5,6 +5,7 @@ import { CALLS, HOURLY, priceOf } from "@/constants/call";
 import { SITE } from "@/constants/site";
 import { callInWords, dayOf, daysFrom, timeOf } from "@/lib/call";
 import { aheadOf, timeThere } from "@/lib/clock";
+import { tellSent } from "@/lib/sent";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -68,6 +69,7 @@ const BookCall = () => {
       () => false
     );
     setState(sent ? "sent" : "failed");
+    if (sent) tellSent();
   };
 
   const field = (name: Field) => ({

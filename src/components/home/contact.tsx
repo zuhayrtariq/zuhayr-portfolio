@@ -2,6 +2,7 @@
 
 import { SITE } from "@/constants/site";
 import { briefOf, NO_PICKS, placeBrief } from "@/lib/brief";
+import { tellSent } from "@/lib/sent";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import CopyButton from "../site/copy-button";
 import LocalTime from "./local-time";
@@ -80,6 +81,7 @@ const Contact = () => {
       () => false
     );
     setState(sent ? "sent" : "failed");
+    if (sent) tellSent();
     if (!sent) return;
     sessionStorage.removeItem(DRAFT);
     setPicks(NO_PICKS);

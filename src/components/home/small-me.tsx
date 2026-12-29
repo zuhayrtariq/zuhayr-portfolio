@@ -3,6 +3,7 @@
 import { SiteLink } from "@/components/site/audience";
 import { useIsCasual } from "@/components/site/look";
 import type { SmallZuhayr } from "@/lib/desk/small";
+import { SENT } from "@/lib/sent";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import styles from "./small-me.module.css";
 
@@ -178,6 +179,17 @@ const SmallMe = () => {
     },
     []
   );
+
+  // A message or a request for a call has reached Zuhayr, and they are glad of it.
+  useEffect(() => {
+    const cheer = () => {
+      // The line was about the form, which has gone.
+      setSaidOf(undefined);
+      scene.current?.cheer();
+    };
+    addEventListener(SENT, cheer);
+    return () => removeEventListener(SENT, cheer);
+  }, []);
 
   useEffect(() => {
     if (!fresh) return;

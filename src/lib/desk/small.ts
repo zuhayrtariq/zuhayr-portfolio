@@ -28,6 +28,8 @@ export interface SmallZuhayr {
   tell: () => void;
   /** Says hello again. */
   wave: () => void;
+  /** Throws both hands up, for good news. */
+  cheer: () => void;
   /** Where the pointer is, in the window. */
   follow: (x: number, y: number) => void;
   resize: () => void;
@@ -140,6 +142,27 @@ export const createSmallZuhayr = async (canvas: HTMLCanvasElement): Promise<Smal
     person.relax("L");
   };
 
+  /** Both hands go up, open, and bob there for a moment. */
+  const hooray = async (me: number) => {
+    const start = person.time;
+    person.face.smile.goal = 1;
+    const goal = (side: "L" | "R") => (): HandGoal => {
+      const out = side === "R" ? 1 : -1;
+      const bob = Math.abs(Math.sin((person.time - start) * 7)) * 0.07;
+      const chest = person.figure.place[person.figure.at.chest];
+      return { at: beside(out * 0.3, 0, 0.12).add(at(chest.x, chest.y + 0.36 + bob, chest.z)), along: beside(out * 0.15, 1, 0).normalize(), back: beside(0, 0, -1), elbow: beside(out * 0.8, -0.5, 0.1) };
+    };
+    for (const side of ["L", "R"] as const) {
+      person.grip(side, 0.06, 0.1);
+      void person.hand(side, goal(side), 0.35);
+    }
+    person.say(0.8);
+    await wait(1.7);
+    if (me !== turn) return;
+    rest();
+    person.face.smile.goal = 0.4;
+  };
+
   const rest = () => {
     for (const side of ["L", "R"] as const) {
       person.release(side, 0.3);
@@ -218,6 +241,11 @@ export const createSmallZuhayr = async (canvas: HTMLCanvasElement): Promise<Smal
     wave: () => {
       if (!inside || person.busy) return;
       void hello(1.3, ++turn);
+    },
+    cheer: () => {
+      if (!inside || person.busy) return;
+      rest();
+      void hooray(++turn);
     },
     follow: (x, y) => Object.assign(pointer, { x, y, at: person.time }),
     resize,
