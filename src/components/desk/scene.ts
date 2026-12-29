@@ -22,6 +22,7 @@ import {
   type Object3D,
 } from "three";
 import type { Muezza } from "@/lib/desk/muezza";
+import type { Zuhayr } from "@/lib/desk/zuhayr";
 
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
 
@@ -93,7 +94,7 @@ const createGreeting = (visitor?: string) => {
 };
 
 /** Something in the room that answers when it is pressed: a screen, by its number, or one of the other things. */
-export type Thing = number | "photo" | "cat" | keyof Desk["things"] | keyof Room["things"];
+export type Thing = number | "photo" | "cat" | "me" | keyof Desk["things"] | keyof Room["things"];
 
 /** Where the suitcase stands. */
 const SUITCASE = { x: -8.8 };
@@ -229,7 +230,8 @@ export const createDeskScene = async (
   const pose = () => (flown < 1 ? between(from, to, smooth(flown)) : to);
   let hang: ReturnType<typeof createWall> | undefined;
 
-  /** Zuhayr's cat, who comes in when everything else is there. */
+  /** Zuhayr, who comes in when everything else is there and sits down on the chair, and their cat, who follows. */
+  let host: Zuhayr | undefined;
   let cat: Muezza | undefined;
   let gone = false;
 
@@ -274,6 +276,17 @@ export const createDeskScene = async (
     return t > back + 0.3 + (WAKES.length - 1) * apart + on;
   };
 
+  const letHostIn = async () => {
+    const { Zuhayr } = await import("@/lib/desk/zuhayr");
+    const made = await Zuhayr.load(studio, camera, things.chair, lamps);
+    if (gone) return;
+    scene.add(made.group);
+    await renderer.compileAsync(made.group, camera, scene);
+    if (gone) return;
+    host = made;
+    void host.live().catch(() => {});
+  };
+
   const letCatIn = async () => {
     const { Muezza } = await import("@/lib/desk/muezza");
     const made = await Muezza.load(studio, camera, things.chair, lamps, stage);
@@ -281,7 +294,11 @@ export const createDeskScene = async (
     scene.add(made.group);
     await renderer.compileAsync(made.group, camera, scene);
     if (gone) return;
+    // She follows Zuhayr in.
+    await host?.arrived;
+    if (gone) return;
     cat = made;
+    cat.host = host ?? null;
     void cat.live();
   };
 
@@ -302,8 +319,8 @@ export const createDeskScene = async (
       changed = true;
     }
     if (changed) light(lit);
-    // The chair looks where the mouse goes, unless the cat is about to jump.
-    if (!moving.has("chair") && !cat?.holdsChair) {
+    // The chair looks where the mouse goes, unless Zuhayr is about to sit down on it or the cat is about to jump.
+    if (!moving.has("chair") && !cat?.holdsChair && !host?.holdsChair) {
       const seat = things.chair.getObjectByName("seat")!;
       const left = MathUtils.euclideanModulo(CHAIR_TURN + now.x * 0.5 - seat.rotation.y + Math.PI, 2 * Math.PI) - Math.PI;
       seat.rotation.y += left * Math.min(1, step * 2.5);
@@ -324,8 +341,12 @@ export const createDeskScene = async (
       const room = 1 - texture.repeat.y;
       if (room > 0) texture.offset.y = room * (1 - pageAt(clocks[index]));
     });
-    // From the second screen on, the floor is out of sight.
-    if (at < 2 || flown < 1) cat?.step(passed / 1000);
+    if (host) {
+      host.spinning = moving.has("chair");
+      host.step(passed / 1000);
+    }
+    // From the second screen on, the floor is out of sight. On Zuhayr's lap she goes where it goes.
+    if (at < 2 || flown < 1 || host?.seated) cat?.step(passed / 1000);
     draw();
     frame = requestAnimationFrame(tick);
   };
@@ -350,8 +371,11 @@ export const createDeskScene = async (
   resize();
   if (!still) {
     frame = requestAnimationFrame(tick);
-    // The room is complete without her, so nothing waits for her and nothing breaks if she does not come.
-    letCatIn().catch(() => {});
+    // The room is complete without them, so nothing waits for them and nothing breaks if they do not come. Zuhayr comes first.
+    void letHostIn()
+      .catch(() => {})
+      .then(letCatIn)
+      .catch(() => {});
   }
 
   const ray = new Raycaster();
@@ -373,6 +397,7 @@ export const createDeskScene = async (
       goal.x = x;
       goal.y = y;
       cat?.follow(x * 2, -y * 2);
+      host?.follow(x * 2, -y * 2);
     },
     turn: (across, up) => {
       goal.across = MathUtils.clamp(goal.across + across, -48, 66);
@@ -387,7 +412,9 @@ export const createDeskScene = async (
       ray.setFromCamera(new Vector2((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2), camera);
       const hit = ray.intersectObjects(scene.children, true).find(({ object }) => !(object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.alphaMap));
       const nearest = hit?.distance ?? Infinity;
-      if (cat && cat.hitBy(ray.ray) < nearest) return "cat";
+      const [toCat, toHost] = [cat?.hitBy(ray.ray) ?? Infinity, host?.hitBy(ray.ray) ?? Infinity];
+      if (toCat < nearest && toCat <= toHost) return "cat";
+      if (toHost < nearest) return "me";
       if (!hit) return undefined;
       if (hit.object === photo) return "photo";
       const index = screens.indexOf(hit.object as Mesh);
@@ -401,16 +428,20 @@ export const createDeskScene = async (
     },
     touch: (thing) => {
       if (thing === "cat") return cat?.stroke();
+      if (thing === "me") return host?.greet();
       if (thing === "mini") {
         if (restarting !== undefined) return;
         greeting?.write();
         restarting = performance.now();
         cat?.notice(things.mini.getWorldPosition(new Vector3()));
+        host?.notice(screens[0].getWorldPosition(new Vector3()));
         return;
       }
-      if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && cat?.holdsChair)) return;
+      if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && (cat?.holdsChair || host?.holdsChair))) return;
       moving.set(thing, 0);
-      cat?.notice(things[thing as keyof typeof things].getWorldPosition(new Vector3()));
+      const where = things[thing as keyof typeof things].getWorldPosition(new Vector3());
+      cat?.notice(where);
+      if (thing !== "chair") host?.notice(where);
     },
     isOn: (lamp) => goals[lamp] === 1,
     switchLamp: (lamp) => {

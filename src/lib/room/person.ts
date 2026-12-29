@@ -124,7 +124,7 @@ export class Person {
   private readonly arms: Record<Side, Arm>;
   private gaze: (() => Vector3 | null) | null = null;
   private readonly head = { yaw: new Spring(0, 0.55), pitch: new Spring(0, 0.5), tilt: new Spring(0, 0.8) };
-  private readonly body = { lean: new Spring(0, 0.7), twist: new Spring(0, 0.7), side: new Spring(0, 0.9), weight: new Spring(0.6, 1.6), crouch: new Spring(0, 0.4) };
+  private readonly body = { lean: new Spring(0, 0.7), twist: new Spring(0, 0.7), side: new Spring(0, 0.9), weight: new Spring(0.6, 1.6), crouch: new Spring(0, 0.4), tuck: new Spring(0, 0.3) };
   private crouchTime = 0.4;
   private nextShift = 4;
   private blinkAt = 1.5;
@@ -360,13 +360,19 @@ export class Person {
     });
   }
 
-  /** Rolls along on a chair with wheels, to where the seat is now. */
-  roll() {
+  /** Rolls along on a chair with wheels, to where the seat is now. On a chair that turns under them, the feet may stay behind: `yaw` is the way they point. */
+  roll(yaw?: number) {
     const seat = this.sitting?.seat;
     if (!seat || this.turning) return;
-    const place = this.before(seat);
+    const place = this.before(yaw === undefined ? seat : { ...seat, facing: yaw });
     Object.assign(this, place);
-    this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, place.x, place.z, seat.facing)));
+    if (yaw !== undefined) this.facing = seat.facing;
+    this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, place.x, place.z, yaw ?? seat.facing)));
+  }
+
+  /** Lifts the feet off the floor while sitting, as on a chair that spins: 0 is on the floor, and 1 is up. */
+  tuck(amount: number) {
+    this.body.tuck.goal = amount;
   }
 
   /** Where they stand before they sit down on a seat. */
@@ -672,7 +678,7 @@ export class Person {
     ankle.applyAxisAngle(Y, yaw);
     ankle.x += x;
     ankle.z += z;
-    ankle.y += lift + this.ground + this.lift * 0.92;
+    ankle.y += lift + this.ground + this.lift * 0.92 + this.body.tuck.value * down * 0.15;
     // Knees point the way of the foot, and a little outwards when sitting.
     const knee = yaw - (seat ? 0 : SPLAY * 0.4 * sign) + (seat ? 0.08 * sign * down : 0);
     figure.stand(side, ankle, v2.set(Math.sin(knee), 0.25 * down, Math.cos(knee)));

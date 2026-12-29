@@ -1,8 +1,8 @@
 import { BufferAttribute, Color, DoubleSide, Group, Mesh, ShaderMaterial, SRGBColorSpace, Vector3, type BufferGeometry, type IUniform } from "three";
 import type { BoneNote } from "./bones";
-import { around, common, keyLight, shine, sunlight } from "./glsl";
+import { around, common, keyLight, openSun, shine, sunlight } from "./glsl";
 import { PAPER_SHADOWS, SHADOWS } from "./layers";
-import type { Cube, Lighting } from "./lighting";
+import type { Cube } from "./lighting";
 import type { KeyLight } from "./paper";
 import type { Pack } from "./pack";
 import type { Person } from "./person";
@@ -130,9 +130,13 @@ const fragment = /* glsl */ `
     varying vec3 vStrand;
   #endif
   ${common}
-  ${sunlight}
+  #ifdef OPEN
+    ${openSun}
+  #else
+    ${sunlight}
+    ${keyLight}
+  #endif
   ${shine}
-  ${keyLight}
   uniform float uPaper;
   ${around}
 
@@ -225,6 +229,10 @@ const fragment = /* glsl */ `
     vec3 behind = aroundHere(normalize(n - v * 0.6));
     color += edge * behind * mix(vec3(0.16), base, cloth * 0.6) * (0.35 + 0.65 * cloth + 0.25 * skin) * vShade;
     gl_FragColor = vec4(color, 1.0);
+    #ifdef OPEN
+      // Outside the tour nothing comes after this, so the colour is made ready for the screen here.
+      #include <colorspace_fragment>
+    #endif
   }
 `;
 
@@ -232,8 +240,15 @@ const fragment = /* glsl */ `
 const KINDS = ["body", "face", "hair"] as const;
 type Kind = (typeof KINDS)[number];
 
-export const peopleMaterial = (uniforms: Record<string, IUniform>, kind: Kind, taps: number) =>
-  new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: { TAPS: taps, ...(kind === "face" ? { FACE: 1 } : kind === "hair" ? { HAIR: 1 } : {}) } });
+export const peopleMaterial = (uniforms: Record<string, IUniform>, kind: Kind, taps: number, open = false) =>
+  new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, defines: { TAPS: taps, ...(open ? { OPEN: 1 } : {}), ...(kind === "face" ? { FACE: 1 } : kind === "hair" ? { HAIR: 1 } : {}) } });
+
+/** What gives a person light: the room of the tour, or the room on the home page. */
+export interface LightOnThem {
+  readonly uniforms: Record<string, IUniform>;
+  /** The light at a place, from six sides. */
+  cubeAt(x: number, y: number, z: number, out: Cube): Cube;
+}
 
 /** Draws only how far away a person is, for their shadow. */
 const shadowMaterial = (uniforms: Record<string, IUniform>) =>
@@ -269,8 +284,9 @@ export class PersonView {
   constructor(
     pack: Pack<PeopleAbout>,
     readonly person: Person,
-    private readonly lighting: Lighting,
-    key: KeyLight,
+    private readonly lighting: LightOnThem,
+    /** The lamp over the paper world. Without one, the sun shines on them without a window around it and without shadows. */
+    key: KeyLight | null,
     taps: number,
   ) {
     this.own = {
@@ -282,8 +298,8 @@ export class PersonView {
       uFade: { value: 1 },
       uPaper: { value: 0 },
     };
-    const uniforms = { ...lighting.uniforms, ...key.uniforms, ...this.own };
-    const shadow = shadowMaterial(uniforms);
+    const uniforms = { ...lighting.uniforms, ...key?.uniforms, ...this.own };
+    const shadow = key && shadowMaterial(uniforms);
     for (const name of KINDS) {
       if (!pack.has(`${name}/place`)) continue;
       const geometry = pack.geometry(name);
@@ -293,9 +309,12 @@ export class PersonView {
       colour(geometry, pack.whole(`${name}/color`), palette(pack.about), pack.has(`${name}/dye`) ? pack.numbers(`${name}/dye`) : undefined);
       if (name === "face") for (const [to, from] of [["shut", "shut"], ["smile", "smile"], ["wide", "open"], ["part", "part"]]) geometry.setAttribute(to, pack.attribute(`face/${from}`));
       if (name === "hair") for (const key of ["flow", "strand"]) geometry.setAttribute(key, pack.attribute(`hair/${key}`));
-      const mesh = new Mesh(geometry, peopleMaterial(uniforms, name, taps));
+      const mesh = new Mesh(geometry, peopleMaterial(uniforms, name, taps, !key));
       mesh.frustumCulled = false;
+      // Their bones move in the shader, where a line of sight does not find them.
+      if (!key) mesh.raycast = () => {};
       this.group.add(mesh);
+      if (!shadow) continue;
       const dark = new Mesh(geometry, shadow);
       dark.frustumCulled = false;
       dark.layers.set(SHADOWS);
