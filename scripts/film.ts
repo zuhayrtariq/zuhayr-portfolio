@@ -13,8 +13,8 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const TIMES = { open: 2.8, rest: 1.9, move: 1.35, close: 5 };
 /** The lights go off this long after the view is back at the desk, and take this long about it. */
 const DARK = { after: 1.5, takes: 0.7 };
-const GROUND = { day: new Color("#f7b027"), night: new Color("#270812") };
-const WORDS = { day: new Color("#3d0a1c"), night: new Color("#ffffff") };
+const GROUND = { day: new Color("#f4ecdc"), night: new Color("#0b1428") };
+const WORDS = { day: new Color("#14213d"), night: new Color("#ffffff") };
 
 const film = async (pictures: string[], names: { title: string; kind: string }[]) => {
   const canvas = document.querySelector("canvas")!;

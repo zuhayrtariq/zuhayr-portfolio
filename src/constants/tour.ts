@@ -212,7 +212,7 @@ export const THINGS = {
   cat: { name: "Muezza", title: "Muezza", text: "My Persian cat, modelled on photos of her. She goes wherever she likes, and she stops for anybody who strokes her." },
   bowl: { name: "Muezza’s bowl", title: "Feed Muezza", text: "" },
   padel: { name: "My padel racket", title: "My padel racket", text: "Away from the desk, you’ll often find me on a padel court. In here the ball belongs to Muezza. Throw it, and she’s off." },
-  desk: { name: "My desk", title: "My desk", text: "A Mac mini, two monitors and three laptops. When I’m not sitting here, I’m usually playing padel or planning the next trip." },
+  desk: { name: "My desk", title: "My desk", text: "A white L-shaped desk, like my real one: a Mac mini, two monitors on their arms, three laptops and a ring light for calls. When I’m not sitting here, I’m usually playing padel or planning the next trip." },
   receipt: {
     name: "The AI bill",
     title: "You know what AI will cost",
@@ -235,6 +235,11 @@ export const THINGS = {
     text: "In spring 2022 I went to Istanbul Aydin University as an exchange student, on a scholarship. I took web development and software testing there.",
   },
   suitcase: { name: "My suitcase", title: "My suitcase", text: `I love to travel. So far I have been to ${COUNTRIES}. A laptop always comes along, so clients can still reach me.` },
+  painting: {
+    name: "The painting",
+    title: "The whirling dervish",
+    text: "A print that hangs in my real room: a whirling dervish whose skirt is a fan of book pages, a few of them turned to gold. I brought it along.",
+  },
   globe: { name: "Globe", title: "Clients around the world", text: "My clients are spread over many time zones. I’m five hours ahead of London in winter and ten hours ahead of New York, and I usually reply the same day." },
   clock: { name: "Clock", title: "The time in Karachi", text: "" },
   sign: { name: "The sign", title: "My name in Urdu", text: "It says Zuhayr Tariq. Press it again to switch it on or off." },

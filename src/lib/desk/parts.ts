@@ -14,6 +14,7 @@ import {
   SphereGeometry,
   TorusGeometry,
   Vector2,
+  Vector3,
   type Material,
   type Texture,
   CanvasTexture,
@@ -203,8 +204,9 @@ export const createLaptop = (paints: Paints, angle = 108) => {
   well.castShadow = pad.castShadow = false;
   group.add(well, keys, pad);
 
-  // The lid is modelled lying shut and then turned about its hinge.
+  // The lid is modelled lying shut and then turned about its hinge. Its name lets the room scripts find it.
   const hinge = new Group();
+  hinge.name = "lid";
   hinge.position.set(0, base, -depth / 2 + 0.03);
   const cover = solid(slab(width, depth - 0.03, lid, 0.14, 0.02).translate(0, 0, depth / 2 - 0.015), paints.shell);
   const bezel = new Mesh(plate(width - 0.06, depth - 0.1, 0.11), paints.ink);
@@ -238,7 +240,7 @@ export const createClosedLaptop = (paints: Paints, body: Material = paints.shell
   return group;
 };
 
-/** A 27-inch monitor on its stand. */
+/** A 27-inch monitor, held up by an arm clamped to the back edge of the desk. */
 export const createMonitor = (paints: Paints) => {
   const group = new Group();
   const head = new Group();
@@ -252,11 +254,31 @@ export const createMonitor = (paints: Paints) => {
   head.add(body, bezel, screen, back);
   head.position.set(0, 3.85, 0.1);
   head.rotation.x = -0.05;
-  const neck = solid(new RoundedBoxGeometry(0.62, 3.6, 0.16, 4, 0.07), paints.shell);
-  neck.position.set(0, 1.85, -0.36);
-  const foot = solid(slab(2.5, 1.9, 0.09, 0.16), paints.shell);
-  foot.position.z = -0.1;
-  group.add(head, neck, foot);
+  // The arm: a clamp on the desk edge, an upright, and two links that reach the head.
+  const link = (a: Vector3, b: Vector3, thick: number) => {
+    const length = a.distanceTo(b);
+    const piece = solid(new RoundedBoxGeometry(thick, thick * 0.84, length + thick * 0.8, 2, thick * 0.3), paints.rubber);
+    piece.position.copy(a).add(b).multiplyScalar(0.5);
+    piece.lookAt(b);
+    return piece;
+  };
+  const joint = (at: Vector3) => {
+    const piece = solid(new CylinderGeometry(0.19, 0.19, 0.46, 18), paints.rubber);
+    piece.position.copy(at);
+    return piece;
+  };
+  const clamp = solid(new RoundedBoxGeometry(0.7, 0.36, 0.72, 2, 0.07), paints.rubber);
+  clamp.position.set(0, 0.15, -2.3);
+  const grip = solid(new RoundedBoxGeometry(0.48, 0.72, 0.4, 2, 0.07), paints.rubber);
+  grip.position.set(0, -0.28, -2.5);
+  const post = solid(new CylinderGeometry(0.16, 0.16, 2.35, 18), paints.rubber);
+  post.position.set(0, 1.5, -2.3);
+  const shoulder = new Vector3(0, 2.6, -2.3);
+  const elbow = new Vector3(0.8, 3.3, -1.3);
+  const wrist = new Vector3(0, 3.62, -0.42);
+  const plateMount = solid(new RoundedBoxGeometry(0.88, 0.88, 0.14, 2, 0.05), paints.rubber);
+  plateMount.position.set(0, 3.68, -0.38);
+  group.add(head, clamp, grip, post, joint(shoulder), link(shoulder, elbow, 0.3), joint(elbow), link(elbow, wrist, 0.3), plateMount);
   return { group, screen };
 };
 
@@ -268,6 +290,7 @@ export const createMini = (paints: Paints) => {
   const light = new Mesh(new CylinderGeometry(0.014, 0.014, 0.01, 12), new MeshBasicMaterial({ color: "#ffffff" }));
   light.rotation.x = Math.PI / 2;
   light.position.set(0.44, 0.2, 0.636);
+  light.name = "light";
   group.add(base, body, light);
   return group;
 };
@@ -280,12 +303,13 @@ export const createKeyboard = (paints: Paints) => {
   return group;
 };
 
+/** A Magic Mouse: a low white pebble on a thin dark base. */
 export const createMouse = (paints: Paints) => {
-  const body = solid(new RoundedBoxGeometry(0.6, 0.32, 1.06, 8, 0.158), paints.white);
-  body.scale.y = 0.95;
-  body.position.y = 0.1;
   const group = new Group();
-  group.add(body);
+  const base = solid(slab(0.52, 1.06, 0.05, 0.24, 0.012), paints.ink);
+  const body = solid(slab(0.57, 1.13, 0.19, 0.27, 0.075), paints.white);
+  body.position.y = 0.03;
+  group.add(base, body);
   return group;
 };
 
@@ -478,23 +502,123 @@ export const createMedal = (paints: Paints) => {
   return group;
 };
 
-export const DESK = { width: 21, depth: 9, thickness: 0.36, legs: 7 };
+/** The desk is an L: the main run, and a wing that comes forward from its left end. */
+export const DESK = { width: 21, depth: 9, thickness: 0.36, legs: 7, wing: { width: 6, length: 16 } };
+
+/** The L-shaped top as one piece, lying down with its underside at y = 0, like `slab`. */
+const lTop = (height: number, radius: number, soft = 0.06) => {
+  const { width, depth, wing } = DESK;
+  const w = width / 2 - soft;
+  const d = depth / 2 - soft;
+  const edge = -width / 2 + wing.width - soft; // the wing's inner edge
+  const front = -depth / 2 + wing.length - soft; // how far forward the wing comes
+  const r = radius;
+  const bend = 0.3; // the inside corner
+  // The shape lies in x/y and is tipped over, so y here runs along -z.
+  const shape = new Shape();
+  shape.moveTo(-w + r, -front);
+  shape.lineTo(edge - r, -front);
+  shape.absarc(edge - r, -front + r, r, -Math.PI / 2, 0, false);
+  shape.lineTo(edge, -d - bend);
+  shape.absarc(edge + bend, -d - bend, bend, Math.PI, Math.PI / 2, true);
+  shape.lineTo(w - r, -d);
+  shape.absarc(w - r, -d + r, r, -Math.PI / 2, 0, false);
+  shape.lineTo(w, d - r);
+  shape.absarc(w - r, d - r, r, 0, Math.PI / 2, false);
+  shape.lineTo(-w + r, d);
+  shape.absarc(-w + r, d - r, r, Math.PI / 2, Math.PI, false);
+  shape.lineTo(-w, -front + r);
+  shape.absarc(-w + r, -front + r, r, Math.PI, Math.PI * 1.5, false);
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: height - soft * 2,
+    bevelThickness: soft,
+    bevelSize: soft,
+    bevelSegments: 4,
+    curveSegments: 10,
+  });
+  return geometry.rotateX(-Math.PI / 2).translate(0, soft, 0);
+};
 
 /** The table itself. Its top is at y = 0. */
 export const createTable = (paints: Paints) => {
-  const { width, depth, thickness, legs } = DESK;
+  const { width, depth, thickness, legs, wing } = DESK;
   const group = new Group();
-  const top = solid(slab(width, depth, thickness, 0.5, 0.06), paints.top);
+  const top = solid(lTop(thickness, 0.5), paints.top);
   top.position.y = -thickness;
   // Its shadows are drawn ahead of time, by scripts/bake-desk.mjs, and lie on it as a picture.
   top.receiveShadow = false;
   group.add(top);
-  for (const x of [-1, 1])
-    for (const z of [-1, 1]) {
-      const leg = solid(new CylinderGeometry(0.2, 0.13, legs, 24), paints.legs);
-      leg.position.set(x * (width / 2 - 1.3), -thickness - legs / 2, z * (depth / 2 - 1.1));
-      leg.receiveShadow = false;
-      group.add(leg);
+  // Steel sled legs: two posts, a runner on the floor and a brace under the top.
+  const sled = (x: number, z: number, along: "x" | "z", span: number) => {
+    const leg = new Group();
+    for (const end of [-1, 1]) {
+      const post = solid(new RoundedBoxGeometry(0.4, legs, 0.4, 2, 0.07), paints.legs);
+      post.position.set(along === "x" ? (end * span) / 2 : 0, -thickness - legs / 2, along === "z" ? (end * span) / 2 : 0);
+      leg.add(post);
     }
+    const runner = solid(
+      new RoundedBoxGeometry(along === "x" ? span + 1.3 : 0.46, 0.26, along === "z" ? span + 1.3 : 0.46, 2, 0.09),
+      paints.legs
+    );
+    runner.position.y = -thickness - legs + 0.13;
+    const brace = solid(new RoundedBoxGeometry(along === "x" ? span : 0.32, 0.24, along === "z" ? span : 0.32, 2, 0.07), paints.legs);
+    brace.position.y = -thickness - 0.28;
+    leg.add(runner, brace);
+    for (const part of leg.children) (part as Mesh).receiveShadow = false;
+    leg.position.set(x, 0, z);
+    return leg;
+  };
+  group.add(
+    sled(width / 2 - 1.2, 0, "z", depth - 2.8),
+    sled(-width / 2 + 1.2, 0, "z", depth - 2.8),
+    sled(-width / 2 + wing.width / 2, -depth / 2 + wing.length - 1.1, "x", wing.width - 2.4)
+  );
+  return group;
+};
+
+/** The wide mat the keyboard and mouse live on. */
+export const createDeskMat = (paints: Paints) => {
+  const group = new Group();
+  group.add(solid(slab(7.2, 3.3, 0.045, 0.3, 0.012), paints.rubber));
+  return group;
+};
+
+/** A ring light for calls, on a scissor boom arm clamped to the edge of the desk, like the real one. */
+export const createRingLight = (paints: Paints) => {
+  const group = new Group();
+  const link = (a: Vector3, b: Vector3, thick: number) => {
+    const length = a.distanceTo(b);
+    const piece = solid(new RoundedBoxGeometry(thick, thick * 0.8, length + thick * 0.6, 2, thick * 0.3), paints.rubber);
+    piece.position.copy(a).add(b).multiplyScalar(0.5);
+    piece.lookAt(b);
+    return piece;
+  };
+  const joint = (at: Vector3) => {
+    const piece = solid(new CylinderGeometry(0.16, 0.16, 0.38, 16), paints.rubber);
+    piece.position.copy(at);
+    piece.rotation.z = Math.PI / 2;
+    return piece;
+  };
+  const clamp = solid(new RoundedBoxGeometry(0.56, 0.3, 0.56, 2, 0.06), paints.rubber);
+  clamp.position.y = 0.13;
+  const grip = solid(new RoundedBoxGeometry(0.4, 0.62, 0.36, 2, 0.06), paints.rubber);
+  grip.position.set(0, -0.24, -0.18);
+  const post = solid(new CylinderGeometry(0.09, 0.1, 1.0, 14), paints.rubber);
+  post.position.y = 0.6;
+  const shoulder = new Vector3(0, 1.05, 0);
+  const elbow = new Vector3(0, 2.75, 1.15);
+  const wrist = new Vector3(0, 4.1, 0.3);
+  const head = new Group();
+  head.position.copy(wrist).add(new Vector3(0, 0.3, -0.05));
+  head.rotation.x = -0.22;
+  const ring = solid(new TorusGeometry(1.5, 0.13, 14, 56), paints.rubber);
+  const lit = new Mesh(
+    new TorusGeometry(1.48, 0.08, 10, 56),
+    new MeshStandardMaterial({ color: "#fffbef", roughness: 0.35, emissive: "#fff3d2", emissiveIntensity: 0.55 })
+  );
+  lit.position.z = 0.09;
+  const holder = solid(new RoundedBoxGeometry(0.42, 0.78, 0.12, 2, 0.05), paints.rubber);
+  head.add(ring, lit, holder);
+  group.add(clamp, grip, post, joint(shoulder), link(shoulder, elbow, 0.22), joint(elbow), link(elbow, wrist, 0.22), joint(wrist), head);
   return group;
 };

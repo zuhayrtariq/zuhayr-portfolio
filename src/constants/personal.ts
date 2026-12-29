@@ -41,7 +41,7 @@ export const PERSONAL: PersonalAnswer[] = [
     question: "What is your setup?",
     asked: /\b(three|3|how many)\b.*\blaptops?\b|\b(your|real|on (your|the)) (desk|setup|set-up|monitors?|keyboard|chair|room)\b|\bmac mini\b|\bchair\b/i,
     answer:
-      "A Mac mini, two monitors and three laptops, one of which travels with me. The Casual home page shows that desk in 3D, along with my own chair, modelled from a photo. The 3D tour shows the whole room.",
+      "A white L-shaped desk with a Mac mini, two monitors on arms and three laptops, one of which travels with me. The Casual home page shows that desk in 3D, along with my own chair, modelled from a photo. The 3D tour shows the whole room.",
   },
   {
     question: "What are the stickers on the suitcase?",

@@ -37,12 +37,13 @@ BORDER = 0.026
 def prints():
     sizes = {name: (w - 2 * BORDER, h - 2 * BORDER) for name, (_, _, w, h) in FRAMES.items()}
     sizes["poster"] = (0.86 - 0.048, 1.18 - 0.048)
+    sizes["dervish"] = (0.56 - 0.036, 0.84 - 0.036)
     sizes["board"] = (0.94 - 0.06, 0.7 - 0.06)
     sizes["clock"] = (0.3, 0.3)
     return sizes
 
 
-def lay_out(sizes, wide=2048, scale=780):
+def lay_out(sizes, wide=2048, scale=700):
     """Places the prints on one sheet, in rows."""
     spots, x, y, row = {}, 0, 0, 0
     for name, (w, h) in sorted(sizes.items(), key=lambda item: -item[1][1]):

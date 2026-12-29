@@ -4,6 +4,8 @@ export interface Project {
   slug?: string;
   /** What it is, in a few words, in the middle of a sentence: "a pet adoption platform". */
   kind: string;
+  /** The title in search results, where the name and the kind together are too long for it. */
+  searchTitle?: string;
   /** One or two sentences, for lists and search results. */
   summary: string;
   /** Zuhayr's part in it, when that was more than being one of its developers. */
@@ -131,6 +133,7 @@ export const PROJECTS: Project[] = [
     title: "Contract monitoring dashboard",
     slug: "contract-monitoring",
     kind: "an internal tool for an oil and gas company",
+    searchTitle: "Contract monitoring dashboard for oil and gas",
     summary:
       "Cut missed contract deadlines at an oil and gas company from about 20% to nearly zero. It tracks every active contract and emails the person responsible before a date passes.",
     link: "https://zee-contracts-dashboard.vercel.app/",
@@ -142,7 +145,7 @@ export const PROJECTS: Project[] = [
       "If your staff track dates or documents by hand, I can build a tool that does it for them. I start by learning how your business works, and I judge the tool by its results.",
     tools: ["React", "NestJS", "TypeScript", "SQL Server", "TypeORM", "Nodemailer"],
     ground: "#c3d08b",
-    text: "#3d0a1c",
+    text: "#14213d",
   },
   {
     title: "The Ticket Zone",

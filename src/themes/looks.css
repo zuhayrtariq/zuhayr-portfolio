@@ -110,74 +110,54 @@
 
 @scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
   :scope {
-    --look-ground: var(--paint-ground, #f7b027);
+    --look-ground: var(--paint-ground, #f4ecdc);
   }
 }
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-ground: #e3e7e4;
+    --look-ground: #e4e8ef;
   }
 }
 
 @scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
   :scope {
-    --look-pale: var(--paint-pale, #ffe5ae);
+    --look-pale: var(--paint-pale, #fbf6ea);
   }
 }
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-pale: #f0f2f0;
-  }
-}
-
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-strong: #0d5742;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-strong: #8f1330;
+    --look-pale: #f1f3f7;
   }
 }
 
 @scope (:where([data-astryx-theme="casual"], [data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-ink: #3d0a1c;
+    --look-strong: #2447b8;
+    --look-ink: #14213d;
+    --look-muted: #4b5570;
   }
 }
 
 @scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
   :scope {
-    --look-muted: #6e4450;
+    --look-second: #cfdaf0;
   }
 }
 
 @scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
-    --look-muted: #5f4a51;
-  }
-}
-
-@scope (:where([data-astryx-theme="casual"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-second: #f4a0b7;
-  }
-}
-
-@scope (:where([data-astryx-theme="professional"])) to ([data-astryx-theme]) {
-  :scope {
-    --look-second: #e3e7e4;
+    --look-second: #e4e8ef;
   }
 }
 
 @scope (:where([data-astryx-theme="casual"], [data-astryx-theme="professional"])) to ([data-astryx-theme]) {
   :scope {
     --look-sign: #d6233d;
-    --look-night: #270812;
+    --look-night: #0b1428;
+    --look-bright: #f7b027;
+    --look-bright-hover: #ffc94d;
   }
 }
 

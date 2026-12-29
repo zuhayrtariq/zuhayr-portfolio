@@ -4,18 +4,18 @@ import { casualTheme } from "./casual.mjs";
 export const colorModes = ["light"];
 
 /**
- * The other look: maroon and white, one plain typeface, and the work itself in colour. It has its own sections in
+ * The other look: navy and white, one plain typeface, and the work itself in colour. It has its own sections in
  * src/components/plain, so what is here only has to serve the parts that both looks share.
  */
 export const professionalTheme = defineTheme({
   name: "professional",
   extends: casualTheme,
   localTokens: {
-    "--look-ground": "#e3e7e4",
-    "--look-pale": "#f0f2f0",
-    "--look-strong": "#8f1330",
-    "--look-muted": "#5f4a51",
-    "--look-second": "#e3e7e4",
+    "--look-ground": "#e4e8ef",
+    "--look-pale": "#f1f3f7",
+    "--look-strong": "#2447b8",
+    "--look-muted": "#4b5570",
+    "--look-second": "#e4e8ef",
 
     "--look-text": 'var(--font-plain, sans-serif), "Segoe UI", Arial, sans-serif',
     "--look-text-weight": "430",

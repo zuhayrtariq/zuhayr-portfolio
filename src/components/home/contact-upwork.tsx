@@ -19,13 +19,13 @@ const ContactUpwork = () => {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="bg-ink text-white">
-      <div className="shell grid gap-x-16 gap-y-14 py-20 lg:grid-cols-12 lg:py-32">
+      <div className="shell grid gap-x-16 gap-y-14 py-16 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-5">
           <h2 id="contact-title" className="text-h2">
             What do you need built?
           </h2>
           <p className="mt-7 max-w-[38ch] text-lead">
-            Reply to my proposal, or message me from my profile. I’ll reply with how I’d approach the project. Work starts once we agree on the scope and the price.
+            Reply to my proposal, or message me from my profile. You’ll get a written plan with a price and dates. Once you approve it, I build an early version for you to try. After launch, I fix bugs in my work free for 30 days.
           </p>
           <p className="mt-5 max-w-[42ch] text-ground">
             <LocalTime />
@@ -47,7 +47,7 @@ const ContactUpwork = () => {
               href={SITE.upwork}
               target="_blank"
               rel="noopener noreferrer"
-              className="button [--button-hover:var(--color-white)] [--button-text:var(--color-ink)] [--button:var(--color-ground)]"
+              className="button"
             >
               Message me on Upwork
             </a>

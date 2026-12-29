@@ -97,8 +97,7 @@ const ShotMaker = () => {
             Show your product on a 3D desk
           </h2>
           <p className="mt-6 max-w-[42ch]">
-            Choose a screenshot of your site or app and the screen it appears on, then save the picture for a launch post or a
-            presentation. The screenshot stays on your device.
+            Choose a screenshot of your site or app, pick a screen, and save the picture. The screenshot stays on your device.
           </p>
           <div className="mt-8 grid gap-6">
             <div>

@@ -23,7 +23,7 @@ const SCREENS = [
 const sign = (await readFile("src/components/site/urdu-name.tsx", "utf8")).match(/<svg[\s\S]*<\/svg>/)[0].replace("className={className}", "");
 
 const html = `<!doctype html><title>film</title><style>${await siteFonts()}
-  body { margin: 0; background: #f7b027; color: #3d0a1c; font: 500 44px/1.28 "Alegreya Sans", sans-serif; overflow: hidden }
+  body { margin: 0; background: #f4ecdc; color: #14213d; font: 500 44px/1.28 "Alegreya Sans", sans-serif; overflow: hidden }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh }
   h1, h2 { margin: 0; font: 400 124px/0.93 Rakkas, serif }
   p { margin: 32px 0 0 }
@@ -32,7 +32,7 @@ const html = `<!doctype html><title>film</title><style>${await siteFonts()}
   #sign { color: #d6233d }
   #sign svg { display: block; width: 100% }
   #start { left: 96px; top: 340px; width: 780px }
-  #card { left: 96px; bottom: 96px; width: 520px; padding: 40px 44px 44px; background: #3d0a1c; color: #fff }
+  #card { left: 96px; bottom: 96px; width: 520px; padding: 40px 44px 44px; background: #14213d; color: #fff }
   #card h2 { font-size: 80px }
   #card p { margin-top: 18px; font-size: 34px }
   #end { left: 0; right: 0; top: 72px; text-align: center }

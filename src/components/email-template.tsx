@@ -13,17 +13,17 @@ interface NewMessageEmailProps {
 export const NewMessageEmail = ({ name, email, phone, message, call }: NewMessageEmailProps) => (
   <Html lang="en">
     <Head />
-    <Body style={{ backgroundColor: "#ffffff", color: "#3d0a1c", fontFamily: "Helvetica, Arial, sans-serif" }}>
+    <Body style={{ backgroundColor: "#ffffff", color: "#14213d", fontFamily: "Helvetica, Arial, sans-serif" }}>
       <Preview>{message.slice(0, 120)}</Preview>
       <Container style={{ maxWidth: "580px", margin: "0 auto", padding: "24px 0 40px" }}>
         {call && (
-          <Section style={{ backgroundColor: "#ffe5ae", padding: "18px 22px", marginBottom: "24px" }}>
+          <Section style={{ backgroundColor: "#f4ecdc", padding: "18px 22px", marginBottom: "24px" }}>
             <Text style={{ ...text, fontWeight: 700 }}>{call.title}</Text>
             <Text style={text}>{call.yours}</Text>
             <Text style={text}>{call.theirs}</Text>
             <Text style={{ ...text, marginTop: "10px" }}>
               Reply to confirm the time and say how to pay, or{" "}
-              <Link href={call.calendar} style={{ color: "#3d0a1c", textDecoration: "underline" }}>
+              <Link href={call.calendar} style={{ color: "#14213d", textDecoration: "underline" }}>
                 put it in your calendar
               </Link>
               .

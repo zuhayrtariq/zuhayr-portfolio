@@ -1,10 +1,11 @@
-import { isDark } from "@/lib/clock";
+import { isDark, timeThere } from "@/lib/clock";
 import { createLights } from "@/lib/desk/lights";
 import { createPaints, show } from "@/lib/desk/parts";
 import { CHAIR_TURN, createFloorShadows, createRoom, type Room } from "@/lib/desk/room";
 import { createDesk, createShadows, createStudio, type Desk } from "@/lib/desk/studio";
 import { between, createWall, facing, isNarrow, look as aim, opening, type Pose, type Stage } from "@/lib/desk/view";
 import {
+  CanvasTexture,
   ImageBitmapLoader,
   LinearFilter,
   LinearMipmapLinearFilter,
@@ -21,10 +22,12 @@ import {
   type Object3D,
 } from "three";
 import type { Muezza } from "@/lib/desk/muezza";
+import type { Zuhayr } from "@/lib/desk/zuhayr";
 
 const smooth = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
-/** Rests at each stop, and eases between them. */
-const settle = (t: number) => smooth(Math.min(1, Math.max(0, (t - 0.2) / 0.6)));
+
+/** The view takes this long from one place to the next, in seconds. */
+const FLIGHT = 1.15;
 
 /** A page takes this long to scroll from its top to its bottom on a screen, in seconds, and rests this long at each end. */
 const READING = 9;
@@ -52,8 +55,46 @@ export const loadPicture = async (src: string, narrow = false) => {
   return texture;
 };
 
+/** The screens go dark and come back when the Mac mini is pressed. Each number is a time in seconds, or how long something takes. */
+const RESTART = { off: 0.3, light: 0.9, hello: 1.25, stays: 3.1, apart: 0.22, on: 0.35 };
+/** The order the products come back in: the two monitors, then the laptops from the nearest to the furthest. */
+const WAKES = [0, 1, 3, 2, 4];
+
+/** What the two monitors say while the desk starts: a greeting, by name for somebody who came by a link written for them. */
+const createGreeting = (visitor?: string) => {
+  const sides = [0, 1].map(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 575;
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    return { pen: canvas.getContext("2d")!, texture };
+  });
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-poster") || "serif";
+  const write = () => {
+    const words = visitor ? [["Hello,"], [visitor]] : [["Hello"], [`It’s ${timeThere()}`, "in Karachi"]];
+    sides.forEach(({ pen, texture }, side) => {
+      const lines = words[side];
+      pen.fillStyle = "#14213d";
+      pen.fillRect(0, 0, 1024, 575);
+      pen.fillStyle = "#fbf6ea";
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      const size = lines.length > 1 ? 190 : 300;
+      pen.font = `${size}px ${family}`;
+      // A long name is set smaller, until it fits.
+      const widest = Math.max(...lines.map((line) => pen.measureText(line).width));
+      const fitted = Math.min(size, (size * 880) / widest);
+      pen.font = `${fitted}px ${family}`;
+      lines.forEach((line, row) => pen.fillText(line, 512, 287 + (row - (lines.length - 1) / 2) * fitted * 1.02 + fitted * 0.04));
+      texture.needsUpdate = true;
+    });
+  };
+  return { write, textures: sides.map(({ texture }) => texture) };
+};
+
 /** Something in the room that answers when it is pressed: a screen, by its number, or one of the other things. */
-export type Thing = number | "photo" | "cat" | keyof Desk["things"] | keyof Room["things"];
+export type Thing = number | "photo" | "cat" | "me" | keyof Desk["things"] | keyof Room["things"];
 
 /** Where the suitcase stands. */
 const SUITCASE = { x: -8.8 };
@@ -85,8 +126,9 @@ const MOVES: Partial<Record<Thing, { lasts: number; to: (part: Object3D, t: numb
   chair: {
     lasts: 3.4,
     to: (part, t) => {
+      // Twice round from where it stood, so that it ends up as it was.
       const turn = 1 - (1 - Math.min(1, t / 3.4)) ** 3;
-      part.getObjectByName("seat")!.rotation.y = CHAIR_TURN + turn * Math.PI * 4;
+      part.getObjectByName("seat")!.rotation.y = ((part.userData.from as number | undefined) ?? CHAIR_TURN) + turn * Math.PI * 4;
     },
   },
   suitcase: {
@@ -104,8 +146,8 @@ const MOVES: Partial<Record<Thing, { lasts: number; to: (part: Object3D, t: numb
 export type Lamp = "lamp" | "standard";
 
 export interface DeskScene {
-  /** Sets which stop to look from. 0 is the whole desk, 1 the first screen. */
-  goTo: (progress: number, now?: boolean) => void;
+  /** Flies to a place to look from. 0 is the whole desk, 1 the first screen. */
+  goTo: (stop: number, now?: boolean) => void;
   lean: (x: number, y: number) => void;
   /** Walks around the room, in degrees. */
   turn: (across: number, up: number) => void;
@@ -113,7 +155,7 @@ export interface DeskScene {
   comeBack: () => void;
   /** What is under a point of the window, if it does something. */
   thingAt: (x: number, y: number) => Thing | undefined;
-  /** Sets something moving, if it can. */
+  /** Sets something moving, if it can. Pressing the Mac mini starts the screens again, with a greeting on the monitors. */
   touch: (thing: Thing) => void;
   isOn: (lamp: Lamp) => boolean;
   switchLamp: (lamp: Lamp) => void;
@@ -131,7 +173,7 @@ export interface DeskScene {
 export const createDeskScene = async (
   canvas: HTMLCanvasElement,
   pictures: string[],
-  { still = false, unit, wall }: { still?: boolean; unit?: number; wall?: HTMLElement } = {}
+  { still = false, unit, wall, visitor }: { still?: boolean; unit?: number; wall?: HTMLElement; visitor?: string } = {}
 ): Promise<DeskScene> => {
   const studio = createStudio(canvas);
   const { renderer, scene, sun, dispose } = studio;
@@ -164,18 +206,33 @@ export const createDeskScene = async (
     show(screens[index], texture);
   });
 
+  /** When the Mac mini was pressed, while the screens are on their way back. */
+  let restarting: number | undefined;
+  const greeting = still ? undefined : createGreeting(visitor);
+  const power = (things.mini.getObjectByName("light") as Mesh<never, MeshBasicMaterial>).material;
+  const glasses = screens.map((screen) => screen.material as MeshBasicMaterial);
+
   let poses: Pose[] = [];
   let frame = 0;
   let last = 0;
   /** Seconds since each page started scrolling on its screen. */
   const clocks = pictures.map((_, index) => index * 1.7);
-  let visiting = 0;
   let active = true;
-  const now = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
-  const goal = { progress: 0, x: 0, y: 0, across: 0, up: 0 };
+  const now = { x: 0, y: 0, across: 0, up: 0 };
+  const goal = { x: 0, y: 0, across: 0, up: 0 };
+  /** Where the view is, or is on its way to. It flies from one pose to the other, and `flown` is how far it has come. */
+  let at = 0;
+  let from = opening(stage);
+  let to = from;
+  let flown = 1;
+  /** How far into the desk the view was when it set off: 0 at the opening and 1 at a screen. */
+  let wasIn = 0;
+  const depth = () => MathUtils.lerp(wasIn, at ? 1 : 0, smooth(flown));
+  const pose = () => (flown < 1 ? between(from, to, smooth(flown)) : to);
   let hang: ReturnType<typeof createWall> | undefined;
 
-  /** Zuhayr's cat, who comes in when everything else is there. */
+  /** Zuhayr, who comes in when everything else is there and sits down on the chair, and their cat, who follows. */
+  let host: Zuhayr | undefined;
   let cat: Muezza | undefined;
   let gone = false;
 
@@ -183,15 +240,52 @@ export const createDeskScene = async (
   const moving = new Map<Thing, number>();
 
   const draw = () => {
-    const stop = Math.min(Math.floor(now.progress), poses.length - 2);
     // The further into the desk, the less is left of a walk around the room.
-    const stay = 1 - settle(now.progress);
-    aim(camera, between(poses[stop], poses[stop + 1], settle(now.progress - stop)), stage, {
+    const stay = 1 - depth();
+    aim(camera, pose(), stage, {
       x: now.x * 5 + now.across * stay,
       y: now.y * 3 + now.up * stay,
     });
     renderer.render(scene, camera);
-    if (wall && hang && now.progress < 1) wall.style.transform = hang(camera);
+    if (wall && hang && stay > 0) wall.style.transform = hang(camera);
+  };
+
+  /** Where the screens are, `t` seconds after the Mac mini was pressed. True once they are all back. */
+  const restart = (t: number) => {
+    const { off, light, hello, stays, apart, on } = RESTART;
+    const back = hello + stays;
+    power.color.setScalar(t < off ? 1 - t / off : t < light ? 0 : 1);
+    glasses.forEach((glass, index) => {
+      const says = greeting!.textures[index] as CanvasTexture | undefined;
+      const greets = hello + index * 0.3;
+      const returns = back + 0.3 + WAKES.indexOf(index) * apart;
+      let map: Texture = textures[index];
+      let bright = 0;
+      if (t < off) bright = 1 - t / off;
+      else if (says && t >= greets && t < back) {
+        map = says;
+        bright = Math.min(1, (t - greets) / on, (back - t) / 0.2);
+      } else if (t >= returns) {
+        bright = Math.min(1, (t - returns) / on);
+        // Every page starts again from its top.
+        if (glass.userData.dark) clocks[index] = 0;
+      }
+      glass.userData.dark = t >= off && t < returns;
+      if (glass.map !== map) glass.map = map;
+      glass.color.setScalar(bright);
+    });
+    return t > back + 0.3 + (WAKES.length - 1) * apart + on;
+  };
+
+  const letHostIn = async () => {
+    const { Zuhayr } = await import("@/lib/desk/zuhayr");
+    const made = await Zuhayr.load(studio, camera, things.chair, lamps);
+    if (gone) return;
+    scene.add(made.group);
+    await renderer.compileAsync(made.group, camera, scene);
+    if (gone) return;
+    host = made;
+    void host.live().catch(() => {});
   };
 
   const letCatIn = async () => {
@@ -201,7 +295,11 @@ export const createDeskScene = async (
     scene.add(made.group);
     await renderer.compileAsync(made.group, camera, scene);
     if (gone) return;
+    // She follows Zuhayr in.
+    await host?.arrived;
+    if (gone) return;
     cat = made;
+    cat.host = host ?? null;
     void cat.live();
   };
 
@@ -209,11 +307,11 @@ export const createDeskScene = async (
     const passed = last ? Math.min(time - last, 60) : 16;
     last = time;
     const step = 1 - Math.exp(-passed / 110);
-    for (const key of ["progress", "x", "y", "across", "up"] as const) {
+    for (const key of ["x", "y", "across", "up"] as const) {
       const left = goal[key] - now[key];
       now[key] = Math.abs(left) < 0.0004 ? goal[key] : now[key] + left * step;
     }
-    if (now.progress > 1) goal.across = goal.up = 0;
+    if (flown < 1) flown = Math.min(1, flown + passed / 1000 / FLIGHT);
     let changed = false;
     for (const key of ["lamp", "standard", "night"] as const) {
       const left = goals[key] - lit[key];
@@ -222,8 +320,8 @@ export const createDeskScene = async (
       changed = true;
     }
     if (changed) light(lit);
-    // The chair looks where the mouse goes, unless the cat is about to jump.
-    if (!moving.has("chair") && !cat?.holdsChair) {
+    // The chair looks where the mouse goes, unless the cat is about to jump. Once Zuhayr comes in, it is theirs to turn.
+    if (!moving.has("chair") && !cat?.holdsChair && !host?.holdsChair && !host?.seated) {
       const seat = things.chair.getObjectByName("seat")!;
       const left = MathUtils.euclideanModulo(CHAIR_TURN + now.x * 0.5 - seat.rotation.y + Math.PI, 2 * Math.PI) - Math.PI;
       seat.rotation.y += left * Math.min(1, step * 2.5);
@@ -237,17 +335,20 @@ export const createDeskScene = async (
       else moving.set(thing, t);
       sun.shadow.needsUpdate = true;
     }
-    // A page starts again from its top when the view comes to its screen.
-    const nearest = Math.round(now.progress);
-    if (nearest !== visiting && nearest > 0) clocks[nearest - 1] = 0;
-    visiting = nearest;
+    // By the clock, so that it takes as long on a slow device as on a fast one.
+    if (restarting !== undefined && restart((time - restarting) / 1000)) restarting = undefined;
     textures.forEach((texture, index) => {
       clocks[index] += passed / 1000;
       const room = 1 - texture.repeat.y;
       if (room > 0) texture.offset.y = room * (1 - pageAt(clocks[index]));
     });
-    // From the second screen on, the floor is out of sight.
-    if (now.progress < 1.2) cat?.step(passed / 1000);
+    if (host) {
+      host.spinning = moving.has("chair");
+      host.kept = Boolean(cat?.holdsChair);
+      host.step(passed / 1000);
+    }
+    // From the second screen on, the floor is out of sight. On Zuhayr's lap she goes where it goes.
+    if (at < 2 || flown < 1 || host?.seated) cat?.step(passed / 1000);
     draw();
     frame = requestAnimationFrame(tick);
   };
@@ -258,6 +359,8 @@ export const createDeskScene = async (
     hang = createWall(stage);
     cat?.resize(stage);
     poses = [opening(stage), ...screens.slice(0, pictures.length).map((screen) => facing(screen, stage))];
+    from = to = poses[at];
+    flown = 1;
     draw();
   };
 
@@ -270,21 +373,33 @@ export const createDeskScene = async (
   resize();
   if (!still) {
     frame = requestAnimationFrame(tick);
-    // The room is complete without her, so nothing waits for her and nothing breaks if she does not come.
-    letCatIn().catch(() => {});
+    // The room is complete without them, so nothing waits for them and nothing breaks if they do not come. Zuhayr comes first.
+    void letHostIn()
+      .catch(() => {})
+      .then(letCatIn)
+      .catch(() => {});
   }
 
   const ray = new Raycaster();
   return {
-    goTo: (progress, straightAway) => {
-      goal.progress = progress;
-      if (straightAway) now.progress = progress;
+    goTo: (stop, straightAway) => {
+      if (stop !== at) {
+        wasIn = depth();
+        from = pose();
+        to = poses[stop];
+        at = stop;
+        flown = 0;
+        // A page starts again from its top when the view comes to its screen, and a walk around the room is over.
+        if (stop) clocks[stop - 1] = goal.across = goal.up = 0;
+      }
+      if (straightAway) flown = 1;
       if (still) draw();
     },
     lean: (x, y) => {
       goal.x = x;
       goal.y = y;
       cat?.follow(x * 2, -y * 2);
+      host?.follow(x * 2, -y * 2);
     },
     turn: (across, up) => {
       goal.across = MathUtils.clamp(goal.across + across, -48, 66);
@@ -299,7 +414,9 @@ export const createDeskScene = async (
       ray.setFromCamera(new Vector2((x / stage.width) * 2 - 1, 1 - (y / stage.height) * 2), camera);
       const hit = ray.intersectObjects(scene.children, true).find(({ object }) => !(object instanceof Mesh && object.material instanceof MeshBasicMaterial && object.material.alphaMap));
       const nearest = hit?.distance ?? Infinity;
-      if (cat && cat.hitBy(ray.ray) < nearest) return "cat";
+      const [toCat, toHost] = [cat?.hitBy(ray.ray) ?? Infinity, host?.hitBy(ray.ray) ?? Infinity];
+      if (toCat < nearest && toCat <= toHost) return "cat";
+      if (toHost < nearest) return "me";
       if (!hit) return undefined;
       if (hit.object === photo) return "photo";
       const index = screens.indexOf(hit.object as Mesh);
@@ -313,9 +430,21 @@ export const createDeskScene = async (
     },
     touch: (thing) => {
       if (thing === "cat") return cat?.stroke();
-      if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && cat?.holdsChair)) return;
+      if (thing === "me") return host?.greet();
+      if (thing === "mini") {
+        if (restarting !== undefined) return;
+        greeting?.write();
+        restarting = performance.now();
+        cat?.notice(things.mini.getWorldPosition(new Vector3()));
+        host?.notice(screens[0].getWorldPosition(new Vector3()));
+        return;
+      }
+      if (!MOVES[thing] || moving.has(thing) || (thing === "chair" && (cat?.holdsChair || host?.holdsChair))) return;
+      if (thing === "chair") things.chair.userData.from = things.chair.getObjectByName("seat")!.rotation.y;
       moving.set(thing, 0);
-      cat?.notice(things[thing as keyof typeof things].getWorldPosition(new Vector3()));
+      const where = things[thing as keyof typeof things].getWorldPosition(new Vector3());
+      cat?.notice(where);
+      if (thing !== "chair") host?.notice(where);
     },
     isOn: (lamp) => goals[lamp] === 1,
     switchLamp: (lamp) => {

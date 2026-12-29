@@ -6,7 +6,7 @@ import { createDesk, SHADOW_SIZE, SUN } from "../src/lib/desk/studio";
 /** Adds up the shadow of everything from many lights: a wide window where the sun is, and the whole ceiling. */
 const bake = (surface: "desk" | "floor", width: number, samples: number) => {
   const floor = surface === "floor";
-  const size = floor ? FLOOR_SHADOW : { ...SHADOW_SIZE, x: 0, z: 0 };
+  const size = floor ? FLOOR_SHADOW : SHADOW_SIZE;
   const height = Math.round((width * size.depth) / size.width);
   const canvas = document.createElement("canvas");
   const renderer = new WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });

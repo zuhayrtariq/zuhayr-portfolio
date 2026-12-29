@@ -11,14 +11,14 @@ const RoomPage = ({ audience }: { audience: Audience }) => {
   return (
     <main id="main">
       <Tour stops={stops}>
-        <h1 className="text-h1">Walk through my work in&nbsp;3D</h1>
+        <h1 className="text-h1">Come and look around my&nbsp;room</h1>
         <p className="mt-6 max-w-[30ch] text-lead">
-          Try my chair, walk through my CV and meet Muezza, my cat. The tour takes about {LENGTH}, and then the room is yours to explore.
+          I’ll show you around, which takes about {LENGTH}. After that you can walk around by yourself and play with my cat, Muezza.
         </p>
       </Tour>
       <InWords stops={stops} />
-      <Invite audience={audience} title="Would you like something like this for your product?" tour={false}>
-        This tour runs in the browser, without an app or a download. Tell me what your customers should see, and I’ll reply with how I would build it.
+      <Invite audience={audience} title="Want your product in 3D?">
+        The tour runs in the browser, with nothing to install. Tell me what people should see, and I’ll tell you how I’d build it.
       </Invite>
     </main>
   );

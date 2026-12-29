@@ -19,7 +19,7 @@ const T = ({ children: name }: { children: string }) => {
 /** What Zuhayr builds with, in sentences. */
 const Toolbox = () => (
   <section data-only="professional" data-part="tools" aria-labelledby="toolbox-title" className="bg-white">
-    <div className="shell py-20 lg:py-32">
+    <div className="shell py-16 lg:py-24">
       <h2 id="toolbox-title" className="text-h2">
         What I build with
       </h2>
@@ -29,8 +29,8 @@ const Toolbox = () => (
           <T>PostgreSQL</T>, often through <T>Supabase</T>. <T>Stripe</T> takes care of payments, and <T>Vercel</T> of hosting.
         </p>
         <p>
-          For AI, I work with the best models available, starting with <T>Claude</T>, and I keep refining the instructions, tools and skills I give
-          them. I test new models as they’re released, and only what proves itself goes into your project.
+          I build AI features with <T>Claude</T> and OpenAI’s models. I also write code with <T>Claude Code</T> every day, and I read and test
+          every change before it goes live.
         </p>
       </div>
       <p className="mt-12">

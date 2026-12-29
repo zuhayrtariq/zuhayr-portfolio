@@ -1,15 +1,10 @@
 import Home from "@/components/home/home";
 import { FOCUSES, getFocus } from "@/constants/focus";
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 export const dynamicParams = false;
 
 export const generateStaticParams = () => FOCUSES.map(({ slug }) => ({ focus: slug }));
-
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
 
 type Props = { params: Promise<{ focus: string }> };
 

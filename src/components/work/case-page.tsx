@@ -50,15 +50,6 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
           <p className="mt-4">{project.built}</p>
           <p className="mt-4">Made with {list.format(project.tools)}.</p>
         </section>
-        <section>
-          <h2 className="text-h3">What I can do for you</h2>
-          <p className="mt-4">{project.forYou}</p>
-          <p className="mt-4">
-            <SiteLink href="/#contact" className="link font-semibold">
-              {HIRE_LABEL[audience]}
-            </SiteLink>
-          </p>
-        </section>
         <p className="flex flex-wrap gap-x-7 gap-y-3 font-semibold">
           {project.link && (
             <a href={project.link} target="_blank" rel="noopener noreferrer" className="link">
@@ -71,6 +62,9 @@ const CasePage = ({ project, audience }: { project: PagedProject; audience: Audi
               Read the code
             </a>
           )}
+          <SiteLink href="/#contact" className="link">
+            {HIRE_LABEL[audience]}
+          </SiteLink>
         </p>
       </div>
 

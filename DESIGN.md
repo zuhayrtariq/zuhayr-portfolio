@@ -4,13 +4,13 @@
 
 **Zuhayr Tariq builds whole products, and this is the desk they are built at.**
 
-The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk: a Mac mini, two monitors and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Each screen shows a different product. Scrolling goes from screen to screen, and pressing a screen or its name goes straight there. No product gets more room than the others.
+The casual home page opens on Zuhayr's room in 3D, with the things that are really on the desk, a white L shape like Zuhayr's real one: a Mac mini, two monitors on their arms and three laptops. In front of it is their own gaming chair, modelled from a photo. Behind it stands Zuhayr's name in Urdu, and on it are a photo from Paris, which opens the About page, and the gold medal from university. The rug is a kilim, and the suitcase has stickers from Zuhayr's trips. Once the room is there, Zuhayr walks in, sits down on the chair and waves, so the page that says “I’m Zuhayr. This is my desk” has Zuhayr at it. Each screen shows a different product. Pressing a screen or its name flies to it, and Escape or “Back to the desk” flies back. On a phone one button steps through the five. Scrolling only ever scrolls: it leaves the room for the next section, as it does on any page. No product gets more room than the others.
 
-Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then both say why to hire Zuhayr: research first, then the traits a client can rely on, each with something on the record that bears it out. `src/constants/strengths.ts` has them, and the About page, every project, the chat, `llms.txt` and the CV come back to them.
+Right after the products, both looks show a silent film of the 3D tour, with a way into each of its six parts. No other page shows as well what Zuhayr can build, so nobody should have to look for it. Then comes the record: every Upwork contract since April 2025, drawn to scale, with what a client wrote under the contract it was written about. It stands where other sites have a list of reasons to hire somebody. `src/constants/record.ts` has it. The six strengths in `src/constants/strengths.ts` are for the tour, the chat, `llms.txt` and the CV.
 
-The work is presented plainly: what it is, what Zuhayr did, what it means for a client, a link. The rest of the site is about a person, and says so in the first person. There is the story of how Zuhayr got here, a suitcase with a sticker for every country they have been to, a chat to ask things in, a planner that writes the first lines of a message, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
+The work is presented plainly: what it is, what Zuhayr did, a link. The rest of the site is about a person, and says so in the first person. There is the story of how Zuhayr got here, a suitcase with a sticker for every country they have been to, a chat to ask things in, a planner that writes the first lines of a message, a laptop lid with a sticker for every tool, a way to book a paid call, and a Lab page with a tool a visitor can use.
 
-Each thing is said in one place. A section that repeats another one, or that needs explaining before it helps a client, is left out.
+Each thing is said in one place, and in one or two sentences where that is enough. A section that repeats another one, or that needs explaining before it helps a client, is left out.
 
 Nothing personal is made up. What is on the site comes from Zuhayr's own profiles, photos and old sites, and the chat says so when it doesn't know.
 
@@ -23,9 +23,11 @@ Founders and product teams who opened a link and will decide in a minute or two 
 A visitor can choose how the site is dressed. The switch says Casual and Professional, with a T-shirt and a shirt and tie on it. It is in the header, at the end of every page, and on a phone at the bottom of the opening.
 
 - **Casual** is what everybody sees first. It is the room in its own colours and its own type. Only the design is casual. The words are professional.
-- **Professional** has a design of its own, and is not the casual one in other colours. It opens on maroon with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour, the reasons to hire Zuhayr, the reviews with the record on Upwork, how a project runs and the tools in sentences. Everything shown is the real thing: a page, a date, an amount.
+- **Professional** has a design of its own, and is not the casual one in other colours. It opens on navy with the real front pages of five products side by side, and the one that is pointed at opens up until it can be read. After that come the film of the tour and the record on Upwork. Everything shown is the real thing: a page, a date, an amount.
 
 Both looks have the same professional voice, and nothing is true in one and missing in the other. The addresses are the same, and an address that ends in `?look=professional` opens in that look, which is useful in a proposal. The choice is kept on the visitor's device. Without JavaScript the page is the casual one.
+
+A link can also carry a name. `/?for=Sarah` says “Hello Sarah” in the opening line of both looks, and in the casual one the two monitors say it before they show the products. It is meant for the link in a proposal. `src/lib/visitor.ts` keeps only letters and the marks that names have, at most 24 of them, so a link can't put anything else on the page.
 
 How it works:
 
@@ -41,32 +43,36 @@ Something new has to be looked at in both. Zuhayr's photos stay small in both: a
 
 This is the casual look. The professional one is at the end of this part.
 
-The colours are those of a hand-painted shop sign. The site itself has seven, and an eighth for when the lights are off. Every other colour on it belongs to a product.
+The colours are chosen for a client who has to trust the page before reading it: navy text on warm paper, and one marigold button. Navy is the colour that people already know from banks, contracts and letterheads. The room stays as colourful as it is, and the page around it steps back. The site itself has eight, and a ninth for when the lights are off. Every other colour on it belongs to a product or to the room.
 
 | Name | Value | Token | Used for |
 | --- | --- | --- | --- |
-| Marigold | `#f7b027` | `ground` | The ground of the site |
-| Cream | `#ffe5ae` | `pale` | Quiet sections |
-| Maroon | `#3d0a1c` | `ink` | Text, the main button, the contact section, the table |
-| Pine | `#0d5742` | `strong` | How it is to work with Zuhayr, the suitcase, the lamp |
-| Pink | `#f4a0b7` | `second` | The second colour: the shade of the standing lamp, dark sections and the Lab |
+| Paper | `#f4ecdc` | `ground` | The ground of the site |
+| Ivory | `#fbf6ea` | `pale` | Quiet sections |
+| Navy | `#14213d` | `ink` | Text, the contact section, the footer, the table |
+| Marigold | `#f7b027` | `bright` | The main button, and nothing else |
+| Blue | `#2447b8` | `strong` | Contracts that are still running, and the one thing in a section that matters most |
+| Sky | `#cfdaf0` | `second` | The second colour: the Lab and the ground behind the tour |
 | Crimson | `#d6233d` | `sign` | The name in Urdu, and nothing else |
 | White | `#ffffff` | `white` | Lists |
-| Night | `#270812` | `night` | The ground of the opening with the lights off, and nothing else |
+| Night | `#0b1428` | `night` | The ground of the opening with the lights off, and nothing else |
+
+Marigold is the only bright colour, so the button is the first thing anyone sees in a section, on paper, on white and on navy alike. `.button` in `globals.css` is that button. Nothing else on the page may be marigold, or the button stops standing out.
 
 A product's page and its band on the Work page stand on that product's own colour, set as `ground` in `src/constants/projects.ts`. The colours of the things on the desk are in `src/lib/desk/colours.ts`.
 
-A visitor can change Marigold and Cream on the Lab page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Maroon. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay marigold. The professional look keeps its own colours, so the choice is not offered there.
+A visitor can change Paper and Ivory on the Lab page. `src/constants/grounds.ts` has the six pairs, and all of them were checked for contrast with Navy. Marigold is not one of them, because the button would disappear on it. A new use of either colour has to go through `--color-ground` or `--color-pale`, or it will stay paper. The professional look keeps its own colours, so the choice is not offered there.
 
-The professional look is maroon and white with one red. Maroon is the ground of the opening, the contact section and the footer, and it is what makes the white product pages stand out. The products bring the other colours.
+The professional look is navy and white with the same marigold button. Navy is the ground of the opening, the contact section and the footer, and it is what makes the white product pages stand out. The products bring the other colours.
 
 | Name | Value | Token | Used for |
 | --- | --- | --- | --- |
-| Maroon | `#3d0a1c` | `ink` | Text, the opening, the contact section |
+| Navy | `#14213d` | `ink` | Text, the opening, the contact section |
 | White | `#ffffff` | `white` | The ground of most sections |
-| Chalk | `#f0f2f0` | `pale` | Quiet sections |
-| Mist | `#e3e7e4` | `second`, `ground` | How a project runs, and empty squares |
-| Garnet | `#8f1330` | `strong` | The one thing in a section that matters most |
+| Chalk | `#f1f3f7` | `pale` | Quiet sections |
+| Mist | `#e4e8ef` | `second`, `ground` | How a project runs, and empty squares |
+| Blue | `#2447b8` | `strong` | The one thing in a section that matters most |
+| Marigold | `#f7b027` | `bright` | The main button, and nothing else |
 
 ## Type
 
@@ -86,7 +92,11 @@ This is the room on the home page. The tour has one of its own, which the next c
 - `view.ts` holds the camera positions. It is the only place that decides what a stop looks like.
 - `src/components/desk` is the opening. The server sends a still picture and the words, so the page is complete before any script runs, and three.js loads after it. The still and the 3D picture have to line up, so `--unit`, `--x` and `--y` in `desk.module.css` must match `unitOf` and `opening` in `view.ts`.
 - The name in Urdu is part of the page and not of the 3D. `createWall` in `view.ts` works out the CSS that keeps it on a wall behind the room while somebody looks around.
-- `muezza.ts` is Zuhayr's cat, who is the same model as in the tour. She comes in from the right after the first picture, sits on the rug, lies down and jumps on the chair. On a narrow window she keeps to the chair, because the buttons cover the rug there. The still has no cat, so nothing changes at the moment when the 3D takes over.
+- `zuhayr.ts` is Zuhayr, the same figure as in the tour (`public/room/host.bin`, and `person.ts` in `src/lib/room` moves it). They walk in from the right after the first picture, turn their back to the chair with two steps and sit down in the same movement, with a hand on each armrest. Then they wave and say hello. From then on the chair is theirs: they turn it a little towards the words, so that it shows that they sit, and after the pointer when it stays off to one side. Their head is there first, and their feet walk the chair round. A press makes them wave again. When somebody spins the chair they go round with it, with their feet off the floor until it has nearly stopped.
+- `small.ts` is Zuhayr once more, small, in a picture of their own in the corner of the page below the room and the film (`src/components/home/small-me.tsx`). They walk in from the edge of the window, wave, and say one line about the part of the page that is in view, which is in `LINES`. Each line comes up by itself once and goes after a few seconds, and after that a press on the figure asks for it. When a message or a request for a call has been sent, they throw both hands up (`src/lib/sent.ts`). “Hide me” sends them off and leaves a small button to bring them back, and the choice is kept on the visitor's device. They stand in the margin where there is one. Where there is none, a link or a box that lies under them still answers to a press. They are part of the casual look only, like the room, and stay away with reduced motion. `host.ts` reads the figure once for both.
+- The figure's trousers are taken in under the jumper, and the hem of the jumper is not pulled in front of the lap (`TUCKED` in `src/lib/room/people.ts`), so neither shows through the other when somebody sits.
+- `muezza.ts` is Zuhayr's cat, who is the same model as in the tour. She comes in after Zuhayr, sits on the rug, lies down and jumps onto Zuhayr's lap, where a hand strokes her. On a narrow window she goes straight to the lap, because the buttons cover the rug there. If Zuhayr could not be loaded, the chair is hers as it was.
+- `living.ts` has what the two of them share: the light of this room on them, and the soft shadows they throw. The still has neither of them, so nothing changes at the moment when the 3D takes over.
 - `npm run bake` draws the shadows, the still and the laptop pictures of every product. Run it after changing the room or a screenshot. `npm run bake floor still` draws only those two.
 
 Dragging looks around the room. On a wide window the view comes back far enough that nothing stands behind the words, and on a phone a sideways drag looks around while an upward one still scrolls. The switch turns the lights off, and then the lamps do the work.
@@ -139,10 +149,11 @@ On the Upwork copy, `contact-guard.ts` also takes any address, number or link ou
 
 | Page | What it is for |
 | --- | --- |
-| `/` | Casual: the room, the film of the tour, why to hire Zuhayr, reviews, the tools and how AI is used, a letter about working with Zuhayr, who that is, booking a call, contact. Professional: five products, the film of the tour, why to hire Zuhayr, reviews, how a project runs, the tools, who that is, booking a call, contact |
+| `/` | The room in the casual look and five products in the professional one. Then in both: the film of the tour, the Upwork contracts, a bit about Zuhayr, booking a call, contact |
 | `/work` | Every project. In the professional look it is a list of names, with the one that is pointed at beside it |
-| `/work/[slug]` | What one product does, what Zuhayr did on it, what that means for a client, and its whole front page, which opens at its real size when it is pressed |
-| `/about` | What Zuhayr does best, beside the products that show it, then the gold medal, with the row from the university’s list, and the semester in Istanbul. Then where Zuhayr studied and worked, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
+| `/work/[slug]` | What one product does, what Zuhayr did on it, and its whole front page, which opens at its real size when it is pressed |
+| `/about` | The gold medal, with the row from the university’s list. Then where Zuhayr studied and worked, the tools and how AI is used, and what they do outside work: padel, travel and Muezza. In the casual look a suitcase carries a sticker for each country |
+| `/hire` | What Zuhayr takes on and what it costs, for somebody who searched for a developer. It is linked from the footer, and the Upwork copy does without it |
 | `/room` | The tour of the room in 3D, with music, and the same tour in pictures and words under it |
 | `/lab` | A tool that puts your screenshot on the desk, an experiment with balance that stacks every project, and in the casual look the six colours. `/play` leads here |
 
@@ -164,13 +175,12 @@ A call costs the hourly rate on Zuhayr's Upwork profile. `src/constants/call.ts`
 - In the professional opening the page inside a strip follows the mouse down, so the rest of it can be seen without leaving.
 - A front page that is pressed grows from the spot under the pointer to the size it has in a browser, and can be dragged (`front-page.tsx`).
 - A phone knocks when a laptop lands on the stack, and a note in the console says what the site is made with.
-- On the casual home page the reasons to hire Zuhayr stand in the notebook from the desk, lying open (`why.tsx`).
-- The chair looks where the mouse goes, and spins when it is pressed. The standing lamp has a cord to pull.
+- The chair looks where the mouse goes until Zuhayr sits on it, and then they turn it themselves. It spins when it is pressed. The standing lamp has a cord to pull.
+- The Mac mini stands beside the photo, where it can be seen. Pressing it restarts the desk: every screen goes dark, the monitors say hello and give the time in Karachi, and the products come back one after the other (`RESTART` in `scene.ts`).
 - Muezza watches the mouse and whatever moves on the desk. She closes her eyes when she is stroked, and stays on the chair while somebody spins it.
 - The stickers on the laptop lid can be moved around.
 - The site changes clothes from right to left, the way Urdu is written.
 - In the 3D tour the clock on the wall shows the time in Karachi, the tea on the side table steams, and pressing the record player twice puts on the next record. The lamps and the sign can be switched on and off, and the globe turns. The gold medal under the degree swings out and knocks against the wall when somebody lifts its edge, and a picture of Istanbul stands on the shelf beside a glass of tea, for the semester there (`keepsakes.ts`). Muezza purrs when she is stroked, and louder the closer the camera is. Her bowl has her name on it, and the food in it goes down as she eats. In the picture she is marked with a paw, where everything else has a dot.
-- The four laptops above the stages of a project open a little further with each one (`laptops.ts`). The one under the mouse rises, and the ones after it close.
 
 A new one should be about Zuhayr or save the visitor some work. If it does neither, leave it out.
 
@@ -181,8 +191,10 @@ These keep the site from looking or reading like a template.
 - No small label above a heading, no numbered sections, no all-caps labels, no arrows on links.
 - No grid of matching rounded cards, no gradient text, no glass, no glow, no coloured stripe down the side of a box.
 - Nothing fades up as it enters the window.
-- Both looks are written in the voice of a consultant: first person, plain, complete sentences, no jokes and no slang. It should read as a fluent person would say it: contractions are welcome, and a sentence that sounds translated is rewritten.
-- Every page answers what a client asks: what do I get, how do I know, and what do I do next. Say what the client gets first, and Zuhayr's part in it after that.
+- Both looks are written the way Zuhayr would say it to one person: first person, plain, short sentences, no slang. It should read as a fluent person would say it: contractions are welcome, and a sentence that sounds translated is rewritten.
+- No section that any developer could have: no list of reasons to hire, no steps of a process, no “What I can do for you”. Put a real contract, date, project or place there.
+- No headings that praise, such as “I stand behind my work”. A sentence that would fit on somebody else’s site is cut.
+- No lists of three for the sound of it.
 - Every page below the home page ends with a way to write to Zuhayr (`src/components/site/invite.tsx`, or the link on a project's page).
 - A strength is never stated alone. Beside it stands a number, a project or a client's own words.
 - No wordplay on Zuhayr's initial, and nothing about earlier versions of the site.
@@ -197,7 +209,6 @@ For the two looks:
 - [Astryx](https://github.com/meta/astryx), Meta's design system, for the theme family. Only its theme tools are used. Its components bring a stylesheet of about 340 kB, and the site has its own.
 - [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) for going through the professional look: one bright thing on a screen, and quiet weights.
 - [Hallmark](https://github.com/Nutlope/hallmark) for choosing typefaces that aren't on every other site, for the rule that two sections in a row are never built the same way, and its `sloplint` for the code.
-- [Hairline](https://github.com/lucasmarkes/hairline) for the four laptops. The figure was drawn and checked with its skill, and `src/lib/hairline.ts` has the part of its core that the site needs, with its licence.
 - [21st.dev](https://21st.dev) for two ideas, both built here from nothing: pictures that open up side by side, after its image accordions, and a picture that zooms from where it was pressed, after Zoomable Image by Fuma Nama.
 
 For the 3D tour:

@@ -203,6 +203,106 @@ const board = (pen: Pen, fonts: Fonts, wide: number, high: number) => {
   pen.textAlign = "left";
 };
 
+/** The print from Zuhayr's real room: a whirling dervish whose skirt is a fan of pages, on deep teal, in a brass frame. */
+const dervish = (pen: Pen, wide: number, high: number) => {
+  const ground = pen.createLinearGradient(0, 0, 0, high);
+  ground.addColorStop(0, "#4a6472");
+  ground.addColorStop(0.55, "#3e5765");
+  ground.addColorStop(1, "#2c4250");
+  pen.fillStyle = ground;
+  pen.fillRect(0, 0, wide, high);
+  const cx = wide * 0.5;
+  const waist = { x: cx + wide * 0.02, y: high * 0.42 };
+  const rx = wide * 0.44;
+  const ry = high * 0.44;
+  const hem = (a: number) => ({ x: waist.x + Math.cos(a) * rx, y: waist.y + Math.sin(a) * ry });
+  // The skirt: a fan of pages. A few on the left have turned to orange and gold.
+  const blades = 24;
+  const from = Math.PI * 0.08;
+  const to = Math.PI * 0.92;
+  const teals = ["#527484", "#46626f", "#5d8191", "#3f5a66", "#4c6b79"];
+  for (let i = 0; i < blades; i++) {
+    const a0 = from + ((to - from) * i) / blades;
+    const a1 = from + ((to - from) * (i + 1)) / blades;
+    const p0 = hem(a0);
+    const p1 = hem(a1);
+    if (i >= blades - 6) {
+      const warm = pen.createLinearGradient(waist.x, waist.y, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+      warm.addColorStop(0, "#b06f2c");
+      warm.addColorStop(1, i % 2 ? "#e8a953" : "#d08a3a");
+      pen.fillStyle = warm;
+    } else pen.fillStyle = teals[i % teals.length];
+    pen.beginPath();
+    pen.moveTo(waist.x, waist.y);
+    pen.lineTo(p0.x, p0.y);
+    pen.lineTo(p1.x, p1.y);
+    pen.closePath();
+    pen.fill();
+    pen.strokeStyle = "rgba(255,255,255,0.07)";
+    pen.lineWidth = 1;
+    pen.beginPath();
+    pen.moveTo(waist.x, waist.y);
+    pen.lineTo(p0.x, p0.y);
+    pen.stroke();
+    // Flecks of gold down every other page, the way the writing catches the light.
+    if (i % 2 === 0) {
+      pen.fillStyle = "rgba(220,172,72,0.8)";
+      const mid = (a0 + a1) / 2;
+      const p = hem(mid);
+      for (let k = 0; k < 5; k++) {
+        const t = 0.55 + k * 0.09;
+        const r = wide * (0.0045 - k * 0.0003);
+        pen.beginPath();
+        pen.arc(waist.x + (p.x - waist.x) * t, waist.y + (p.y - waist.y) * t, r, 0, 7);
+        pen.fill();
+      }
+    }
+  }
+  // The turn of the body above the waist, leaning into the spin, and the two arms.
+  pen.fillStyle = "#4c6b79";
+  pen.beginPath();
+  pen.moveTo(waist.x - wide * 0.07, waist.y + high * 0.01);
+  pen.quadraticCurveTo(cx - wide * 0.02, high * 0.3, cx + wide * 0.05, high * 0.21);
+  pen.lineTo(cx + wide * 0.11, high * 0.23);
+  pen.quadraticCurveTo(cx + wide * 0.07, high * 0.33, waist.x + wide * 0.09, waist.y + high * 0.01);
+  pen.closePath();
+  pen.fill();
+  pen.strokeStyle = "#567888";
+  pen.lineWidth = wide * 0.02;
+  pen.lineCap = "round";
+  pen.beginPath();
+  pen.moveTo(cx + wide * 0.03, high * 0.26);
+  pen.quadraticCurveTo(cx + wide * 0.2, high * 0.2, cx + wide * 0.27, high * 0.12);
+  pen.moveTo(cx, high * 0.28);
+  pen.quadraticCurveTo(cx - wide * 0.17, high * 0.3, cx - wide * 0.26, high * 0.38);
+  pen.stroke();
+  pen.lineCap = "butt";
+  // The tall cap, in the warm orange of the turned pages.
+  pen.save();
+  pen.translate(cx + wide * 0.085, high * 0.165);
+  pen.rotate(0.14);
+  const cap = pen.createLinearGradient(0, -wide * 0.08, 0, wide * 0.06);
+  cap.addColorStop(0, "#e8a953");
+  cap.addColorStop(1, "#b06f2c");
+  pen.fillStyle = cap;
+  pen.fillRect(-wide * 0.035, -wide * 0.085, wide * 0.07, wide * 0.14);
+  pen.restore();
+  // A swirl of gold dust carried around the figure.
+  for (let k = 0; k < 42; k++) {
+    const t = k / 41;
+    const a = -0.7 + t * 4.1;
+    const r = 0.47 - t * 0.13;
+    pen.fillStyle = `rgba(222,174,70,${0.25 + 0.55 * Math.abs(Math.sin(t * 9 + 1))})`;
+    pen.beginPath();
+    pen.arc(cx + Math.cos(a) * wide * r, high * 0.5 + Math.sin(a) * high * r * 0.78, wide * (0.0028 + 0.004 * (1 - t)), 0, 7);
+    pen.fill();
+  }
+  // A thin keyline inside the frame.
+  pen.strokeStyle = "rgba(214,166,66,0.45)";
+  pen.lineWidth = Math.max(1.5, wide * 0.004);
+  pen.strokeRect(wide * 0.03, wide * 0.03, wide * 0.94, high - wide * 0.06);
+};
+
 const clock = (pen: Pen, fonts: Fonts, wide: number) => {
   pen.fillStyle = INK.paper;
   pen.fillRect(0, 0, wide, wide);
@@ -235,6 +335,7 @@ export const drawPrints = (about: RoomAbout, fonts: Fonts) => {
     poster: (w, h) => poster(pen, fonts, w, h),
     board: (w, h) => board(pen, fonts, w, h),
     clock: (w) => clock(pen, fonts, w),
+    dervish: (w, h) => dervish(pen, w, h),
     "review-0": (w, h) => quote(pen, fonts, w, h, 0, INK.paper, INK.maroon, INK.crimson),
     "review-1": (w, h) => quote(pen, fonts, w, h, 1, INK.pine, INK.paper, INK.marigold),
     "review-2": (w, h) => quote(pen, fonts, w, h, 2, INK.pink, INK.deep, INK.crimson),

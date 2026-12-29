@@ -32,6 +32,13 @@ const SiteFooter = ({ audience = "direct" }: { audience?: Audience }) => (
             </SiteLink>
           </li>
         ))}
+        {audience === "direct" && (
+          <li>
+            <SiteLink href="/hire" className="link inline-block py-1.5">
+              Hire me
+            </SiteLink>
+          </li>
+        )}
         {(audience === "upwork" ? PROFILES.slice(0, 1) : PROFILES).map(({ name, href }) => (
           <li key={name}>
             <a href={href} target="_blank" rel="noopener noreferrer" className="link inline-block py-1.5">

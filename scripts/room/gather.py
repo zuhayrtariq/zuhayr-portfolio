@@ -33,10 +33,10 @@ BIG = [
     (r"board-print$", 0.9),
 ]
 #: Which of what comes from the home page has broad faces.
-BIG_FROM_HOME = {"table": 1.25, "rug": 1.2}
+BIG_FROM_HOME = {"table": 1.25, "rug": 1.2, "desk-mat": 1.2}
 
 #: What may be thinned out, and to how much of its triangles.
-THIN = {"seat": 0.36, "chair": 0.42, "laptop": 0.5, "laptop-side": 0.3, "laptop-far": 0.3, "keyboard": 0.42, "suitcase": 0.5, "monitor-left": 0.42, "monitor-right": 0.42, "notebook": 0.34, "mouse": 0.4, "mini": 0.4, "mug": 0.6, "standing-lamp": 0.62, "desk-lamp": 0.6, "photo": 0.8, "pillow": 0.6, "plant": 1, "globe": 0.75, "medal-star": 0.5}
+THIN = {"seat": 0.36, "chair": 0.42, "laptop": 0.5, "laptop-side": 0.3, "laptop-far": 0.3, "keyboard": 0.42, "suitcase": 0.5, "monitor-left": 0.42, "monitor-right": 0.42, "notebook": 0.34, "mouse": 0.4, "mini": 0.4, "mug": 0.6, "standing-lamp": 0.62, "desk-lamp": 0.6, "photo": 0.8, "pillow": 0.6, "plant": 1, "globe": 0.75, "medal-star": 0.5, "ring-light": 0.6}
 
 MOVES = ["door", "platter", "tonearm", *[f"book-{i}" for i in range(6)]]
 
@@ -195,12 +195,12 @@ def main(source, out):
         inside = thing
         moves = None
         while inside:
-            if inside.name in MOVES or inside.name in ("seat", "Node_160"):
-                moves = {"Node_160": "laptop-lid", "seat": "chair-seat"}.get(inside.name, inside.name)
+            if inside.name in MOVES or inside.name == "seat" or inside.name.split(".")[0] == "lid":
+                moves = "chair-seat" if inside.name == "seat" else ("laptop-lid" if inside.name.split(".")[0] == "lid" else inside.name)
                 break
             inside = inside.parent
-        # The lids of the two laptops that stay on the desk do not move.
-        if inside and inside.name == "Node_160" and over != "laptop":
+        # The lids of the laptops that stay on the desk do not move.
+        if inside and inside.name.split(".")[0] == "lid" and over != "laptop":
             moves = None
         if moves is None and over == "laptop":
             moves = "laptop"
@@ -245,7 +245,7 @@ def main(source, out):
     # Where the moving parts turn.
     pivots = {}
     for thing in scene.objects:
-        name = {"Node_160": "laptop-lid", "seat": "chair-seat"}.get(thing.name, thing.name)
+        name = "chair-seat" if thing.name == "seat" else ("laptop-lid" if thing.name.split(".")[0] == "lid" else thing.name)
         if name in (*MOVES, "laptop-lid", "chair-seat", "globe") and (name != "laptop-lid" or top_of(thing).name == "laptop"):
             pivots[name] = np.array(thing.matrix_world).tolist()
 

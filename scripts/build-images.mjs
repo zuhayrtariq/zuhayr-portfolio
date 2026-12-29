@@ -23,11 +23,11 @@ await page.evaluate(async (sign) => {
   // The middle of the room and its size, with the name and the picture placed from there as desk.module.css does.
   const [x, y, unit] = [826, 368, 602];
   document.body.innerHTML = `
-    <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f7b027;color:#3d0a1c">
+    <div style="position:relative;width:1200px;height:630px;overflow:hidden;background:#f4ecdc;color:#14213d">
       <div style="position:absolute;left:${x - 0.475 * unit}px;top:${y - 0.57 * unit}px;width:${0.785 * unit}px;color:#d6233d">${sign}</div>
       <img src="/desk/room.webp" alt="" style="position:absolute;left:${x - 0.72 * unit}px;top:${y - 0.6 * unit}px;width:${1.44 * unit}px;max-width:none">
       <p style="position:absolute;left:60px;top:60px;margin:0;font:400 100px/0.93 var(--font-poster)">Zuhayr<br>Tariq</p>
-      <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">I build your<br>product from<br>research to launch</p>
+      <p style="position:absolute;left:60px;bottom:52px;margin:0;font:500 38px/1.2 var(--font-text)">Full-stack<br>developer<br>in Karachi</p>
     </div>`;
   await document.querySelector("img").decode();
   await document.fonts.ready;
@@ -39,7 +39,7 @@ const icon = async (size, letter) => {
   await page.setViewportSize({ width: size, height: size });
   await page.evaluate(
     ([size, letter]) => {
-      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#f7b027"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-poster)" font-size="${letter}" letter-spacing="-2" fill="#3d0a1c">ZT</text></svg>`;
+      document.body.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;background:#f7b027"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-poster)" font-size="${letter}" letter-spacing="-2" fill="#14213d">ZT</text></svg>`;
     },
     [size, letter]
   );

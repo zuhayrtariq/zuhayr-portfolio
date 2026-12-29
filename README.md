@@ -17,11 +17,12 @@ All the facts are in `src/constants`, and the pages, the search markup and `llms
 | File | What is in it |
 | --- | --- |
 | `projects.ts` | Every project. One with a `slug` gets its own page. |
-| `record.ts` | The Upwork numbers, reviews and contract dates. |
+| `record.ts` | The Upwork numbers, reviews and contract dates. The home page draws its chart from them. |
 | `history.ts` | Jobs, degrees and the gold medal. |
 | `places.ts` | The story on the About page, and where each part of it is on the map. |
 | `personal.ts` | What the chat says about Zuhayr as a person. |
-| `strengths.ts` | Why to hire Zuhayr, and what they do best. The home page, the About page, the chat and `llms.txt` use it. |
+| `strengths.ts` | Why to hire Zuhayr, and what they do best. The chat, `llms.txt` and the books in the tour use them. |
+| `hire.ts` | What Zuhayr takes on and what it costs, on the Hire page. |
 | `faq.ts` | The questions clients ask, for the chat and `llms.txt`. |
 | `tour.ts` | What is said in each part of the 3D tour, and on the cards of the things in the room. |
 | `trailer.ts` | The moments of the tour that its silent film shows, and how long each of them is. |
@@ -34,7 +35,7 @@ The chat reads the same files, so it learns a new fact as soon as the site has i
 
 ## Two looks
 
-The site has a casual look and a professional one, and visitors can switch. `?look=professional` at the end of any address opens it in that look. `src/themes` has what differs between them, and [DESIGN.md](DESIGN.md#two-looks) explains the rest.
+The site has a casual look and a professional one, and visitors can switch. `?look=professional` at the end of any address opens it in that look. `?for=Sarah` at the end of the home page's address greets whoever opens it by name, on the two monitors and in the opening line, and the two can be joined: `/?for=Sarah&look=professional`. `src/themes` has what differs between them, and [DESIGN.md](DESIGN.md#two-looks) explains the rest.
 
 ## Two copies of the site
 

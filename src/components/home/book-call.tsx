@@ -5,6 +5,7 @@ import { CALLS, HOURLY, priceOf } from "@/constants/call";
 import { SITE } from "@/constants/site";
 import { callInWords, dayOf, daysFrom, timeOf } from "@/lib/call";
 import { aheadOf, timeThere } from "@/lib/clock";
+import { tellSent } from "@/lib/sent";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -68,6 +69,7 @@ const BookCall = () => {
       () => false
     );
     setState(sent ? "sent" : "failed");
+    if (sent) tellSent();
   };
 
   const field = (name: Field) => ({
@@ -175,30 +177,28 @@ const BookCall = () => {
 
   return (
     <section id="call" aria-labelledby="call-title" className="bg-white">
-      <div className="shell grid gap-x-16 gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
+      <div className="shell grid gap-x-16 gap-y-12 py-16 lg:grid-cols-12 lg:py-24">
         <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
           <h2 id="call-title" className="max-w-[10ch] text-h2">
             Book a consultation
           </h2>
           <p className="mt-7 max-w-[34ch] text-lead">
-            Bring me a question about your plan, your code or how you use AI. You’ll leave with a clear recommendation and the reasons behind it.
-            The rate is ${HOURLY} an hour
+            Ask me about your code, your plan or an AI feature. It’s ${HOURLY} an hour
             {upwork ? ", the rate on my profile." : ", the same as on Upwork."}
           </p>
           <p className="mt-5 max-w-[44ch]">
-            {upwork
-              ? "Choose a length and a time, and your message is written for you. Send it to me on Upwork, where we book the call and you pay for it."
-              : "Choose a length and a time, and I’ll reply to confirm and explain how to pay. You won’t be charged on this site."}
+            {upwork ? (
+              "Pick a length and a time, then send me the message on Upwork. You book and pay there."
+            ) : (
+              <>
+                I’ll email you to confirm the time and how to pay. You can also book it{" "}
+                <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
+                  through Upwork
+                </a>
+                .
+              </>
+            )}
           </p>
-          {!upwork && (
-            <p className="mt-5 max-w-[44ch]">
-              You can also book through Upwork at the same rate,{" "}
-              <a href={SITE.upwork} target="_blank" rel="noopener noreferrer" className="link font-semibold">
-                from my profile there
-              </a>
-              .
-            </p>
-          )}
         </div>
 
         <div className="lg:col-span-7">

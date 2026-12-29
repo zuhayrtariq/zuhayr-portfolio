@@ -14,9 +14,6 @@
 .desk[data-night] {
   background: var(--color-night);
   color: var(--color-white);
-  --button: var(--color-ground);
-  --button-text: var(--color-ink);
-  --button-hover: var(--color-white);
 }
 
 .wall {
@@ -200,7 +197,9 @@
   padding: clamp(1.25rem, 2.4vw, 2.5rem);
 }
 
-.bar {
+.bar,
+.enter,
+.next {
   display: none;
 }
 
@@ -277,14 +276,10 @@
   }
 }
 
-/* The scene that follows the scroll. */
+/* The scene. It is one window tall, and scrolling goes on to the rest of the page. */
 @media (prefers-reduced-motion: no-preference) {
   :global(html[data-js]) .desk:not([data-still]) {
-    height: 640svh;
-
     & .stage {
-      position: sticky;
-      top: 0;
       height: 100svh;
     }
 
@@ -337,11 +332,13 @@
         translate 180ms var(--ease-out);
     }
 
+    /* They come once the view is nearly there. */
     & .intro[data-shown] > div,
     & .item[data-shown] .card {
       opacity: 1;
       translate: 0 0;
       transition-duration: 420ms;
+      transition-delay: 520ms;
     }
 
     /* Not the heading: its box is wider than its words, and the medal on the lamp hangs behind the rest of it. */
@@ -401,7 +398,20 @@
       visibility: visible;
     }
 
-    & .tabs button {
+    /* At a screen, the way back to the desk stands where the switches were. */
+    &:not([data-opening]) .controls,
+    &[data-opening] .away {
+      display: none;
+    }
+
+    & .away {
+      display: flex;
+      gap: 1rem;
+    }
+
+    & .tabs button,
+    & .away button,
+    & .enter {
       min-height: 3.25rem;
       padding-inline: 0.875rem;
       background: var(--color-ink);
@@ -412,18 +422,31 @@
       transition: text-decoration-color 160ms var(--ease-out);
     }
 
-    &[data-night] .tabs button {
+    & .away button {
+      background: var(--color-white);
+      color: var(--color-ink);
+    }
+
+    &[data-night] .tabs button,
+    &[data-night] .enter {
       background: var(--color-ground);
       color: var(--color-ink);
     }
 
-    & .tabs button:focus-visible {
+    & .tabs button:focus-visible,
+    & .enter:focus-visible {
       outline-color: var(--color-ground);
       outline-offset: -6px;
     }
 
+    & .away button:focus-visible {
+      outline-offset: -6px;
+    }
+
     & .tabs button[aria-current="true"],
-    & .tabs button:hover {
+    & .tabs button:hover,
+    & .away button:hover,
+    & .enter:hover {
       text-decoration-color: currentColor;
     }
   }
@@ -477,21 +500,24 @@
         gap: 0.5rem;
       }
 
-      /* On a line of its own above the switches, and gone once there has been time to read it. */
+      /* The names of the products have no room here, so one button leads to the screens and another from each to the next. */
       & .hint {
-        order: -1;
-        margin-right: calc(100% - 13rem);
+        display: none;
       }
 
-      &[data-live] .hint {
-        animation: gone 400ms 7s var(--ease-out) forwards;
+      & .enter {
+        display: block;
+        order: -1;
+        margin-right: calc(100% - 15rem);
+      }
+
+      & .next {
+        display: block;
+      }
+
+      & .away {
+        gap: 0.5rem;
       }
     }
-  }
-}
-
-@keyframes gone {
-  to {
-    opacity: 0;
   }
 }

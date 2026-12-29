@@ -14,8 +14,9 @@ const focuses = [...(await readFile("src/constants/focus.ts", "utf8")).matchAll(
 
 const only = process.argv[3];
 const pages = ["/", "/work", ...slugs.map((slug) => `/work/${slug}`), "/about", "/lab", "/room"];
+// The page about hiring Zuhayr directly has no copy for Upwork.
 const upworkPages = [...pages.map((path) => (path === "/" ? "/upwork" : `/upwork${path}`)), ...focuses.map((slug) => `/upwork/${slug}`)];
-const routes = [...pages, ...upworkPages, "/no-such-page", "/upwork/no-such-page"].filter(
+const routes = [...pages, "/hire", ...upworkPages, "/no-such-page", "/upwork/no-such-page"].filter(
   (path) => !only || (only === "/" ? path === "/" : path.startsWith(only))
 );
 

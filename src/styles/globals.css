@@ -8,15 +8,17 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-ground: var(--look-ground, #f7b027);
-  --color-pale: var(--look-pale, #ffe5ae);
-  --color-strong: var(--look-strong, #0d5742);
-  --color-ink: var(--look-ink, #3d0a1c);
-  --color-muted: var(--look-muted, #6e4450);
+  --color-ground: var(--look-ground, #f4ecdc);
+  --color-pale: var(--look-pale, #fbf6ea);
+  --color-strong: var(--look-strong, #2447b8);
+  --color-ink: var(--look-ink, #14213d);
+  --color-muted: var(--look-muted, #4b5570);
   --color-alarm: #b3131e;
-  --color-second: var(--look-second, #f4a0b7);
+  --color-second: var(--look-second, #cfdaf0);
   --color-sign: var(--look-sign, #d6233d);
-  --color-night: var(--look-night, #270812);
+  --color-night: var(--look-night, #0b1428);
+  --color-bright: var(--look-bright, #f7b027);
+  --color-bright-hover: var(--look-bright-hover, #ffc94d);
 
   --font-sans: var(--look-text, var(--font-text), "Gill Sans", "Trebuchet MS", sans-serif);
   --font-display: var(--look-display, var(--font-poster), "Rockwell", Georgia, serif);
@@ -119,7 +121,7 @@
     color: var(--color-white);
   }
 
-  html[data-js][data-astryx-theme="casual"] body:has(#work[data-opening][data-live]) [data-chat],
+  html[data-js][data-astryx-theme="casual"] body:has(#work[data-in-view][data-live]) [data-chat],
   html[data-js][data-astryx-theme="professional"] body:has([data-part="opening"]):has(> header[data-state="top"]) [data-chat],
   html[data-js] body:has(#tour [data-near]) [data-chat] {
     visibility: hidden;
@@ -201,8 +203,9 @@
     align-items: center;
     justify-content: center;
     padding: 0.75rem 1.6rem;
-    background: var(--button, var(--color-ink));
-    color: var(--button-text, var(--color-white));
+    /* The main button is the one bright thing on a page, on paper, on white and on navy alike. */
+    background: var(--button, var(--color-bright));
+    color: var(--button-text, var(--color-ink));
     font-weight: 700;
     line-height: 1.2;
     transition:
@@ -236,7 +239,7 @@
     }
 
     .button:hover {
-      background: var(--button-hover, var(--color-strong));
+      background: var(--button-hover, var(--color-bright-hover));
     }
   }
 }

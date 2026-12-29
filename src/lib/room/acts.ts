@@ -921,7 +921,7 @@ const cv: Act[] = [0, 1, 2, 3, 4, 5].map((index) => async (t, w) => {
 });
 
 /** Where Zuhayr stands while the visitor sits on their chair: at the end of the desk, turned to the visitor and to the screens. */
-const AT_DESK: Spot = { x: -1.55, z: -1.2 };
+const AT_DESK: Spot = { x: -2.04, z: -1.0 };
 /** Past the visitor on the chair, at both monitors. */
 const MONITORS: Shot = { eye: at(0.3, 1.46, -0.12), at: at(-0.6, 1.04, -2.1), fov: 34, blur: 0.012, back: 0.3, crop: 0.25 };
 const DESK_LIGHT = { pendant: 0.2, stand: 0.35, desk: 0.6, sign: 0.4, screens: 1 };

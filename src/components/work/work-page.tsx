@@ -9,7 +9,6 @@ import type { Audience } from "@/lib/audience";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import tried from "../../../public/room/work.webp";
-import ProjectRows from "./project-rows";
 
 /**
  * Every project. In the casual look those with a page are bands of their own colour, each with the product on a laptop.
@@ -21,7 +20,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       <div className="lg:col-span-6">
         <h1 className="max-w-[14ch] text-h1">Products I’ve built or led</h1>
         <p className="mt-6 max-w-[40ch] text-lead">
-          Most of them are live, so you can try them yourself. Each page explains what I did and what I could do for a project like yours.
+          Most are live, so you can open them and try them.
         </p>
       </div>
       <Scene
@@ -37,7 +36,7 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
 
     <div data-only="professional" className="shell pb-20 lg:pb-32">
       <WorkIndex
-        projects={CASES.map(({ slug, title, kind, role, image, summary, forYou, tools }) => ({ slug, title, kind, role, image, summary, forYou, tools }))}
+        projects={CASES.map(({ slug, title, kind, role, image, summary, tools }) => ({ slug, title, kind, role, image, summary, tools }))}
       />
     </div>
     <ul data-only="casual">
@@ -47,8 +46,8 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
             href={`/work/${project.slug}`}
             className="group shell relative block overflow-clip focus-visible:outline-offset-[-6px]"
           >
-            <div className="grid gap-x-12 lg:min-h-80 lg:grid-cols-12 lg:items-center">
-              <div className="pt-12 pb-6 lg:col-span-7 lg:py-14">
+            <div className="grid gap-x-12 lg:min-h-72 lg:grid-cols-12 lg:items-center">
+              <div className="pt-12 pb-6 lg:col-span-7 lg:py-10">
                 <h2 className="text-h2">{project.title}</h2>
                 <p className="mt-4 max-w-[48ch]">{project.summary}</p>
               </div>
@@ -69,18 +68,13 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
     </ul>
 
     <section aria-labelledby="others-title" className="bg-white professional:bg-pale">
-      <div className="shell py-20 lg:py-28">
-        <h2 id="others-title" className="mb-12 text-h2">
+      <div className="shell py-14 lg:py-16">
+        <h2 id="others-title" className="mb-9 text-h2">
           Other projects
         </h2>
-        <div data-only="casual">
-          <ProjectRows projects={OTHERS} audience={audience} />
-        </div>
-        <div data-only="professional">
-          <Also projects={OTHERS} code={audience === "direct"} />
-        </div>
+        <Also projects={OTHERS} code={audience === "direct"} />
         {audience === "direct" && (
-          <p className="pt-8 casual:border-t casual:border-ink/25">
+          <p className="pt-6">
             You’ll find more of my code{" "}
             <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="link font-semibold">
               on my GitHub
@@ -91,8 +85,8 @@ const WorkPage = ({ audience }: { audience: Audience }) => (
       </div>
     </section>
 
-    <Invite audience={audience} title="Do you need something similar?">
-      Tell me which project comes closest and what should be different. I’ll reply with how I’d approach it, usually the same day.
+    <Invite audience={audience} title="Need something like one of these?">
+      Tell me which one, and what you’d change. I usually reply the same day.
     </Invite>
   </main>
 );

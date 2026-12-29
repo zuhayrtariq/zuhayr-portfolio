@@ -30,6 +30,8 @@ export const profileSchema = {
       "@id": WEBSITE_ID,
       url: SITE.url,
       name: SITE.name,
+      // What Google may show as the name of the site when it does not take the first one.
+      alternateName: "zuhayrr.com",
       description: SITE.description,
       inLanguage: "en",
       publisher: { "@id": PERSON_ID },
@@ -103,7 +105,8 @@ export const profileSchema = {
       makesOffer: [
         {
           "@type": "Offer",
-          url: SITE.upwork,
+          url: `${SITE.url}${PAGES.hire.path}`,
+          priceSpecification: { "@type": "UnitPriceSpecification", price: HOURLY, priceCurrency: "USD", unitCode: "HUR" },
           itemOffered: {
             "@type": "Service",
             name: "Full-stack development",
@@ -206,6 +209,23 @@ export const aboutSchema = {
       about: personRef,
     },
     breadcrumbs({ name: "About", path: PAGES.about.path }),
+  ],
+};
+
+export const hireSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${SITE.url}${PAGES.hire.path}/#page`,
+      url: `${SITE.url}${PAGES.hire.path}`,
+      name: `${PAGES.hire.title} | ${SITE.name}`,
+      description: PAGES.hire.description,
+      inLanguage: "en",
+      isPartOf: { "@id": WEBSITE_ID },
+      about: personRef,
+    },
+    breadcrumbs({ name: "Hire me", path: PAGES.hire.path }),
   ],
 };
 

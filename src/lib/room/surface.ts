@@ -147,14 +147,9 @@ const fragment = /* glsl */ `
       rough = 0.35;
     #elif defined(FLOOR)
       if (vGround < 0.5) {
+        // Wooden boards: the planks, their seams and their grain are all in the picture.
         base = texture2D(uChips, vPlace.xz / 1.7).rgb;
-        // Slabs with a thin line of brass between them.
-        vec2 slab = abs(fract(vPlace.xz / vec2(1.2, 1.25) + vec2(0.5, 0.0)) - 0.5) * vec2(1.2, 1.25);
-        float line = min(0.6 - slab.x, 0.625 - slab.y);
-        float w = fwidth(line);
-        float brass = 1.0 - smoothstep(0.0022 - w, 0.0022 + w, line);
-        base = mix(base, vec3(0.62, 0.4, 0.13), brass * 0.85);
-        rough = 0.24;
+        rough = 0.3;
       } else if (vGround < 1.5) {
         base = texture2D(uRug, vUv).rgb;
         bump = 0.9 + 0.2 * texture(uSheets, vec3(vUv * vec2(15.0, 9.6), 3.0)).r;

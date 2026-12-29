@@ -124,7 +124,7 @@ export class Person {
   private readonly arms: Record<Side, Arm>;
   private gaze: (() => Vector3 | null) | null = null;
   private readonly head = { yaw: new Spring(0, 0.55), pitch: new Spring(0, 0.5), tilt: new Spring(0, 0.8) };
-  private readonly body = { lean: new Spring(0, 0.7), twist: new Spring(0, 0.7), side: new Spring(0, 0.9), weight: new Spring(0.6, 1.6), crouch: new Spring(0, 0.4) };
+  private readonly body = { lean: new Spring(0, 0.7), twist: new Spring(0, 0.7), side: new Spring(0, 0.9), weight: new Spring(0.6, 1.6), crouch: new Spring(0, 0.4), tuck: new Spring(0, 0.3) };
   private crouchTime = 0.4;
   private nextShift = 4;
   private blinkAt = 1.5;
@@ -175,6 +175,14 @@ export class Person {
     this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, x, z, facing)));
   }
 
+  /** Stops a turn or a walk where it is, as when the chair they sit on is taken out of their hands. */
+  stay() {
+    const { walking, turning } = this;
+    this.halt();
+    walking?.done();
+    turning?.done();
+  }
+
   /** Stops them in the middle of a step: each foot stays where it is just now. */
   private halt() {
     const { walking, turning, driving } = this;
@@ -212,6 +220,11 @@ export class Person {
   /** Where they are walking to, or nothing while they stand. */
   get goal(): { x: number; z: number } | null {
     return this.walking ? this.walking.points[this.walking.points.length - 1] : null;
+  }
+
+  /** How many steps of a walk are still to come, with the last one, which only brings the feet together. */
+  get stepsLeft() {
+    return this.walking ? this.walking.steps + 1 - this.walking.u : 0;
   }
 
   /** How fast they go, from 0 to 1 of a normal walk. */
@@ -360,13 +373,19 @@ export class Person {
     });
   }
 
-  /** Rolls along on a chair with wheels, to where the seat is now. */
-  roll() {
+  /** Rolls along on a chair with wheels, to where the seat is now. On a chair that turns under them, the feet may stay behind: `yaw` is the way they point. */
+  roll(yaw?: number) {
     const seat = this.sitting?.seat;
     if (!seat || this.turning) return;
-    const place = this.before(seat);
+    const place = this.before(yaw === undefined ? seat : { ...seat, facing: yaw });
     Object.assign(this, place);
-    this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, place.x, place.z, seat.facing)));
+    if (yaw !== undefined) this.facing = seat.facing;
+    this.feet.forEach((foot, i) => Object.assign(foot, this.neutral(i, place.x, place.z, yaw ?? seat.facing)));
+  }
+
+  /** Lifts the feet off the floor while sitting, as on a chair that spins: 0 is on the floor, and 1 is up. */
+  tuck(amount: number) {
+    this.body.tuck.goal = amount;
   }
 
   /** Where they stand before they sit down on a seat. */
@@ -375,14 +394,15 @@ export class Person {
     return { x: seat.x + Math.sin(seat.facing) * out, z: seat.z + Math.cos(seat.facing) * out };
   }
 
-  /** Sits down. They have to stand in front of the seat already. */
+  /** Sits down. They have to stand in front of the seat already, and may still be turning round to it. */
   sit(seat: Seat, time = 1.25): Promise<void> {
     if (this.sitting?.seat === seat) {
       if (this.sitting.way === 1 && this.sitting.t >= 1) return Promise.resolve();
       const { sitting } = this;
       return new Promise((done) => Object.assign(sitting, { way: 1, time, done }));
     }
-    this.halt();
+    // Somebody who is still turning their back to the seat goes on with that on the way down.
+    if (!this.turning || this.turning.seat) this.halt();
     return new Promise((done) => {
       this.sitting = { seat, t: 0, way: 1, time, from: { x: this.x, z: this.z }, done };
     });
@@ -672,7 +692,7 @@ export class Person {
     ankle.applyAxisAngle(Y, yaw);
     ankle.x += x;
     ankle.z += z;
-    ankle.y += lift + this.ground + this.lift * 0.92;
+    ankle.y += lift + this.ground + this.lift * 0.92 + this.body.tuck.value * down * 0.15;
     // Knees point the way of the foot, and a little outwards when sitting.
     const knee = yaw - (seat ? 0 : SPLAY * 0.4 * sign) + (seat ? 0.08 * sign * down : 0);
     figure.stand(side, ankle, v2.set(Math.sin(knee), 0.25 * down, Math.cos(knee)));

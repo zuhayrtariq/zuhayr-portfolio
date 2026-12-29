@@ -1,0 +1,125 @@
+/* On a phone the name and the hours stand above the bar. */
+.chart {
+  --here: var(--color-pale);
+  position: relative;
+  margin-top: 2.5rem;
+}
+
+/* The colour of the section, so that no line runs through a quote. */
+:global(html[data-astryx-theme="professional"]) .chart {
+  --here: var(--color-white);
+}
+
+.months {
+  display: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.work {
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.hours {
+  grid-area: 1 / 2;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 1rem;
+  background: rgb(from var(--color-ink) r g b / 0.08);
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  left: var(--from);
+  width: max(var(--long), 0.3rem);
+  background: var(--color-ink);
+}
+
+/* Still going on. */
+.bar[data-running] {
+  background: var(--color-strong);
+}
+
+.said {
+  grid-column: 1 / -1;
+  max-width: 46ch;
+  padding-block: 0.3rem 0.6rem;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1000px) {
+  .chart {
+    --name: 17.5rem;
+    --hours: 10.5rem;
+    margin-top: 3.5rem;
+  }
+
+  /* A line for every quarter, behind the bars. */
+  .months {
+    position: absolute;
+    inset: 0 var(--hours) 0 var(--name);
+    display: block;
+    font-size: var(--text-small);
+    line-height: 1;
+
+    & span {
+      position: absolute;
+      inset-block: 0;
+      padding-left: 0.5rem;
+      border-left: 1px solid rgb(from var(--color-ink) r g b / 0.22);
+      white-space: nowrap;
+    }
+  }
+
+  .chart ul {
+    position: relative;
+    padding-top: 2.25rem;
+  }
+
+  .row {
+    grid-template-columns: var(--name) 1fr var(--hours);
+    gap: 0;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .work {
+    padding-right: 1.25rem;
+  }
+
+  .track {
+    grid-area: 1 / 2;
+    height: 1.75rem;
+    background: none;
+  }
+
+  .hours {
+    grid-area: 1 / 3;
+    padding-left: 1.25rem;
+    text-align: left;
+  }
+
+  .said {
+    grid-area: 2 / 2;
+    width: fit-content;
+    max-width: min(48ch, 100% - var(--from));
+    margin: 0.5rem 0 1rem var(--from);
+    padding: 0 0.75rem 0 0;
+    background: var(--here);
+  }
+}

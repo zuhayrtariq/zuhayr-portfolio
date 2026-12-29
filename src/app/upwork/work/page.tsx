@@ -1,7 +1,7 @@
 import WorkPage from "@/components/work/work-page";
-import { PAGES, pageMetadata } from "@/lib/metadata";
+import { PAGES, pageMetadata, withoutCanonical } from "@/lib/metadata";
 
-export const metadata = pageMetadata(PAGES.work);
+export const metadata = withoutCanonical(pageMetadata(PAGES.work));
 
 export default function Page() {
   return <WorkPage audience="upwork" />;

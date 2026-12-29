@@ -2,8 +2,8 @@ import type { Look } from "@/constants/looks";
 
 /** What the desk and the things on it are painted. The laptops and screens are the grey they come in. */
 export const DESK_COLOURS = {
-  top: "#7a2434",
-  legs: "#4d0f20",
+  top: "#f2efe8",
+  legs: "#26232a",
   shell: "#dcdad6",
   edge: "#b9b5b0",
   key: "#2b2526",

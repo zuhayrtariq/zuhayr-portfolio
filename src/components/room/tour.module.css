@@ -30,7 +30,7 @@
   --bar: var(--color-white);
   --bar-text: var(--color-ink);
   --stroke: var(--color-strong);
-  background: #e3e7e4;
+  background: #e4e8ef;
 }
 
 /* The room drawn ahead of time, in the size and in the place that the 3D has at the start. The 3D comes over it. */
@@ -103,7 +103,7 @@
 /* While the room is on its way the button fills up. */
 .enter {
   min-width: 15.5rem;
-  background: linear-gradient(90deg, var(--button, var(--color-ink)) calc(var(--share) * 100%), color-mix(in srgb, var(--button, var(--color-ink)) 62%, transparent) 0);
+  background: linear-gradient(90deg, var(--button, var(--color-bright)) calc(var(--share) * 100%), color-mix(in srgb, var(--button, var(--color-bright)) 62%, transparent) 0);
 }
 
 .enter[aria-disabled] {
